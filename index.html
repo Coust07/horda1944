@@ -2811,21 +2811,33 @@ if(location.search.includes('prueba'))window._p={get escuadron(){return escuadro
 if(location.search.includes('prueba'))sonarMus('menu');
 
 // ---------- presentación: imágenes, frases y el logo sincronizados con la canción ----------
+// Tiempos tomados de la transcripción con marcas por palabra de «Hold the Line» (ElevenLabs Scribe, 8-dic-2026):
+// la voz entra en 16.86 s («1944…»), el coro en 45.66 s («Hold the line»). Antes estaban medidos a ojo y la voz se suponía en 4 s.
 const INTRO=[
- {t:0,img:'intro/t01-cajita.jpg',cap:['NORMANDÍA · JUNIO DE 1944','NORMANDY · JUNE 1944'],centro:1,k:['0%','0%','0%','-1%']},
- {t:4.35,img:'intro/t02-cielo.jpg',cap:['La guerra estaba por terminar.','The war was almost over.'],k:['0%','2%','0%','-2%']},
- {t:8.89,img:'intro/t03-despiertan.jpg',cap:['Entonces los caídos se volvieron a levantar.','Then the fallen rose again.'],k:['-1%','0%','1%','-1%']},
- {t:13.93,img:'intro/t04-velas.jpg',k:['2%','0%','-2%','0%']},
- {t:16.32,img:'intro/t05-lluvia.jpg',k:['-2%','0%','2%','0%']},
- {t:19.92,img:'intro/t06-regresan.jpg',cap:['Pueblo por pueblo, la horda fue creciendo.','Town by town, the horde kept growing.'],k:['0%','1%','-1%','-1%']},
- {t:25.91,img:'intro/t07-telefono.jpg',k:['0%','0%','1%','1%']},
- {t:28.93,img:'intro/t12-hermano.jpg',cap:['Uno de tu escuadrón fue mordido. Dice que está bien.',"Someone in your squad got bitten. He says he's fine."],k:['2%','0%','-2%','1%']},
- {t:33.13,img:'intro/t13-cura.jpg',cap:['Tienes treinta días para encontrar la cura.','You have thirty days to find the cure.'],k:['-1%','1%','1%','-1%']},
- {t:37.29,img:'intro/t11-horda.jpg',k:['0%','0%','0%','-2%']},
- {t:41,logo:1},
- {t:46.5,fin:1}];
+ {t:0,img:'intro/t01-cajita.jpg',cap:['NORMANDÍA · JUNIO DE 1944','NORMANDY · JUNE 1944'],centro:1,k:['0%','0%','0%','-1%']}, // cajita musical
+ {t:8.54,img:'intro/t01-cajita.jpg',k:['1%','-1%','-1%','1%']},                       // misma imagen, otro movimiento (sigue la cajita)
+ {t:16.86,img:'intro/t02-cielo.jpg',k:['0%','2%','0%','-2%']},                         // «1944, the sky was burning red»
+ {t:21.4,cap:['La guerra estaba por terminar.','The war was almost over.']},           // «The war was almost over»
+ {t:24.7,img:'intro/t03-despiertan.jpg',cap:['Entonces los caídos se volvieron a levantar.','Then the fallen rose again.'],k:['-1%','0%','1%','-1%']}, // «…when they woke the dead»
+ {t:26.48,img:'intro/t04-velas.jpg',k:['2%','0%','-2%','0%']},                         // «Mothers lit their candles»
+ {t:28.8,img:'intro/t05-lluvia.jpg',k:['-2%','0%','2%','0%']},                         // «the trenches filled with rain»
+ {t:30.98,img:'intro/t06-regresan.jpg',cap:['Pueblo por pueblo, la horda fue creciendo.','Town by town, the horde kept growing.'],k:['0%','1%','-1%','-1%']}, // «And every fallen soldier came walking home again»
+ {t:36.06,img:'intro/t07-telefono.jpg',k:['0%','0%','1%','1%']},                       // «Ring, ring, the general calls»
+ {t:38.46,img:'intro/t12-hermano.jpg',cap:['Uno de tu escuadrón fue mordido. Dice que está bien.',"Someone in your squad got bitten. He says he's fine."],k:['2%','0%','-2%','1%']}, // «Cowards hide behind the walls»
+ {t:43.36,img:'intro/t13-cura.jpg',cap:['Tienes treinta días para encontrar la cura.','You have thirty days to find the cure.'],k:['-1%','1%','1%','-1%']}, // respiro («Oh…»)
+ {t:45.66,img:'intro/t11-horda.jpg',k:['0%','0%','0%','-2%']},                         // coro: «Hold the line…»
+ {t:47.44,logo:1},                                                                     // «…hold the LINE»
+ {t:55,fin:1}];                                                                        // tras «the horde is waiting out there»
 const intro={paso:-1,t0:0,raf:0,tip:0,esc:0,activa:false};
-function relojIntro(){return musAct&&musAct.n==='intro'&&musAct.t0!=null?ac.currentTime-musAct.t0:(performance.now()-intro.t0)/1000}
+// reloj de la intro = lo que de verdad se está OYENDO. ac.currentTime va adelantado a la bocina por la latencia de salida
+// (en iPhone, y mucho más con audífonos Bluetooth: 0.2–0.3 s), y por eso las imágenes se adelantaban a la canción.
+function horaOida(){let t=ac.currentTime;
+ try{const s=ac.getOutputTimestamp&&ac.getOutputTimestamp();
+  if(s&&s.contextTime>0&&s.performanceTime>0)t=Math.min(t,s.contextTime+(performance.now()-s.performanceTime)/1000);
+  else t-=(ac.outputLatency||0)+(ac.baseLatency||0)}catch(e){}
+ return t}
+window._intro=()=>({paso:intro.paso,t:+relojIntro().toFixed(2),ct:ac&&+ac.currentTime.toFixed(2),oida:ac&&+horaOida().toFixed(2),mus:musAct&&musAct.n,st:ac&&ac.state});
+function relojIntro(){return musAct&&musAct.n==='intro'&&musAct.t0!=null?horaOida()-musAct.t0-(window._ajusteIntro||0):(performance.now()-intro.t0)/1000}
 function escribirCap(txt,centro){const c=document.querySelector('#intro .cap');clearInterval(intro.tip);c.classList.toggle('centro',!!centro);c.textContent='';c.classList.add('ve');let i=0;
  intro.tip=setInterval(()=>{c.textContent=txt.slice(0,++i);if(i>=txt.length)clearInterval(intro.tip)},Math.min(45,1400/txt.length))}
 function pasoIntro(p){
