@@ -22,11 +22,13 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
 </head>
 <body>
 <style>
-#mesa{position:fixed;inset:0;overflow:hidden;background:#141611 url(fondo.jpg) center/cover no-repeat}
+#mesa{position:fixed;inset:0;overflow:hidden;background:#141611 url(fondo.jpg) center/cover no-repeat}#mesa.vert{background-image:url(fondo-cel.jpg)}
 #velo{position:absolute;inset:0;background:rgba(8,9,8,.62);opacity:0;pointer-events:none;transition:opacity .25s}
 #velo.on{opacity:1;pointer-events:auto}
 #velo.on~#bFin{visibility:hidden}
 .slot{position:absolute;border-radius:10px}
+/* huecos del mazo y el descarte: rectángulos de gis dibujados por código (siempre alineados con las cartas en cualquier pantalla) */
+#mesa .slot{border:2px dashed rgba(236,228,206,.55);border-radius:8px;box-shadow:0 0 0 1px rgba(0,0,0,.25),inset 0 0 12px rgba(236,228,206,.08);filter:url(#gis)}
 #verDesc{position:fixed;inset:0;z-index:3400;background:rgba(6,5,4,.88);display:none;flex-direction:column;align-items:center;padding:max(16px,env(safe-area-inset-top)) 14px 16px}
 #verDesc.on{display:flex}
 #verDesc .mini{cursor:zoom-in;transition:transform .15s}#verDesc .mini:hover{transform:translateY(-4px)}
@@ -268,7 +270,7 @@ body.dAlt .c.ene .dorso{background-image:url(dorso.jpg);box-shadow:none}
  <div id="luz"></div>
  <div id="mira"></div>
  <svg id="flecha"><defs><linearGradient id="gLaton" x1="0" y1="-1" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop offset="0" stop-color="#fff3cf"/><stop offset=".45" stop-color="#e2bf6a"/><stop offset="1" stop-color="#8a5f1e"/></linearGradient><linearGradient id="gRojo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb199"/><stop offset=".45" stop-color="#f0402a"/><stop offset="1" stop-color="#7d1209"/></linearGradient><filter id="fBrillo" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g class="segs"><polygon points="-11,-12 3,0 -11,12 -5,0"/><polygon points="-11,-12 3,0 -11,12 -5,0"/><polygon points="-11,-12 3,0 -11,12 -5,0"/><polygon points="-11,-12 3,0 -11,12 -5,0"/><polygon points="-11,-12 3,0 -11,12 -5,0"/><polygon points="-11,-12 3,0 -11,12 -5,0"/><polygon points="-11,-12 3,0 -11,12 -5,0"/><polygon points="-11,-12 3,0 -11,12 -5,0"/><polygon points="-11,-12 3,0 -11,12 -5,0"/><polygon points="-11,-12 3,0 -11,12 -5,0"/><polygon points="-11,-12 3,0 -11,12 -5,0"/><polygon points="-11,-12 3,0 -11,12 -5,0"/><polygon points="-11,-12 3,0 -11,12 -5,0"/><polygon points="-11,-12 3,0 -11,12 -5,0"/><polygon points="-11,-12 3,0 -11,12 -5,0"/><polygon points="-11,-12 3,0 -11,12 -5,0"/></g><g class="anillo"><circle r="52"/><circle r="40"/></g><g class="cabeza"><polygon points="30,0 -16,-22 -7,0 -16,22"/><polygon class="filo" points="30,0 -7,0 -16,-22"/></g></svg>
- <div class="slot" id="sMazo"></div><div class="slot" id="sDesc" title="Ver descarte" data-en-title="View discard"></div>
+ <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="gis"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" result="r"/><feDisplacementMap in="SourceGraphic" in2="r" scale="2.2"/></filter></svg><div class="slot" id="sMazo"></div><div class="slot" id="sEne"></div><div class="slot" id="sDesc" title="Ver descarte" data-en-title="View discard"></div>
  <div class="lbl" id="lMazo" data-en="DECK">MAZO</div><div class="lbl" id="lDesc" data-en="DISCARD">DESCARTE</div>
  <div class="cnt" id="nMazo">0</div><div class="cnt" id="nDesc">0</div>
  <div id="hint" data-en="Tap the deck to draw.<br>Drag a card from your hand onto the zombie to play it.">Toca el mazo para robar.<br>Arrastra una carta de tu mano hacia el zombi para jugarla.</div>
@@ -285,7 +287,7 @@ body.dAlt .c.ene .dorso{background-image:url(dorso.jpg);box-shadow:none}
  <div id="charla"><i></i><div><b></b><span></span></div></div>
  <div id="bar">
   <div class="chip" id="chipB" style="margin-right:auto"><i></i><div><b>—</b><small data-en="HEALTH —">SALUD —</small></div></div>
-  <div class="sum"><span class="lg" data-en="AMMO">MUNICIÓN</span><span class="co" style="display:none" data-en="AMMO">MUN</span> <b id="nMuni">0</b></div><div class="sum"><span data-en="DAY">DÍA</span> <b class="nDia">1</b></div><div class="chip infec"></div>
+  <div class="sum"><span class="lg" data-en="AMMO">MUNICIÓN</span><span class="co" style="display:none" data-en="AMMO">MUN</span> <b id="nMuni">0</b></div><div class="sum" id="sCob" style="display:none"><svg viewBox="0 0 20 22" aria-hidden="true"><path d="M10 1 2 4v6c0 5.2 3.4 9.4 8 11 4.6-1.6 8-5.8 8-11V4z" fill="#3a4148" stroke="#c3ccd2" stroke-width="1.6"/></svg><span class="lg" data-en="COVER">COBERTURA</span><span class="co" style="display:none" data-en="COV">COB</span> <b id="nCob">0</b><em id="nCobR"></em></div><div class="sum"><span data-en="DAY">DÍA</span> <b class="nDia">1</b></div><div class="chip infec"></div>
   <button id="bTienda" data-en="Barracks">Cuartel</button>
   <button id="bVel"><span class="lg">Velocidad </span>1×</button><button id="bMus" class="on" data-en="Music">Música</button><button id="bSon" class="on" data-en="Sound">Sonido</button>
  </div>
@@ -825,6 +827,62 @@ body.dAlt .c.ene .dorso{background-image:url(dorso.jpg);box-shadow:none}
 #irTienda .cerr:empty{display:none}
 #irTienda.no{animation:noIr .35s}@keyframes noIr{25%{margin-left:-6px}75%{margin-left:6px}}
 #cuaAviso{position:absolute;left:50%;top:22%;transform:translateX(-50%);z-index:8;max-width:min(520px,88vw);text-align:center;font:400 13px/1.4 'Allerta Stencil',Oswald,sans-serif;letter-spacing:.1em;color:#ffb89c;background:rgba(14,9,8,.94);border:1px solid #8E2A1C;padding:9px 14px;opacity:0;transition:opacity .3s;pointer-events:none}
+
+/* Cobertura visible en la barra de combate */
+#sCob{border-color:#6f7a83;color:#c3ccd2}#sCob svg{width:16px;height:18px;flex:none}#sCob b{color:#e9eef1}
+#nCobR{font:400 10px 'Allerta Stencil',Oswald,sans-serif;letter-spacing:.08em;color:#9fb0bb;font-style:normal}#nCobR:empty{display:none}
+
+/* ---------- carta del héroe en la mesa ---------- */
+#hCarta{position:absolute;z-index:25;transform:translate(-50%,-50%) rotate(-1deg);display:none;flex-direction:column;box-sizing:border-box;padding:calc(10px*var(--hk,1));border-radius:calc(16px*var(--hk,1));
+ background:linear-gradient(160deg,#4a5132,#2c311d 55%,#1f2315);border:calc(3px*var(--hk,1)) solid #b9a46a;box-shadow:0 10px 26px rgba(0,0,0,.7),inset 0 0 0 calc(2px*var(--hk,1)) #1a1d10,inset 0 0 calc(24px*var(--hk,1)) rgba(0,0,0,.5);pointer-events:none;font-size:calc(14px*var(--hk,1))}
+#hCarta.on{display:flex}
+#hCarta::before,#hCarta::after{content:'';position:absolute;width:calc(9px*var(--hk,1));height:calc(9px*var(--hk,1));border-radius:50%;background:radial-gradient(circle at 35% 35%,#f1dea0,#8a6f2c);top:calc(6px*var(--hk,1));left:calc(6px*var(--hk,1));box-shadow:calc(var(--w,0px)) 0 0 #000}
+#hCarta::after{left:auto;right:calc(6px*var(--hk,1))}
+.hc-top{display:flex;align-items:center;gap:.5em;margin-bottom:.45em}
+.hc-rango{flex:none;width:2.5em;height:2.5em;border-radius:50%;display:grid;place-items:center;text-decoration:none;font:400 1.45em 'Allerta Stencil',Oswald,sans-serif;color:#1d1a12;background:radial-gradient(circle at 35% 30%,#f6e6ad,#c9a24a 60%,#7d6125);border:.12em solid #2a2414;box-shadow:0 .15em .4em rgba(0,0,0,.6);width:1.75em;height:1.75em}
+.hc-nom{min-width:0}.hc-nom b{display:block;font:400 1em 'Allerta Stencil',Oswald,sans-serif;letter-spacing:.06em;color:#f0e6cc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hc-nom small{display:block;font:400 .72em 'Allerta Stencil',Oswald,sans-serif;letter-spacing:.2em;color:#c9b88f}
+.hc-arte{flex:1;min-height:0;border-radius:.35em;background:#111 center 25%/cover no-repeat;border:.14em solid #1a1d10;box-shadow:inset 0 0 1.4em rgba(0,0,0,.65)}
+.hc-stats{display:flex;align-items:center;justify-content:space-between;gap:.5em;margin-top:.5em}
+.hc-vida{flex:1;display:flex;align-items:center;gap:.35em;min-width:0}.hc-vida svg{width:1.35em;flex:none}
+.hc-vida b{font:400 1.5em 'Allerta Stencil',Oswald,sans-serif;color:#f3ead4;white-space:nowrap}.hc-vida b small{font-size:.55em;color:#c9b88f}.hc-vida b span{font-size:.6em;color:#8CFF6E}
+.hc-vida i{flex:1;height:.42em;min-width:1.5em;background:#120d09;border:.08em solid #000;border-radius:.2em;overflow:hidden}.hc-vida s{display:block;height:100%;background:linear-gradient(#e0553c,#8e2414);text-decoration:none;transition:width .3s}
+.hc-vida.baja b{color:#ff8a6c}
+.hc-cob{flex:none;display:flex;align-items:center;gap:.25em;padding:.15em .45em .15em .3em;border-radius:.3em;background:rgba(10,12,14,.75);border:.08em solid #6f7a83}.hc-cob svg{width:1.15em}
+.hc-cob b{font:400 1.35em 'Allerta Stencil',Oswald,sans-serif;color:#e9eef1}.hc-cob em{font:400 .62em 'Allerta Stencil',Oswald,sans-serif;color:#9fb0bb;font-style:normal}.hc-cob em:empty{display:none}
+.hc-pie{margin-top:.35em;font:400 .72em 'Allerta Stencil',Oswald,sans-serif;letter-spacing:.16em;color:#E6C46A;text-align:center}
+#hCarta.chica{padding:6px;border-width:2px}#hCarta.chica .hc-vida i,#hCarta.chica .hc-pie,#hCarta.chica .hc-nom small{display:none}
+#hCarta.chica .hc-vida b small{display:none}#hCarta.chica .hc-rango{width:1.6em;height:1.6em;font-size:1.2em}#hCarta.chica .hc-stats{margin-top:.3em;gap:.3em}#hCarta.chica .hc-top{margin-bottom:.3em}
+
+/* ---------- marcos por rango (E sencillo → S legendario) ---------- */
+.hc-sello{position:relative;flex:none;display:grid;place-items:center;isolation:isolate}.hc-orn{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;z-index:-1;color:#e8dcc0}
+.hc-chev{position:absolute;left:50%;top:calc(50% + .7em);transform:translateX(-50%);width:2.1em;color:inherit;filter:drop-shadow(0 .08em .1em #000)}
+.hc-list{position:absolute;left:50%;top:.1em;transform:translateX(-50%);width:1.9em;filter:drop-shadow(0 .1em .15em #000)}
+.hc-alas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:7.2em;filter:drop-shadow(0 .1em .2em #000)}
+.hc-pie{display:flex;align-items:center;justify-content:center;gap:.5em;position:relative}.hc-est{color:#f2cf5c;letter-spacing:.1em;font-size:1.05em}.hc-est:empty,.hc-lau:empty{display:none}
+.hc-lau{position:absolute;left:50%;bottom:.9em;transform:translateX(-50%);width:6em;color:#d9b55a;opacity:.85;pointer-events:none}.hc-laurel{width:100%;display:block}
+.hc-brillo{position:absolute;inset:0;border-radius:inherit;pointer-events:none;display:none;overflow:hidden}
+/* D · bronce */
+#hCarta.r-D{background:linear-gradient(160deg,#5a4429,#382817 55%,#24190e);border-color:#b07a3e;box-shadow:0 10px 26px rgba(0,0,0,.7),inset 0 0 0 calc(2px*var(--hk,1)) #2a1c0e,inset 0 0 0 calc(4px*var(--hk,1)) #7a5228}
+#hCarta.r-D .hc-rango{background:radial-gradient(circle at 35% 30%,#f2c08a,#b07a3e 60%,#5e3c16)}#hCarta.r-D .hc-orn{color:#e6b47a}
+/* C · acero */
+#hCarta.r-C{background:linear-gradient(160deg,#4b5866,#2c3540 55%,#1b2129);border-color:#a9b9c8;box-shadow:0 10px 26px rgba(0,0,0,.7),inset 0 0 0 calc(2px*var(--hk,1)) #141a20,inset 0 0 0 calc(4px*var(--hk,1)) #6f8193}
+#hCarta.r-C .hc-rango{background:radial-gradient(circle at 35% 30%,#eef4fa,#9fb2c5 60%,#4d5f72)}#hCarta.r-C .hc-orn{color:#cfe0f0}#hCarta.r-C::before,#hCarta.r-C::after{background:radial-gradient(circle at 35% 35%,#fff,#7d8e9f)}
+/* B · dorado con laureles */
+#hCarta.r-B{background:linear-gradient(160deg,#3c4a43,#25302b 55%,#171e1a);border-color:#d9b55a;box-shadow:0 10px 26px rgba(0,0,0,.7),inset 0 0 0 calc(2px*var(--hk,1)) #10150f,inset 0 0 0 calc(4px*var(--hk,1)) #a8873a}
+#hCarta.r-B .hc-orn{color:#f0d488}
+/* A · oro, listón rojo y estrellas */
+#hCarta.r-A{background:linear-gradient(160deg,#2c3d52,#1b2737 55%,#111a25);border:calc(4px*var(--hk,1)) solid #e3bd5c;box-shadow:0 10px 26px rgba(0,0,0,.7),0 0 0 calc(2px*var(--hk,1)) #7a5a1c,inset 0 0 0 calc(3px*var(--hk,1)) #a8261c,inset 0 0 0 calc(5px*var(--hk,1)) #e3bd5c}
+#hCarta.r-A .hc-rango{background:radial-gradient(circle at 35% 30%,#fff1bd,#e3bd5c 55%,#8a6420)}
+/* S · legendario: oro labrado, alas, cinco estrellas y un brillo que pasa */
+#hCarta.r-S{background:radial-gradient(ellipse at 50% 0%,#6e5426,#2e2312 60%,#1a130a);border:calc(5px*var(--hk,1)) solid #f2d27a;box-shadow:0 0 calc(22px*var(--hk,1)) calc(4px*var(--hk,1)) rgba(255,205,90,.55),0 10px 26px rgba(0,0,0,.7),inset 0 0 0 calc(2px*var(--hk,1)) #7a5a1c,inset 0 0 0 calc(5px*var(--hk,1)) #c99a3e;animation:hcS 2.6s ease-in-out infinite}
+#hCarta.r-S .hc-rango{background:radial-gradient(circle at 35% 30%,#fffbe0,#f2d27a 50%,#a37621);box-shadow:0 0 .6em rgba(255,215,110,.8)}
+#hCarta.r-S .hc-brillo{display:block}#hCarta.r-S .hc-brillo::after{content:'';position:absolute;top:-20%;bottom:-20%;width:30%;left:-40%;background:linear-gradient(100deg,transparent,rgba(255,240,190,.28),transparent);animation:hcBrillo 3.2s ease-in-out infinite}
+#hCarta.r-S .hc-nom b{color:#ffe9a6}
+@keyframes hcS{50%{box-shadow:0 0 calc(30px*var(--hk,1)) calc(7px*var(--hk,1)) rgba(255,205,90,.75),0 10px 26px rgba(0,0,0,.7),inset 0 0 0 calc(2px*var(--hk,1)) #7a5a1c,inset 0 0 0 calc(5px*var(--hk,1)) #c99a3e}}
+@keyframes hcBrillo{0%,40%{left:-40%}100%{left:120%}}
+#hCarta.chica .hc-lau,#hCarta.chica .hc-alas{display:none}
+.hc-top{position:relative;z-index:1}.hc-nom{padding-left:.15em}#hCarta.r-S .hc-top{padding-left:1.4em}#hCarta.r-S .hc-nom{margin-left:1.5em}#hCarta.r-D .hc-chev{width:2.4em;top:calc(50% + .75em)}
 </style>
 <div id="intro">
  <div class="esc"></div><div class="esc"></div>
@@ -998,7 +1056,12 @@ function medir(){
  $('nDesc').style.cssText=`left:${pos.desc.x+cw/2-4}px;top:${pos.desc.y+ch/2-4}px`;
  // enemigo al centro y su baraja (la horda) arriba a la derecha
  const barB=($('bar').getBoundingClientRect().bottom||52)+8,manoTop=cel?H-ch0*(1-MANO_OCULTA)-6:H-ch0-22;
- pos.horda={x:W-cw/2-Math.max(14,safeR()),y:barB+40+ch/2};
+ // la baraja de la horda va dentro de la lona del fondo, en su esquina de arriba a la derecha (fondo.jpg de 2576×1449: lona hasta x 2395, desde y 250)
+ // pantalla parada: fondo-cel.jpg (1449×2576, lona hasta x 1305, desde y 260)
+ const vert=W<H;$('mesa').classList.toggle('vert',vert);const [iw,ih,lx,ly]=vert?[1449,2576,1305,260]:[2576,1449,2395,250];
+ const k2=Math.max(W/iw,H/ih),fx2=(W-iw*k2)/2,fy2=(H-ih*k2)/2,lonaR=fx2+lx*k2,lonaT=fy2+ly*k2;pos.lonaR=lonaR;
+ pos.horda={x:Math.min(W-cw/2-Math.max(14,safeR()),lonaR-cw/2-14),y:Math.max(barB+40+ch/2,lonaT+ch/2+30)};
+ {const e=$('sEne');if(e)Object.assign(e.style,{left:pos.horda.x-cw/2-5+'px',top:pos.horda.y-ch/2-5+'px',width:cw+10+'px',height:ch+10+'px'})}
  const libre=manoTop-barB-34;let eh=Math.min(libre*.9,BH*.75,ancho?999:W*.5*1.4);
  let eTop=barB+6,eBot=Math.min(pos.mazo.y-ch/2-36,manoTop-36);if(!ancho)eh=Math.min(eBot-eTop,H*.36,(pos.horda.x-cw/2-12-W/2)*2*1.4);
  sE=eh/BH;pos.ene={x:W/2,y:ancho?barB+libre/2+4:(eTop+eBot)/2};
@@ -1009,8 +1072,23 @@ function medir(){
  $('lEne').style.cssText=`left:${pos.horda.x}px;top:${pos.horda.y-ch/2-22}px;transform:translate(-50%,-100%)`;
  $('nEne').style.cssText=`left:${pos.horda.x+cw/2-4}px;top:${pos.horda.y+ch/2-4}px`;
  $('hint').style.top=barB+'px';
+ // mesa de frente: tu héroe a la izquierda, las cartas que juegas al centro y los zombis a la derecha (se ven de frente)
+ {const fin=cel?pos.horda.x-cw/2-12:ancho?Math.min(W-Math.max(16,safeR()),pos.lonaR-12)-Math.min(200,W*.15)-28:W-Math.max(16,safeR())-12,tope=pos.mazo.y-ch/2-48,hH=ancho||cel?Math.min(eh*.94,2*(tope-pos.ene.y)):Math.min(eh,H*.3),hW=hH*5/7,gap=cel?8:Math.max(10,W*.012);
+  const sCen=ancho||cel?Math.min(sC*1.12,eh*.62/BH):sC*.8,cW=BW*sCen;
+  if(!ancho&&!cel){ // pantalla parada: héroe y zombis en un mismo renglón, debajo de la horda; la carta que juegas pasa entre los dos
+   // bot deja lugar a la barra de salud del zombi y a las etiquetas MAZO y DESCARTE
+   const top=Math.max(barB+6,pos.horda.y+ch/2+12),bot=Math.min(pos.mazo.y-ch/2-70,manoTop-66),alto=Math.max(110,bot-top),y=top+alto/2;
+   const hh=alto*.96,hw=hh*5/7,L=12+hw+gap,zw=Math.max(60,W-12-L);
+   pos.heroe={x:12+hw/2,y,w:hw,h:hh};pos.ene={x:L+zw/2,y};pos.zLim=zw;sE=Math.min(alto/BH,zw/BW);
+   pos.centro={x:(12+hw+L)/2+zw/4,y,s:Math.min(sC*.8,alto*.8/BH)}}
+  else{
+  pos.heroe={x:Math.max(hW/2+(cel?Math.max(8,safeR()):14),ancho?W*.17:0),y:pos.ene.y,w:hW,h:hH};
+  pos.centro={x:pos.heroe.x+hW/2+gap+cW/2,y:pos.ene.y-eh*.12,s:sCen};
+  const L=pos.centro.x+cW/2+gap,anchoZ=Math.max(60,fin-L);pos.ene.x=L+anchoZ/2;pos.zLim=anchoZ;
+  if(BW*sE>anchoZ){sE=anchoZ/BW}}}
  pos.eneC={...pos.ene};sEb=sE;$('vida').style.display='none';
- {const d=$('bFin').style.display;$('bFin').style.cssText=cel?`right:${Math.max(10,safeR())}px;top:${pos.horda.y+ch/2+20}px`:ancho?'':`left:50%;right:auto;top:${pos.ene.y+eh/2+44}px;transform:translateX(-50%)`;$('bFin').style.display=d}
+ try{pintarHCarta()}catch(e){}   // al arrancar todavía no existen T ni estado
+ {const d=$('bFin').style.display;$('bFin').style.cssText=cel?`right:${Math.max(10,W-pos.lonaR+6,safeR())}px;top:${pos.horda.y+ch/2+20}px`:ancho?`right:${Math.max(16,W-pos.lonaR+12)}px;top:${Math.max(pos.ene.y,pos.horda.y+ch/2+70)}px`:`left:50%;right:auto;top:${pos.ene.y+eh/2+44}px;transform:translateX(-50%)`;$('bFin').style.display=d}
  if(typeof acomodarEnes==='function'&&enes.length)acomodarEnes(0);
  $('acc').style.cssText=ancho?`left:${W/2+BW/2+18}px;top:${pos.ver.y}px;transform:translateY(-50%);flex-direction:column`:`left:${W/2}px;top:${pos.ver.y+BH/2+12}px`;
 }
@@ -1514,7 +1592,7 @@ const MAX_ENES=3;
 function apuntar(e){ene=e||null;pos.ene=e?e.p:{...pos.eneC};
  enes.forEach(x=>x.k.e.classList.toggle('objetivo',enes.length>1&&x===e));pintarVida();}
 function slotsEnes(n){const vert=W<H,f=n<=1?1:cel?(n===2?.92:.8):n===2?(vert?.66:.8):(vert?.5:.66);let s=sEb*f;const gap=cel?14:22;let cw=BW*s,tot=n*cw+(n-1)*gap;
- const lim=cel?2*(pos.horda.x-BW*sD/2-16-pos.eneC.x):W*.94;
+ const lim=pos.zLim||(cel?2*(pos.horda.x-BW*sD/2-16-pos.eneC.x):W*.94);
  if(tot>lim){s*=lim/tot;cw=BW*s;tot=n*cw+(n-1)*gap}
  return {s,ps:Array.from({length:n},(_,i)=>({x:pos.eneC.x-tot/2+cw/2+i*(cw+gap),y:pos.eneC.y+(n>1?BH*(sEb-s)*(vert?.5:.3):0)}))}}
 function acomodarEnes(ms=420,saltar){const {s,ps}=slotsEnes(enes.length);sE=s;
@@ -1793,7 +1871,7 @@ const zVivos=()=>enes.filter(e=>!e.c.mula&&e.hp>0);
 function pintarSold(m){const s=m.s,C=CLASES[s.cls];m.el.innerHTML=`<i style="background-image:url(${C.img})"></i><b>${esc(tr(C.n))}</b><small>${esc(s.nom)}</small><u class="${s.rangoVisto?'':'q'}">${s.rangoVisto?RANGOS[s.rango]:'?'}</u>`}
 function ponerSoldado(s,inv){
  const el=document.createElement('div');el.className='sold'+(inv?' inv':'');const i=enMesa.length,w=Math.round(Math.min(150,Math.max(88,W*.125)));
- const x=Math.max(w/2+8,pos.eneC.x-Math.min(W*.37,470))+i*14,y=pos.eneC.y-8+i*34;
+ const H0=pos.heroe||{x:w,y:pos.eneC.y,w:0,h:0},x=Math.min(W-w/2-8,H0.x+H0.w/2+i*16),y=H0.y+H0.h*.2+i*30;   // se forman al lado de tu héroe
  Object.assign(el.style,{width:w+'px',left:x+'px',top:y+'px'});mesa.appendChild(el);const m={s,el,inv:!!inv};enMesa.push(m);pintarSold(m);
  el.animate([{opacity:0,transform:'translate(-170%,-50%) rotate(-9deg)'},{opacity:1,transform:'translate(-50%,-50%) rotate(-2deg)'}],{duration:420/vel,easing:'cubic-bezier(.2,.8,.3,1)'});sDesliz();
  el.onclick=()=>verEscuadron();return m}
@@ -1844,7 +1922,7 @@ async function actuarSoldado(s,o={}){
    if(r.some(Boolean)){sigue=true;if(estado==='combate'){T.cobertura+=1;etqS(s,'+1 COBERTURA','#c3ccd2');pintarEstado()}}}
   else if(s.cls==='lanzallamas'){if(!vv.length)return;const ardia=vv.some(e=>e.llamas);etqS(s,'¡FUEGO!','#ff9a4a');sfx('arma-molotov');await dormir(200);vv.forEach(e=>prender(e));
    if(ardia){const r=await Promise.all(vv.map(e=>golpeSold(s,e,D)));sigue=r.some(Boolean)}}
-  else if(s.cls==='zapador'){T.cobR=(T.cobR||0)+D;etqS(s,'+'+D+' COBERTURA','#c3ccd2');
+  else if(s.cls==='zapador'){T.cobR=(T.cobR||0)+D;etqS(s,'+'+D+' COBERTURA','#c3ccd2');pintarCob();
    if(vv.length>=2){T.mina=(T.mina||0)+5+Math.max(0,bono);await dormir(350);etqS(s,'DEJA UNA MINA','#e0b84a')}pintarEstado()}
   else if(s.cls==='radio'){const otros=escuadron.filter(x=>x!==s&&x.cls!=='radio'&&!enMesa.some(m=>m.s===x));
    if(otros.length){etqS(s,'¡PIDE REFUERZOS!');await dormir(450);await llamarSoldado(azarDe(otros),{bono:Math.max(0,bono),cad:base>0?1:0})}
@@ -2124,8 +2202,8 @@ async function jugar(k){
   if(otras.length){tira=await elegirCarta(otras,c.trueque?dual('TRUEQUE','BARTER'):dual('SOLTAR LASTRE','DROP DEAD WEIGHT'),dual('Toca la carta que quieres sacar de tu baraja para siempre','Tap the card you want out of your deck for good'));if(!tira)return atras()}}
  hoy.cartas++;anotar(s=>s.cartas++);if(heroe&&heroe.id==='fusilero'&&hoy.cartas%3===0){T.bonoF=true;setTimeout(()=>etiqueta('SIGUIENTE ARMA +2'),500)}
  mano=mano.filter(m=>m!==k);k.e.classList.remove('lista');k.e.style.zIndex=1600;limpiarTilt(k);if(c.t==='arma'&&SON_ARMA[c.n]&&!esExplosivo(c))sfx(SON_ARMA[c.n]);else sDesliz();acomodarMano(380);
+ {const C0={x:pos.centro.x,y:pos.centro.y,s:pos.centro.s,rz:0,ry:180};await mover(k,C0,300,{lift:24,ease:t=>t*t*(3-2*t)});k.st={...C0}}   // la carta va al centro, entre tu héroe y el zombi
  if(c.t==='arma'){await disparo(k,c,larga)}
- else await mover(k,{x:k.st.x,y:k.st.y-BH*sC*.55,s:sC*1.15,rz:0,ry:180},300,{ease:t=>t*t*(3-2*t)});
  let golpe=null,robaC=0;const info={mato:0};
  const hk=c.holo&&c.holo.k;
  if(c.t==='mun'){muni+=valor(c)+(hk==='llena'?10:0);pintarEstado();$('nMuni').parentNode.animate([{transform:'scale(1)'},{transform:'scale(1.25)',boxShadow:'0 0 18px rgba(120,255,90,.7)'},{transform:'scale(1)'}],{duration:420});revelar(k);sGolpe()}
@@ -2135,7 +2213,7 @@ async function jugar(k){
   else if(c.recupera){setTimeout(()=>{if(estado==='combate')robarN(1)},300)}
   if(tira&&mano.includes(tira)){mano=mano.filter(x=>x!==tira);tira.e.classList.remove('lista');tira.e.style.zIndex=1590;limpiarTilt(tira);aviso(dual(tira.c.n+' salió de tu baraja para siempre.',tr(tira.c.n)+' left your deck for good.'));
    tira.e.animate([{opacity:1,filter:'none'},{opacity:.9,filter:'sepia(1) brightness(1.6) saturate(3)',offset:.4},{opacity:0,filter:'brightness(.2)'}],{duration:620,fill:'forwards'}).onfinish=()=>tira.e.remove();acomodarMano(380)}
-  if(c.cobertura){T.cobertura+=c.cobertura;etiqueta('+'+c.cobertura+' COBERTURA','#c3ccd2')}
+  if(c.cobertura){T.cobertura+=c.cobertura;etiqueta('+'+c.cobertura+' COBERTURA','#c3ccd2');pintarCob()}
   if(c.humo){T.humo=true;sfx('arma-humo');ajustarBufos();etiqueta('HUMO: SIN BUFOS NI REFUERZOS','#c3ccd2');$('mesa').animate([{boxShadow:'inset 0 0 0 0 rgba(200,205,210,0)'},{boxShadow:'inset 0 0 220px 80px rgba(200,205,210,.55)'},{boxShadow:'inset 0 0 0 0 rgba(200,205,210,0)'}],{duration:1100})}
   if(c.avanza){T.avanza=(T.avanza||0)+1;etiqueta('SEGUIR AVANZANDO')}
   if(c.trueque&&tira){sum+=c.trueque;hoySum+=c.trueque;pintarChips();etiqueta('+'+c.trueque+' SUMINISTROS','#e0b84a')}
@@ -2155,7 +2233,7 @@ async function jugar(k){
  if(hk==='trazadora'||hk==='tactica'){T.sig=(T.sig||0)+2;etiqueta('SIGUIENTE ARMA +2')}
  if(hk==='reserva'){reservaMun+=10;etiqueta('+10 PARA MAÑANA','#8CFF6E')}
  if(hk==='estable'&&infec>0){infec--;pintarEstado();etiqueta('−1 INFECCIÓN','#8CFF6E')}
- if(hk==='vendas'||hk==='atrin'){T.cobertura+=1;etiqueta('+1 COBERTURA','#c3ccd2')}
+ if(hk==='vendas'||hk==='atrin'){T.cobertura+=1;etiqueta('+1 COBERTURA','#c3ccd2');pintarCob()}
  if(hk==='parque'){muni+=10;pintarEstado();etiqueta('+10 MUNICIÓN','#8CFF6E')}
  await dormir(c.t==='arma'?220:300);
  const queda=c.unUso&&!c.temp&&!larga&&c.usos>1;
@@ -2297,6 +2375,50 @@ const NOM_RONDA=[['MAÑANA','MORNING','la mañana','Morning'],['TARDE','AFTERNOO
 const nomRonda=r=>dual(...NOM_RONDA[Math.min(Math.max(r,1),RONDAS)-1]),nomRondaArt=r=>{const n=NOM_RONDA[Math.min(Math.max(r,1),RONDAS)-1];return dual(n[2],n[3])};
 let ronda=1,rondaTok=0,limpiando=false;
 const cobHoy=()=>T.cobertura+(T.cobR||0);
+// ---------- la carta de tu héroe en la mesa (izquierda) ----------
+// Rangos E → D → C → B → A → S: cada uno con su marco (idea de Raúl). Cómo se sube (medallas) y las pasivas de cada rango están pendientes; hoy todos son E.
+const RANGOS_H='EDCBAS',RANGO_H_N={E:['Recluta','Recruit'],D:['Especialista','Specialist'],C:['Veterano','Veteran'],B:['Élite','Elite'],A:['Heroico','Heroic'],S:['Legendario','Legendary']};
+const rangoH=()=>RANGOS_H.includes(window._rangoH)?window._rangoH:'E';
+const ORN_H={ // adornos por rango: [debajo del sello, en el pie]
+ E:['',''],
+ D:['<svg class="hc-chev" viewBox="0 0 20 8"><path d="M1 1l9 5 9-5" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>',''],
+ C:['<svg class="hc-chev" viewBox="0 0 20 13"><path d="M1 1l9 5 9-5M1 6l9 5 9-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>',''],
+ B:['<svg class="hc-chev" viewBox="0 0 20 13"><path d="M1 1l9 5 9-5M1 6l9 5 9-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>','★'],
+ A:['<svg class="hc-list" viewBox="0 0 24 30"><path d="M4 0h16v30l-8-6-8 6z" fill="#a8261c" stroke="#5e120c" stroke-width="1"/><path d="M8 0v26M16 0v26" stroke="#e8c76a" stroke-width="1.4"/></svg>','★ ★ ★'],
+ S:['<svg class="hc-alas" viewBox="0 0 60 20"><path d="M30 12C22 4 10 2 1 4c6 2 9 5 11 8-4 0-7 1-9 3 7-1 13 0 18 2M30 12c8-8 20-10 29-8-6 2-9 5-11 8 4 0 7 1 9 3-7-1-13 0-18 2" fill="#e9c768" stroke="#7a5a1c" stroke-width="1"/></svg>','★ ★ ★ ★ ★']};
+const LAUREL='<svg class="hc-laurel" viewBox="0 0 60 18"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M28 16C18 16 8 11 3 2"/><path d="M32 16c10 0 20-5 25-14"/></g><g fill="currentColor"><ellipse cx="8" cy="7" rx="3" ry="1.5" transform="rotate(-50 8 7)"/><ellipse cx="13" cy="11" rx="3" ry="1.5" transform="rotate(-35 13 11)"/><ellipse cx="19" cy="14" rx="3" ry="1.5" transform="rotate(-20 19 14)"/><ellipse cx="52" cy="7" rx="3" ry="1.5" transform="rotate(50 52 7)"/><ellipse cx="47" cy="11" rx="3" ry="1.5" transform="rotate(35 47 11)"/><ellipse cx="41" cy="14" rx="3" ry="1.5" transform="rotate(20 41 14)"/></g></svg>';
+// Diseño propio, distinto al de los zombis: marco verde oliva con remaches, rango en un sello, salud y Cobertura arriba (los soldados se forman sobre la parte de abajo).
+function pintarHCarta(){let el=$('hCarta');const P=pos.heroe;
+ if(!el){el=document.createElement('div');el.id='hCarta';el.innerHTML='<i class="hc-brillo"></i><div class="hc-top"><span class="hc-sello"><span class="hc-orn"></span><u class="hc-rango"></u></span><div class="hc-nom"><b></b><small></small></div></div><div class="hc-arte"></div><div class="hc-stats"><div class="hc-vida"><svg viewBox="0 0 20 18" aria-hidden="true"><path d="M10 17 2.2 9.4A4.7 4.7 0 0 1 10 3.3a4.7 4.7 0 0 1 7.8 6.1z" fill="#c8402c"/></svg><b></b><i><s></s></i></div><div class="hc-cob"><svg viewBox="0 0 20 22" aria-hidden="true"><path d="M10 1 2 4v6c0 5.2 3.4 9.4 8 11 4.6-1.6 8-5.8 8-11V4z" fill="#3a4148" stroke="#c3ccd2" stroke-width="1.6"/></svg><b></b><em></em></div></div><div class="hc-pie"><span class="hc-lau"></span><span class="hc-est"></span><span class="hc-med"></span></div>';$('mesa').appendChild(el)}
+ const ver=!!(heroe&&P&&estado==='combate');
+ if(ver!==el.classList.contains('on')){el.classList.toggle('on',ver);if(ver)el.animate([{opacity:0,transform:'translate(-50%,-50%) translateX(-60%) rotate(-6deg)'},{opacity:1,transform:'translate(-50%,-50%) rotate(-1deg)'}],{duration:520/vel,easing:'cubic-bezier(.2,.8,.3,1)'})}
+ if(!heroe||!P)return;
+ Object.assign(el.style,{left:P.x+'px',top:P.y+'px',width:P.w+'px',height:P.h+'px','--hk':Math.max(.6,P.h/420)});el.classList.toggle('chica',P.h<260);   // chica: sin barra ni medallas, para que quepa
+ {const R=rangoH();if(el.dataset.r!==R){RANGOS_H.split('').forEach(x=>el.classList.toggle('r-'+x,x===R));el.dataset.r=R;el.querySelector('.hc-orn').innerHTML=ORN_H[R][0];el.querySelector('.hc-est').textContent=ORN_H[R][1];el.querySelector('.hc-lau').innerHTML='BAS'.includes(R)?LAUREL:''}
+  el.querySelector('.hc-rango').textContent=R;el.querySelector('.hc-sello').title=dual(`Rango ${R} · ${RANGO_H_N[R][0]}`,`Rank ${R} · ${RANGO_H_N[R][1]}`)}
+ el.querySelector('.hc-nom b').textContent=tr(heroe.nom);el.querySelector('.hc-nom small').textContent=tr(heroe.rol);
+ {const rk=rangoH(),ri=rk==='E'?'':heroe.img.replace(/\.jpg$/,`-${rk}.jpg`);el.querySelector('.hc-arte').style.backgroundImage=ri?`url(${ri}),url(${heroe.img})`:`url(${heroe.img})`;}
+ const vm=vidaMax(),v=Math.max(0,vida);el.querySelector('.hc-vida b').innerHTML=v+'<small>/'+vm+'</small>'+(T.temp>0?` <span>+${T.temp}</span>`:'');
+ el.querySelector('.hc-vida s').style.width=Math.min(100,v/vm*100)+'%';el.querySelector('.hc-vida').classList.toggle('baja',v<=vm*.3);
+ const cb=estado==='combate'?cobHoy():0,cE=el.querySelector('.hc-cob');cE.style.display=cb>0?'':'none';cE.querySelector('b').textContent=cb;cE.querySelector('em').textContent=T.cobR?dual(`+${T.cobR} ronda`,`+${T.cobR} round`):'';
+ cE.title=dual(`Cobertura ${cb}: cada golpe que recibes hace ${cb} menos.`,`Cover ${cb}: every hit you take deals ${cb} less.`);
+ el.querySelector('.hc-med').textContent=dual('MEDALLAS ','MEDALS ')+medDe(heroe)}
+// te pegaron: la carta de tu héroe se sacude y muestra el daño encima
+function hCartaGolpe(g){const el=$('hCarta');if(!el||!el.classList.contains('on'))return null;
+ el.animate([{marginLeft:'0px'},{marginLeft:'-10px'},{marginLeft:'8px'},{marginLeft:'0px'}],{duration:320});
+ el.animate([{boxShadow:'0 10px 26px rgba(0,0,0,.7),0 0 0 0 rgba(220,40,20,0)'},{boxShadow:'0 10px 26px rgba(0,0,0,.7),0 0 30px 8px rgba(220,40,20,.85)'},{boxShadow:'0 10px 26px rgba(0,0,0,.7),0 0 0 0 rgba(220,40,20,0)'}],{duration:600});
+ return el.getBoundingClientRect()}
+// la Cobertura se ve en la barra de combate: el total que resta a cada golpe; lo que solo dura esta ronda va aparte («+2 ronda»)
+let cobAntes=0;
+function pintarCob(){const el=$('sCob');if(!el)return;const n=estado==='combate'?cobHoy():0,hc=$('hCarta');el.style.display=n>0&&!(hc&&hc.classList.contains('on'))?'':'none';pintarHCarta();
+ if(n>0){$('nCob').textContent=n;$('nCobR').textContent=T.cobR?dual(`+${T.cobR} ronda`,`+${T.cobR} round`):'';
+  el.title=dual(`Cobertura ${n}: cada golpe que recibes hace ${n} menos.`+(T.cobR?` ${T.cobR} se acaba al terminar la ronda.`:' Dura todo el combate.'),`Cover ${n}: every hit you take deals ${n} less.`+(T.cobR?` ${T.cobR} ends when the round ends.`:' Lasts the whole fight.'))}
+ const tgt=el.style.display==='none'&&$('hCarta')?$('hCarta').querySelector('.hc-cob'):el;
+ if(n>cobAntes&&tgt)tgt.animate([{transform:'scale(1)',boxShadow:'0 0 0 0 rgba(195,204,210,0)'},{transform:'scale(1.15)',boxShadow:'0 0 14px 4px rgba(195,204,210,.7)'},{transform:'scale(1)',boxShadow:'0 0 0 0 rgba(195,204,210,0)'}],{duration:520});
+ cobAntes=n}
+// la cobertura paró un golpe (o el zombi la ignoró): la ficha lo marca
+function cobGolpe(ign){let el=$('sCob');if(!el||el.style.display==='none')el=$('hCarta')&&$('hCarta').classList.contains('on')?$('hCarta').querySelector('.hc-cob'):null;if(!el||el.style.display==='none')return;
+ el.animate(ign?[{filter:'none'},{filter:'grayscale(1) brightness(.6)',borderColor:'#ff6a4a'},{filter:'none'}]:[{transform:'translateY(0)'},{transform:'translateY(3px)',boxShadow:'0 0 16px 4px rgba(195,204,210,.8)'},{transform:'translateY(0)'}],{duration:ign?700:380})}
 let dia=1,infec=3,companero=null,vida=0,muni=0,estado='cuartel';
 // ---------- pasivas: helpers ----------
 const tiene=(id,i)=>!!heroe&&heroe.id===id&&medDe(heroe)>=UMBRALES[i];
@@ -2351,7 +2473,7 @@ function danoArma(c,base){
  if(T.triple&&!melee){d*=3;T.triple=false;extra.push('BALA SIN DISPARAR ×3')}
  if(!melee)T.primerDisparo=false;
  T.armas++;
- if(h==='fusilero'&&T.armas===2&&tiene('fusilero',2)){T.cobR=(T.cobR||0)+2;extra.push('+2 COBERTURA')}
+ if(h==='fusilero'&&T.armas===2&&tiene('fusilero',2)){T.cobR=(T.cobR||0)+2;extra.push('+2 COBERTURA');setTimeout(pintarCob,0)}
  return {d,extra};
 }
 const valor=c=>parseInt(String(c.v||'0').replace('+',''))||0;
@@ -2415,7 +2537,7 @@ function iniciarPartida(h,m){
  mazo=mazoInicial(h);diaVenta=-1;nivelDicho='';sinSalir=0;ultimoDia='';llamoHoy=-1;ultimaAccion='';entraron=new Set();horda=barajaHorda();pintarMazo();pintarHorda();pintarEstado();
 }
 function pintarEstado(){
- brilloArmas();
+ brilloArmas();pintarCob();
  $('bJugar').style.display=estado==='combate'?'':'none';$('bDesc').style.display='none';
  pintarChips();pintarVicios();
  {const lim=MODOS[modo].dias;document.querySelectorAll('.nDia').forEach(e=>e.textContent=lim&&dia<=lim?dia+'/'+lim:dia)}
@@ -2539,15 +2661,15 @@ async function atacarHeroe(z,k,P=pos.ene){
  const atq=ataqueDe(z),pl=bonoPlaga(z),no=z.mula?0:(T.noche||0),ja=bonoJauria(z);if(bonoOficial(z))etiqueta('+1 OFICIAL');if(pl)etiqueta('+'+pl+' PLAGA');if(no)etiqueta('+'+no+' NOCHE');if(ja)etiqueta('+'+ja+' JAURÍA','#8CFF6E');
  sDesliz();
  await mover(k,{x:P.x,y:P.y+BH*sE*.25,s:sE*1.12,rz:-3},260,{ease:t=>t*t});
- const cob=z.paraca?0:cobHoy();if(z.paraca&&cobHoy())etiqueta('IGNORA TU COBERTURA','#ff6a4a');
+ const cob=z.paraca?0:cobHoy();if(z.paraca&&cobHoy()){etiqueta('IGNORA TU COBERTURA','#ff6a4a');cobGolpe(true)}else if(cob)cobGolpe(false);
  const lejos=heroe&&heroe.id==='francotirador'&&enes.filter(x=>!x.c.mula).length===1&&atq-cob>0?A_DISTANCIA:0;
  sonZ('ataca',z);if(z.entidad)vozEnt('ataca',.6);if(z.anom)vozDemonio(z,'ataca',.6);const golpeZ=Math.max(0,atq-cob-lejos);herir(golpeZ);if(lejos)etiqueta('A DISTANCIA -'+lejos,'#c3ccd2');
  if(cob)etiqueta('COBERTURA -'+Math.min(cob,atq));
  if(vida<=0&&tiene('medico',1)&&!T.morfina){vida=1;T.morfina=true;etiqueta('MORFINA','#8CFF6E')}
  $('mesa').animate([{boxShadow:'inset 0 0 0 0 rgba(200,20,10,0)'},{boxShadow:'inset 0 0 160px 40px rgba(200,20,10,.65)'},{boxShadow:'inset 0 0 0 0 rgba(200,20,10,0)'}],{duration:600});
  const c=$('chipB');c.animate([{transform:'translateX(0)'},{transform:'translateX(-8px)'},{transform:'translateX(7px)'},{transform:'translateX(0)'}],{duration:320});
- const n=document.createElement('div');n.className='dano';n.textContent='-'+golpeZ;mesa.appendChild(n);const r=c.getBoundingClientRect();
- Object.assign(n.style,{left:r.left+r.width/2+'px',top:r.bottom+18+'px',fontSize:'30px'});
+ const n=document.createElement('div');n.className='dano';n.textContent='-'+golpeZ;mesa.appendChild(n);const rh=hCartaGolpe(golpeZ),r=rh||c.getBoundingClientRect();
+ Object.assign(n.style,rh?{left:r.left+r.width/2+'px',top:r.top+r.height*.32+'px',fontSize:'44px'}:{left:r.left+r.width/2+'px',top:r.bottom+18+'px',fontSize:'30px'});
  n.animate([{opacity:0,transform:'translate(-50%,-30%)'},{opacity:1,transform:'translate(-50%,-50%) scale(1.2)',offset:.2},{opacity:0,transform:'translate(-50%,40%)'}],{duration:1100}).onfinish=()=>n.remove();
  pintarEstado();
  await mover(k,{x:P.x,y:P.y,s:sE,rz:0},300);
@@ -4339,7 +4461,7 @@ $('btnEsc').onclick=verEscuadron;pintarSeguir();
 if(location.search.includes('prueba')&&window._recluta===undefined)window._recluta='si';
 if(location.search.includes('prueba')&&window._fogata===undefined)window._fogata=0;
 $('radioBtn').onclick=radioClick;
-if(location.search.includes('prueba'))window._p={C_ECLIPSE,ECL_CUENTA,ECL_DURA,ECL_DESDE,ECL_DICE,ECL_DICE_S,VEND_ECL,eclCarta,eclSale,eclPasaDia,eclCuenta,eclCerrada,eclVivas,eclActivo,eclDice,medirCamp,AMULETOS,AMU_BOTIN,darAmuleto,soltarAmuleto,tieneAmu,pintarAmuletos,comprarSuero,sueroPrecio,platicar,PLATICA,VEND_SUERO,SUERO_P0,SUERO_MAS,abrirTienda,comprarCant,CARTA_AMISTAD,regaloDelDia,REGALOS,REGALOS_S,REG_T,comprarMun,pintarParque,repartirMun,MUN_RACION,MUN_PRECIO,MUN_TOPE,get munVuelve(){return munVuelve},buscarSuero,RADIO_DEM,radioDem,radioDemonios,RAD,RADIO_TX,RADIO_PISTAS,RADIO_1A,RADIO_CADA,get musAct(){return musAct},radioTx,radioClick,radioVale,radioSonar,get radio(){return radio},set radio(v){radio=v},voz,VOZ_H,comprarCant,pintarCantina,fumar,trago,regalar,pintarRegalos,pintarVicios,CANT,VEND_CANT,get T(){return T},danoArma,mesaSentar,mesaLevantar,mjClick,mjCarta,mjBaraja,pkVal,pkCmp,pkNombre,pkDescarteIA,pkFuerza,v21,naipeH,deCod,cod,MESA_MANOS,get MJ(){return MJ},SFX_P,sfx,fraseMata,grunidoDem,quejidoZ,sonZ,golpeSold,get vozActual(){return vozActual},platicaFogata,platicaVictoria,fogVictoria,tocaVictoria,get companero(){return companero},set modo(v){modo=v},tocaFogata,volverDePelea,FOG_UMBRAL,get fogHablando(){return fogHablando},camp,campDia,medirCamp,irLugar,tomarHallazgo,campAnochece,campAmanece,amanecer,HALLAZGOS,get pantallaAct(){return pantallaAct},get amb(){return amb},get escuadron(){return escuadron},get musQuiere(){return musQuiere},alAparecer,get enMesa(){return enMesa},nuevoSoldado,llamarSoldado,ofrecerRecluta,verEscuadron,reclutar(s){escuadron.push(s);pintarEscBtn();return s},CLASES,PASIVAS_S,guardarPartida,hayPartida,cargarPartida,golpear,robarEnemigo,get ene(){return ene},get enes(){return enes},apuntar,get mano(){return mano},jugar,get estado(){return estado},get horda(){return horda},get vida(){return vida},set vida(v){vida=v;pintarEstado()},finRonda,get ronda(){return ronda},set infec(v){infec=v;pintarEstado()},
+if(location.search.includes('prueba'))window._p={get pos(){return pos},pintarHCarta,cobHoy,pintarCob,C_ECLIPSE,ECL_CUENTA,ECL_DURA,ECL_DESDE,ECL_DICE,ECL_DICE_S,VEND_ECL,eclCarta,eclSale,eclPasaDia,eclCuenta,eclCerrada,eclVivas,eclActivo,eclDice,medirCamp,AMULETOS,AMU_BOTIN,darAmuleto,soltarAmuleto,tieneAmu,pintarAmuletos,comprarSuero,sueroPrecio,platicar,PLATICA,VEND_SUERO,SUERO_P0,SUERO_MAS,abrirTienda,comprarCant,CARTA_AMISTAD,regaloDelDia,REGALOS,REGALOS_S,REG_T,comprarMun,pintarParque,repartirMun,MUN_RACION,MUN_PRECIO,MUN_TOPE,get munVuelve(){return munVuelve},buscarSuero,RADIO_DEM,radioDem,radioDemonios,RAD,RADIO_TX,RADIO_PISTAS,RADIO_1A,RADIO_CADA,get musAct(){return musAct},radioTx,radioClick,radioVale,radioSonar,get radio(){return radio},set radio(v){radio=v},voz,VOZ_H,comprarCant,pintarCantina,fumar,trago,regalar,pintarRegalos,pintarVicios,CANT,VEND_CANT,get T(){return T},danoArma,mesaSentar,mesaLevantar,mjClick,mjCarta,mjBaraja,pkVal,pkCmp,pkNombre,pkDescarteIA,pkFuerza,v21,naipeH,deCod,cod,MESA_MANOS,get MJ(){return MJ},SFX_P,sfx,fraseMata,grunidoDem,quejidoZ,sonZ,golpeSold,get vozActual(){return vozActual},platicaFogata,platicaVictoria,fogVictoria,tocaVictoria,get companero(){return companero},set modo(v){modo=v},tocaFogata,volverDePelea,FOG_UMBRAL,get fogHablando(){return fogHablando},camp,campDia,medirCamp,irLugar,tomarHallazgo,campAnochece,campAmanece,amanecer,HALLAZGOS,get pantallaAct(){return pantallaAct},get amb(){return amb},get escuadron(){return escuadron},get musQuiere(){return musQuiere},alAparecer,get enMesa(){return enMesa},nuevoSoldado,llamarSoldado,ofrecerRecluta,verEscuadron,reclutar(s){escuadron.push(s);pintarEscBtn();return s},CLASES,PASIVAS_S,guardarPartida,hayPartida,cargarPartida,golpear,robarEnemigo,get ene(){return ene},get enes(){return enes},apuntar,get mano(){return mano},jugar,get estado(){return estado},get horda(){return horda},get vida(){return vida},set vida(v){vida=v;pintarEstado()},finRonda,get ronda(){return ronda},set infec(v){infec=v;pintarEstado()},
  async terminar(){const a=window._ronda;window._ronda='fin';try{await finRonda()}finally{window._ronda=a}},
  get muni(){return muni},set muni(v){muni=v;pintarEstado()},get desc(){return desc},get mazo(){return mazo},get sum(){return sum},get dia(){return dia},set dia(v){dia=v},
  zombi(n){const z={...(n==='Mula de carga'?MULA:[...ZOMBIS,PAYASO,PAYASITO].find(x=>x.n===n))};horda.push(z);return z},jefe(id){const z={...JEFES[id]};horda.push(z);return z},diasJefes,ultimoJefe,rodarCreditos,logro,ENT_TRAMOS,vozTramo,VE_ANOM,textoVidaS,detalleS,nuevoSoldado,PASIVAS_S,verEscuadron,DEMONIOS,DEM_TRAMOS,presentaDemonio,vozDemonio,lineaDem,entLinea(k){return textoEnt([...ENT_GUION,ENT_UNIR,...ENT_PELEA].find(x=>x.k===k))},leg(n){const z=cartaLeg(LEGENDARIAS.find(c=>c.n===n));horda.push(z);return z},LEGENDARIAS,legAzar,sacarMula,robarN,get T(){return T},get vidaMax(){return vidaMax()},set sum(v){sum=v;pintarChips()},get mulaH(){return mulaH},
