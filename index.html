@@ -324,10 +324,11 @@ body.dAlt .c.ene .dorso{background-image:url(dorso.jpg);box-shadow:none}
  <div class="bar2"><h2 data-en="SUPPLY">INTENDENCIA</h2><div class="sum"><span data-en="SUPPLIES">SUMINISTROS</span> <b id="nSum">60</b></div><button id="bReroll" title="Pedir otro surtido" data-en-title="Ask for new stock"><span data-en="New stock">Otro surtido</span> · <b id="nRe">3</b></button><button id="bVender" title="Venderle una carta al Intendente" data-en-title="Sell a card to the Quartermaster"><span data-en="Sell a card">Vender carta</span> · <b>+5</b></button><button id="bVolver" data-en="Back to barracks">Volver al cuartel</button></div>
  <div id="velo2"></div>
  <div id="estante"></div>
- <div id="cantina"><button class="cant" data-k="cig"><i><em></em></i><span><b></b><small></small></span></button><button class="cant" data-k="vino"><i><em></em></i><span><b></b><small></small></span></button></div>
+ <div id="parque"><p class="pqT"></p><button class="pq" data-v="10"><i></i><span><b></b><small></small></span></button><button class="pq" data-v="20"><i></i><span><b></b><small></small></span></button><button class="pq" data-v="30"><i></i><span><b></b><small></small></span></button></div>
+ <div id="cantina"><button class="cant" data-k="cig"><i><em></em></i><span><b></b><small></small></span></button><button class="cant" data-k="vino"><i><em></em></i><span><b></b><small></small></span></button><button class="cant" data-k="suero"><i><em></em></i><span><b></b><small></small></span></button></div>
  <div id="acc2"><button id="bComprar" class="comprar">Comprar</button><button id="bCerrar" data-en="Close">Cerrar</button></div>
  <div id="aviso2"></div>
- <div id="vend"><i></i><div><b data-en="QUARTERMASTER SAL MORENO · BLACK MARKET">INTENDENTE SAL MORENO · MERCADO NEGRO</b><span id="vTxt"></span></div></div>
+ <div id="vend"><i></i><div><b data-en="QUARTERMASTER SAL MORENO · BLACK MARKET">INTENDENTE SAL MORENO · MERCADO NEGRO</b><span id="vTxt"></span></div><button id="vPlat"></button></div>
 </div>
 
 
@@ -371,7 +372,7 @@ body.dAlt .c.ene .dorso{background-image:url(dorso.jpg);box-shadow:none}
 #bar .sum{height:40px}
 .chip.infec{gap:8px}.chip.infec:empty{display:none}
 .chip.infec u{display:block;width:90px;height:5px;margin-top:3px;background:#1f2a17;border:1px solid #3d5a2a}.chip.infec u s{display:block;height:100%;background:linear-gradient(90deg,#5bd43f,#b8ff6a);text-decoration:none}
-.chip.infec small{color:#8CFF6E!important}
+.chip.infec small{color:#8CFF6E!important}.chip.infec i{filter:sepia(.55) saturate(1.5) hue-rotate(48deg);border-color:#5bd43f}.chip.infec.grave{border-color:#5bd43f;box-shadow:0 2px 8px rgba(0,0,0,.6),0 0 14px rgba(91,212,63,.35)}.chip.infec.grave small{color:#ff8a5c!important}
 #bFin{position:absolute;right:16px;top:50%;transform:translateY(-50%);z-index:1950;min-height:52px;font-size:16px}
 :is(#panelDia,#panelR){position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);z-index:1960;width:min(92vw,500px);background:#d9d2c2 url(placa.jpg) center/cover;border-radius:12px;box-shadow:0 24px 50px rgba(0,0,0,.8),0 2px 0 rgba(255,255,255,.35) inset,0 -4px 10px rgba(60,45,25,.35) inset,0 0 0 1px rgba(40,30,20,.5),0 0 40px rgba(90,70,40,.25) inset;padding:26px 26px 22px;color:#2a241c;font:400 17px/1.45 'Special Elite','Courier New',monospace;text-align:center;display:none}
 #panelDia.on{display:block}
@@ -416,6 +417,8 @@ body.dAlt .c.ene .dorso{background-image:url(dorso.jpg);box-shadow:none}
 #burbuja i{flex:none;width:54px;height:54px;border-radius:50%;background:#222 center 25%/cover;border:2px solid #5bd43f;filter:sepia(.4) saturate(.7) hue-rotate(40deg)}
 #burbuja b{display:block;font:400 12px 'Allerta Stencil',Oswald;letter-spacing:.14em;color:#8CFF6E}
 #burbuja span{font:400 15px/1.4 'Special Elite','Courier New',monospace}
+#burbuja em.regalo{display:block;margin-top:5px;font:400 11px 'Allerta Stencil',Oswald,sans-serif;font-style:normal;letter-spacing:.14em;color:#E6C46A}
+#burbuja.regalo{border-color:#C9A24A;box-shadow:0 8px 24px rgba(0,0,0,.7),0 0 20px rgba(201,162,74,.3)}#burbuja.regalo b{color:#E6C46A}
 #servicio{background:rgba(6,5,4,.78);z-index:3600;display:flex;align-items:center;justify-content:center;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom))}
 .hojaS{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)!important;grid-template-areas:none!important}
 .hojaS .fila,.hojaS .acc3{grid-area:auto / 1 / auto / -1 !important}
@@ -497,6 +500,7 @@ body.dAlt .c.ene .dorso{background-image:url(dorso.jpg);box-shadow:none}
 #radioTxt.on{opacity:1;transform:none}
 #radioTxt em{display:block;font:400 10px 'Allerta Stencil',Oswald,sans-serif;letter-spacing:.24em;color:#9BE36A;margin-bottom:3px}
 #radioTxt.on em{animation:radioLuz 1s steps(2) infinite}
+#radioTxt.dem{border-left-color:#c2331f;color:#f0d9d2;background:rgba(18,8,7,.93)}#radioTxt.dem em{color:#ff6a4a}#radioTxt.dem span{font-style:italic}
 @media(prefers-reduced-motion:reduce){#radioBtn.on span::before,#radioTxt.on em{animation:none}}
 #cNoche{position:absolute;inset:0;pointer-events:none;display:none;background:radial-gradient(ellipse 55% 65% at var(--lx,30%) var(--ly,9%),rgba(255,170,70,.08),rgba(8,10,24,.5) 48%,rgba(3,4,10,.8))}
 #cuartel.noche #cNoche{display:block}
@@ -571,6 +575,19 @@ body.dAlt .c.ene .dorso{background-image:url(dorso.jpg);box-shadow:none}
 .cel .fogOp{font-size:13px;padding:7px 10px;min-height:36px}.cel .fogOps{gap:5px}.cel .fogTit{top:max(44px,calc(env(safe-area-inset-top) + 40px))}.cel .camp .sentarse{min-height:36px;font-size:12px;bottom:calc(max(8px,env(safe-area-inset-bottom)) + 34px)}
 @media(prefers-reduced-motion:reduce){.fogDlg .sig,.sent .mas{animation:none}}
 /* cantina del Intendente (tienda), vicios (combate) y regalos (fogata) */
+#parque{position:absolute;z-index:6;display:flex;flex-direction:column;gap:5px;justify-content:flex-end}
+.pqT{margin:0;display:flex;flex-direction:column;gap:1px;color:#EDE3CF;text-shadow:0 1px 3px #000,0 0 6px #000;flex:none}
+.pqT b{font:400 11px 'Allerta Stencil',Oswald,sans-serif;letter-spacing:.16em}.pqT span{font:400 10px 'Special Elite',monospace;color:#d8cba8;white-space:nowrap}.pqT u{text-decoration:none;color:#8CFF6E}
+.pq{position:relative;flex:1;min-height:0;max-height:76px;background:none;border:0;padding:0;cursor:pointer;display:flex;align-items:center;gap:7px;color:#EDE3CF;text-align:left;transition:transform .15s}
+.pq i{flex:none;height:100%;aspect-ratio:1;background:center/cover no-repeat;border:1px solid #5a3420;border-radius:3px;box-shadow:0 5px 8px rgba(0,0,0,.65)}
+.pq span{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0}
+.pq b{font:400 13px 'Allerta Stencil',Oswald,sans-serif;letter-spacing:.08em;white-space:nowrap;text-shadow:0 1px 3px #000,0 0 6px #000}
+.pq small{font:400 11px 'Allerta Stencil',Oswald,sans-serif;letter-spacing:.1em;color:#8CFF6E;text-shadow:0 0 6px rgba(120,255,90,.6);background:#100B09;border:1px solid #8E2A1C;border-radius:2px;padding:3px 7px 2px;white-space:nowrap}
+.pq.caro small{color:#ff7a5e;text-shadow:none}.pq.agotada i{opacity:.4;filter:grayscale(.7)}.pq.agotada small{color:#a19c8a;text-shadow:none}
+.pq:hover:not(.agotada){transform:translateX(3px)}.pq:focus-visible{outline:2px solid #f0b46a;outline-offset:2px}.pq.no{animation:cantNo .3s}
+#parque.fila{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-around;gap:5px 8px;background:rgba(14,11,9,.82);border:1px solid #5a3420;border-radius:3px;padding:6px 8px;box-sizing:border-box}
+#parque.fila .pqT{flex:0 0 100%;flex-direction:row;align-items:baseline;gap:8px}#parque.fila .pq{flex:0 1 auto;height:38px;max-height:none}#parque.fila .pq span{flex-direction:column;gap:2px}#parque.fila .pq small{padding:2px 5px 1px;font-size:10px}
+@media(max-height:480px){.pqT span{display:none}.pqT b{font-size:9px}.pq b{font-size:10px}.pq small{font-size:9px;padding:2px 5px 1px}.pq span{flex-direction:row;align-items:center;gap:5px}#parque{gap:3px}}
 #cantina{position:absolute;z-index:6;display:flex;flex-direction:column;gap:6px;justify-content:flex-end}
 .cant{position:relative;flex:1;min-height:0;max-height:104px;background:none;border:0;padding:0;cursor:pointer;display:flex;align-items:center;gap:6px;color:#EDE3CF;text-align:left;transition:transform .15s}
 .cant i{position:relative;flex:none;height:100%;aspect-ratio:1;background:center/contain no-repeat;filter:drop-shadow(0 6px 5px rgba(0,0,0,.7))}
@@ -781,6 +798,33 @@ body.dAlt .c.ene .dorso{background-image:url(dorso.jpg);box-shadow:none}
 #radioTxt.abajo.on{transform:translateX(-50%)}
 #radioTxt.abajo.on~#burbuja{visibility:hidden}
 .cel #radioTxt.abajo{bottom:max(8px,env(safe-area-inset-bottom))}
+
+/* paso D: amuletos en el cuartel, suero y plática en la tienda */
+#amuletos{position:absolute;transform:translateX(-50%);z-index:6;display:none;flex-flow:column wrap-reverse;gap:6px}
+#amuletos.on{display:flex}
+.amu{width:36px;height:36px;min-height:0;padding:0;border-radius:50%;border:2px solid #c99a3e;background:#1c1510;box-shadow:0 4px 8px rgba(0,0,0,.7);cursor:pointer;overflow:hidden;transition:transform .15s}
+.amu i{display:block;width:100%;height:100%;background:center/cover no-repeat}
+.amu:hover{transform:scale(1.08)}.amu:focus-visible{outline:2px solid #f0b46a;outline-offset:2px}
+#amuTip{position:absolute;z-index:7;max-width:min(230px,60vw);background:rgba(14,11,9,.95);border:1px solid #8a6a2c;box-shadow:0 8px 20px rgba(0,0,0,.7);padding:8px 11px;color:#EDE3CF;font:400 13px/1.35 'Special Elite','Courier New',monospace;opacity:0;pointer-events:none;transition:opacity .2s}
+#amuTip.on{opacity:1}
+#amuTip b{display:block;font:400 11px 'Allerta Stencil',Oswald,sans-serif;letter-spacing:.14em;color:#e0b84a;margin-bottom:3px}
+@media(max-height:480px){.amu{width:28px;height:28px}#amuletos{gap:4px}}
+#vPlat{flex:none;margin-left:auto;min-height:0;font:400 11px 'Allerta Stencil',Oswald,sans-serif;letter-spacing:.12em;color:#e0b84a;background:#1c1510;border:1px solid #8a6a2c;border-radius:2px;padding:8px 10px 7px;cursor:pointer}
+#vPlat:hover{background:#2a2119}#vPlat:focus-visible{outline:2px solid #f0b46a;outline-offset:2px}
+#cantina.fila{flex-direction:row;align-items:center;justify-content:space-around;gap:5px 8px;background:rgba(14,11,9,.82);border:1px solid #5a3420;border-radius:3px;padding:6px 8px;box-sizing:border-box}
+#cantina.fila .cant{flex:0 1 auto;height:38px;max-height:none}#cantina.fila .cant small{padding:2px 5px 1px;font-size:10px}
+
+/* paso E: la sombra del Eclipse sobre la fogata y la tienda cerrada */
+.eclSombra{position:absolute;inset:0;pointer-events:none;z-index:1;transition:opacity 1.2s;mix-blend-mode:multiply}
+.eclSombra.n1{background:radial-gradient(circle at -18% -30%,rgba(6,3,3,.74) 0,rgba(6,3,3,.72) 46%,rgba(6,3,3,0) 58%)}
+.eclSombra.n2{background:radial-gradient(circle at 2% -12%,rgba(6,3,3,.78) 0,rgba(6,3,3,.76) 58%,rgba(6,3,3,0) 72%)}
+.eclSombra.n3{background:radial-gradient(circle at 26% 16%,rgba(6,3,3,.82) 0,rgba(6,3,3,.8) 74%,rgba(6,3,3,0) 90%)}
+.eclSombra.n4{mix-blend-mode:normal;background:radial-gradient(circle at 50% 50%,rgba(150,40,14,.16) 0,rgba(40,8,4,.5) 34%,rgba(5,2,2,.86) 78%)}
+#irTienda.cerrada{filter:grayscale(.9) brightness(.5) drop-shadow(0 12px 14px rgba(0,0,0,.7))}
+#irTienda .cerr{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-12deg);font:400 calc(var(--fs,14px)*1.5) 'Allerta Stencil',Oswald,sans-serif;letter-spacing:.14em;color:#ff6a4a;border:3px solid #ff6a4a;padding:2px 10px 0;background:rgba(10,6,5,.78);pointer-events:none}
+#irTienda .cerr:empty{display:none}
+#irTienda.no{animation:noIr .35s}@keyframes noIr{25%{margin-left:-6px}75%{margin-left:6px}}
+#cuaAviso{position:absolute;left:50%;top:22%;transform:translateX(-50%);z-index:8;max-width:min(520px,88vw);text-align:center;font:400 13px/1.4 'Allerta Stencil',Oswald,sans-serif;letter-spacing:.1em;color:#ffb89c;background:rgba(14,9,8,.94);border:1px solid #8E2A1C;padding:9px 14px;opacity:0;transition:opacity .3s;pointer-events:none}
 </style>
 <div id="intro">
  <div class="esc"></div><div class="esc"></div>
@@ -815,8 +859,9 @@ body.dAlt .c.ene .dorso{background-image:url(dorso.jpg);box-shadow:none}
 <div id="cuartel" class="pant">
  <div id="cNoche"></div>
  <button id="radioBtn"><i></i><span><b>RADIO</b><small></small></span></button>
- <div id="radioTxt"><em data-en="CROSSED SIGNAL">SEÑAL CRUZADA</em><span></span></div>
+ <div id="radioTxt"><em></em><span></span></div>
  <div id="burbuja"></div>
+ <div id="amuletos"></div><div id="amuTip"></div><div id="cuaAviso"></div>
  <div id="linea"></div>
  <div class="arriba"><div class="chip" id="chipC"><i></i><div><b>—</b><small data-en="HEALTH —">SALUD —</small></div></div><div class="sum"><span class="lg" data-en="SUPPLIES">SUMINISTROS</span><span class="co" data-en="SUP">SUM</span> <b class="nSumC">60</b></div><div class="sum"><span data-en="DAY">DÍA</span> <b class="nDia">1</b></div><div class="chip infec"></div><span style="flex:1"></span><button class="btnG" id="cHoja" data-en="SERVICE RECORD">HOJA DE SERVICIO</button><button class="btnG" id="cReini" data-en="RESTART">REINICIAR</button><button class="btnG" id="cMenu" data-en="MENU">MENÚ</button></div>
  <button class="ir" id="irBatalla" style="--g:-4deg"><i class="tex"></i><svg viewBox="0 0 40 40" fill="none" stroke="#EDE3CF" stroke-width="2.4" stroke-linecap="round"><circle cx="20" cy="20" r="13"/><circle cx="20" cy="20" r="4" fill="#EDE3CF"/><path d="M20 2v8M20 30v8M2 20h8M30 20h8"/></svg><span data-en="BATTLE">BATALLA</span><small data-en="Go out and fight the horde">Sal a combatir a la horda</small></button>
@@ -1068,7 +1113,7 @@ function ruido(dur,f0,f1,g=.25){
  ga.gain.value=g;n.buffer=b;n.playbackRate.value=Math.max(vel,.5);n.connect(fl).connect(ga).connect(ac.destination);n.start()}catch(e){}
 }
 // Audios de ElevenLabs (carpetas sfx/ y voz/). Si un archivo no está, suena el respaldo hecho con código.
-const SON_ARMA={'M1 Garand':'arma-garand','Colt M1911':'arma-colt','Colt de mando':'arma-colt','Thompson':'arma-thompson','Springfield M1903':'arma-springfield','Granada Mk 2':'arma-granada','Cuchillo M3':'arma-cuchillo','Fusil BAR M1918':'arma-bar','Carabina M1':'arma-garand','Browning M1919':'arma-browning','Escopeta M1897':'arma-escopeta','Kar 98k con mira':'arma-kar98k','Lanzallamas M2':'arma-lanzallamas','Escopeta Ithaca 37':'arma-escopeta','Revólver M1917':'arma-revolver','Luger capturada':'arma-luger','Subfusil M3':'arma-m3','MG 42 capturada':'arma-mg42','Rifle antitanque':'arma-antitanque','Bayoneta':'arma-bayoneta','Hacha de trinchera':'arma-hacha','Katana':'arma-katana','Motosierra':'arma-motosierra'};
+const SON_ARMA={'La última carga de Muro':'arma-granada','M1 Garand':'arma-garand','Colt M1911':'arma-colt','Colt de mando':'arma-colt','Thompson':'arma-thompson','Springfield M1903':'arma-springfield','Granada Mk 2':'arma-granada','Cuchillo M3':'arma-cuchillo','Fusil BAR M1918':'arma-bar','Carabina M1':'arma-garand','Browning M1919':'arma-browning','Escopeta M1897':'arma-escopeta','Kar 98k con mira':'arma-kar98k','Lanzallamas M2':'arma-lanzallamas','Escopeta Ithaca 37':'arma-escopeta','Revólver M1917':'arma-revolver','Luger capturada':'arma-luger','Subfusil M3':'arma-m3','MG 42 capturada':'arma-mg42','Rifle antitanque':'arma-antitanque','Bayoneta':'arma-bayoneta','Hacha de trinchera':'arma-hacha','Katana':'arma-katana','Motosierra':'arma-motosierra'};
 const AUD={},VOL={'z-herido-1':.42,'z-herido-2':.4,'z-herido-3':.42,'z-herido-4':.42,'z-zancudo-aparece':0.75,'z-zancudo-ataca':0.7,'z-zancudo-muere':0.75,'z-sacristan-aparece':0.75,'z-sacristan-ataca':0.8,'z-sacristan-muere':0.8,'z-trapero-aparece':0.85,'z-trapero-ataca':0.85,'z-trapero-muere':0.8,'z-gemelos-aparece':0.8,'z-gemelos-ataca':0.8,'z-gemelos-muere':0.85,'z-remendado-aparece':0.85,'z-remendado-ataca':0.75,'z-remendado-muere':0.75,'z-cero-aparece':0.9,'z-cero-ataca':0.7,'z-cero-muere':0.9,fumar:.8,trago:.8,apostar:.7,repartir:.6,'dados-agitar':.7,'dados-tirar':.75,'arma-garand':.9,'arma-colt':.85,'arma-thompson':.85,'arma-springfield':.95,'arma-granada':.9,'arma-cuchillo':.9,sacar:.7,voltear:.6,caer:.7,barajar:.8,golpe:.85,grunido:.7,muere:.8,zarpazo:.9,medalla:.5,telefono:.6,descolgar:.8,sello:.8,'arma-bar':.85,'arma-browning':.8,'arma-escopeta':.9,'arma-kar98k':.95,'arma-lanzallamas':.8,'arma-humo':.7,'arma-bengala':.75,'z-corneta':.75,'z-silbato':.7,'z-perro-grunido':.75,'z-perro-ladra':.8,'z-camillero':.8,'z-tanquista':.8,'arma-revolver':.9,'arma-luger':.85,'arma-m3':.85,'arma-mg42':.85,'arma-antitanque':1,'arma-bayoneta':.9,'arma-hacha':.9,'arma-katana':.9,'arma-motosierra':.8,'z-payaso-risa-1':.9,'z-payaso-risa-2':.9};
 function audio(src,vol=1,respaldo){
  if(!sonido)return null;
@@ -1186,7 +1231,7 @@ async function accion(fn){if(ocupado)return;ocupado=1;try{await fn()}finally{ocu
 
 // ---------- enemigos (horda) ----------
 // arte de cada carta (si el archivo no existe, se ve el marcador de ilustración)
-const ARTE={'Sacos de arena':'c-sacos.jpg','Browning M1919':'c-browning.jpg','Escopeta M1897':'c-escopeta.jpg','Caja de munición':'c-caja-municion.jpg','Seguir avanzando':'c-avanzar.jpg','Munición x10':'c-mun10.jpg','Munición x20':'c-mun20.jpg','Munición x30':'c-mun30.jpg','Cuchillo M3':'c-cuchillo.jpg','Colt M1911':'c-colt.jpg','Reabastecimiento':'c-reabastecimiento.jpg','M1 Garand':'c-garand.jpg','Thompson':'c-thompson.jpg','Granada Mk 2':'c-granada.jpg','Botiquín':'c-botiquin.jpg','Springfield M1903':'c-springfield.jpg',
+const ARTE={'Sacos de arena':'c-sacos.jpg','Browning M1919':'c-browning.jpg','Escopeta M1897':'c-escopeta.jpg','Caja de munición':'c-caja-municion.jpg','Seguir avanzando':'c-avanzar.jpg','Munición x10':'c-mun10.jpg','Munición x20':'c-mun20.jpg','Munición x30':'c-mun30.jpg','Cuchillo M3':'c-cuchillo.jpg','Colt M1911':'c-colt.jpg','Reabastecimiento':'c-reabastecimiento.jpg','M1 Garand':'c-garand.jpg','Thompson':'c-thompson.jpg','Granada Mk 2':'c-granada.jpg','La cuenta de Sánchez':'c-cuenta-sanchez.jpg','La libreta de Russo':'c-libreta-russo.jpg','La última carga de Muro':'c-carga-muro.jpg','La bala sin disparar':'c-bala-becker.jpg','Botiquín':'c-botiquin.jpg','Springfield M1903':'c-springfield.jpg',
  'Corredor':'z-corredor.jpg','Soldado infectado':'z-soldado.jpg','Bruto':'z-bruto.jpg','Médico infectado':'z-medico.jpg','Oficial infectado':'z-oficial.jpg','Aullador':'z-aullador.jpg','Portador':'z-portador.jpg','Artillero blindado':'z-artillero.jpg','Emboscador':'z-emboscador.jpg','Enfermera infectada':'z-enfermera.jpg',
  'Bomba molotov':'c-molotov.jpg','Fusil BAR M1918':'c-bar.jpg','Recuperar equipo':'c-recuperar.jpg','Soltar lastre':'c-lastre.jpg','Carabina M1':'c-carabina.jpg',
  'Kar 98k con mira':'c-kar98k.jpg','Lanzallamas M2':'c-lanzallamas.jpg','Escopeta Ithaca 37':'c-ithaca.jpg','Suero Lázaro':'c-suero-lazaro.jpg','Bencedrina':'c-bencedrina.jpg','Suero de furia':'c-suero-furia.jpg','Mano reptante':'z-mano.jpg','Granada de humo':'c-granada-humo.jpg','Colt de mando':'c-colt.jpg','Bengala de señales':'c-bengala.jpg','Trueque':'c-trueque.jpg',
@@ -1229,13 +1274,19 @@ const PAYASO={n:'El Payaso',vida:32,atq:4,med:6,payaso:true,r:'leg',img:'z-payas
 const PAYASITO={n:'Payasito',vida:6,atq:2,med:1,payasito:true,img:'z-payasito.jpg',id:'J-03·P',x:'Ataca por <b>2</b>. Mientras siga en la mesa, El Payaso recibe la mitad del daño.',a:'Payaso pequeño infectado con un cuchillo'};
 const PAYASO_DIA=10;
 // ---------- El Eclipse (9-dic-2026) ----------
-// Un día fijo por modo entran 4 anomalías (cartas negras) a la horda. Con una en la mesa no te puedes retirar;
+// Con el Eclipse entran 4 anomalías (cartas negras) a la horda. Con una en la mesa no te puedes retirar;
 // si anochece vuelven a la horda con la salud completa. Al morir te dejan una carta negra. Descansar mientras dure: infección ×3.
-const ECL_DIA={rapido:10,normal:20},ECL_INF=3;
+const ECL_INF=3;
 const ECL_LLAVE='horda1944_eclipse',eclOk=()=>{if(window._eclOk!=null)return !!window._eclOk;try{return localStorage.getItem(ECL_LLAVE)==='1'}catch(e){return false}};
 function desbloquearEclipse(){try{localStorage.setItem(ECL_LLAVE,'1')}catch(e){}}
-// Rápida y Normal: el Eclipse no tiene día; llega al día siguiente de matar al último jefe (solo si ya está desbloqueado). Superviviente: día al azar.
-const eclNuevo=()=>({dia:modo==='superviviente'&&eclOk()?12+(Math.random()*9|0):0,entro:0,muertas:[]});
+// Normal: el Eclipse no tiene día; llega al día siguiente de matar al último jefe (solo si ya está desbloqueado). Superviviente: día al azar.
+// Paso E: el Eclipse ya no tiene día fijo. Cada día que sales a combatir puede colarse la carta del Eclipse entre las de arriba de la horda
+// (ECL_PROB: 8 %, o 20 % con la moneda negra). Al salir la carta empieza la cuenta: ECL_CUENTA días completos y luego ECL_DURA días de Eclipse
+// con la tienda cerrada. Si se acaban y quedan demonios, se van; la carta puede volver a salir. Los demonios que ya mataste no regresan.
+// El Eclipse de después del último jefe (J.ecl.final) no se va hasta que lo resuelvas.
+const ECL_CUENTA=3,ECL_DURA=2,ECL_DESDE=5,ECL_FONDO=3;
+const C_ECLIPSE={n:'El Eclipse',ev:'eclipse',malo:true,img:'e-eclipse.jpg',id:'E-10',x:'En <b>3</b> días el sol se apaga. El Eclipse dura <b>2</b> días: salen las anomalías y el Intendente cierra.',a:'El sol con una mordida negra sobre el campo'};
+const eclNuevo=()=>({dia:0,entro:0,muertas:[]});
 const ANOMALIAS=[
  {n:'El Heraldo',anom:'heraldo',heraldo:true,paraca:true,vida:40,atq:5,med:6,img:'z-anomalia.jpg',id:'A-01',x:'Ataca por <b>5</b> e <b>ignora tu Cobertura</b>. La más grande del Eclipse.',a:'Criatura de patas larguísimas con un cuerno en forma de luna bajo un eclipse'},
  {n:'El Acechador',anom:'acechador',vida:16,atq:4,med:4,img:'z-acechador.jpg',id:'A-02',x:'Ataca por <b>4</b>. Está <b>oculto</b>: no le haces daño hasta que te ataque la primera vez.',a:'Anomalía muy delgada escondida en la sombra de una iglesia'},
@@ -1290,6 +1341,19 @@ const ENT_PELEA=[{"k": "22h", "q": "h", "en": {"fusilero": "If I'm going to forg
 const eclActivo=()=>!!(J.ecl&&J.ecl.dia&&dia>=J.ecl.dia&&(J.ecl.muertas.length<ANOMALIAS.length||J.ecl.ent==='viva'));
 const eclToca=()=>!!(J.ecl&&J.ecl.dia&&!J.ecl.entro&&dia>=J.ecl.dia);
 const infDescanso=()=>eclActivo()?ECL_INF:1;
+const eclFaltan=()=>J.ecl&&J.ecl.dia&&dia<J.ecl.dia?J.ecl.dia-dia:0;                       // días que faltan (0 si no hay cuenta o ya empezó)
+const eclCuenta=()=>{const f=eclFaltan();return f>0&&f<=ECL_CUENTA?f:0};                    // 3, 2 o 1 durante la cuenta regresiva
+const eclCerrada=()=>{const e=J.ecl;return !!(e&&e.dia&&dia>=e.dia&&dia<e.dia+ECL_DURA&&e.ent!=='muerta')};   // los 2 días de Eclipse el Intendente no abre
+const eclVivas=()=>ANOMALIAS.filter(z=>!(J.ecl.muertas||[]).includes(z.anom));
+// al salir a combatir: ¿se cuela hoy la carta del Eclipse? (solo con el Eclipse ya descubierto, sin otro en curso y con demonios por matar)
+function eclCarta(){const ec=J.ecl;if(!ec||modo==='libre'||!eclOk()||ec.dia||ec.ent||J.ent||dia<ECL_DESDE||!eclVivas().length||horda.some(z=>z.ev==='eclipse'))return false;
+ if((window._eclDado??Math.random())>=ECL_PROB[tieneAmu('moneda')?1:0])return false;
+ horda.splice(Math.max(0,horda.length-(Math.random()*ECL_FONDO|0)),0,{...C_ECLIPSE});pintarHorda();return true}
+// salió la carta: empieza la cuenta
+function eclSale(){const ec=J.ecl;ec.dia=dia+1+ECL_CUENTA;ec.entro=0;ec.final=0;ec.veces=(ec.veces||0)+1;ec.dijo=0;ec.sefue=0}
+// pasó un día: si ya se cumplieron los días de Eclipse y quedan demonios, se van (la carta puede volver a salir)
+function eclPasaDia(){const ec=J.ecl;if(!ec||!ec.dia||ec.final||ec.ent||dia<ec.dia+ECL_DURA||!eclVivas().length)return false;
+ horda=horda.filter(z=>!z.anom);ec.dia=0;ec.entro=0;ec.sefue=dia;pintarHorda();return true}
 const hayPayasitos=()=>enes.some(x=>x.c.payasito&&x.hp>0),centinela=()=>T.humo?null:enes.find(e=>e.c.centinela&&e.hp>0);
 // armas legendarias: nunca salen en la tienda. Una se esconde entre las cartas de arriba de la horda los días LEG_DIAS; otra la suelta El Payaso.
 const LEG_DIAS=[6,16,24],LEG_FONDO=10;
@@ -1326,12 +1390,11 @@ const GEMELO={n:'Gemelo',vida:30,atq:3,med:4,gemelo:2,img:'j-gemelos.jpg',id:'J-
 const JEFES4=['zancudo','sacristan','trapero','gemelos'];
 // Los jefes no tienen día fijo: desde su día se barajan entre las 6 cartas de arriba de la horda. Ganas al matar a todos los del modo.
 function diasJefes(){const az=[...JEFES4].sort(()=>Math.random()-.5),r=(a,b)=>a+(Math.random()*(b-a+1)|0),d={};let lista=[];
- if(modo==='rapido'){lista=az.slice(0,2);[5,10].forEach((x,i)=>d[lista[i]]=x);d.remendado=6;d.cero=11}
- else if(modo==='normal'){lista=az;[5,10,16,22].forEach((x,i)=>d[lista[i]]=x);d.remendado=6;d.cero=18}
+ if(modo==='normal'){lista=az;[5,10,16,22].forEach((x,i)=>d[lista[i]]=x);d.remendado=6;d.cero=18}
  else if(modo==='superviviente'){lista=az;[r(4,8),r(9,13),r(15,19),r(21,25)].forEach((x,i)=>d[lista[i]]=x);d.remendado=r(5,9);d.cero=r(14,20)}
  return {dia:d,lista}}
-// modos: rápido (2 jefes), normal (los 4 jefes, final verdadero), superviviente (los 4, días al azar)
-const MODOS={rapido:{dias:15},normal:{dias:30},superviviente:{dias:0},libre:{dias:0}};
+// modos: normal (los 4 jefes en 30 días, final verdadero), superviviente (los 4, días al azar) y libre. El de 15 días («rápido») se quitó: sus partidas guardadas pasan a normal.
+const MODOS={normal:{dias:30},superviviente:{dias:0},libre:{dias:0}};
 const DIA_REM=15,DIA_CERO=30;
 let modo='libre',J={vivo:null,muertos:[],visto:{},dia:{},metido:{}},runZ=0,porAparecer=[],reservaMun=0;
 const proximoJefe=()=>null;
@@ -1634,25 +1697,26 @@ async function apareceEntidad(){
  const e=await robarEnemigo({...ENTIDAD});await alAparecer(e)}
 // el día del Eclipse: se oscurece y entran 4 cartas negras a la horda
 async function entraEclipse(){
- J.ecl.entro=1;sonarMus('jefe');sfx('grunido');
+ J.ecl.entro=1;sonarMus('eclipse');sfx('grunido');const vivas=eclVivas(),nv=vivas.length,off=(nv-1)/2;
  let fo=$('eclFondo');if(!fo){fo=document.createElement('div');fo.id='eclFondo';$('mesa').appendChild(fo)}
  fo.animate([{opacity:0},{opacity:1,offset:.15},{opacity:1,offset:.7},{opacity:0}],{duration:5600/vel,easing:'ease-in-out'});
- splash(dual('ECLIPSE','ECLIPSE'),dual('Algo despertó en la horda','Something woke up in the horde'),dual('Entran 4 anomalías. Mientras una esté en la mesa no te puedes retirar.','4 anomalies join. While one is on the table you cannot retreat.'));
+ splash(dual('ECLIPSE','ECLIPSE'),dual('Algo despertó en la horda','Something woke up in the horde'),dual(`${nv>1?`Entran ${nv} anomalías`:'Entra 1 anomalía'}. Mientras una esté en la mesa no te puedes retirar.`,`${nv>1?`${nv} anomalies join`:'1 anomaly joins'}. While one is on the table you cannot retreat.`));
  await dormir(900);
- const ks=ANOMALIAS.map((z,i)=>{const k=crearEne({...z});k.e.classList.add('anomD');k.e.style.zIndex=1450+i;poner(k,{x:W/2+(i-1.5)*BW*sD*1.5,y:-BH,s:sD*1.4,rz:(Math.random()-.5)*20,ry:0});return k});
- await Promise.all(ks.map((k,i)=>dormir(i*180).then(()=>{sDesliz();return mover(k,{x:W/2+(i-1.5)*BW*sD*1.7,y:H*.4,s:sD*1.7,rz:(i-1.5)*4,ry:0},700,{arc:-40})})));
+ const ks=vivas.map((z,i)=>{const k=crearEne({...z});k.e.classList.add('anomD');k.e.style.zIndex=1450+i;poner(k,{x:W/2+(i-off)*BW*sD*1.5,y:-BH,s:sD*1.4,rz:(Math.random()-.5)*20,ry:0});return k});
+ await Promise.all(ks.map((k,i)=>dormir(i*180).then(()=>{sDesliz();return mover(k,{x:W/2+(i-off)*BW*sD*1.7,y:H*.4,s:sD*1.7,rz:(i-off)*4,ry:0},700,{arc:-40})})));
  await dormir(700);
- await Promise.all(ks.map((k,i)=>dormir(i*150).then(async()=>{await mover(k,{...topeHorda(),ry:0},620,{arc:50,lift:20,rz:10});k.e.remove();horda.splice(Math.random()*(horda.length+1)|0,0,{...ANOMALIAS[i]});pintarHorda();sGolpe()})));
- sfx('barajar');aviso(dual('Eclipse: 4 anomalías entraron a la horda. Mientras dure, descansar sube la infección ×3.','Eclipse: 4 anomalies joined the horde. While it lasts, resting raises the infection ×3.'));
+ await Promise.all(ks.map((k,i)=>dormir(i*150).then(async()=>{await mover(k,{...topeHorda(),ry:0},620,{arc:50,lift:20,rz:10});k.e.remove();horda.splice(Math.random()*(horda.length+1)|0,0,{...vivas[i]});pintarHorda();sGolpe()})));
+ sfx('barajar');aviso(J.ecl.final?dual(`Eclipse: ${nv>1?nv+' anomalías entraron':'1 anomalía entró'} a la horda. Mientras dure, descansar sube la infección ×3.`,`Eclipse: ${nv>1?nv+' anomalies':'1 anomaly'} joined the horde. While it lasts, resting raises the infection ×3.`):dual(`Eclipse: ${nv>1?nv+' anomalías entraron':'1 anomalía entró'} a la horda. Dura ${ECL_DURA} días; descansar sube la infección ×3.`,`Eclipse: ${nv>1?nv+' anomalies':'1 anomaly'} joined the horde. It lasts ${ECL_DURA} days; resting raises the infection ×3.`));
  await dormir(400)}
 // línea de tiempo del cuartel
 function pintarLinea(){
  const L=$('linea');if(!L)return;const ec=J.ecl;
- if(!ec||!ec.dia||!heroe){L.style.display='none';return}L.style.display='';
+ if(ec&&!ec.dia&&ec.sefue===dia&&heroe){L.style.display='';L.className='';L.innerHTML=`<div class="lb">${dual('<b>EL ECLIPSE PASÓ</b><em>Lo que quedaba se fue… por ahora</em>','<b>THE ECLIPSE PASSED</b><em>What was left is gone… for now</em>')}</div>`;return}
+ if(!ec||!ec.dia||!heroe){L.style.display='none';return}L.style.display='';const dE=dia-ec.dia+1,dur=!ec.final&&ec.ent!=='viva'&&dE>=1&&dE<=ECL_DURA?dual(` · día ${dE} de ${ECL_DURA}`,` · day ${dE} of ${ECL_DURA}`):'',nv=eclVivas().length;
  const fin=MODOS[modo].dias||Math.max(30,ec.dia+5,dia),x=d=>Math.max(0,Math.min(100,(d-1)/(fin-1)*100)),act=eclActivo(),quedan=ANOMALIAS.length-ec.muertas.length,faltan=ec.dia-dia;
  const jefes=[];
- const lb=ec.muertas.length>=ANOMALIAS.length&&ec.ent!=='viva'?dual('<b>ECLIPSE SUPERADO</b>','<b>ECLIPSE OVERCOME</b>'):act&&ec.ent==='viva'?dual(`<b>ECLIPSE</b> · la Entidad te espera<em>Descansar: infección ×${ECL_INF}</em>`,`<b>ECLIPSE</b> · the Entity is waiting<em>Resting: infection ×${ECL_INF}</em>`):act?dual(`<b>ECLIPSE</b> · quedan ${quedan} anomalías<em>Descansar: infección ×${ECL_INF}</em>`,`<b>ECLIPSE</b> · ${quedan} anomalies left<em>Resting: infection ×${ECL_INF}</em>`)
-  :faltan===0?dual('<b>HOY HAY ECLIPSE</b><em>Al salir entran 4 anomalías</em>','<b>ECLIPSE TODAY</b><em>4 anomalies join when you head out</em>'):dual(`<b>ECLIPSE EN ${faltan} ${faltan>1?'DÍAS':'DÍA'}</b><span>${dual('DÍA','DAY')} ${dia}/${MODOS[modo].dias||'∞'}</span>`,`<b>ECLIPSE IN ${faltan} DAY${faltan>1?'S':''}</b><span>DAY ${dia}/${MODOS[modo].dias||'∞'}</span>`);
+ const lb=ec.muertas.length>=ANOMALIAS.length&&ec.ent!=='viva'?dual('<b>ECLIPSE SUPERADO</b>','<b>ECLIPSE OVERCOME</b>'):act&&ec.ent==='viva'?dual(`<b>ECLIPSE</b> · la Entidad te espera<em>Descansar: infección ×${ECL_INF}</em>`,`<b>ECLIPSE</b> · the Entity is waiting<em>Resting: infection ×${ECL_INF}</em>`):act?dual(`<b>ECLIPSE</b>${dur} · quedan ${quedan} anomalías<em>Descansar: infección ×${ECL_INF}${eclCerrada()?' · tienda cerrada':''}</em>`,`<b>ECLIPSE</b>${dur} · ${quedan} anomalies left<em>Resting: infection ×${ECL_INF}${eclCerrada()?' · shop closed':''}</em>`)
+  :faltan===0?dual(`<b>HOY HAY ECLIPSE</b><em>Al salir ${nv>1?`entran ${nv} anomalías`:'entra 1 anomalía'} · tienda cerrada</em>`,`<b>ECLIPSE TODAY</b><em>${nv>1?`${nv} anomalies join`:'1 anomaly joins'} when you head out · shop closed</em>`):dual(`<b>ECLIPSE EN ${faltan} ${faltan>1?'DÍAS':'DÍA'}</b><span>${dual('DÍA','DAY')} ${dia}/${MODOS[modo].dias||'∞'}</span>`,`<b>ECLIPSE IN ${faltan} DAY${faltan>1?'S':''}</b><span>DAY ${dia}/${MODOS[modo].dias||'∞'}</span>`);
  L.className=act||faltan===0?'activo':faltan<=3?'cerca':'';
  L.innerHTML=`<div class="lb">${lb}</div><div class="ri"><u style="width:${x(dia)}%"></u>${jefes.map(d=>`<span class="mk jf" style="left:${x(d)}%"></span>`).join('')}<span class="mk ecl" style="left:${x(ec.dia)}%"></span><span class="mk hoy" style="left:${x(dia)}%"></span></div>`}
 // etiqueta en un punto de la mesa (para eventos, que no son zombis)
@@ -1774,7 +1838,7 @@ async function actuarSoldado(s,o={}){
    for(let i=0;i<vv.length;i++){const q=zVivos();if(!q.length||estado!=='combate')break;sfx('arma-thompson');await golpeSold(s,azarDe(q),D);await dormir(130)}
    sigue=zVivos().length>=2}
   else if(s.cls==='tirador'){if(!vv.length)return;etqS(s,'¡DISPARO!');sfx('arma-springfield');await dormir(200);sigue=await golpeSold(s,vv.sort((a,b)=>b.hp-a.hp)[0],D)}
-  else if(s.cls==='camillero'){if(!T.camInf&&companero&&!companero.muerto&&infec>0){T.camInf=true;infec--;pintarEstado();etqS(s,'−1 INFECCIÓN','#8CFF6E');await dormir(300)}const cu=D+(v===0?vv.length:0),a=vida;vida=Math.max(vida,Math.min(vidaMax(),vida+cu));pintarEstado();etqS(s,'+'+(vida-a)+' SALUD','#8CFF6E');sigue=vida<=vidaMax()/2}
+  else if(s.cls==='camillero'){if(!T.camInf&&infec>0){T.camInf=true;infec--;pintarEstado();etqS(s,'−1 INFECCIÓN','#8CFF6E');await dormir(300)}const cu=D+(v===0?vv.length:0),a=vida;vida=Math.max(vida,Math.min(vidaMax(),vida+cu));pintarEstado();etqS(s,'+'+(vida-a)+' SALUD','#8CFF6E');sigue=vida<=vidaMax()/2}
   else if(s.cls==='escopetero'){if(!vv.length)return;const t=ene&&vv.includes(ene)?ene:vv[0];etqS(s,'¡ESCOPETAZO!');sfx('arma-springfield');await dormir(200);
    const r=await Promise.all(vv.map(e=>golpeSold(s,e,e===t?D:Math.max(1,2+bono))));
    if(r.some(Boolean)){sigue=true;if(estado==='combate'){T.cobertura+=1;etqS(s,'+1 COBERTURA','#c3ccd2');pintarEstado()}}}
@@ -1875,6 +1939,9 @@ async function jugarEvento(z){
  await mover(k,{x:P.x,y:P.y,s:sEb*1.06,rz:0,ry:180},900,{lift:BH*sD*.8,arc:-BH*sEb*.2,rz:8,fw:[.12,.8],back:1.3,sb:.4});
  sGolpe();revelar(k);etqEn(P,z.ev==='legendaria'?'¡ARMA LEGENDARIA!':'EVENTO',z.ev==='legendaria'?'#E6BC3F':z.malo?'#ff6a4a':z.dec?'#e0b84a':'#8fd8ff');await dormir(1300);
  if(z.ev==='legendaria'){const c=LEGENDARIAS.find(x=>x.n===z.carta);sfx('medalla');k.e.style.visibility='hidden';await darAMano({...c},{x:P.x,y:P.y,s:sEb*1.06,rz:0,ry:180});aviso(dual(`Arma legendaria: ${c.n} se queda en tu baraja.`,`Legendary weapon: ${tr(c.n)} stays in your deck.`))}
+ else if(z.ev==='eclipse'){eclSale();sfx('grunido');rojoMesa();etqEn(P,'ECLIPSE EN 3 DÍAS','#ff6a4a');
+  T.notas.push(dual(`Salió la carta del <b>Eclipse</b>: en ${ECL_CUENTA} días el sol se apaga. Durará ${ECL_DURA} días y el Intendente va a cerrar.`,`The <b>Eclipse</b> card came out: in ${ECL_CUENTA} days the sun goes dark. It will last ${ECL_DURA} days and the Quartermaster will close.`));
+  aviso(dual(`El sol amaneció con una mordida. En ${ECL_CUENTA} días hay Eclipse: abastécete, el Intendente va a cerrar.`,`The sun rose with a bite out of it. Eclipse in ${ECL_CUENTA} days: stock up, the Quartermaster will close.`));await dormir(900)}
  else if(z.ev==='horda'){sfx('grunido');etqEn(P,'¡VIENEN TRES!','#ff6a4a');aviso(dual('¡Horda! Salen 3 zombis; los 2 extra valen +1 medalla cada uno.','Horde! 3 zombies come out; the 2 extra ones are worth +1 medal each.'));r.horda=true}
  else if(z.ev==='trampa'){
   if(heroe&&heroe.id==='demoliciones'){etqEn(P,'¡DESARMADA!','#8CFF6E');aviso(dual('Jack desarmó la trampa y se quedó con la granada (solo por hoy).','Jack disarmed the trap and kept the grenade (today only).'));
@@ -1948,16 +2015,16 @@ async function golpearA(e,d,o={}){
  Object.assign(n.style,{left:P.x+(Math.random()-.5)*30+'px',top:P.y-BH*sE*.42+'px'});
  n.animate([{opacity:0,transform:'translate(-50%,-30%) scale(.5)'},{opacity:1,transform:'translate(-50%,-60%) scale(1.25)',offset:.2},{opacity:0,transform:'translate(-50%,-170%) scale(1)'}],{duration:1000/vel,easing:'ease-out'}).onfinish=()=>n.remove();
  if(e.hp<=0){
-  const k=e.k,zc=e.c,zm=e.c.med||1;if(o.alMatar)o.alMatar(e);if(zc.payaso){J.payaso=2;T.escPay=0;fogVictoria('p',zc);vozPayaso('muere',1,true);if(musQuiere==='payaso'||musJefe(musQuiere))sonarMus((()=>{const o=enes.find(x=>x!==e&&x.c.jefe&&x.hp>0);return o?(MUS['jefe-'+o.c.jefe]?'jefe-'+o.c.jefe:'jefe'):'batalla'})())}if(e.explosion&&tiene('demoliciones',1))metralla=2;quitarEne(e);if(zc.camillero)T.caido=zc;if(!zc.mula){hoyMuertos.push(zc);runZ++;if(T.tiroBaja){T.tiroBaja=null;if(tiene('francotirador',2)&&!T.cabeza){T.cabeza=true;T.primerDisparo=true;setTimeout(()=>{const a=pos.ene;pos.ene=P;etiqueta('¡TIRO A LA CABEZA!','#8fd8ff');pos.ene=a},800)}if(tiene('francotirador',3)&&vida>0&&vida<vidaMax()){vida=Math.min(vidaMax(),vida+UN_TIRO);pintarEstado();setTimeout(()=>{const a=pos.ene;pos.ene=P;etiqueta('UN TIRO, UNA BAJA +'+UN_TIRO,'#8CFF6E');pos.ene=a},1200)}}}else mulaH=0;if(e.bonoMed)zc._medExtra=e.bonoMed;
+  const k=e.k,zc=e.c,zm=e.c.med||1;if(o.alMatar)o.alMatar(e);if(zc.payaso){J.payaso=2;T.escPay=0;fogVictoria('p',zc);vozPayaso('muere',1,true);if(musQuiere==='payaso'||musJefe(musQuiere))sonarMus((()=>{const o=enes.find(x=>x!==e&&x.c.jefe&&x.hp>0);return o?(MUS['jefe-'+o.c.jefe]?'jefe-'+o.c.jefe:'jefe'):'batalla'})())}if(e.explosion&&tiene('demoliciones',1))metralla=2;quitarEne(e);if(zc.camillero)T.caido=zc;if(!zc.mula){hoyMuertos.push(zc);runZ++;if(T.tiroBaja){T.tiroBaja=null;if(tiene('francotirador',2)&&!T.cabeza){T.cabeza=true;T.primerDisparo=true;setTimeout(()=>{const a=pos.ene;pos.ene=P;etiqueta('¡TIRO A LA CABEZA!','#8fd8ff');pos.ene=a},800)}if(tiene('francotirador',3)&&!T.unTiro&&vida>0){T.unTiro=true;muni+=UN_TIRO;pintarEstado();setTimeout(()=>{const a=pos.ene;pos.ene=P;etiqueta('UN TIRO, UNA BAJA +'+UN_TIRO+' MUNICIÓN','#8CFF6E');pos.ene=a},1200)}}}else mulaH=0;if(e.bonoMed)zc._medExtra=e.bonoMed;
   if(zc.gemelo){const otro=enes.find(x=>x!==e&&x.c.gemelo&&x.hp>0);if(otro&&zc.jefe){otro.c.jefe=zc.jefe;delete zc.jefe}}
-  if(zc.jefe){if(J.vivo===zc||!zc.mini)J.vivo=null;J.muertos.push(zc.jefe);fogVictoria(zc.jefe==='remendado'?'m':'j',zc)}
-  if(zc.anom&&J.ecl&&!J.ecl.muertas.includes(zc.anom)){J.ecl.muertas.push(zc.anom);if((musQuiere==='dem-'+zc.anom||(zc.heraldo&&musQuiere==='jefe'))&&!enes.some(x=>x!==e&&(x.c.jefe||x.c.anom)&&x.hp>0))sonarMus('batalla')}
+  if(zc.jefe){if(J.vivo===zc||!zc.mini)J.vivo=null;J.muertos.push(zc.jefe);fogVictoria(zc.jefe==='remendado'?'m':'j',zc);if(JEFES4.includes(zc.jefe))soltarAmuleto(P)}
+  if(zc.anom&&J.ecl&&!J.ecl.muertas.includes(zc.anom)){J.ecl.muertas.push(zc.anom);if((musQuiere==='dem-'+zc.anom||(zc.heraldo&&musQuiere==='jefe'))&&!enes.some(x=>x!==e&&(x.c.jefe||x.c.anom)&&x.hp>0))sonarMus(musBase())}
   if(o.trofeo){sum+=5;hoySum+=5;setTimeout(()=>{const a=pos.ene;pos.ene=P;etiqueta('TROFEO +5','#e0b84a');pos.ene=a},650)}
   // El Remendado se cose un pedazo de cada zombi que muere a su lado
   {const rem=enes.find(x=>x.c.jefe==='remendado');if(rem&&!zc.mula&&rem.hp<rem.c.vida&&rem.hp>0){const cu=Math.min(3,rem.c.vida-rem.hp);rem.hp+=cu;pintarVida();setTimeout(()=>apuntarEtq(rem,()=>etiqueta('SE REMIENDA +'+cu,'#8CFF6E')),500)}}
   if(zc.robado){const r=zc.robado;zc.robado=0;sum+=r;hoySum+=r;setTimeout(()=>{const a=pos.ene;pos.ene=P;etiqueta('RECUPERAS +'+r,'#e0b84a');pos.ene=a},900)}
   if(zc.manos&&zc.uid)quitarManos(zc.uid);
-  if(!zc.levantado){const g=zc.mula?MULA_SUM:5*zm;sum+=g;hoySum+=g;pintarChips();setTimeout(()=>{const a=pos.ene;pos.ene=P;etiqueta('+'+g+' SUMINISTROS','#e0b84a');pos.ene=a},350)}
+  if(!zc.levantado){const g=zc.mula?MULA_SUM:5*zm+(tieneAmu('oro')?AMU_SUM:0);if(!zc.mula)botinAmuleto(P);sum+=g;hoySum+=g;pintarChips();setTimeout(()=>{const a=pos.ene;pos.ene=P;etiqueta('+'+g+' SUMINISTROS','#e0b84a');pos.ene=a},350)}
   anotar(s=>{s.zombis++;s.porTipo[zc.n]=(s.porTipo[zc.n]||0)+1});pintarVida();ganarMedallas(zc.levantado?0:zm+(e.bonoMed||0),P);await dormir(320);
   sonZ('muere',zc);setTimeout(()=>{if((estado==='combate'||estado==='fin')&&performance.now()-tGolpeS>1500)grito('mata',.4)},350);
   k.e.animate([{opacity:1},{opacity:0}],{duration:520/vel,fill:'forwards'});
@@ -1971,7 +2038,7 @@ async function golpearA(e,d,o={}){
   if(zc.jefe==='trapero'&&zc.botines&&zc.botines.length){etiqueta('RECUPERAS LO ROBADO','#e0b84a');for(const c of zc.botines.splice(0)){await darAMano(c,{x:P.x,y:P.y,s:sE,rz:0,ry:180});if(estado!=='combate')return}}
   if(zc.jefe){
    if(esFinal(zc.jefe)){await ultimoJefe(zc);return}
-   sonarMus('batalla');if(zc.jefe==='remendado'&&modo!=='libre')await premioRemendado();
+   sonarMus(musBase());if(zc.jefe==='remendado'&&modo!=='libre')await premioRemendado();
    if(estado!=='combate')return}
   // Soldado infectado: al morir sale otro de la horda y el combate sigue
   if(zc.n==='Soldado infectado'&&!T.humo&&enes.length<MAX_ENES){etiqueta('¡SALE OTRO DE LA HORDA!');await dormir(600);const n=await robarEnemigo();if(await alAparecer(n))return}
@@ -2062,7 +2129,7 @@ async function jugar(k){
  let golpe=null,robaC=0;const info={mato:0};
  const hk=c.holo&&c.holo.k;
  if(c.t==='mun'){muni+=valor(c)+(hk==='llena'?10:0);pintarEstado();$('nMuni').parentNode.animate([{transform:'scale(1)'},{transform:'scale(1.25)',boxShadow:'0 0 18px rgba(120,255,90,.7)'},{transform:'scale(1)'}],{duration:420});revelar(k);sGolpe()}
- else if(c.t==='arma'){muni-=larga?costoLarga(c):costo(c);pintarEstado();const tiroB=T.primerDisparo&&c.sub!=='Cuerpo a cuerpo'&&(tiene('francotirador',2)||tiene('francotirador',3));if(c.combo==='fusil'&&T.fusil)robaC=1;const r=danoArma(c,larga?c.larga.d:undefined);if(/^Fusil/.test(c.sub||''))T.fusil=true;if(larga)r.extra.unshift('RÁFAGA LARGA');if(esExplosivo(c)&&tiene('demoliciones',2)&&!T.mecha){T.mecha=true;etiqueta('MECHA CORTA');setTimeout(()=>{if(estado==='combate')robarN(1)},500)}r.extra.forEach((t,i)=>setTimeout(()=>etiqueta(t),i*260));const otraVez=T.espejo;T.espejo=false;if(tiroB){const tk=T.tiroBaja={};Promise.resolve(golpe=pegarArma(c,r.d,info)).finally(()=>{if(T.tiroBaja===tk)T.tiroBaja=null})}else golpe=pegarArma(c,r.d,info);if(otraVez)golpe=Promise.resolve(golpe).then(async()=>{await dormir(350);if(estado==='combate'&&enes.length){etiqueta('ESPEJO: OTRA VEZ','#ff8a5c');fogonazo(ultOrigen);await pegarArma(c,r.d,info)}})}
+ else if(c.t==='arma'){muni-=larga&&!T.gratis?costoLarga(c):costo(c);T.gratis=false;pintarEstado();const tiroB=T.primerDisparo&&c.sub!=='Cuerpo a cuerpo'&&(tiene('francotirador',2)||tiene('francotirador',3));if(c.combo==='fusil'&&T.fusil)robaC=1;const r=danoArma(c,larga?c.larga.d:undefined);if(/^Fusil/.test(c.sub||''))T.fusil=true;if(larga)r.extra.unshift('RÁFAGA LARGA');if(esExplosivo(c)&&tiene('demoliciones',2)&&!T.mecha){T.mecha=true;etiqueta('MECHA CORTA');setTimeout(()=>{if(estado==='combate')robarN(1)},500)}r.extra.forEach((t,i)=>setTimeout(()=>etiqueta(t),i*260));const otraVez=T.espejo;T.espejo=false;if(tiroB){const tk=T.tiroBaja={};Promise.resolve(golpe=pegarArma(c,r.d,info)).finally(()=>{if(T.tiroBaja===tk)T.tiroBaja=null})}else golpe=pegarArma(c,r.d,info);if(otraVez)golpe=Promise.resolve(golpe).then(async()=>{await dormir(350);if(estado==='combate'&&enes.length){etiqueta('ESPEJO: OTRA VEZ','#ff8a5c');fogonazo(ultOrigen);await pegarArma(c,r.d,info)}})}
  else{
   if(toma&&desc.includes(toma)){desc=desc.filter(x=>x!==toma);$('nDesc').textContent=desc.length;mano.push(toma);sDesliz();acomodarMano(460)}
   else if(c.recupera){setTimeout(()=>{if(estado==='combate')robarN(1)},300)}
@@ -2077,20 +2144,24 @@ async function jugar(k){
   if(c.furia){T.furia=(T.furia||0)+c.furia;etiqueta('FURIA: ARMAS +'+c.furia,'#ff6a4a')}
   if(c.gasolina){const v=enes.filter(e=>e.llamas);sfx('arma-molotov');etiqueta('¡GASOLINA AL FUEGO!','#ff9a4a');
    golpe=Promise.all(v.map((e,i)=>dormir(i*110).then(()=>{if(!enes.includes(e))return;const x=fxEl('boom fuego',e.p.x,e.p.y);x.animate([{transform:'scale(.15)',opacity:1},{transform:'scale(1)',opacity:1,offset:.35},{transform:'scale(1.5)',opacity:0}],{duration:560,easing:'ease-out'}).onfinish=()=>x.remove();e.explosion=false;return golpearA(e,c.gasolina,{perfora:true})})))}
-  if(c.corazon){extraMax+=c.corazon;vida=Math.min(vidaMax(),vida+c.corazon);if(companero&&!companero.muerto)infec=0;pintarEstado();etiqueta('CORAZÓN DEL ECLIPSE','#ff8a5c');aviso(dual(`Tu salud máxima sube a ${vidaMax()} para siempre y la infección baja a 0.`,`Your max health rises to ${vidaMax()} for good and the infection drops to 0.`))}
+  if(c.corazon){extraMax+=c.corazon;vida=Math.min(vidaMax(),vida+c.corazon);infec=0;pintarEstado();etiqueta('CORAZÓN DEL ECLIPSE','#ff8a5c');aviso(dual(`Tu salud máxima sube a ${vidaMax()} para siempre y la infección baja a 0.`,`Your max health rises to ${vidaMax()} for good and the infection drops to 0.`))}
   if(c.espejo){T.espejo=true;etiqueta('SIGUIENTE ARMA ×2','#ff8a5c')}
+  if(c.gratis){T.gratis=true;T.sig=(T.sig||0)+c.gratis;brilloArmas();etiqueta('SIGUIENTE ARMA GRATIS +'+c.gratis,'#E6BC3F')}
+  if(c.triple){T.triple=true;etiqueta('SIGUIENTE DISPARO ×3','#E6BC3F')}
+  if(c.baja&&infec>0){infec=Math.max(0,infec-c.baja);pintarEstado();etiqueta('−1 INFECCIÓN','#8CFF6E')}
   if(c.ojo)await ojoEclipse(c.ojo);
   if(c.cura){vida=Math.min(vidaMax(),vida+c.cura);pintarEstado()}revelar(k);sGolpe()}
  // mejoras holo que no son de daño
  if(hk==='trazadora'||hk==='tactica'){T.sig=(T.sig||0)+2;etiqueta('SIGUIENTE ARMA +2')}
  if(hk==='reserva'){reservaMun+=10;etiqueta('+10 PARA MAÑANA','#8CFF6E')}
- if(hk==='estable'&&companero&&!companero.muerto&&infec>0){infec--;pintarEstado();etiqueta('−1 INFECCIÓN','#8CFF6E')}
+ if(hk==='estable'&&infec>0){infec--;pintarEstado();etiqueta('−1 INFECCIÓN','#8CFF6E')}
  if(hk==='vendas'||hk==='atrin'){T.cobertura+=1;etiqueta('+1 COBERTURA','#c3ccd2')}
  if(hk==='parque'){muni+=10;pintarEstado();etiqueta('+10 MUNICIÓN','#8CFF6E')}
  await dormir(c.t==='arma'?220:300);
  const queda=c.unUso&&!c.temp&&!larga&&c.usos>1;
  if(queda){c.usos--;c.holo={...c.holo,x:'Le queda 1 uso.'};etiqueta('LE QUEDA 1 USO','#8fd8ff')}
- if(!queda&&((c.unUso&&!c.temp)||larga)){etiqueta(larga?'ARMA PERDIDA':'UN SOLO USO','#ff9a6a');
+ if(c.t==='mun'&&!c.temp){await k.e.animate([{opacity:1,transform:k.e.style.transform},{opacity:0,transform:k.e.style.transform+' scale(.85) translateY(-24px)'}],{duration:260}).finished;k.e.remove()} // la munición se gasta al usarla
+ else if(!queda&&((c.unUso&&!c.temp)||larga)){etiqueta(larga?'ARMA PERDIDA':'UN SOLO USO','#ff9a6a');
   // se consume: se quema y sale de tu baraja para siempre
   await k.e.animate([{opacity:1,filter:'none',transform:k.e.style.transform},{opacity:.9,filter:'sepia(1) brightness(1.6) saturate(3)',offset:.4},{opacity:0,filter:'brightness(.2)',transform:k.e.style.transform+' scale(.8) translateY(-30px)'}],{duration:620}).finished;k.e.remove()}
  else if(c.temp){await k.e.animate([{opacity:1},{opacity:0}],{duration:300}).finished;k.e.remove()}
@@ -2127,7 +2198,7 @@ function tajo(t){if(turbo)return yaMismo();return new Promise(r=>{const w=BW*sE*
   p.animate([{strokeDashoffset:w*1.2,opacity:1},{strokeDashoffset:0,opacity:1,offset:.5},{strokeDashoffset:-w*1.2,opacity:0}],{duration:360,delay:i*70,easing:'ease-out',fill:'forwards'})});
  mesa.appendChild(sv);setTimeout(()=>{sangre(t,12);r()},220);setTimeout(()=>sv.remove(),700)})}
 // a quién le pega cada arma
-const OBJ={'M1 Garand':'fila2','Thompson':'azar3','Granada Mk 2':'todos','Lanzallamas M2':'todos','Katana':'todos','MG 42 capturada':'azar3'};
+const OBJ={'La última carga de Muro':'todos','M1 Garand':'fila2','Thompson':'azar3','Granada Mk 2':'todos','Lanzallamas M2':'todos','Katana':'todos','MG 42 capturada':'azar3'};
 let ultOrigen={x:0,y:0};
 const centroEnes=()=>{const n=enes.length||1;return {x:enes.reduce((a,e)=>a+e.p.x,0)/n,y:enes.reduce((a,e)=>a+e.p.y,0)/n-BH*sE*.08}};
 async function pegarArma(c,d,info){
@@ -2182,13 +2253,37 @@ const ARMA_HEROE={
  medico:{n:'Botiquín',t:'orden',r:'com',x:'Recupera <b>5</b> de salud. <b>Un solo uso.</b>',id:'Z-040',a:'Botiquín abierto con vendas y jeringas',cura:5,unUso:true},
  demoliciones:{n:'Granada Mk 2',t:'arma',r:'com',v:'0',sub:'Explosivo',d:6,unUso:true,x:'<b>6</b> de daño a todos. <b>Un solo uso.</b>',id:'Z-030',a:'Granadas en una charola de madera'},
  francotirador:{n:'Springfield M1903',t:'arma',r:'poc',v:'30',sub:'Fusil de precisión',d:14,x:'<b>14</b> de daño.',id:'Z-025',a:'Rifle Springfield con mira recargado en un parapeto'}};
-// baraja inicial de cada héroe: una base común y sus cartas propias (medido en pruebas/sim_rondas.py, 8-dic-2026)
+// ---------- munición de un solo uso ----------
+// Las cartas de munición se gastan al jugarlas (como las granadas y los vendajes). Cada día recibes la ración (MUN_RACION) y lo que compraste en la tienda:
+// llegan a tu mano además de tus 5 cartas. Al volver, la munición que no gastaste regresa a tu baraja en cartas de ×10 (lo que no llegue a 10 se pierde).
+// En la tienda se compra suelta, a lo más MUN_TOPE por día; ya no sale en el surtido al azar.
+const MUN_RACION=[10,20],MUN_PRECIO={10:5,20:9,30:13},MUN_TOPE=3;
+const cartaMun=v=>({...(v===30?VENTA.find(c=>c.n==='Munición x30'):v===20?C_MUN20:C_MUN10)});
+let munVuelve=0,munHoyTot=0;
+async function repartirMun(){
+ if(window._racion===false)return;const c=camp(),vs=[...MUN_RACION,...(c.munHoy||[])];c.munHoy=[];
+ munHoyTot=vs.reduce((a,b)=>a+b,0);for(const v of vs){mazo.push(cartaMun(v));await robarN(1)}}
+function devolverMun(){ // al acabar el día: lo que sobra vuelve en cartas de ×10
+ munVuelve=vida>0&&heroe?Math.floor(muni/10):0;for(let i=0;i<munVuelve;i++)mazo.splice(Math.random()*(mazo.length+1)|0,0,{...C_MUN10});if(munVuelve)pintarMazo()}
+function comprarMun(v){const c=camp(),p=MUN_PRECIO[v],b=$('parque').querySelector(`[data-v="${v}"]`);if(!p||ocup2||vista2)return false;
+ if(c.munD!==dia){c.munD=dia;c.munN=0}
+ const no=()=>{b.classList.remove('no');void b.offsetWidth;b.classList.add('no');ruido(.15,300,200,.3)};
+ if(c.munN>=MUN_TOPE){vendCant('tope');no();return false}
+ if(sum<p){vendedor('pobre');no();return false}
+ sum-=p;c.munN++;(c.munHoy=c.munHoy||[]).push(v);sfx('apostar');precios();pintarChips();vendedor('mun');guardarPartida();
+ const av=$('aviso2');av.textContent=dual(`+${v} DE MUNICIÓN PARA TU PRÓXIMA SALIDA`,`+${v} AMMO FOR YOUR NEXT SORTIE`);av.style.opacity=1;setTimeout(()=>av.style.opacity=0,1800);return true}
+function pintarParque(){const el=$('parque');if(!el)return;const c=camp(),n=c.munD===dia?c.munN||0:0,lleva=MUN_RACION.reduce((a,b)=>a+b,0),extra=(c.munHoy||[]).reduce((a,b)=>a+b,0);
+ el.querySelector('.pqT').innerHTML=`<b>${dual('MUNICIÓN','AMMO')}</b><span>${dual('Ración','Ration')} ${lleva}${extra?` <u>+${extra}</u>`:''} · ${n}/${MUN_TOPE}</span>`;
+ el.querySelectorAll('.pq').forEach(b=>{const v=+b.dataset.v,p=MUN_PRECIO[v],tope=n>=MUN_TOPE;b.querySelector('i').style.backgroundImage=`url(${ARTE[v===30?'Munición x30':v===20?'Munición x20':'Munición x10']})`;
+  b.querySelector('b').textContent='×'+v;b.querySelector('small').textContent=tope?dual('MAÑANA','TOMORROW'):p+dual(' SUM',' SUP');
+  b.classList.toggle('agotada',tope);b.classList.toggle('caro',!tope&&sum<p);b.setAttribute('aria-label',dual(`Munición ×${v} por ${p} suministros`,`Ammo ×${v} for ${p} supplies`))})}
+// baraja inicial de cada héroe: una base común y sus cartas propias (medido en pruebas/sim_rondas.py, 8-dic-2026; Médico y Demoliciones nivelados el 10-dic con la munición de un solo uso)
 function mazoInicial(h){
  const V=n=>VENTA.find(c=>c.n===n),M=n=>Array(n).fill(C_MUN10),propia=ARMA_HEROE[h.id];
  const m={
-  fusilero:[...M(5),C_MUN20,V('Caja de munición'),C_CUCHILLO,C_CUCHILLO,C_MANDO,C_REAB,propia],
-  medico:[...M(6),C_MUN20,C_CUCHILLO,C_COLT,C_MANDO,C_REAB,propia,V('Bencedrina')],
-  demoliciones:[...M(6),C_MUN20,C_CUCHILLO,C_MANDO,C_REAB,propia,V('Bomba molotov')],
+  fusilero:[...M(5),C_MUN20,V('Caja de munición'),C_CUCHILLO,C_CUCHILLO,C_MANDO,C_REAB,propia,V('Carabina M1')],   // la carabina le da un disparo barato además del Garand
+  medico:[...M(6),C_MUN20,C_CUCHILLO,C_CUCHILLO,C_COLT,C_REAB,propia,V('Bencedrina')],   // sin Colt de mando: su pistola es el Colt M1911 y llama soldados con la Bengala
+  demoliciones:[...M(6),C_MUN20,C_CUCHILLO,C_MANDO,C_REAB,propia,V('Bomba molotov'),V('Escopeta M1897')],   // la escopeta le da en qué gastar la munición cuando se acaban los explosivos
   francotirador:[...M(5),C_MUN20,C_MUN20,C_CUCHILLO,C_CUCHILLO,C_MANDO,C_REAB,propia]}[h.id];
  m.push(C_BENGALA);
  return m.map(c=>({...c})).sort(()=>Math.random()-.5);
@@ -2213,7 +2308,7 @@ const esExplosivo=c=>c.sub==='Explosivo';
 // el Gaseado encarece las armas de fuego (no el cuchillo ni los explosivos) mientras siga en la mesa
 const gasEnMesa=()=>enes.some(e=>e.c.gas);
 const deFuego=c=>c.t==='arma'&&c.sub!=='Cuerpo a cuerpo'&&!esExplosivo(c);
-const costo=c=>Math.max(0,valor(c))+(deFuego(c)&&gasEnMesa()?10:0);
+const costo=c=>T.gratis&&c.t==='arma'?0:Math.max(0,valor(c))+(deFuego(c)&&gasEnMesa()?10:0);   // T.gratis: La cuenta de Sánchez paga tu siguiente arma
 const costoLarga=c=>c.larga.v+(gasEnMesa()?10:0);
 // lo que se reinicia cada día de combate
 let T={armas:0,cobertura:0,cobR:0,morfina:false,estruendo:false,primerDisparo:true,bonoF:false,temp:0,furia:0,dobles:new Set(),golpes:0,notas:[]};
@@ -2253,6 +2348,7 @@ function danoArma(c,base){
  }
  if(T.furia){d+=T.furia;extra.push('+'+T.furia+' FURIA')}
  if(T.trago&&!melee&&d>1){d-=1;extra.push(dual('−1 VINO','−1 WINE'))}   // el trago: los disparos pierden puntería ese día
+ if(T.triple&&!melee){d*=3;T.triple=false;extra.push('BALA SIN DISPARAR ×3')}
  if(!melee)T.primerDisparo=false;
  T.armas++;
  if(h==='fusilero'&&T.armas===2&&tiene('fusilero',2)){T.cobR=(T.cobR||0)+2;extra.push('+2 COBERTURA')}
@@ -2279,7 +2375,7 @@ function abrirHoja(id){
  <div><div class="foto2" style="background-image:url(${h.img})"></div><div class="conf">${dual('HOJA DE SERVICIO','SERVICE RECORD')}</div></div>
  <div><h3>${tr(h.rol)}</h3><div class="nom2">${esc(tr(h.nom))}</div>
   <div class="sec">${actual?dual('PARTIDA ACTUAL','CURRENT GAME'):dual('ESTADO','STATUS')}</div>
-  ${actual?`<dl><dt>${dual('Día','Day')}</dt><dd>${dia}</dd><dt>${dual('Salud','Health')}</dt><dd>${vida}/${vidaMax()}</dd><dt>${dual('Compañero','Squadmate')}</dt><dd>${companero?esc(tr(companero.nom))+(companero.muerto?dual(' (caído)',' (fallen)'):dual(` · infección ${infec}/${INF_MAX}`,` · infection ${infec}/${INF_MAX}`)):'—'}</dd><dt>${dual('Medallas','Medals')}</dt><dd>${medDe(h)}</dd></dl>`
+  ${actual?`<dl><dt>${dual('Día','Day')}</dt><dd>${dia}</dd><dt>${dual('Salud','Health')}</dt><dd>${vida}/${vidaMax()}</dd><dt>${dual('Infección','Infection')}</dt><dd>${infec}/${INF_MAX}</dd><dt>${dual('Compañero','Squadmate')}</dt><dd>${companero?esc(tr(companero.nom))+(companero.muerto?dual(' (caído)',' (fallen)'):''):'—'}</dd><dt>${dual('Medallas','Medals')}</dt><dd>${medDe(h)}</dd></dl>`
    :`<dl><dt>${dual('Situación','Situation')}</dt><dd>${companero&&companero.id===h.id?(companero.muerto?dual('Caído en esta partida','Fell in this game'):dual('Es tu compañero en esta partida','Your squadmate in this game')):dual('En reserva','In reserve')}</dd><dt>${dual('Salud','Health')}</dt><dd>${h.salud}</dd><dt>${dual('Arma','Weapon')}</dt><dd>${esc(tr(h.arma))}</dd><dt>${dual('Medallas','Medals')}</dt><dd>${medDe(h)}</dd></dl>`}
   <div class="sec">${dual('HABILIDAD INICIAL','STARTING ABILITY')}</div><div class="pas">${tr(h.pas)}</div>${listaPasivas(h)}</div>
  <div class="fila"><div class="sec">${dual('RÉCORDS','RECORDS')}</div><div class="num">
@@ -2306,8 +2402,7 @@ function abrirHoja(id){
 function elegirModo(){
  if(window._modo!==undefined)return Promise.resolve(window._modo);
  return decidir(dual('ELIGE LA CAMPAÑA','CHOOSE THE CAMPAIGN'),[
-  {k:'rapido',t:dual('RÁPIDA · 15 DÍAS','QUICK · 15 DAYS'),s:dual('El jefe llega el día 15. Unos 20 minutos.','The boss arrives on day 15. About 20 minutes.')},
-  {k:'normal',t:dual('NORMAL · 30 DÍAS','NORMAL · 30 DAYS'),s:dual('Dos jefes y el final verdadero: la cura. Unos 45 minutos.','Two bosses and the true ending: the cure. About 45 minutes.'),cls:'fuerte'},
+  {k:'normal',t:dual('NORMAL · 30 DÍAS','NORMAL · 30 DAYS'),s:dual('Cuatro jefes y el final verdadero: la cura. Unos 45 minutos.','Four bosses and the true ending: the cure. About 45 minutes.'),cls:'fuerte'},
   {k:'superviviente',t:dual('SUPERVIVIENTE','SURVIVOR'),s:dual('La horda sale al azar desde el día 1 y los dos jefes llegan cuando quieren. Ganas al matar a los dos.','The horde comes at random from day 1 and both bosses show up whenever they like. Kill them both to win.')}],{fijo:false,libre:true})}
 function iniciarPartida(h,m){
  escuadron=[];quitarSoldados();diaPuerta=-1;if(m)modo=m;J={vivo:null,muertos:[],visto:{},...diasJefes(),metido:{},payaso:0,leg:0,ecl:eclNuevo()};runZ=0;porAparecer=[];reservaMun=0;
@@ -2324,10 +2419,10 @@ function pintarEstado(){
  $('bJugar').style.display=estado==='combate'?'':'none';$('bDesc').style.display='none';
  pintarChips();pintarVicios();
  {const lim=MODOS[modo].dias;document.querySelectorAll('.nDia').forEach(e=>e.textContent=lim&&dia<=lim?dia+'/'+lim:dia)}
- document.querySelectorAll('.infec').forEach(e=>{
-  if(!companero){e.innerHTML='';return}
-  const pct=Math.min(infec,INF_MAX)/INF_MAX*100;
-  e.innerHTML=`<i style="background-image:url(${companero.img})"></i><div><b>${tr(companero.rol)}${companero.muerto?dual(' · CAÍDO',' · FALLEN'):''}</b><small>${dual('INFECCIÓN','INFECTION')} ${Math.min(infec,INF_MAX)}/${INF_MAX}</small><u><s style="width:${pct}%"></s></u></div>`;
+ document.querySelectorAll('.infec').forEach(e=>{ // la infección es tuya: tu retrato en verde
+  if(!heroe){e.innerHTML='';return}
+  const n=Math.min(infec,INF_MAX),pct=n/INF_MAX*100;e.classList.toggle('grave',n>=7);
+  e.innerHTML=`<i style="background-image:url(${heroe.img})"></i><div><b>${dual('TU INFECCIÓN','YOUR INFECTION')}</b><small>${n}/${INF_MAX}</small><u><s style="width:${pct}%"></s></u></div>`;
  });
  $('nMuni').textContent=muni;
  $('bFin').style.display=estado==='combate'?'':'none';
@@ -2360,7 +2455,7 @@ async function robarN(n){
 }
 async function descartarMano(){
  T.temp=0;
- mano.filter(k=>k.c.temp).forEach(k=>k.e.remove());const ks=mano.filter(k=>!k.c.temp);mano=[];muni=0;pintarEstado();
+ mano.filter(k=>k.c.temp).forEach(k=>k.e.remove());const ks=mano.filter(k=>!k.c.temp);mano=[];devolverMun();muni=0;pintarEstado();
  await Promise.all(ks.map((k,i)=>dormir(i*70).then(()=>{desc.push(k);k.e.style.zIndex=60+desc.length;sDesliz();
   return mover(k,{...pos.desc,s:sD,rz:(Math.random()-.5)*8,ry:180},520,{arc:40,rz:10})})));
  $('nDesc').textContent=desc.length;
@@ -2369,25 +2464,25 @@ function panel(html){setTimeout(()=>sfx('sello'),180);const p=$('panelDia');p.in
 function cerrarPanel(){$('panelDia').classList.remove('on')}
 const avisoJefe=()=>{const p=proximoJefe(),n=J.vivo?J.vivo.n:p&&dia>=p.dia?JEFES[p.id].n:'';if(n)return `<p class="malo"><b>${dual('JEFE','BOSS')}:</b> ${dual(`${esc(n)} te espera allá afuera.`,`${esc(tr(n))} is waiting for you out there.`)}</p>`;
  return p&&dia===p.dia-1?`<p class="sm malo">${dual(`Mañana llega <b>${esc(JEFES[p.id].n)}</b>. Prepárate.`,`Tomorrow <b>${esc(tr(JEFES[p.id].n))}</b> arrives. Get ready.`)}</p>`:''};
-const avisoEcl=()=>{const ec=J.ecl;if(!ec||!ec.dia)return '';if(eclToca())return `<p class="malo"><b>ECLIPSE:</b> ${dual('hoy, al salir, entran 4 anomalías a la horda.','today, when you head out, 4 anomalies join the horde.')}</p>`;if(dia===ec.dia-1)return `<p class="sm malo">${dual('Mañana hay <b>Eclipse</b>.','Tomorrow there is an <b>Eclipse</b>.')}</p>`;return ''};
-const ayudaDia=()=>avisoEcl()+avisoJefe()+`<p class="sm">${dual(`Tienes hasta ${RONDAS} rondas antes de que anochezca.`,`You have up to ${RONDAS} rounds before nightfall.`)}${companero&&!companero.muerto&&dia%RELOJ_INF===0?dual(' <b class="malo">Esta noche la infección sube 1.</b>',' <b class="malo">Tonight the infection rises by 1.</b>'):''}</p><p class="sm">${dual(`Si descansas: +${DESCANSO} de salud, pero la infección sube ${infDescanso()}${infDescanso()>1?' (Eclipse)':''}.`,`If you rest: +${DESCANSO} health, but the infection rises by ${infDescanso()}${infDescanso()>1?' (Eclipse)':''}.`)}</p>`;
+const avisoEcl=()=>{const ec=J.ecl;if(!ec||!ec.dia)return '';const nv=eclVivas().length;if(eclToca())return `<p class="malo"><b>ECLIPSE:</b> ${dual(`hoy, al salir, ${nv>1?`entran ${nv} anomalías`:'entra 1 anomalía'} a la horda.`,`today, when you head out, ${nv>1?`${nv} anomalies join`:'1 anomaly joins'} the horde.`)}</p>`;if(dia===ec.dia-1)return `<p class="sm malo">${dual('Mañana hay <b>Eclipse</b>.','Tomorrow there is an <b>Eclipse</b>.')}</p>`;const f=eclCuenta();if(f>1)return `<p class="sm malo">${dual(`En <b>${f}</b> días hay <b>Eclipse</b>.`,`<b>Eclipse</b> in <b>${f}</b> days.`)}</p>`;if(!ec.final&&ec.ent!=='viva'&&dia===ec.dia+ECL_DURA-1&&nv)return `<p class="sm malo">${dual('Último día del <b>Eclipse</b>: lo que no mates hoy se va con él.','Last day of the <b>Eclipse</b>: whatever you do not kill today leaves with it.')}</p>`;return ''};
+const ayudaDia=()=>avisoEcl()+avisoJefe()+`<p class="sm">${dual(`Tienes hasta ${RONDAS} rondas antes de que anochezca. La munición se gasta al usarla; la que te sobre al volver regresa en cartas de ×10.`,`You have up to ${RONDAS} rounds before nightfall. Ammo is spent when you use it; whatever is left when you get back returns as ×10 cards.`)}${dia%RELOJ_INF===0?dual(' <b class="malo">Esta noche tu infección sube 1.</b>',' <b class="malo">Tonight your infection rises by 1.</b>'):''}</p><p class="sm">${dual(`Si descansas: +${DESCANSO} de salud, pero tu infección sube ${infDescanso()}${infDescanso()>1?' (Eclipse)':''}.`,`If you rest: +${DESCANSO} health, but your infection rises by ${infDescanso()}${infDescanso()>1?' (Eclipse)':''}.`)}</p>`;
 async function prepararDia(){
  estado='revision';pintarEstado();pintarEscBtn();
- if(!mano.length)await robarN(5);
+ munHoyTot=0;if(!mano.length){await robarN(5);await repartirMun()}
  await tocanLaPuerta();
  const sig=tiene('medico',2)&&horda.length?horda[horda.length-1]:null;
- panel(dual(`<div class="tit">DÍA ${dia}</div><p>Revisa tu mano antes de salir.</p>${sig?(sig.ev?`<p class="sm">Diagnóstico: lo siguiente es un evento: <b>${esc(sig.n)}</b></p>`:`<p class="sm">Diagnóstico: el siguiente es un <b>${esc(sig.n)}</b> · salud ${sig.vida} · ataque ${sig.atq}</p>`):''}${companero&&!companero.muerto&&infec>=7?`<p class="sm malo">La infección de ${esc(companero.nom)} va en <b>${infec}/${INF_MAX}</b>. Si llega a ${INF_MAX}, pierdes la partida.</p>`:''}${paciencia?'<p class="sm">Paciencia lista: tu siguiente disparo hace <b>+4</b>.</p>':''}
+ panel(dual(`<div class="tit">DÍA ${dia}</div><p>Revisa tu mano antes de salir.</p>${munHoyTot?`<p class="sm bueno">Munición de hoy: <b>+${munHoyTot}</b> (ración${munHoyTot>30?' y lo que compraste':''}), ya está en tu mano.</p>`:''}${sig?(sig.ev?`<p class="sm">Diagnóstico: lo siguiente es un evento: <b>${esc(sig.n)}</b></p>`:`<p class="sm">Diagnóstico: el siguiente es un <b>${esc(sig.n)}</b> · salud ${sig.vida} · ataque ${sig.atq}</p>`):''}${infec>=7?`<p class="sm malo">Tu infección va en <b>${infec}/${INF_MAX}</b>. Si llega a ${INF_MAX}, pierdes la partida.</p>`:''}${paciencia?'<p class="sm">Paciencia lista: tu siguiente disparo hace <b>+4</b>.</p>':''}
   ${ayudaDia()}<div class="bts"><button class="btnG" id="pQuedar">DESCANSAR</button><button class="btnG rojo" id="pSalir">SALIR A COMBATIR</button></div>`,
-  `<div class="tit">DAY ${dia}</div><p>Check your hand before heading out.</p>${sig?(sig.ev?`<p class="sm">Diagnosis: next up is an event: <b>${esc(tr(sig.n))}</b></p>`:`<p class="sm">Diagnosis: next up is a <b>${esc(tr(sig.n))}</b> · health ${sig.vida} · attack ${sig.atq}</p>`):''}${companero&&!companero.muerto&&infec>=7?`<p class="sm malo">${esc(tr(companero.nom))}'s infection is at <b>${infec}/${INF_MAX}</b>. If it reaches ${INF_MAX}, you lose the game.</p>`:''}${paciencia?'<p class="sm">Patience ready: your next shot deals <b>+4</b>.</p>':''}
+  `<div class="tit">DAY ${dia}</div><p>Check your hand before heading out.</p>${munHoyTot?`<p class="sm bueno">Today's ammo: <b>+${munHoyTot}</b> (ration${munHoyTot>30?' and what you bought':''}), already in your hand.</p>`:''}${sig?(sig.ev?`<p class="sm">Diagnosis: next up is an event: <b>${esc(tr(sig.n))}</b></p>`:`<p class="sm">Diagnosis: next up is a <b>${esc(tr(sig.n))}</b> · health ${sig.vida} · attack ${sig.atq}</p>`):''}${infec>=7?`<p class="sm malo">Your infection is at <b>${infec}/${INF_MAX}</b>. If it reaches ${INF_MAX}, you lose the game.</p>`:''}${paciencia?'<p class="sm">Patience ready: your next shot deals <b>+4</b>.</p>':''}
   ${ayudaDia()}<div class="bts"><button class="btnG" id="pQuedar">REST</button><button class="btnG rojo" id="pSalir">GO OUT AND FIGHT</button></div>`));
  $('pSalir').onclick=()=>accion(salir);$('pQuedar').onclick=()=>accion(quedarse);
 }
 async function salir(){
- const jf=jefeDeHoy(),ent=J.ent;sonarMus(ent?'entidad':jf?'jefe':'batalla');
+ const jf=jefeDeHoy(),ent=J.ent;sonarMus(ent?'entidad':jf?'jefe':musBase());
  sinSalir=0;cerrarPanel();estado='combate';muni=reservaMun;reservaMun=0;ronda=1;rondaTok++;limpiando=false;pintarEstado();hoy={dano:0,cartas:0};anotar(s=>s.diasSalio++);
  T={armas:0,cobertura:0,cobR:0,morfina:false,estruendo:false,primerDisparo:true,bonoF:false,temp:0,furia:0,dobles:new Set(),golpes:0,notas:[]};
  aviso(dual('Arrastra munición y armas hacia el zombi. Toca Terminar ronda cuando acabes.','Drag ammo and weapons onto the zombie. Tap End round when you are done.'));
- hoyMuertos=[];hoySum=0;refuerzosHorda();
+ hoyMuertos=[];hoySum=0;refuerzosHorda();eclCarta();
  if(eclToca())await entraEclipse();
  if(ent)J.ent=null;
  const e1=await robarEnemigo(ent||jf||undefined);
@@ -2403,32 +2498,32 @@ async function sacarMula(){
  const z={...MULA,herida:mulaH};await dormir(300);const e=await robarEnemigo(z);apuntarEtq(e,()=>etiqueta('¡UNA MULA CARGADA!','#e0b84a'));apuntar(enes.find(x=>!x.c.mula)||e);
  aviso(dual('Una Mula de carga se metió al combate: no ataca y da 40 suministros si la matas.','A Pack Mule wandered into the fight: it does not attack and gives 40 supplies if you kill it.'))
 }
-// la noche: la infección sube sola cada RELOJ_INF noches
-function pasaNoche(){if(!companero||companero.muerto||dia%RELOJ_INF)return false;infec=Math.min(INF_MAX,infec+1);return true}
+// la noche: tu infección sube sola cada RELOJ_INF noches
+function pasaNoche(){if(dia%RELOJ_INF)return false;infec=Math.min(INF_MAX,infec+1);return true}
 // suero: al azar por cada zombi abatido; cada zombi extra del día sube la probabilidad (más adentro hay más). Nunca es seguro.
 function buscarSuero(muertos=hoyMuertos){
- if(window._suero!==undefined){const v=window._suero;if(v&&companero&&!companero.muerto)infec=Math.max(0,infec-v);return v}
+ if(window._suero!==undefined){const v=window._suero;if(v)infec=Math.max(0,infec-v);return v}
  let su=0;muertos.forEach((m,i)=>{if(Math.random()<Math.min(.9,(m.suero||.15)+(dia>=SUERO_TARDE_DIA?SUERO_TARDE:0)+SUERO_PROF*Math.min(i,2)))su+=Math.random()<.7?1:2});su=Math.min(2,su);if(su&&tiene('medico',3))su+=1;
- if(su&&companero&&!companero.muerto){infec=Math.max(0,infec-su);ultimaAccion='suero';anotar(s=>s.sueros++)}
- return companero&&!companero.muerto?su:0}
+ if(su){infec=Math.max(0,infec-su);ultimaAccion='suero';anotar(s=>s.sueros++)}
+ return su}
 function lineasNoche(su,sube,hayMuertos){
- if(!companero||companero.muerto)return '';const n=esc(tr(companero.nom));
- return (su?`<p class="bueno">${dual(`Entre los caídos había suero: la infección baja <b>−${su}</b>.`,`There was serum among the fallen: the infection drops <b>−${su}</b>.`)}</p>`:hayMuertos?`<p class="sm">${dual('No encontraste suero.','You found no serum.')}</p>`:'')
-  +(sube?`<p class="sm malo">${dual('Pasó la noche: la infección sube <b>+1</b>.','Night fell: the infection rises <b>+1</b>.')}</p>`:'')
-  +`<p class="sm">${dual(`Infección de ${n}`,`${n}'s infection`)}: <b${infec>=7?' class="malo"':''}>${infec}/${INF_MAX}</b></p>`}
+ return (munVuelve?`<p class="sm bueno">${dual(`Te sobró munición: ${munVuelve>1?`vuelven <b>${munVuelve}</b> cartas`:'vuelve <b>1</b> carta'} de ×10 a tu baraja.`,`You had ammo left: <b>${munVuelve}</b> ×10 card${munVuelve>1?'s go':' goes'} back into your deck.`)}</p>`:'')+(su?`<p class="bueno">${dual(`Entre los caídos había suero: tu infección baja <b>−${su}</b>.`,`There was serum among the fallen: your infection drops <b>−${su}</b>.`)}</p>`:hayMuertos?`<p class="sm">${dual('No encontraste suero.','You found no serum.')}</p>`:'')
+  +(sube?`<p class="sm malo">${dual('Pasó la noche: tu infección sube <b>+1</b>.','Night fell: your infection rises <b>+1</b>.')}</p>`:'')
+  +(J.ecl&&J.ecl.sefue===dia?`<p class="bueno">${dual('El sol volvió entero. Lo que quedaba del Eclipse se fue de la horda… por ahora.','The sun came back whole. What was left of the Eclipse left the horde… for now.')}</p>`:'')
+  +`<p class="sm">${dual('Tu infección','Your infection')}: <b${infec>=7?' class="malo"':''}>${infec}/${INF_MAX}</b></p>`}
 async function quedarse(){
  anotar(s=>s.diasQuedo++);cerrarPanel();estado='fin';pintarEstado();
  await descartarMano();
  const antes=vida;vida=Math.min(vidaMax(),vida+DESCANSO);const curo=vida-antes;pintarEstado();
  let sube=false;
- const subeD=infDescanso();if(companero&&!companero.muerto){infec=Math.min(infec+subeD,INF_MAX);sube=pasaNoche();if(infec>=INF_MAX)return perderPorInfeccion()}
+ const subeD=infDescanso();infec=Math.min(infec+subeD,INF_MAX);sube=pasaNoche();if(infec>=INF_MAX)return perderPorInfeccion();
  ultimaAccion='quedarse';
  sinSalir++;
  // el General sólo llama cuando ya llevas varios días seguidos sin salir
  if(companero&&!companero.muerto&&sinSalir>=DIAS_LLAMADA)await llamar(infec>=8?'critico':'quedarse');
- dia++;pintarEstado();
+ dia++;eclPasaDia();pintarEstado();
  panel(`<div class="tit">${dual('DESCANSASTE EN EL CUARTEL','YOU RESTED IN THE BARRACKS')}</div><p class="${curo?'bueno':'sm'}">${curo?dual(`Recuperas <b>+${curo}</b> de salud.`,`You restore <b>+${curo}</b> health.`):dual('Ya tenías la salud completa.','You were already at full health.')}</p>
-  ${companero?(companero.muerto?`<p class="malo">${dual(`${esc(companero.nom)} no resistió la infección.`,`${esc(tr(companero.nom))} didn't survive the infection.`)}</p>`:`<p class="sm malo">${dual(`No saliste a combatir: la infección sube <b>+${subeD}</b>${subeD>1?' (Eclipse)':''}.`,`You did not go out to fight: the infection rises <b>+${subeD}</b>${subeD>1?' (Eclipse)':''}.`)}</p>`):''}${lineasNoche(0,sube,false)}
+  <p class="sm malo">${dual(`No saliste a combatir: tu infección sube <b>+${subeD}</b>${subeD>1?' (Eclipse)':''}.`,`You did not go out to fight: your infection rises <b>+${subeD}</b>${subeD>1?' (Eclipse)':''}.`)}</p>${lineasNoche(0,sube,false)}
   <p class="sm">${dual('Mañana robas una mano nueva.','Tomorrow you draw a new hand.')}</p>
   <div class="bts"><button class="btnG rojo" id="pVolver">${dual('VOLVER AL CUARTEL','BACK TO BARRACKS')}</button></div>`);
  $('pVolver').onclick=()=>{cerrarPanel();estado='cuartel';pantalla('cuartel')};
@@ -2571,8 +2666,8 @@ async function retirada(noche){
  await descartarMano();
  await finReclutas();
  const su=buscarSuero(),sube=pasaNoche();
- if(infec>=INF_MAX&&companero&&!companero.muerto)return perderPorInfeccion();
- dia++;pintarEstado();
+ if(infec>=INF_MAX)return perderPorInfeccion();
+ dia++;eclPasaDia();pintarEstado();
  const nombres=vuelven.map(z=>`<b>${esc(tr(z.n))}</b>${z.herida?dual(` (con ${z.herida} de daño encima)`,` (carrying ${z.herida} damage)`):''}`).join(', ');
  panel(dual(`<div class="tit">${noche?'CAE LA NOCHE':'RETIRADA'}</div><p>${noche?'Se hizo de noche y tuviste que volver':'Te retiraste'}${vuelven.length?`: ${nombres} ${vuelven.length>1?'volvieron':'volvió'} a la horda`:''}.</p>
   ${golpeT?`<p>Hoy te hicieron <b class="malo">${golpeT}</b> de daño${cobHoy()?' (la cobertura paró parte)':''}.</p>`:''}${hoyMuertos.length?`<p class="sm">Alcanzaste a matar: ${hoyMuertos.map(z=>esc(z.n)).join(', ')}.</p>`:''}
@@ -2590,14 +2685,14 @@ async function victoria(z){
  const muertos=hoyMuertos.length?hoyMuertos:[z];
  // suero: al azar por cada zombi abatido, más probable en el médico infectado; nunca seguro
  const suero=buscarSuero(muertos);
- let curo=0;if(tiene('fusilero',3))curo+=1;if(tiene('medico',0))curo+=2;
+ let curo=0;if(tiene('fusilero',3))curo+=1;if(tiene('medico',0))curo+=VENDAJE;
  if(curo){const a=vida;vida=Math.min(vidaMax(),vida+curo);curo=vida-a;pintarEstado()}
  const fu=pagarFuria();
  await dormir(900);await descartarMano();
  await finReclutas();
  const sube=pasaNoche();
- if(infec>=INF_MAX&&companero&&!companero.muerto)return perderPorInfeccion();
- dia++;pintarEstado();
+ if(infec>=INF_MAX)return perderPorInfeccion();
+ dia++;eclPasaDia();pintarEstado();
  panel(dual(`<div class="tit">${muertos.length>1?'ZOMBIS ABATIDOS':'ZOMBI ABATIDO'}</div>${muertos.length>1?`<p>Acabaste con ${muertos.map(m=>`<b>${esc(m.n)}</b>`).join(', ')}.</p>`:''}${curo?`<p class="bueno">Recuperas <b>+${curo}</b> de salud.</p>`:''}${fu?`<p class="sm malo">${fu}</p>`:''}${hoySum?`<p class="bueno">Ganaste <b>${hoySum}</b> suministros.</p>`:''}${metralla?'<p class="sm">Metralla: el siguiente zombi entra con <b>2</b> de daño.</p>':''}<p><b>${esc(z.n)}</b> · ${MEDALLA.replace('height:31px;width:auto;display:block','height:22px;width:auto;display:inline-block;vertical-align:-5px')} +${(z.med||1)+(z._medExtra||0)} medallas</p>
   ${lineasNoche(suero,sube,true)}
   <div class="bts"><button class="btnG rojo" id="pVolver">VOLVER AL CUARTEL</button></div>`,
@@ -2624,13 +2719,11 @@ const FINALES={
   p:[['Tomaste su mano. Estaba tibia, como la de alguien vivo.','You took its hand. It was warm, like a living man’s.'],['Detrás de ti, tus compañeros siguieron peleando. Ninguno volteó. Ninguno supo que te fuiste.','Behind you, your men kept fighting. None of them turned around. None of them knew you had gone.'],['Del otro lado no había guerra. Tampoco había nadie.','On the other side there was no war. There was no one, either.']]},
  grieta:{mus:'final-verdadero',img:'e-eclipse.jpg',k:['FINAL ALTERNATIVO · DÍA','ALTERNATE ENDING · DAY'],t:['LOS QUE SE QUEDAN','THE ONES WHO STAY'],
   p:[['La puerta se cerró con la última bala.','The door closed with the last bullet.'],['El eclipse se fue. Volvió la niebla. Los muertos siguen llegando.','The eclipse passed. The fog came back. The dead keep coming.'],['Sigues muerto. Pero esta noche, tus hombres no pelean solos.','You are still dead. But tonight, your men do not fight alone.']]},
- rapido:{mus:'final-rapido',img:'j-zancudo.jpg',k:['CAMPAÑA RÁPIDA · DÍA','QUICK CAMPAIGN · DAY'],t:['LA LÍNEA AGUANTÓ','THE LINE HELD'],
-  p:[['Cayeron los dos que mandaban a la horda, y los demás retrocedieron hasta perderse en la niebla.','The two who led the horde fell, and the rest pulled back until the fog swallowed them.'],['Ganaste unos días. Nadie sabe cuántos.','You bought a few days. Nobody knows how many.'],['El final verdadero te espera en la campaña Normal.','The true ending awaits in the Normal campaign.']]},
  normal:{mus:'final-verdadero',img:'e-horda.jpg',k:['FINAL · DÍA','ENDING · DAY'],t:['LA GUERRA TERMINÓ','THE WAR IS OVER'],
-  p:[['Cayó el último de los cuatro. La horda se quedó quieta, como si alguien le hubiera dicho que ya no hacía falta.','The last of the four fell. The horde went still, as if someone had told it it was no longer needed.'],['{c} abrió los ojos al amanecer. Preguntó qué día era. Nadie supo contestarle.','{c} opened his eyes at dawn. He asked what day it was. Nobody could tell him.'],['La guerra terminó. Eso es lo que todos dicen.','The war is over. That is what everyone says.']]},
+  p:[['Cayó el último de los cuatro. La horda se quedó quieta, como si alguien le hubiera dicho que ya no hacía falta.','The last of the four fell. The horde went still, as if someone had told it it was no longer needed.'],['La fiebre se fue al amanecer. {c} y tú preguntaron qué día era. Nadie supo contestarles.','The fever broke at dawn. You and {c} asked what day it was. Nobody could tell you.'],['La guerra terminó. Eso es lo que todos dicen.','The war is over. That is what everyone says.']]},
  superviviente:{mus:'final-superviviente',img:'e-horda.jpg',k:['SUPERVIVIENTE · DÍA','SURVIVOR · DAY'],t:['SIGUES EN PIE','STILL STANDING'],
   p:[['Sin mapa, sin orden y sin tregua.','No map, no order, no truce.'],['Los cuatro cayeron cuando quisieron salir, no cuando te convenía.','All four fell when they chose to show up, not when it suited you.'],['Los que quedan en la trinchera ya cantan tu nombre.','The ones left in the trench are already singing your name.']]}};
-const LOGROS={rapido:['La línea aguantó','The Line Held'],normal:['La guerra terminó','The War Is Over'],superviviente:['Sigues en pie','Still Standing'],mas:['La puerta','The Door'],grieta:['Los que se quedan','The Ones Who Stay'],eclipse:['¿De verdad es el final?','Is It Really the End?']};
+const LOGROS={normal:['La guerra terminó','The War Is Over'],superviviente:['Sigues en pie','Still Standing'],mas:['La puerta','The Door'],grieta:['Los que se quedan','The Ones Who Stay'],eclipse:['¿De verdad es el final?','Is It Really the End?']};
 // logro (Steam más adelante: window.steamLogro(id) si existe)
 function logro(id){let v=[];try{v=JSON.parse(localStorage.getItem('horda1944_logros')||'[]')}catch(e){}
  const nuevo=!v.includes(id);if(nuevo){v.push(id);try{localStorage.setItem('horda1944_logros',JSON.stringify(v))}catch(e){}}
@@ -2639,12 +2732,12 @@ function logro(id){let v=[];try{v=JSON.parse(localStorage.getItem('horda1944_log
  b.classList.add('on');setTimeout(()=>b.classList.remove('on'),4200)}
 // cayó el último jefe del modo
 async function ultimoJefe(z){
- if(modo!=='libre'&&eclOk()&&J.ecl&&!J.ecl.dia){
+ if(modo==='normal'&&eclOk()&&J.ecl&&!J.ecl.final&&J.ecl.ent!=='muerta'){
   // ya acabaste el juego alguna vez: no hay créditos; mañana se apaga el sol
   anotar(s=>{s.victorias=s.victorias||{};s.victorias[modo]=(s.victorias[modo]||0)+1;s.recordDias=Math.max(s.recordDias,dia)});logro(modo);
-  J.ecl.dia=dia+1;J.ganada=1;sonarMus('batalla');pintarLinea&&pintarLinea();
-  splash(dual('LA HORDA SE QUEDÓ QUIETA','THE HORDE WENT STILL'),dual('Ganaste… ¿verdad?','You won… right?'),dual('Mañana el sol no va a salir.','Tomorrow the sun will not rise.'));
-  aviso(dual('Cayó el último jefe. Mañana llega el Eclipse.','The last boss fell. The Eclipse comes tomorrow.'));return}
+  if(!J.ecl.dia||dia<J.ecl.dia){J.ecl.dia=dia+1;J.ecl.entro=0}J.ecl.final=1;horda=horda.filter(x=>x.ev!=='eclipse');J.ganada=1;sonarMus(musBase());pintarLinea&&pintarLinea();   // este Eclipse ya no se va
+  const ya=dia>=J.ecl.dia;splash(dual('LA HORDA SE QUEDÓ QUIETA','THE HORDE WENT STILL'),dual('Ganaste… ¿verdad?','You won… right?'),ya?dual('El sol no va a volver solo.','The sun will not come back on its own.'):dual('Mañana el sol no va a salir.','Tomorrow the sun will not rise.'));
+  aviso(ya?dual('Cayó el último jefe. Este Eclipse ya no se va hasta que lo termines.','The last boss fell. This Eclipse will not leave until you end it.'):dual('Cayó el último jefe. Mañana llega el Eclipse.','The last boss fell. The Eclipse comes tomorrow.'));return}
  await finalPartida(z)}
 const CREDITOS=[['HORDA 1944'],['DISEÑO Y DIRECCIÓN','DESIGN & DIRECTION','Raúl Muro'],['PROGRAMACIÓN','PROGRAMMING','Raúl Muro · con Claude'],['ILUSTRACIÓN','ILLUSTRATION','Raúl Muro · con Gemini'],
  ['MÚSICA','MUSIC','Raúl Muro · con Suno'],['VOCES','VOICES','ElevenLabs'],['ESCRITO EN','WRITTEN IN','Zapopan, Jalisco'],['GRACIAS POR JUGAR','THANK YOU FOR PLAYING','']];
@@ -2673,9 +2766,9 @@ async function finalPartida(z,clave){
  borrarPartida();estado='fin';cerrarDia(false);pintarEstado();clearTimeout(tLlamada);
  for(const e of enes.slice()){quitarEne(e);const el=e.k.e;el.animate([{opacity:1},{opacity:0}],{duration:700/vel,fill:'forwards'}).onfinish=()=>el.remove()}
  sE=sEb;apuntar(null);
- const cura=!clave&&modo!=='rapido'&&companero&&!companero.muerto;if(cura){infec=0;pintarEstado()}
+ const cura=!clave;if(cura){infec=0;pintarEstado()}
  anotar(s=>{s.victorias=s.victorias||{};s.victorias[clave||modo]=(s.victorias[clave||modo]||0)+1;s.recordDias=Math.max(s.recordDias,dia)});
- const F=FINALES[clave]||FINALES[modo]||FINALES.rapido,L=LANG==='es'?0:1,comp=companero?tr(companero.nom):'',creditos=!clave&&modo!=='libre';
+ const F=FINALES[clave]||FINALES[modo]||FINALES.normal,L=LANG==='es'?0:1,comp=companero?tr(companero.nom):'',creditos=!clave&&modo!=='libre';
  await dormir(1200);await descartarMano();sonarMus(F.mus);
  const o=$('final');o.style.setProperty('--fimg',`url(${F.img})`);
  o.querySelector('.fin').innerHTML=`<div class="k">${F.k[L]} ${dia}</div><h2>${F.t[L]}</h2>${F.p.map(x=>`<p>${esc(x[L].replace('{c}',comp))}</p>`).join('')}
@@ -2693,12 +2786,13 @@ function perderPorInfeccion(){
  borrarPartida(); sonarMus('derrota');
  anotar(s=>{s.caidas++;s.recordDias=Math.max(s.recordDias,dia);s.infectados=(s.infectados||0)+1});pintarEstado();
  clearTimeout(tLlamada);sfx('grunido');
- panel(dual(`<div class="tit malo">PARTIDA PERDIDA</div><p>La infección de <b>${esc(companero.nom)}</b> llegó a <b class="malo">${INF_MAX}/${INF_MAX}</b>.</p>
-  <p>Esa noche dejó de ser tu compañero. Cuando despertaste, ya estaba de pie… y ya no era él.</p>
+ const cn=companero?esc(tr(companero.nom)):'';
+ panel(dual(`<div class="tit malo">PARTIDA PERDIDA</div><p>Tu infección llegó a <b class="malo">${INF_MAX}/${INF_MAX}</b>.</p>
+  <p>Esa noche se te fue tu propio nombre. ${cn?`Cuando ${cn} despertó`:'Al amanecer'}, ya estabas de pie… y ya no eras tú.</p>
   <p class="sm">Sobreviviste <b>${dia}</b> día${dia>1?'s':''}. Tienes que empezar una partida nueva.</p>
   <div class="bts"><button class="btnG rojo" id="pVolver">VOLVER AL MENÚ</button></div>`,
-  `<div class="tit malo">GAME OVER</div><p><b>${esc(tr(companero.nom))}</b>'s infection reached <b class="malo">${INF_MAX}/${INF_MAX}</b>.</p>
-  <p>That night he stopped being your squadmate. When you woke up, he was already on his feet… and he wasn't himself anymore.</p>
+  `<div class="tit malo">GAME OVER</div><p>Your infection reached <b class="malo">${INF_MAX}/${INF_MAX}</b>.</p>
+  <p>That night your own name slipped away. ${cn?`When ${cn} woke up`:'By dawn'}, you were already on your feet… and you weren't yourself anymore.</p>
   <p class="sm">You survived <b>${dia}</b> day${dia>1?'s':''}. You have to start a new game.</p>
   <div class="bts"><button class="btnG rojo" id="pVolver">BACK TO MENU</button></div>`));
  $('pVolver').onclick=()=>{cerrarPanel();estado='cuartel';pantalla('menu')};
@@ -2768,9 +2862,9 @@ function llamar(tipo){
 // el compañero habla cuando regresas al cuartel
 let nivelDicho='';
 function hablaCompanero(){
- const b=$('burbuja');if(!companero||!heroe){b.classList.remove('on');return}
+ const b=$('burbuja');b.classList.remove('regalo');if(!companero||!heroe){b.classList.remove('on');return}
  const nivel=infec>=7?'alto':infec>=4?'medio':'bajo';
- // solo habla si pasó algo (subió su infección de nivel, le diste suero, te quedaste) o 1 de cada 4 días
+ // todos están infectados y cada quien va por su lado: él habla de lo suyo según va la infección (la barra es la tuya). Solo habla si pasó algo (subió de nivel, hallaste suero, te quedaste) o 1 de cada 4 días
  const importa=companero.muerto||ultimaAccion==='suero'||ultimaAccion==='quedarse'||nivel!==nivelDicho;
  if(!importa&&Math.random()>.25){b.classList.remove('on');return}
  nivelDicho=nivel;
@@ -2781,13 +2875,138 @@ function hablaCompanero(){
  else clave=infec>=7?'alto':infec>=4?'medio':'bajo';
  const i=Math.random()*COMP[clave].length|0,t=decir(dlg(COMP[clave][i]));
  if(clave!=='muerto')setTimeout(()=>voz(`voz/${companero.id}-${clave}-${i+1}.mp3`),400);
- b.innerHTML=`<i style="background-image:url(${companero.img})"></i><div><b>${esc(tr(companero.nom))}${companero.muerto?'':` · ${dual('INFECCIÓN','INFECTION')} ${infec}/${INF_MAX}`}</b><span id="bTxt"></span></div>`;
+ b.innerHTML=`<i style="background-image:url(${companero.img})"></i><div><b>${esc(tr(companero.nom))}</b><span id="bTxt"></span></div>`;
  b.classList.toggle('grave',!companero.muerto&&infec>=7);b.classList.add('on');
  b.animate([{opacity:0,transform:'translate(-50%,20px)'},{opacity:1,transform:'translate(-50%,0)'}],{duration:350,easing:'ease-out'});
  escribir($('bTxt'),companero.muerto?t:'“'+t+'”');
  ultimaAccion='';
 }
 
+
+// ---------- paso E: lo que se dice durante la cuenta regresiva del Eclipse ----------
+// Tu compañero (una frase por día que falta: 3, 2, 1) y los soldados (una por clase) especulan; nadie sabe qué es. [español, inglés, tramo en voz/ecl-{héroe}.mp3 o voz/ecl-soldados.mp3]; grabadas el 10-dic (guion/eclipse)
+const ECL_DICE={
+ fusilero:[["¿Viste el sol esta mañana? Parece que algo le dio una mordida. No me gustan las cosas a las que no les puedo disparar.","You see the sun this morning? Looks like something took a bite out of it. I don't like things I can't shoot.",[0.0,6.06]],
+  ["La sombra está más grande hoy. Los muchachos no dejan de mirar arriba. Les dije que mejor miren su rifle.","Shadow's bigger today. The men keep looking up. I told them to look at their rifles instead.",[6.51,12.42]],
+  ["Mañana se pone oscuro. Cuenta tus balas esta noche. Luego cuéntalas otra vez.","Tomorrow it goes dark. Count your rounds tonight. Then count them again.",[12.87,17.57]]],
+ medico:[["La luz está rara. Todos se ven grises, hasta los sanos. Me revisé los ojos dos veces. No son mis ojos.","The light's wrong. Everybody looks gray, even the healthy ones. I checked my eyes twice. It's not my eyes.",[0.0,7.68]],
+  ["Nadie durmió. Todos tuvieron el mismo sueño y nadie me quiere decir cuál fue.","Nobody slept. They all had the same dream, and nobody will tell me what it was.",[8.13,13.99]],
+  ["Empaqué todas las vendas que tenemos. No sé qué viene. Solo sé que no me dejan de temblar las manos.","I packed every bandage we have. I don't know what's coming. I only know my hands won't stop shaking.",[14.44,21.25]]],
+ demoliciones:[["Oye, ¿quién se está comiendo el sol? Dile que me guarde un pedazo.","Hey, who's eating the sun? Tell him to save me a piece.",[0.0,4.4]],
+  ["Bueno. Hoy ya da menos risa. Los pájaros se fueron. Todos. De golpe.","Okay. It's less funny today. The birds left. All of them. At once.",[4.85,11.02]],
+  ["Le puse carga a la puerta. Si lo oscuro quiere entrar, va a tener que tocar fuerte.","I rigged the door. If the dark wants in, it's gonna have to knock loud.",[11.47,16.52]]],
+ francotirador:[["Lo vi por la mira. La sombra no está cruzando el sol. Viene hacia nosotros.","I watched it through the scope. The shadow isn't crossing the sun. It's coming toward us.",[0.0,5.7]],
+  ["Los infectados de allá afuera dejaron de caminar. Todos miran para el mismo lado. Arriba.","The infected out there stopped walking. They're all facing the same way. Up.",[6.15,11.1]],
+  ["Algo se mueve entre los árboles y no lo puedo poner en la mira. Más de uno.","Something is moving in the tree line that I can't put a scope on. More than one.",[11.55,16.42]]]};
+const ECL_DICE_S={
+ granadero:["El sargento dice que no lo mire. Así que ahora es lo único que puedo mirar.","Sarge says don't look at it. So now it's all I can look at.",[0.0,4.27]],
+ ametrallador:["Mi abuela decía que cuando se apaga el sol, te quedas adentro y no le abres a nadie.","My grandmother said when the sun goes out, you stay inside and you don't answer the door.",[4.72,9.88]],
+ tirador:["Ya no puedo calcular distancias. Todas las sombras tienen el largo equivocado.","I can't judge distance anymore. The shadows are all the wrong length.",[10.33,15.29]],
+ camillero:["Los heridos preguntan qué hora es. Todos. Cada pocos minutos.","The wounded keep asking what time it is. All of them. Every few minutes.",[15.74,20.86]],
+ escopetero:["Lo que salga de esa oscuridad, primero tiene que acercarse. Bien. De cerca es lo mío.","Whatever comes out of that dark has to come close first. Good. Close is my range.",[21.31,27.01]],
+ lanzallamas:["¿Viene lo oscuro? Está bien. Yo cargo mi propia luz de día.","Dark's coming? Fine. I carry my own daylight.",[27.46,31.3]],
+ zapador:["Cavé más honda la trinchera. No me preguntes por qué. Sentí que era lo que había que hacer.","I dug the trench deeper. Don't ask me why. It just felt like the thing to do.",[31.75,37.41]],
+ radio:["La radio está diciendo nombres. Puros nombres. Algunos son de nosotros.","The radio's saying names. Just names. Some of them are ours.",[37.86,42.58]]};
+// el Intendente avisa antes de cerrar (según los días que faltan: 3, 2, 1). [inglés (lo que dice), español, tramo en voz/vend-eclipse.mp3]
+const VEND_ECL=[["See that bite out of the sun? Three days. Then I pull the shutter. Buy like you mean it.","¿Ves esa mordida en el sol? Tres días. Luego bajo la cortina. Compra en serio.",[0.0,5.72]],
+ ["Two days. I've seen this sky before. I don't sell through it. Nobody does.","Dos días. Ya he visto este cielo. No vendo mientras dura. Nadie vende.",[6.17,11.91]],
+ ["Last call. Tomorrow I'm closed, two days, no knocking. Whatever you forgot, you'll miss.","Última llamada. Mañana cierro, dos días, y no toques. Lo que se te olvide, te va a hacer falta.",[12.36,18.59]]];
+// en el cuartel, una vez por día de cuenta: faltan 3 → tu compañero; faltan 2 → un soldado de tu escuadrón (si no hay, tu compañero); falta 1 → tu compañero
+function eclDice(){const f=eclCuenta(),ec=J.ecl;if(!f||!heroe||window._eclDice===false)return false;if(ec.dijo===dia)return true;
+ const comp=companero&&!companero.muerto&&ECL_DICE[companero.id]?companero:null,sol=f===2||!comp?escuadron.find(x=>ECL_DICE_S[x.cls]):null;if(!comp&&!sol)return false;
+ const L=sol?ECL_DICE_S[sol.cls]:ECL_DICE[comp.id][ECL_CUENTA-f],img=sol?CLASES[sol.cls].img:comp.img,nom=sol?`${tr(CLASES[sol.cls].n)} ${sol.nom}`:tr(comp.nom),src=sol?'voz/ecl-soldados.mp3':`voz/ecl-${comp.id}.mp3`;ec.dijo=dia;
+ const b=$('burbuja');b.innerHTML=`<i style="background-image:url(${img})"></i><div><b>${esc(nom)}</b><span id="bTxt"></span></div>`;
+ b.classList.remove('regalo');b.classList.add('on','grave');b.animate([{opacity:0,transform:'translate(-50%,20px)'},{opacity:1,transform:'translate(-50%,0)'}],{duration:350,easing:'ease-out'});
+ escribir($('bTxt'),'“'+dual(L[0],L[1])+'”');if(L[2])setTimeout(()=>vozTramo(src,L[2][0],L[2][1]),400);return true}
+// ---------- paso D: amuletos, botín y suero ----------
+// Amuletos: objetos pasivos (no cartas) que se guardan en camp().amu y valen toda la partida.
+// Los 3 de botín los sueltan los jefes: uno por jefe, al azar entre los que no tienes. La moneda negra la regala el Intendente si le haces plática 5 días
+// (su efecto llega con el paso E: la carta del Eclipse sale más seguido, ECL_PROB).
+const AMU_SUM=2,AMU_MUN_P=.25,AMU_MUN=10,AMU_CIG_P=.34,ECL_PROB=[.08,.2];
+const AMULETOS={
+ oro:{n:'Diente de oro',img:'amu-oro.jpg',x:['Cada zombi que matas deja +2 suministros.','Every zombie you kill leaves +2 supplies.']},
+ casquillo:{n:'Casquillo de la suerte',img:'amu-casquillo.jpg',x:['1 de cada 4 zombis que matas suelta +10 de munición.','1 in 4 zombies you kill drops +10 ammo.']},
+ encendedor:{n:'Encendedor de trinchera',img:'amu-encendedor.jpg',x:['1 de cada 3 zombis que matas suelta +1 cigarro.','1 in 3 zombies you kill drops +1 smoke.']},
+ moneda:{n:'La moneda negra',img:'amu-moneda.jpg',x:['La carta del Eclipse sale más seguido de la horda.','The Eclipse card comes out of the horde more often.']}};
+const AMU_BOTIN=['oro','casquillo','encendedor'];
+const tieneAmu=id=>!!(J.camp&&J.camp.amu&&J.camp.amu.includes(id));
+// dibujo de reserva mientras no esté la imagen del amuleto
+const AMU_SVG={oro:"<path d='M13 9c5-3 9 1 11 1s6-4 11-1c5 4 2 13 0 19-1 4-2 9-5 9s-3-8-6-8-3 8-6 8-4-5-5-9c-2-6-5-15 0-19z' fill='%23d9a93a'/>",
+ casquillo:"<rect x='18' y='8' width='12' height='28' rx='2' fill='%23c9952f'/><rect x='16' y='36' width='16' height='5' rx='1' fill='%238a6420'/><circle cx='24' cy='12' r='3' fill='%23120d0a'/>",
+ encendedor:"<rect x='15' y='20' width='18' height='22' rx='2' fill='%23a8a394'/><rect x='15' y='13' width='18' height='6' rx='1' fill='%23787466'/><path d='M24 4c4 4 3 7 0 9-3-2-4-5 0-9z' fill='%23e8922e'/>",
+ moneda:"<circle cx='24' cy='24' r='15' fill='%230a0807' stroke='%23d9a93a' stroke-width='2'/><circle cx='24' cy='24' r='8' fill='none' stroke='%235a3420' stroke-width='2'/>"};
+const amuFondo=id=>`url(${AMULETOS[id].img}),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' fill='%231c1510'/%3E${AMU_SVG[id].replace(/</g,'%3C').replace(/>/g,'%3E')}%3C/svg%3E")`;
+function pintarAmuletos(){const el=$('amuletos');if(!el)return;const a=(J.camp&&J.camp.amu)||[];
+ el.innerHTML=a.filter(id=>AMULETOS[id]).map(id=>`<button class="amu" data-id="${id}" aria-label="${esc(tr(AMULETOS[id].n))}: ${esc(dual(...AMULETOS[id].x))}"><i></i></button>`).join('');
+ el.querySelectorAll('.amu').forEach(b=>b.firstChild.style.backgroundImage=amuFondo(b.dataset.id));
+ el.classList.toggle('on',a.length>0);$('amuTip').classList.remove('on')}
+function darAmuleto(id){const c=camp();c.amu=c.amu||[];if(!AMULETOS[id]||c.amu.includes(id))return false;c.amu.push(id);pintarAmuletos();return true}
+// cayó un jefe: suelta un amuleto de botín que no tengas (si ya tienes los 3, nada)
+function soltarAmuleto(P){const c=camp(),f=AMU_BOTIN.filter(id=>!(c.amu||[]).includes(id));if(!f.length)return null;const id=f.includes(window._amu)?window._amu:azarDe(f),A=AMULETOS[id];darAmuleto(id);
+ T.notas.push(dual(`Botín del jefe: el amuleto <b>${A.n}</b>. ${A.x[0]}`,`Boss loot: the <b>${tr(A.n)}</b> amulet. ${A.x[1]}`));
+ setTimeout(()=>{const a=pos.ene;pos.ene=P||pos.ene;etiqueta(dual('AMULETO: ','AMULET: ')+tr(A.n).toUpperCase(),'#E6BC3F');pos.ene=a;sfx('medalla')},1100);return id}
+// lo que sueltan de más los zombis por tus amuletos (los levantados y la mula no sueltan nada)
+function botinAmuleto(P){const lab=(t,col,ms)=>setTimeout(()=>{const a=pos.ene;pos.ene=P;etiqueta(t,col);pos.ene=a},ms);
+ if(tieneAmu('casquillo')&&(window._amuP??Math.random())<AMU_MUN_P){muni+=AMU_MUN;pintarEstado();lab('CASQUILLO +10 MUNICIÓN','#8CFF6E',750)}
+ if(tieneAmu('encendedor')&&(window._amuP??Math.random())<AMU_CIG_P){const c=camp();c.cigs=(c.cigs||0)+1;pintarVicios();lab('ENCENDEDOR +1 CIGARRO','#e2d6bc',950)}}
+// Suero del Intendente: la cura que sí se puede conseguir. Baja 1 tu infección al momento; una dosis al día y cada dosis cuesta más que la anterior.
+const SUERO_P0=25,SUERO_MAS=15,SUERO_BAJA=1;
+const sueroPrecio=()=>SUERO_P0+SUERO_MAS*(camp().dosis||0);
+// frases del Intendente: [inglés (lo que dice), español (subtítulo), tramo de voz o null si no está grabada]
+const VEND_SUERO={compra:[["Serum. Don't ask whose arm it was meant for.","Suero. No preguntes para qué brazo era.",[0.0,3.14]],["It slows it down. Nothing stops it. Pay up.","Lo frena. Nada lo detiene. Paga.",[3.59,7.08]],["Price went up. Demand, you understand. You're the demand.","Subió el precio. La demanda, ya sabes. La demanda eres tú.",[7.53,11.72]]],
+ tope:[["One dose a day. Two, and I'd have to explain you to somebody.","Una dosis al día. Con dos, tendría que explicarle a alguien lo que te pasó.",[12.17,16.38]]],
+ sano:[["Nothing in you to cure. Enjoy it. It doesn't last.","No tienes nada que curar. Disfrútalo. No dura.",[16.83,20.35]]]};
+// Plática con el Intendente: una al día, cinco en total; en la última te regala la moneda negra. Pistas ambiguas: nunca dice qué es este lugar. El tercer dato es su tramo en voz/vend-platica.mp3.
+const PLATICA=[["You want to talk? Nobody talks to the store. They buy, they leave, they don't come back. …Fine. Sit.","¿Quieres platicar? Nadie platica con la tienda. Compran, se van, no vuelven. …Está bien. Siéntate.",[0.0,7.61]],
+ ["How long have I had this post? Long. I stopped counting uniforms. They change the cut every so often. The faces, not so much.","¿Cuánto llevo en este puesto? Mucho. Dejé de contar uniformes. Les cambian el corte cada tanto. Las caras, no tanto.",[8.06,17.34]],
+ ["I sold boots to a fella once. Paid in coins with a king on them I never heard of. Good boots. Bad war.","Una vez le vendí botas a un tipo. Me pagó con monedas de un rey del que nunca oí hablar. Buenas botas. Mala guerra.",[17.79,24.84]],
+ ["You ask where the trucks come from. I ask too. They come at night, they come full, and nobody's driving. I sign the paper anyway.","Preguntas de dónde llegan los camiones. Yo también pregunto. Llegan de noche, llegan llenos, y nadie los maneja. Firmo el papel de todos modos.",[25.29,34.14]],
+ ["Here. Somebody traded me this a long time ago, for a canteen of water. It gets warm when the sky is about to do something stupid. Keep it. You listened. That's more than most pay.","Ten. Alguien me cambió esto hace mucho, por una cantimplora de agua. Se calienta cuando el cielo está por hacer una tontería. Quédatelo. Me escuchaste. Es más de lo que paga la mayoría.",[34.59,45.76]]];
+const platicaHay=()=>{const c=camp();return (c.plat||0)<PLATICA.length&&c.platD!==dia};
+// ---------- cartas especiales de amistad ----------
+// Una por compañero. Te la da al llegar a 100 % de amistad (una sola vez por partida). No se compra, no se vende y no se gasta: vuelve a tu baraja.
+const CARTA_AMISTAD={
+ fusilero:{n:'La cuenta de Sánchez',t:'orden',r:'leg',amistad:true,gratis:4,x:'Tu siguiente arma <b>no gasta munición</b> y hace <b>+4</b>.',id:'A-01',a:'Placas de identificación con muescas, colgadas de su cadena'},
+ medico:{n:'La libreta de Russo',t:'orden',r:'leg',amistad:true,cura:4,baja:1,x:'Recuperas <b>4</b> de salud y tu infección baja <b>1</b>.',id:'A-02',a:'Libreta de campaña llena de notas y dibujos'},
+ demoliciones:{n:'La última carga de Muro',t:'arma',r:'leg',amistad:true,v:'0',sub:'Explosivo',d:10,x:'<b>10</b> de daño a <b>todos</b> los zombis. No gasta munición.',id:'A-03',a:'Carga de demolición hecha a mano, con su mecha'},
+ francotirador:{n:'La bala sin disparar',t:'orden',r:'leg',amistad:true,triple:true,x:'Tu siguiente disparo hace el <b>triple</b> de daño.',id:'A-04',a:'Un solo cartucho de rifle con una muesca'}};
+// ---------- regalos de amistad ----------
+// Con buena amistad, tu compañero (y a veces un soldado) te regala algo al empezar el día: munición, suministros, cigarros o vino. Nunca armas ni otras cartas.
+// Una tirada por día (se guarda en camp().dadD para que recargar no la repita). Entre más amistad, más seguido. Te da lo que más falta te hace.
+// Voces: voz/regalo-{héroe}.mp3 y voz/regalo-soldados.mp3 por tramos (REG_T); sin tramo, sale solo el texto.
+const REG_DESDE=4,REG_PROB=[.15,.5],REG_DESDE_S=3,REG_PROB_S=.12,REG_ALTA=10;
+const REGALOS={"fusilero":{"mun":[["Andas corto. Toma. Te hacen más falta que a mí.","You're running dry. Take these. You need 'em more than I do."],["Te conté las balas. No alcanzan. Ten. No le discutas a un sargento.","I counted your rounds. Not enough. Here. Don't argue with a sergeant."]],"sum":[["Encontré esto en un camión volcado. Es tuyo. Cómprate algo que te mantenga vivo.","Found these in a wrecked truck. They're yours. Buy something that keeps you alive."],["Yo no necesito mucho. El que sale eres tú. Agárralo.","I don't need much. You're the one going out there. Take it."]],"cig":[["Te guardé unos cigarros. No les digas a los muchachos.","Saved you a few smokes. Don't tell the men."]],"vino":[["Un francés me dio esta botella por salvarle el granero. El granero ya no está. Tómatela por él.","A Frenchman gave me this bottle for saving his barn. Barn's gone. Drink it for him."]],"carta":[["Llevo la cuenta de cada hombre que pierdo. Tu nombre no va a entrar ahí. Toma. Es lo mejor que tengo.","I keep a count of every man I lose. Your name is not going on it. Take this. It's the best thing I've got."]]},"medico":{"mun":[["Andas bajo de munición, te revisé la cartuchera. Llévate la mía. De todos modos no soy bueno con el rifle.","You're low on ammo, I checked your pouch. Take mine. I'm no good with a rifle anyway."],["Ten. Balas. Prefiero remendarte un poco menos seguido.","Here. Bullets. I'd rather patch you up a little less often."]],"sum":[["Cambié unas vendas que me sobraban. Llévate los suministros. Por favor.","I traded some bandages I could spare. Take the supplies. Please."],["Un paciente me pagó con esto. Es la primera vez que alguien me paga. Es tuyo.","A patient paid me with this. First time anyone's ever paid me. It's yours."]],"cig":[["Como tu médico debería decir que no. Como tu amigo… ten. Unos cigarros.","As your medic, I should say no. As your friend... here. Have some smokes."]],"vino":[["No es medicina. Pero esta noche se le parece.","It's not medicine. But tonight, it's close enough."]],"carta":[["Todo lo que he aprendido está en esta libreta. Quiero que la cargues tú. Si alguien encuentra la cura, que seas tú.","Everything I've learned is in this notebook. I want you to carry it. If anyone finds the cure, it should be you."]]},"demoliciones":{"mun":[["¡Oye! Andas corto de balas. Llévate estas. Yo de todos modos prefiero lo que truena.","Hey! You're short on bullets. Take these. I prefer things that go boom anyway."],["Encontré una caja que nadie cuidaba. La mitad es tuya. No preguntes.","Found a crate nobody was guarding. Half's yours. Don't ask."]],"sum":[["Me gané esto en los dados. Bueno… «gané». Llévatelo antes de que alguien cuente.","I won these at dice. Well... won. Take 'em before somebody counts."],["¿Y yo qué voy a comprar, una casa? Llévatelo, amigo.","What am I gonna buy, a house? Take it, friend."]],"cig":[["Cigarros para ti. Nomás no los prendas cerca de mi mochila.","Smokes for you. Just don't light 'em near my bag."]],"vino":[["Una botella. La volaría, pero sería un desperdicio. Luego te la tomas conmigo.","One bottle. I'd blow it up, but that'd be a waste. Drink it with me later."]],"carta":[["Con esta no bromeo. La mejor carga que he armado. La estaba guardando. Es tuya.","I don't joke about this one. Best charge I ever built. I was saving it. It's yours."]]},"francotirador":{"mun":[["Andas corto. Tómalas. Yo solo necesito una.","You're short. Take them. I only need one."],["Ayer conté tus tiros. Ten. Que cada uno valga.","Counted your shots yesterday. Here. Make them count."]],"sum":[["Lo encontré en el camino. Yo no lo necesito. Tú sí.","Found it on the road. I don't need it. You do."],["Un cazador viaja ligero. Llévate los suministros.","A hunter travels light. Take the supplies."]],"cig":[["Yo no fumo. Delata la posición. Pero tú… adelante.","I don't smoke. Gives away your position. But you... go ahead."]],"vino":[["Encontré una botella en un sótano. Ya no queda nadie que la extrañe.","Found a bottle in a cellar. Nobody left to miss it."]],"carta":[["Tallé cada tiro en mi rifle. Ya no me cabe. Guardé una bala que nunca disparé. Quiero que la tengas tú.","I carved every shot on my rifle. Ran out of room. I saved one round I never fired. I want you to have it."]]}};
+const REGALOS_S={"granadero":["Llévatelo. Me has sacado de peores.","Take it. You've pulled me out of worse."],"ametrallador":["Traigo más de lo que puedo cargar. Aligérame la carga, ¿sí?","Got more than I can carry. Lighten my load, will you?"],"tirador":["Ten. Para que no digas que nunca te di nada.","Here. Don't say I never gave you anything."],"camillero":["Se ve que esto te hace más falta a ti que a mis pacientes.","You look like you need this more than my patients do."],"escopetero":["Llévatelo, jefe. Nomás andaba sonando en mi bolsillo.","Take it, boss. It was just rattling around in my pocket."],"lanzallamas":["Para ti. Con cuidado. Todo lo que tengo huele a gasolina.","For you. Careful. Everything I own smells like gasoline."],"zapador":["Desenterré esto en la mañana. El que lo halla se lo queda… pero quédatelo tú.","Dug this up this morning. Finders keepers... but you keep it."],"radio":["Llegó con el último lanzamiento. Lo anoté como perdido. Es tuyo.","Came in with the last supply drop. I marked it as lost. It's yours."]};
+const REG_T={"fusilero":{"mun-1":[0.0,3.69],"mun-2":[4.14,8.82],"sum-1":[9.27,13.94],"sum-2":[14.39,17.86],"cig-1":[18.31,21.4],"vino-1":[21.85,27.01],"carta-1":[27.46,34.46]},"medico":{"mun-1":[0.0,5.33],"mun-2":[5.78,9.51],"sum-1":[9.96,13.95],"sum-2":[14.4,20.23],"cig-1":[20.68,26.46],"vino-1":[26.91,30.57],"carta-1":[31.02,37.92]},"demoliciones":{"mun-1":[0.0,5.29],"mun-2":[5.74,10.22],"sum-1":[10.67,15.73],"sum-2":[16.18,19.92],"cig-1":[20.37,23.51],"vino-1":[23.96,29.07],"carta-1":[29.52,35.34]},"francotirador":{"mun-1":[0.0,3.06],"mun-2":[3.51,6.99],"sum-1":[7.44,10.57],"sum-2":[11.02,13.66],"cig-1":[14.11,18.33],"vino-1":[18.78,21.75],"carta-1":[22.2,29.78]},"soldados":{"granadero":[0.0,2.4],"ametrallador":[2.85,6.01],"tirador":[6.46,9.06],"camillero":[9.51,12.39],"escopetero":[12.84,16.26],"lanzallamas":[16.71,21.57],"zapador":[22.02,26.25],"radio":[26.7,30.96]}};
+const REG_DA={c:{mun:a=>a>=REG_ALTA?30:20,sum:a=>a>=REG_ALTA?15:10,cig:()=>3,vino:()=>1},s:{mun:()=>10,sum:()=>5,cig:()=>2}};
+function regaloDelDia(){
+ const c=camp(),F=window._regalo;if(F===false||!heroe||c.dadD===dia)return false;c.dadD=dia;if(dia<2&&!F)return false;
+ const am=c.am||0,comp=companero&&!companero.muerto?companero:null;let sol=null,quien=null;
+ // amistad al 100 %: esa mañana te da su carta especial (una sola vez); queda arriba de tu baraja para que salga en tu mano de hoy
+ if(comp&&am>=FOG_MAX&&!c.cartaAm&&CARTA_AMISTAD[comp.id]&&(!F||F.tipo==='carta')){const K=CARTA_AMISTAD[comp.id],L=REGALOS[comp.id].carta[0],tm=(REG_T[comp.id]||{})['carta-1'];c.cartaAm=1;mazo.push({...K});pintarMazo();
+  const b=$('burbuja');b.innerHTML=`<i style="background-image:url(${comp.img})"></i><div><b>${esc(tr(comp.nom))}</b><span id="bTxt"></span><em class="regalo">${dual('REGALO · carta especial','GIFT · special card')}: ${esc(tr(K.n))}</em></div>`;
+  b.classList.remove('grave');b.classList.add('on','regalo');b.animate([{opacity:0,transform:'translate(-50%,20px)'},{opacity:1,transform:'translate(-50%,0)'}],{duration:350,easing:'ease-out'});
+  escribir($('bTxt'),'“'+dual(L[0],L[1])+'”');sfx('medalla');if(tm)setTimeout(()=>vozTramo(`voz/regalo-${comp.id}.mp3`,tm[0],tm[1]),400);c.dado={dia,quien:'c',tipo:'carta',n:1};guardarPartida();return true}
+ if(F&&F.tipo==='carta')return false;
+ if(F)quien=F.quien==='s'?(sol=escuadron[0])&&'s':comp&&'c';
+ else if(comp&&am>=REG_DESDE&&Math.random()<REG_PROB[0]+(REG_PROB[1]-REG_PROB[0])*Math.min(1,(am-REG_DESDE)/(FOG_MAX-REG_DESDE)))quien='c';
+ else{sol=escuadron.filter(x=>(x.am||0)>=REG_DESDE_S).find(()=>Math.random()<REG_PROB_S);if(sol)quien='s'}
+ if(!quien)return false;
+ // qué te da: primero lo que te falta
+ const reserva=[...mazo,...desc.map(k=>k.c)].reduce((a,x)=>a+(x.t==='mun'?valor(x):0),0)+(c.munHoy||[]).reduce((a,b)=>a+b,0);
+ const tipo=F&&F.tipo||(reserva<40?'mun':sum<20?'sum':azarDe(quien==='c'?['mun','sum','cig','cig','vino']:['mun','sum','cig']));
+ const n=REG_DA[quien][tipo](am);let que;
+ if(tipo==='mun'){(c.munHoy=c.munHoy||[]).push(n);que=dual(`+${n} de munición para hoy`,`+${n} ammo for today`)}
+ else if(tipo==='sum'){sum+=n;que=dual(`+${n} suministros`,`+${n} supplies`)}
+ else if(tipo==='cig'){c.cigs=(c.cigs||0)+n;que=dual(`+${n} cigarros`,`+${n} smokes`)}
+ else{c.vino=(c.vino||0)+n;que=dual('+1 botella de vino','+1 bottle of wine')}
+ let img,nom,txt,src,tm;
+ if(quien==='c'){const L=REGALOS[comp.id][tipo],i=Math.random()*L.length|0;img=comp.img;nom=tr(comp.nom);txt=dual(L[i][0],L[i][1]);src=`voz/regalo-${comp.id}.mp3`;tm=(REG_T[comp.id]||{})[tipo+'-'+(i+1)]}
+ else{const L=REGALOS_S[sol.cls];img=CLASES[sol.cls].img;nom=sol.nom;txt=dual(L[0],L[1]);src='voz/regalo-soldados.mp3';tm=(REG_T.soldados||{})[sol.cls]}
+ const b=$('burbuja');b.innerHTML=`<i style="background-image:url(${img})"></i><div><b>${esc(nom)}</b><span id="bTxt"></span><em class="regalo">${dual('REGALO','GIFT')} · ${que}</em></div>`;
+ b.classList.remove('grave');b.classList.add('on','regalo');b.animate([{opacity:0,transform:'translate(-50%,20px)'},{opacity:1,transform:'translate(-50%,0)'}],{duration:350,easing:'ease-out'});
+ escribir($('bTxt'),'“'+txt+'”');sfx('apostar');if(tm)setTimeout(()=>vozTramo(src,tm[0],tm[1]),400);
+ c.dado={dia,quien,tipo,n};pintarChips();document.querySelectorAll('.nSumC').forEach(e=>e.textContent=sum);guardarPartida();return true}
 // ---------- el compañero habla de vez en cuando ----------
 const CHARLA=DLG.charla;
 let tCharla=null,ultCharla={};
@@ -2797,7 +3016,7 @@ function charla(clave,prob=1){
  if(infec>=7&&clave!=='herido'&&Math.random()<.4)clave='raro';
  const L=CHARLA[clave];if(!L)return;let i;do{i=Math.random()*L.length|0}while(L.length>1&&i===ultCharla[clave]);ultCharla[clave]=i;
  const c=$('charla');c.querySelector('i').style.backgroundImage=`url(${companero.img})`;
- c.querySelector('b').textContent=`${tr(companero.nom)} · ${dual('INFECCIÓN','INFECTION')} ${infec}/${INF_MAX}`;
+ c.querySelector('b').textContent=tr(companero.nom);
  c.classList.toggle('grave',infec>=7);c.classList.add('on');clearTimeout(tCharla);
  escribir(c.querySelector('span'),'“'+decir(dlg(L[i]))+'”');
  tCharla=setTimeout(()=>c.classList.remove('on'),5200);
@@ -3071,10 +3290,10 @@ $('bMano').onclick=e=>{e.stopPropagation();vista&&accion(()=>aMano(vista))};
 $('bDesc').onclick=e=>{e.stopPropagation();vista&&accion(()=>descartar(vista))};
 
 // ---------- música: Web Audio, se repite sin corte (fundido al dar la vuelta) y se funde al cambiar de pantalla ----------
-const MUS={intro:'mus/m-intro.mp3',menu:'mus/m-menu.mp3',cuartel:'mus/m-cuartel.mp3',tienda:'mus/m-tienda.mp3',batalla:'mus/m-batalla.mp3',jefe:'mus/m-jefe.mp3',payaso:'mus/m-payaso.mp3','jefe-zancudo':'mus/m-jefe-zancudo.mp3','jefe-sacristan':'mus/m-jefe-sacristan.mp3','jefe-trapero':'mus/m-jefe-trapero.mp3','jefe-gemelos':'mus/m-jefe-gemelos.mp3','dem-heraldo':'mus/m-dem-heraldo.mp3','dem-espejo':'mus/m-dem-espejo.mp3',victoria:'mus/m-victoria.mp3',derrota:'mus/m-derrota.mp3',
- entidad:'mus/m-entidad.mp3',holdline:'mus/m-menu.mp3','final-puerta':'mus/m-final-puerta.mp3','final-verdadero':'mus/m-final-verdadero.mp3','final-rapido':'mus/m-final-rapido.mp3','final-superviviente':'mus/m-final-superviviente.mp3'};
-const MUS_VOL={'jefe-zancudo':.45,'jefe-sacristan':.45,'jefe-trapero':.45,'jefe-gemelos':.45,'dem-heraldo':.45,'dem-espejo':.45,'final-puerta':.7,entidad:.55,holdline:.75,intro:.8,menu:.6,cuartel:.5,tienda:.45,batalla:.42,jefe:.45,victoria:.65,derrota:.65,'final-verdadero':.7,'final-rapido':.7,'final-superviviente':.7};
-const MUS_UNA={'final-puerta':1,intro:1,victoria:1,derrota:1,'final-verdadero':1,'final-rapido':1,'final-superviviente':1}; // piezas cortas: suenan una vez
+const MUS={intro:'mus/m-intro.mp3',menu:'mus/m-menu.mp3',cuartel:'mus/m-cuartel.mp3',tienda:'mus/m-tienda.mp3',batalla:'mus/m-batalla.mp3',jefe:'mus/m-jefe.mp3',payaso:'mus/m-payaso.mp3','jefe-zancudo':'mus/m-jefe-zancudo.mp3','jefe-sacristan':'mus/m-jefe-sacristan.mp3','jefe-trapero':'mus/m-jefe-trapero.mp3','jefe-gemelos':'mus/m-jefe-gemelos.mp3','dem-heraldo':'mus/m-dem-heraldo.mp3','dem-espejo':'mus/m-dem-espejo.mp3','dem-acechador':'mus/m-dem-acechador.mp3','dem-hurtador':'mus/m-dem-hurtador.mp3',eclipse:'mus/m-eclipse.mp3',victoria:'mus/m-victoria.mp3',derrota:'mus/m-derrota.mp3',
+ entidad:'mus/m-entidad.mp3',holdline:'mus/m-menu.mp3','final-puerta':'mus/m-final-puerta.mp3','final-verdadero':'mus/m-final-verdadero.mp3','final-superviviente':'mus/m-final-superviviente.mp3'};
+const MUS_VOL={'jefe-zancudo':.45,'jefe-sacristan':.45,'jefe-trapero':.45,'jefe-gemelos':.45,'dem-heraldo':.45,'dem-espejo':.45,'dem-acechador':.45,'dem-hurtador':.45,eclipse:.55,'final-puerta':.7,entidad:.55,holdline:.75,intro:.8,menu:.6,cuartel:.5,tienda:.45,batalla:.42,jefe:.45,victoria:.65,derrota:.65,'final-verdadero':.7,'final-superviviente':.7};
+const MUS_UNA={'final-puerta':1,intro:1,victoria:1,derrota:1,'final-verdadero':1,'final-superviviente':1}; // piezas cortas: suenan una vez
 let musica=true;try{musica=localStorage.getItem('horda1944_musica')!=='0'}catch(e){}
 let musTramos=0,musQuiere=null,musAct=null,musMaster=null,musDuck=null;const musBuf={},musCarga={};
 function musCtx(){ac=ac||new (window.AudioContext||window.webkitAudioContext)();
@@ -3104,6 +3323,7 @@ function tocarMus(n,buf){
 let pantallaAct='menu';
 const musDePantalla=()=>pantallaAct==='heroes'?'menu':pantallaAct==='mesa'||pantallaAct==='fogata'||pantallaAct==='juego'?'cuartel':pantallaAct;
 const musJefe=n=>/^(jefe|dem-)/.test(n||'');
+const musBase=()=>J.ecl&&J.ecl.entro&&eclActivo()?'eclipse':'batalla'; // música de combate cuando no hay jefe: durante el Eclipse, su ambiente
 function sonarMus(n){
  musQuiere=n;
  if(n==='cuartel'&&radio&&musica&&sonido&&heroe&&!RAD.sin){if(musAct){fundirMus(musAct);musAct=null}radioSonar();return}
@@ -3111,7 +3331,7 @@ function sonarMus(n){
  if(!n||!musica||!sonido){if(musAct){fundirMus(musAct);musAct=null}return}
  if(musAct&&musAct.n===n&&!MUS_UNA[n])return;
  try{musCtx()}catch(e){return}
- cargarMus(n).then(buf=>{if(musQuiere!==n||!musica||!sonido)return;const viejo=musAct;musAct=tocarMus(n,buf);fundirMus(viejo,MUS_UNA[n]?.4:1.2)}).catch(()=>{if((n==='payaso'||n==='entidad'||/^(jefe-|dem-)/.test(n))&&musQuiere===n)sonarMus('jefe')});
+ cargarMus(n).then(buf=>{if(musQuiere!==n||!musica||!sonido)return;const viejo=musAct;musAct=tocarMus(n,buf);fundirMus(viejo,MUS_UNA[n]?.4:1.2)}).catch(()=>{if((n==='payaso'||n==='entidad'||/^(jefe-|dem-)/.test(n))&&musQuiere===n)sonarMus('jefe');else if(n==='eclipse'&&musQuiere===n)sonarMus('batalla')});
 }
 // la música baja un poco mientras suenan disparos, zombis y voces
 function agachar(nivel=.6,seg=.5){if(!musDuck)return;const t=ac.currentTime,g=musDuck.gain;
@@ -3132,8 +3352,9 @@ addEventListener('resize',()=>{medir();pintarHorda();if(ene){const e=ene.k.e;e.s
 // La radio pintada en cuartel.jpg (arriba a la izquierda) se enciende y apaga al tocarla. Encendida, en el campamento suena ella en vez de m-cuartel:
 // canciones de época por un filtro de radio vieja y, cada tanto, una señal que se cruza (estática, balazos, voces entrecortadas) y regresa la canción.
 // Las transmisiones ya vienen horneadas con su efecto en voz/radio.mp3 (guion/radio/hornear.py); aquí solo va el tramo y el subtítulo.
-const RADIO_PISTAS=[['mus/m-final-rapido.mp3','La línea aguantó','The Line Held'],['mus/m-radio-1.mp3','Save My Chair'],['mus/m-radio-2.mp3','Canteen Jump'],['mus/m-radio-3.mp3','Reviens, mon soldat'],['mus/m-radio-4.mp3','Blue Star in the Window'],['mus/m-radio-5.mp3','Thirty Days'],['mus/m-radio-6.mp3','Hold the Line, Operator'],['mus/m-radio-7.mp3','I Will Know Your Name'],['mus/m-radio-8.mp3','Midnight at the Motor Pool']];
-const RADIO_VOL=.5,RADIO_LEJOS=.3,RADIO_1A=[9,16],RADIO_CADA=[28,50],RADIO_RARA_DIA=4,RADIO_RARAS=true;
+const RADIO_PISTAS=[['mus/m-final-rapido.mp3','La línea aguantó','The Line Held'],['mus/m-radio-1.mp3','Save My Chair'],['mus/m-radio-2.mp3','The Canteen Jump'],['mus/m-radio-3.mp3','La Valse T’Attend'],['mus/m-radio-4.mp3','Blue Star'],['mus/m-radio-5.mp3','Thirty-Day Blues'],['mus/m-radio-6.mp3','Hold the Line, Operator'],['mus/m-radio-7.mp3','I Will Know Your Name'],['mus/m-radio-8.mp3','Smoky Swing Break']];
+// Las señales son raras a propósito: la primera entre 45 y 90 s de radio encendida y luego una cada 2.5–5 minutos de reloj (el tiempo corre aunque estés en combate; se oye al estar en el cuartel).
+const RADIO_VOL=.5,RADIO_LEJOS=.3,RADIO_1A=[45,90],RADIO_CADA=[150,300],RADIO_RARA_DIA=4,RADIO_RARAS=true;
 const RADIO_TX={a1:[0.0,7.85,"¡Baker Dos a Baker Seis! Estamos clavados en el seto, repito, clavados en el seto. ¿Dónde demonios están los tanques?","Baker Two to Baker Six! We are pinned at the hedgerow, I say again, pinned at the hedgerow! Where the hell is that armor?",0],
  a2:[8.35,15.05,"¡No se caen! Le vacié un peine entero y sigue caminando. ¡Solicito permiso para replegarme, cambio!","They're not going down! I put a whole clip in him and he's still walking! Request permission to fall back, over!",0],
  a3:[15.55,20.07,"¡Morteros! ¡Cincuenta menos, cincuenta menos y fuego a discreción!","Mortars! Drop it fifty, drop it fifty and fire for effect!",0],
@@ -3161,8 +3382,16 @@ const RADIO_TX={a1:[0.0,7.85,"¡Baker Dos a Baker Seis! Estamos clavados en el s
  h1:[154.55,164.17,"(en francés) Aquí Londres. Escuchen algunos mensajes personales. El zorro perdió sus guantes. Repito: el zorro perdió sus guantes.","(in French) This is London. Please listen to some personal messages. The fox has lost his gloves. I repeat: the fox has lost his gloves.",0],
  h3:[164.67,170.61,"(en francés) La abuela ya no reconoce la casa. Repito: la abuela ya no reconoce la casa.","(in French) Grandmother no longer recognizes the house. I repeat: grandmother no longer recognizes the house.",1],
  h4:[171.11,177.05,"(en francés) El sol se pondrá al mediodía. Repito: el sol se pondrá al mediodía.","(in French) The sun will set at noon. I repeat: the sun will set at noon.",2]};
+// Voces de los demonios dentro de la canción (voz/radio-dem.mp3, guion/radio_dem/hornear_dem.py): frases f:[inicio,fin,es,en] y tu apellido dicho por cada uno, n:{héroe:[inicio,fin]}.
+// Solo suenan desde RADIO_DEM_ANTES días antes del Eclipse y mientras dure; cuando el Eclipse se va, se callan. Un demonio que ya mataste tampoco habla.
+const RADIO_DEM={heraldo:{f:[[0.0, 4.47, "Vamos por ti.", "We are coming for you."], [4.97, 11.42, "El sol está cerrando el ojo. No mires arriba.", "The sun is closing its eye. Do not look up."], [11.92, 17.5, "Arrodíllate ahora. Después será más fácil.", "Kneel now. It will be easier later."], [18.0, 23.56, "Cuenta los días. Yo ya los conté.", "Count the days. I already have."], [24.06, 28.91, "Tu línea no va a aguantar.", "Your line will not hold."]],n:{"fusilero": [29.41, 33.53], "medico": [34.03, 37.43], "demoliciones": [37.93, 41.33], "francotirador": [41.83, 45.15]}},
+ acechador:{f:[[45.65, 50.13, "Estoy más cerca que la radio.", "I'm closer than the radio."], [50.63, 54.6, "No voltees.", "Don't turn around."], [55.1, 59.56, "Sé cuál es tu catre.", "I know which bunk is yours."], [60.06, 65.23, "Desde aquí te oigo respirar.", "I can hear you breathing from here."], [65.73, 71.74, "Cuando se vaya la luz, seré lo primero que no veas.", "When the light goes, I'll be the first thing you don't see."], [72.24, 76.7, "Anoche dejaste la puerta abierta.", "You left the door open last night."], [77.2, 81.94, "Vamos por ti.", "We're coming for you."]],n:{"fusilero": [82.44, 86.15], "medico": [86.65, 90.13], "demoliciones": [90.63, 94.18], "francotirador": [94.68, 97.88]}},
+ hurtador:{f:[[98.38, 103.75, "Todo lo que hay en esa mesa va a ser mío.", "Everything on that table is going to be mine."], [104.25, 111.99, "Sigue comprando, soldadito. Yo lo voy a cobrar todo.", "Keep buying, little soldier. I'll collect it all."], [112.49, 119.04, "Quiero tu nombre. Solo el nombre. Dámelo.", "I want your name. Just the name. Give it to me."], [119.54, 124.93, "¿Qué me das a cambio de un amanecer más?", "What will you trade me for one more sunrise?"], [125.43, 131.65, "Cuenta tus balas. Luego cuéntalas otra vez.", "Count your bullets. Then count them again."], [132.15, 138.38, "Ya te quité algo. Todavía no te das cuenta.", "I already took something from you. You haven't noticed yet."], [138.88, 143.96, "Vamos por ti. Y por todo lo que cargas.", "We're coming for you. And for everything you carry."]],n:{"fusilero": [144.46, 148.92], "medico": [149.42, 153.5], "demoliciones": [154.0, 157.52], "francotirador": [158.02, 161.83]}},
+ espejo:{f:[[162.33, 167.39, "Sonamos como tú. Escucha.", "We sound like you. Listen."], [167.89, 173.51, "Di algo. Nosotros también queremos decirlo.", "Say something. We want to say it too."], [174.01, 180.63, "Somos tantos, y todos tenemos tu cara.", "There are so many of us, and we all have your face."], [181.13, 187.12, "Mira el vidrio de la radio. ¿Quién es ese?", "Look at the glass of the radio. Who is that?"], [187.62, 193.34, "Ya vamos. Todos nosotros. Todos tú.", "We are coming. All of us. All of you."], [193.84, 198.75, "¿No reconoces tu propia voz?", "Don't you recognize your own voice?"], [199.25, 203.83, "¿Cuál de nosotros trae el rifle?", "Which one of us is holding the rifle?"]],n:{"fusilero": [204.33, 208.63], "medico": [209.13, 212.78], "demoliciones": [213.28, 216.58], "francotirador": [217.08, 220.51]}}};
+const RADIO_DEM_ANTES=3,RADIO_DEM_PROB=.5,RADIO_DEM_VOL=.5,RADIO_APELLIDO={fusilero:'Sánchez',medico:'Russo',demoliciones:'Muro',francotirador:'Becker'};
+const radioDemonios=()=>{const e=J.ecl;if(!RADIO_RARAS||!heroe||!e||!e.dia||dia<e.dia-RADIO_DEM_ANTES||(dia>=e.dia&&!eclActivo()))return [];return Object.keys(RADIO_DEM).filter(d=>!(e.muertas||[]).includes(d))};
 let radio=true;try{radio=localStorage.getItem('horda1944_radio')!=='0'}catch(e){}
-const RAD={suena:false,n:null,src:null,i:-1,falta:{},orden:null,timer:0,txK:null,txSrc:null,bolsa:[],lejos:false,nTx:0,pide:0};
+const RAD={entrar:4,prox:0,suena:false,n:null,src:null,i:-1,falta:{},orden:null,timer:0,txK:null,txSrc:null,bolsa:[],lejos:false,nTx:0,pide:0};
 function radNodos(){
  if(RAD.n)return RAD.n;const c=musCtx(),n={};
  n.sal=c.createGain();n.sal.gain.value=0;n.lpS=c.createBiquadFilter();n.lpS.type='lowpass';n.lpS.frequency.value=18000;n.sal.connect(n.lpS);n.lpS.connect(musMaster);
@@ -3173,7 +3402,7 @@ function radNodos(){
  const b=c.createBuffer(1,c.sampleRate*2,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(Math.random()<.0015?1:.35);
  n.est=c.createGain();n.est.gain.value=.03;const bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.value=1700;bp.Q.value=.5;
  n.rs=c.createBufferSource();n.rs.buffer=b;n.rs.loop=true;n.rs.connect(bp);bp.connect(n.est);n.est.connect(n.sal);n.rs.start();
- n.tx=c.createGain();n.tx.gain.value=.95;n.tx.connect(n.sal);
+ n.tx=c.createGain();n.tx.gain.value=.95;n.tx.connect(n.sal);n.txd=c.createGain();n.txd.gain.value=RADIO_DEM_VOL;n.txd.connect(n.sal);
  return RAD.n=n}
 const radRampa=(p,v,seg)=>{const t=ac.currentTime;p.cancelScheduledValues(t);p.setValueAtTime(p.value,t);p.linearRampToValueAtTime(v,t+seg)};
 const radAzar=([a,b])=>(a+Math.random()*(b-a))*1000;
@@ -3185,39 +3414,57 @@ function radioSig(){ // siguiente canción que exista; las que faltan (aún no e
  const i=RAD.orden.shift();
  radDescarga(RADIO_PISTAS[i][0]).then(buf=>{
   if(pide!==RAD.pide||!RAD.suena)return;const n=radNodos(),src=ac.createBufferSource();src.buffer=buf;src.connect(n.hp);
-  if(RAD.src){try{RAD.src.onended=null;RAD.src.stop()}catch(e){}}
+  if(RAD.src){try{RAD.src.onended=null;RAD.src.stop()}catch(e){}}RAD.lenta=null;
   RAD.src=src;RAD.i=i;RAD.pista=RADIO_PISTAS[i][0];src.onended=()=>{if(RAD.src===src&&RAD.suena){RAD.src=null;radRampa(n.est.gain,.11,.2);setTimeout(()=>{if(RAD.suena){radRampa(n.est.gain,.03,.6);radioSig()}},1300)}};
   src.start();pintarRadio();
  }).catch(()=>{RAD.falta[i]=1;if(pide===RAD.pide)radioSig()});
 }
+function radProg(){ // programa la siguiente señal sin reiniciar la cuenta cada vez que entras al cuartel
+ clearTimeout(RAD.timer);if(!RAD.suena||pantallaAct!=='cuartel')return;const t=performance.now();if(!RAD.prox)RAD.prox=t+radAzar(RAD.nTx?RADIO_CADA:RADIO_1A);
+ RAD.timer=setTimeout(radioTx,Math.max(RAD.entrar*1000,RAD.prox-t))}
 function radioSonar(){ // idempotente: se llama cada vez que la pantalla pide la música del campamento
  const n=radNodos(),lejos=pantallaAct!=='cuartel';RAD.lejos=lejos;
  radRampa(n.sal.gain,lejos?RADIO_LEJOS:1,.8);radRampa(n.lpS.frequency,lejos?1300:18000,.8);
  if(!RAD.suena){RAD.suena=true;radRampa(n.est.gain,.12,.05);setTimeout(()=>RAD.suena&&radRampa(n.est.gain,.03,.9),350);if(!RAD.src)radioSig()}
- clearTimeout(RAD.timer);if(!lejos)RAD.timer=setTimeout(radioTx,radAzar(RAD.nTx?RADIO_CADA:RADIO_1A));else radioTxFin(true);
+ if(!lejos)radProg();else{clearTimeout(RAD.timer);radioTxFin(true)}
  pintarRadio()}
 function radioCallar(){
  if(!RAD.suena&&!RAD.src)return;RAD.suena=false;RAD.pide++;clearTimeout(RAD.timer);radioTxFin(true);
  const n=RAD.n,src=RAD.src;RAD.src=null;if(n)radRampa(n.sal.gain,0,.5);if(src){src.onended=null;setTimeout(()=>{try{src.stop()}catch(e){}},600)}pintarRadio()}
-const radioVale=k=>{const c=RADIO_TX[k][4];if(!c)return true;if(!RADIO_RARAS)return false;if(c===1)return dia>=RADIO_RARA_DIA;const e=ECL_DIA[modo];return !!e&&dia>=e-3&&dia<=e};
+const radioVale=k=>{const c=RADIO_TX[k][4];if(!c)return true;if(!RADIO_RARAS)return false;if(c===1)return dia>=RADIO_RARA_DIA;const e=J.ecl&&J.ecl.dia;return !!e&&dia>=e-3&&dia<=e};
+function radTocar(tx){ // tx: {k, url, tramos:[[inicio,fin],…], txt, dem}. Baja la canción, toca los tramos seguidos con su subtítulo y regresa la canción
+ const k=tx.k;RAD.txK=k;RAD.nTx++;RAD.txBuf=RAD.txBuf||{};
+ (RAD.txBuf[tx.url]=RAD.txBuf[tx.url]||radDescarga(tx.url)).then(buf=>{
+  if(RAD.txK!==k||!RAD.suena)return;const n=radNodos();let t=ac.currentTime+.12;RAD.txSrcs=[];
+  tx.tramos.forEach((tm,i)=>{const src=ac.createBufferSource();src.buffer=buf;src.connect(tx.dem?n.txd:n.tx);src.start(t,tm[0],tm[1]-tm[0]);t+=tm[1]-tm[0]+.25;RAD.txSrcs.push(src);
+   if(i===tx.tramos.length-1)src.onended=()=>{if(RAD.txSrcs&&RAD.txSrcs.includes(src))radioTxFin()}});
+  // señal de soldados: la canción casi se apaga. Demonio (sutil): la canción casi no baja y apenas se arrastra; la voz va bajita, metida en la música
+  radRampa(n.can.gain,tx.dem?.42:.06,tx.dem?.5:.22);if(tx.dem&&RAD.src){RAD.lenta=RAD.src;radRampa(RAD.src.playbackRate,.93,.8)}
+  const e=$('radioTxt');e.classList.toggle('dem',!!tx.dem);e.querySelector('em').textContent=tx.dem?dual('ALGO EN LA CANCIÓN','SOMETHING IN THE SONG'):dual('SEÑAL CRUZADA','CROSSED SIGNAL');
+  e.querySelector('span').textContent=tx.txt();RAD.txTxt=tx.txt;e.classList.add('on');
+ }).catch(()=>{RAD.txBuf[tx.url]=null;RAD.txK=null});
+ return k}
+function radioDem(d,i,modo){ // un demonio habla dentro de la canción. modo: 'n' solo tu apellido · 'nf' apellido y frase · 'f' solo la frase
+ const D=RADIO_DEM[d],nt=D&&heroe&&D.n[heroe.id];if(!D)return false;
+ if(i==null){do{i=Math.random()*D.f.length|0}while(D.f.length>1&&i===(RAD.ultDem||{})[d]);(RAD.ultDem=RAD.ultDem||{})[d]=i}
+ if(!modo){const r=Math.random();modo=!nt?'f':r<.4?'n':r<.6?'nf':'f'}
+ const f=D.f[i],ap=RADIO_APELLIDO[heroe.id]||'',tr=[];if(modo!=='f'&&nt)tr.push(nt);if(modo!=='n')tr.push(f);
+ return radTocar({k:`dem:${d}:${modo==='n'?'n':i}:${modo}`,url:'voz/radio-dem.mp3',tramos:tr,dem:d,txt:()=>(modo!=='f'&&nt?ap+'… ':'')+(modo!=='n'?dual(f[2],f[3]):'')})}
 function radioTx(k){ // se cruza una señal: baja la canción, sube la estática, suena el tramo con su subtítulo y regresa la canción
  clearTimeout(RAD.timer);if(!RAD.suena||pantallaAct!=='cuartel'||!sonido)return false;
  if(RAD.txK||(vozActual&&!vozActual.paused&&!vozActual.ended)){RAD.timer=setTimeout(radioTx,5000);return false}
  if(!k||!RADIO_TX[k]){
+  RAD.prox=0;const dems=radioDemonios();if(dems.length&&Math.random()<RADIO_DEM_PROB)return radioDem(dems[Math.random()*dems.length|0]);
   const pres=Object.keys(RADIO_TX).filter(x=>RADIO_TX[x][4]===2&&radioVale(x)&&!RAD.oido?.[x]);
   if(pres.length&&Math.random()<.5)k=pres[0];
-  else{if(!RAD.bolsa.length)RAD.bolsa=Object.keys(RADIO_TX).filter(x=>RADIO_TX[x][4]!==2).sort(()=>Math.random()-.5);k=RAD.bolsa.find(radioVale);if(!k){RAD.bolsa=[];return false}RAD.bolsa.splice(RAD.bolsa.indexOf(k),1)}}
- const tm=RADIO_TX[k];RAD.txK=k;(RAD.oido=RAD.oido||{})[k]=1;RAD.nTx++;
- (RAD.txBuf=RAD.txBuf||radDescarga('voz/radio.mp3')).then(buf=>{
-  if(RAD.txK!==k||!RAD.suena)return;const n=radNodos(),src=ac.createBufferSource();src.buffer=buf;src.connect(n.tx);RAD.txSrc=src;
-  radRampa(n.can.gain,.06,.22);src.onended=()=>{if(RAD.txSrc===src)radioTxFin()};src.start(ac.currentTime+.12,tm[0],tm[1]-tm[0]);
-  const e=$('radioTxt');e.querySelector('span').textContent=dual(tm[2],tm[3]);e.classList.add('on');
- }).catch(()=>{RAD.txBuf=null;RAD.txK=null});
- return k}
+  else{if(!RAD.bolsa.length)RAD.bolsa=Object.keys(RADIO_TX).filter(x=>RADIO_TX[x][4]!==2).sort(()=>Math.random()-.5);k=RAD.bolsa.find(radioVale);if(!k){RAD.bolsa=[];radProg();return false}RAD.bolsa.splice(RAD.bolsa.indexOf(k),1)}}
+ const tm=RADIO_TX[k];(RAD.oido=RAD.oido||{})[k]=1;
+ return radTocar({k,url:'voz/radio.mp3',tramos:[tm],txt:()=>dual(tm[2],tm[3])})}
 function radioTxFin(corta){
- if(!RAD.txK&&!RAD.txSrc)return;const src=RAD.txSrc;RAD.txSrc=null;RAD.txK=null;if(src){src.onended=null;try{src.stop()}catch(e){}}
- if(RAD.n)radRampa(RAD.n.can.gain,RADIO_VOL,corta?.3:.9);$('radioTxt').classList.remove('on');
- if(!corta&&RAD.suena&&pantallaAct==='cuartel'){clearTimeout(RAD.timer);RAD.timer=setTimeout(radioTx,radAzar(RADIO_CADA))}}
+ if(!RAD.txK&&!RAD.txSrcs)return;const srcs=RAD.txSrcs||[];RAD.txSrcs=null;RAD.txK=null;RAD.txTxt=null;srcs.forEach(src=>{src.onended=null;try{src.stop()}catch(e){}});
+ if(RAD.n)radRampa(RAD.n.can.gain,RADIO_VOL,corta?.3:.9);if(RAD.lenta){try{radRampa(RAD.lenta.playbackRate,1,corta?.2:.8)}catch(e){}RAD.lenta=null}
+ $('radioTxt').classList.remove('on');
+ if(!corta&&RAD.suena&&pantallaAct==='cuartel'){RAD.prox=0;radProg()}}
 function pintarRadio(){
  const b=$('radioBtn');if(!b)return;const on=radio&&musica&&sonido&&!RAD.sin;b.classList.toggle('on',on);
  const p=RADIO_PISTAS[RAD.i];b.querySelector('b').textContent=dual('RADIO','RADIO');
@@ -3293,6 +3540,11 @@ function medirTienda(){
  // margen interior para que las cartas y sus precios queden completos sobre el mantel
  const mx=60*fk,my=40*fk;
  let x0=Math.max(fx+(560)*fk+mx,W*.04),x1=Math.min(fx+1990*fk-mx,W*.96),y0=Math.max(fy+250*fk+my,64),y1=Math.min(fy+870*fk-my,H-8);
+ const fila=W<H*.8,pq=$('parque'),ca=$('cantina');pq.classList.toggle('fila',fila);ca.classList.toggle('fila',fila);
+ if(fila){ // celular parado: munición y cantina en dos renglones sobre la burbuja del Intendente; las cartas terminan arriba de ellos
+  Object.assign(pq.style,{left:'8px',top:'',bottom:'104px',width:W-16+'px',height:''});
+  Object.assign(ca.style,{left:'8px',top:'',bottom:104+pq.offsetHeight+6+'px',width:W-16+'px',height:''});
+  y1=Math.min(y1,H-104-pq.offsetHeight-6-ca.offsetHeight-10)}
  const n=est.length;let best=null;
  for(let r=1;r<=3;r++){const c=Math.ceil(n/r),cwd=(x1-x0)/c,chd=(y1-y0)/r,h=Math.min(chd-30,(cwd-16)*1.4);if(!best||h>best.h)best={r,c,h,cwd,chd}}
  est.forEach((it,i)=>{const col=i%best.c,row=i/best.c|0,enFila=Math.min(best.c,n-row*best.c);
@@ -3303,10 +3555,11 @@ function medirTienda(){
   if(it.sello)Object.assign(it.sello.style,{left:x+'px',top:y+'px'});
  });
  {const cy1=Math.min(fy+970*fk,H-92),cx0=Math.max(fx+2004*fk,W*.8),cx1=Math.min(W-8,fx+2360*fk),cy0=Math.min(fy+660*fk,cy1-96);  // la cantina: sobre la madera, a la derecha de la lona
-  Object.assign($('cantina').style,{left:cx0+'px',top:cy0+'px',width:Math.max(96,cx1-cx0)+'px',height:Math.max(56,cy1-cy0)+'px'})}
+  // el mostrador de munición: a la izquierda de la lona, bajo la caja de balas pintada
+  if(!fila){const cyS=Math.min(fy+560*fk,cy1-150);Object.assign(ca.style,{left:cx0+'px',top:cyS+'px',bottom:'',width:Math.max(96,cx1-cx0)+'px',height:Math.max(84,cy1-cyS)+'px'});const px0=Math.max(8,fx+215*fk),px1=Math.max(px0+104,Math.min(fx+548*fk,W*.2)),py0=Math.min(fy+585*fk,cy1-96);Object.assign(pq.style,{left:px0+'px',top:py0+'px',bottom:'',width:px1-px0+'px',height:Math.max(72,cy1-py0)+'px'})}}
  $('acc2').style.cssText=W>H*1.2?`left:${W/2+BW/2+18}px;top:${pos.ver.y}px;transform:translateY(-50%);flex-direction:column`:`left:${W/2}px;top:${pos.ver.y+BH/2+12}px;transform:translateX(-50%)`;
 }
-function precios(){pintarCantina();$('nSum').textContent=sum;est.forEach(it=>{it.tag.classList.toggle('caro',it.p>sum);it.tag.style.display=it.vendido?'none':''})}
+function precios(){pintarCantina();pintarParque();$('nSum').textContent=sum;est.forEach(it=>{it.tag.classList.toggle('caro',it.p>sum);it.tag.style.display=it.vendido?'none':''})}
 // ---------- surtido: cambia cada día y se puede pedir otro 3 veces por día ----------
 const REROLLS=3;let diaSurtido=-1,rerolls=REROLLS;
 // vender al Intendente: 1 carta por día por 5 suministros; la carta sale de tu baraja para siempre
@@ -3315,7 +3568,7 @@ function avisoTienda(t){const av=$('aviso2');av.textContent=t;av.style.opacity=1
 function pintarVenta(){$('bVender').classList.toggle('agotado',diaVenta===dia)}
 function surtir(){
  est.forEach(it=>{if(it.k)it.k.e.remove();if(it.tag)it.tag.remove();if(it.sello)it.sello.remove()});
- const surt=VENTA.slice().sort(()=>Math.random()-.5).slice(0,5);
+ const surt=VENTA.filter(c=>c.t!=='mun').sort(()=>Math.random()-.5).slice(0,5);
  est=surt.map(c0=>{const c=Math.random()<(window._holoP??HOLO_TIENDA)?hacerHolo(c0):c0,k=crear(c,true,estante),p=(PRECIO[c.r]||20)+(c.holo?HOLO_PRECIO:0);const tag=document.createElement('div');tag.className='precio';tag.textContent=p+dual(' SUM',' SUP');estante.appendChild(tag);
   const it={c,k,p,tag,rz:(Math.random()-.5)*6};k.e.onclick=ev=>{ev.stopPropagation();verVenta(it)};return it});
 }
@@ -3326,6 +3579,7 @@ function abrirTienda(){
  let nuevo=false;
  if(!est.length||diaSurtido!==dia){if(diaSurtido!==dia)rerolls=REROLLS;nuevo=est.length>0||diaSurtido>=0;diaSurtido=dia;surtir()}
  tienda.classList.add('on');medirTienda();precios();pintarRerolls();entrarCartas();
+ const fE=eclCuenta();if(fE&&window._eclDice!==false){setTimeout(()=>vendDice(VEND_ECL[ECL_CUENTA-fE],'voz/vend-eclipse.mp3'),450);return}
  setTimeout(()=>vendedor(nuevo?'camion':(est.every(it=>it.vendido)?'vacio':(companero&&!companero.muerto&&infec>=7&&Math.random()<.5)?'infectado':'hola')),450);
 }
 async function otroSurtido(){
@@ -3349,6 +3603,9 @@ async function vendedor(clave){
 {const im=new Image();im.onerror=()=>document.querySelector('#vend i').classList.add('sin');im.src='vendedor.jpg'}
 const callarVend=()=>{if(vozActual){vozActual.pause();vozActual=null}};
 $('vend').onclick=()=>{$('vend').classList.remove('on');callarVend()};
+$('vPlat').onclick=e=>{e.stopPropagation();platicar()};
+$('amuletos').onclick=e=>{const b=e.target.closest('.amu'),t=$('amuTip');if(!b){t.classList.remove('on');return}const A=AMULETOS[b.dataset.id],q=b.getBoundingClientRect();
+ t.innerHTML=`<b>${esc(tr(A.n))}</b>${esc(dual(...A.x))}`;t.classList.add('on');Object.assign(t.style,{right:W-q.left+8+'px',top:Math.max(8,q.top-6)+'px'});clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),4500)};
 $('bReroll').onclick=otroSurtido;
 async function verVenta(it){
  if(ocup2||vista2)return;ocup2=1;vista2=it;it.k.e.style.zIndex=1500;$('velo2').classList.add('on');sDesliz();
@@ -3381,7 +3638,7 @@ tienda.addEventListener('pointermove',e=>{
 $('bTienda').onclick=()=>{if(!ocupado&&!vista&&estado==='revision'){cerrarPanel();estado='cuartel';pantalla('cuartel')}};
 $('bVender').onclick=async()=>{
  if(vista2||ocup2)return;
- let lista=[...mazo.filter(c=>!c.temp).map(c=>({c,de:'mazo'})),...desc.filter(k=>!k.c.temp).map(k=>({c:k.c,k,de:'desc'})),...mano.filter(k=>!k.c.temp).map(k=>({c:k.c,k,de:'mano'}))];
+ let lista=[...mazo.filter(c=>!c.temp&&!c.amistad).map(c=>({c,de:'mazo'})),...desc.filter(k=>!k.c.temp&&!k.c.amistad).map(k=>({c:k.c,k,de:'desc'})),...mano.filter(k=>!k.c.temp&&!k.c.amistad).map(k=>({c:k.c,k,de:'mano'}))];   // las cartas de amistad no se venden
  const hayManos=lista.some(x=>x.c.mano),soloManos=diaVenta===dia||lista.length<=MAZO_MIN;
  if(soloManos&&!hayManos){avisoTienda(diaVenta===dia?dual('Ya le vendiste una carta hoy. Vuelve mañana.','You already sold a card today. Come back tomorrow.'):dual(`Tu baraja no puede bajar de ${MAZO_MIN} cartas.`,`Your deck can't go below ${MAZO_MIN} cards.`));return}
  if(soloManos)lista=lista.filter(x=>x.c.mano);
@@ -3397,6 +3654,7 @@ $('bVender').onclick=async()=>{
 };
 $('bVolver').onclick=()=>{if(vista2)return;vTok++;$('vend').classList.remove('on');callarVend();pantalla('cuartel')};
 $('cantina').onclick=e=>{const b=e.target.closest('.cant');if(b)comprarCant(b.dataset.k)};
+$('parque').onclick=e=>{const b=e.target.closest('.pq');if(b)comprarMun(+b.dataset.v)};
 $('bComprar').onclick=comprar;$('bCerrar').onclick=cerrarVenta;$('velo2').onclick=cerrarVenta;
 addEventListener('resize',()=>{if(est.length)medirTienda()});
 
@@ -3413,12 +3671,12 @@ const PERFIL={
  francotirador:{edad:35,origen:'Montana',unidad:'Pelotón de reconocimiento, 101.ª Aerotransportada',antes:'Guía de cacería en las montañas',rasgos:'Paciente · Frío · Observador',frase:'“Un tiro. Uno solo. Los demás se dan cuenta tarde.”',
   hist:'Pasó media vida rastreando venados y osos en la nieve. Saltó en paracaídas la noche del Día D y cayó lejos de su unidad; caminó solo tres días y fue el primero en ver a la horda cruzar los campos. Habla poco y anota en la culata cada tiro que hace, aunque ya se le acabó el espacio.'}};
 const UMBRALES=[5,15,30,50];
-const A_DISTANCIA=1,UN_TIRO=1,DIAG_DANO=2;   // Francotirador: lo que le quita al golpe de un zombi solo · lo que cura su primer disparo si mata
+const A_DISTANCIA=1,UN_TIRO=10,DIAG_DANO=2,VENDAJE=1;   // Francotirador: lo que le quita al golpe de un zombi solo · munición que recupera (una vez por día) si su primer disparo de la ronda mata · Médico: lo que cura al ganar
 const PASIVAS={
  fusilero:[{n:'Bayoneta calada',t:'Tu primera arma de cada ronda hace <em>+1</em>.'},{n:'Recarga rápida',t:'Al empezar cada combate robas <em>1</em> carta extra.'},{n:'Fuego de cobertura',t:'Si juegas <em>2</em> armas en una ronda, ganas <em>2</em> de Cobertura esa ronda.'},{n:'Veterano de Normandía',t:'<em>+3</em> de salud máxima y al ganar un combate recuperas <em>1</em> de salud.'}],
- medico:[{n:'Vendaje firme',t:'Al ganar un combate recuperas <em>2</em> de salud.'},{n:'Morfina',t:'Una vez por combate, si fueras a caer a 0, te quedas en <em>1</em>.'},{n:'Diagnóstico',t:'Ves la siguiente carta de la horda, y el primer zombi de cada combate llega con <em>'+DIAG_DANO+'</em> de daño.'},{n:'La libreta',t:'Cuando encuentras suero, la infección baja <em>1</em> más.'}],
+ medico:[{n:'Vendaje firme',t:'Al ganar un combate recuperas <em>'+VENDAJE+'</em> de salud.'},{n:'Morfina',t:'Una vez por combate, si fueras a caer a 0, te quedas en <em>1</em>.'},{n:'Diagnóstico',t:'Ves la siguiente carta de la horda, y el primer zombi de cada combate llega con <em>'+DIAG_DANO+'</em> de daño.'},{n:'La libreta',t:'Cuando encuentras suero, la infección baja <em>1</em> más.'}],
  demoliciones:[{n:'Bolsillos llenos',t:'Empiezas cada combate con una Granada Mk 2 en la mano.'},{n:'Metralla',t:'Cuando un zombi muere por explosión, el siguiente recibe <em>2</em> de daño.'},{n:'Mecha corta',t:'Tu primer explosivo de cada combate roba <em>1</em> carta.'},{n:'Gran estruendo',t:'Una vez por combate, tu explosivo hace el <em>doble</em>.'}],
- francotirador:[{n:'Ojo de halcón',t:'<em>+2</em> de daño contra zombis con la salud completa.'},{n:'Camuflaje',t:'El primer zombi de cada combate no te ve: no te ataca en la primera ronda.'},{n:'Tiro a la cabeza',t:'Si tu primer disparo de la ronda mata a un zombi, tu siguiente disparo también hace el <em>doble</em>.'},{n:'Un tiro, una baja',t:'Si tu primer disparo de la ronda mata a un zombi, recuperas <em>'+UN_TIRO+'</em> de salud.'}]};
+ francotirador:[{n:'Ojo de halcón',t:'<em>+2</em> de daño contra zombis con la salud completa.'},{n:'Camuflaje',t:'El primer zombi de cada combate no te ve: no te ataca en la primera ronda.'},{n:'Tiro a la cabeza',t:'Si tu primer disparo de la ronda mata a un zombi, tu siguiente disparo también hace el <em>doble</em>.'},{n:'Un tiro, una baja',t:'Una vez por día, si tu primer disparo de la ronda mata a un zombi, recuperas <em>'+UN_TIRO+'</em> de munición.'}]};
 // medallas guardadas por héroe en este navegador (si el navegador lo permite)
 let medallas={};try{medallas=JSON.parse(localStorage.getItem('horda1944_medallas')||'{}')}catch(e){}
 const guardarMed=()=>{try{localStorage.setItem('horda1944_medallas',JSON.stringify(medallas))}catch(e){}};
@@ -3430,9 +3688,9 @@ function listaPasivas(h){
  <ol class="pasivas">${PASIVAS[h.id].map((p,i)=>{const ok=m>=UMBRALES[i];const esSig=!ok&&UMBRALES[i]===sig;return `<li class="${ok?'ok':esSig?'sig':''}"><span class="cand">${ok?'✓':'🔒'}</span><div><b>${tr(p.n)}</b> <small>${UMBRALES[i]} ${dual('medallas','medals')}</small>${ok?`<span class="tagO">${dual('ACTIVA','ACTIVE')}</span>`:esSig?`<span class="tagS">${dual(`SIGUIENTE · faltan ${sig-m}`,`NEXT · ${sig-m} to go`)}</span>`:''}<br>${tr(p.t)}</div></li>`}).join('')}</ol>`;
 }
 const HEROES=[
- {id:'fusilero',rol:'FUSILERO',nom:'Sgto. Grimaldo Sánchez',img:'h-fusilero.jpg',salud:12,arma:'M1 Garand',lleva:['M1 Garand','Caja de munición'],pas:'Cada 3 cartas que juegas en un combate, tu siguiente arma hace <em>+2</em>.'},
+ {id:'fusilero',rol:'FUSILERO',nom:'Sgto. Grimaldo Sánchez',img:'h-fusilero.jpg',salud:12,arma:'M1 Garand',lleva:['M1 Garand','Carabina M1','Caja de munición'],pas:'Cada 3 cartas que juegas en un combate, tu siguiente arma hace <em>+2</em>.'},
  {id:'medico',rol:'MÉDICO',nom:'Cabo Eddie Russo',img:'h-medico.jpg',salud:10,arma:'Colt M1911',lleva:['Colt M1911','Botiquín','Bencedrina'],pas:'Al empezar cada combate recuperas <em>1</em> de salud.'},
- {id:'demoliciones',rol:'DEMOLICIONES',nom:'Sdo. Jack Muro',img:'h-demoliciones.jpg',salud:14,arma:'Granada Mk 2',lleva:['Granada Mk 2','Bomba molotov'],pas:'Tus explosivos hacen <em>+2</em> a todos los zombis.'},
+ {id:'demoliciones',rol:'DEMOLICIONES',nom:'Sdo. Jack Muro',img:'h-demoliciones.jpg',salud:14,arma:'Granada Mk 2',lleva:['Granada Mk 2','Bomba molotov','Escopeta M1897'],pas:'Tus explosivos hacen <em>+2</em> a todos los zombis.'},
  {id:'francotirador',rol:'FRANCOTIRADOR',nom:'Sdo. Walt Becker',img:'h-francotirador.jpg',salud:10,arma:'Springfield M1903',lleva:['Springfield M1903','Munición x20 ×2'],pas:'Tu primer disparo de cada ronda hace el <em>doble</em>. Si solo hay <em>un</em> zombi en la mesa, te pega <em>1</em> menos.'}];
 // carpetas pintadas en heroes.jpg (2576×1449): hojas en x y y
 const HOJAS=[[340,690],[858,1208],[1378,1728],[1892,2242]],HOJA_Y=[480,970];
@@ -3510,7 +3768,7 @@ function pintarChips(){
 }
 function medirCuartel(){
  pintarEstado();
- if(ultimoDia!==heroe?.id+dia){ultimoDia=heroe?.id+dia;hablaCompanero()}
+ if(ultimoDia!==heroe?.id+dia){ultimoDia=heroe?.id+dia;$('burbuja').classList.remove('regalo');if(!eclDice()&&!regaloDelDia())hablaCompanero()}
  // círculos pintados en cuartel.jpg (2576×1449): centros en x 734 y 1850, y 725, radio 221 (se usa 212)
  const f=cover(2576,1449),r=212*f.k;
  let pts=[[f.x+734*f.k,f.y+725*f.k],[f.x+1850*f.k,f.y+725*f.k]],d=r*2;
@@ -3520,6 +3778,9 @@ function medirCuartel(){
   const top=Math.max(110,ocupa+12),bot=H-130;d=Math.max(90,Math.min(W*.56,(bot-top-20)/2));const c=(top+bot)/2;pts=[[W/2,c-d/2-10],[W/2,c+d/2+10]]}
  else if(conL){const bb=document.querySelector('#cuartel .arriba').getBoundingClientRect().bottom;if(L.getBoundingClientRect().top<bb+6)L.style.top=bb+8+'px'} // barra en dos renglones: la línea del eclipse baja
  {const cn=camp().noche;$('cuartel').classList.toggle('noche',!!cn);const cs=$('cNoche').style;cs.setProperty('--lx',(f.x+780*f.k)/W*100+'%');cs.setProperty('--ly',(f.y+115*f.k)/H*100+'%')}
+ pintarCierre();
+ {const fl=$('cuartel').querySelector('.flecha[data-dir="1"]'),am=$('amuletos');pintarAmuletos();  // los amuletos cuelgan bajo la flecha de la derecha
+  if(fl&&am){const q=fl.getBoundingClientRect();if(q.width)Object.assign(am.style,{left:q.left+q.width/2+'px',top:q.bottom+8+'px',maxHeight:Math.max(40,H-q.bottom-16)+'px'})}}
  [['irBatalla',pts[0]],['irTienda',pts[1]]].forEach(([id,p])=>Object.assign($(id).style,{left:p[0]+'px',top:p[1]+'px',width:d+'px',height:d+'px','--fs':Math.max(13,d*.09)+'px'}));
  $('irBatalla').style.setProperty('--fs',Math.max(13,d*.09)+'px');$('irTienda').style.setProperty('--fs',Math.max(13,d*.09)+'px');
  pintarChips();
@@ -3573,6 +3834,8 @@ function medirCamp(id){
   const q=gente.find(p=>p.k===c.m);if(q)h+=sent(q,CAMP_ASIENTOS.juego[0]);
   if(q&&!MJ){el.classList.add('invita');el.querySelector('.sentarse').textContent=dual('SENTARTE A JUGAR','SIT DOWN AND PLAY')}
   pie=q?dual(`${q.nom} baraja solo en la mesa.`,`${q.nom} is shuffling alone at the table.`):noche?dual('La lámpara está encendida, pero no hay nadie en la mesa.','The lamp is lit, but nobody is at the table.'):dual('No hay nadie en la mesa.','Nobody is at the table.')}
+ if(id==='fogata'){const f3=eclCuenta(),niv=eclActivo()?4:f3?ECL_CUENTA+1-f3:0;   // la sombra del Eclipse avanza sobre el campamento: 1, 2, 3 en la cuenta y 4 con el sol apagado
+  if(niv){h+=`<div class="eclSombra n${niv}"></div>`;if(!noche&&!el.classList.contains('invita'))pie=niv===4?dual('No hay sol. La ceniza de la fogata se ve roja.','There is no sun. The ash of the fire looks red.'):[dual('Hay una sombra en la orilla del campamento que ayer no estaba.','There is a shadow at the edge of camp that was not there yesterday.'),dual('La sombra ya cubre la mitad del campamento. Nadie se sienta de ese lado.','The shadow covers half the camp now. Nobody sits on that side.'),dual('Casi todo el campamento está a oscuras y todavía es de día.','Almost the whole camp is dark, and it is still daytime.')][niv-1]}}
  capa.innerHTML=h;campNota(el,pie);if(id==='juego'&&MJ)mjMedir();if(id==='fogata')pintarRegalos();
  const b=capa.querySelector('.hallazgo');if(b)b.onclick=()=>tomarHallazgo(b);
 }
@@ -3582,10 +3845,10 @@ function tomarHallazgo(b){const c=camp(),h=c.h;if(!h||h.x||c.noche)return;h.x=1;
 // Él dice dos líneas, tú eliges una de dos respuestas (+2 la que abre la plática, +1 la otra) y él reacciona.
 // Después habla alguien del escuadrón (+1 para ese soldado): noches 1, 3 y 5 algo suyo; 2, 4 y 6 se preguntan de dónde salieron los zombis.
 // Con la infección alta, desde la noche 5 tu compañero confunde algo que ya te había contado. La noche 8 empieza con «tengo miedo».
-const FOG_NOCHES=8,FOG_MAX=16,FOG_UMBRAL=10,FOG_MAX_S=6,FOG_CADA={rapido:2},FOG_OLVIDO=7;
+const FOG_NOCHES=8,FOG_MAX=16,FOG_UMBRAL=10,FOG_MAX_S=6,FOG_CADA=3,FOG_OLVIDO=7;
 function tocaFogata(){const c=camp();
  if(window._fogata===0||!companero||companero.muerto||!FOG.h[companero.id]||(c.fn||0)>=FOG_NOCHES||J.ent)return false;
- return window._fogata===1||(c.pelea||0)>=(FOG_CADA[modo]||3)}
+ return window._fogata===1||(c.pelea||0)>=FOG_CADA}
 // noche de victoria: la noche después de vencer al Payaso, a un minijefe o a un jefe la fogata es de todos y se cuentan chistes
 // (si el mismo día caen varios, manda el más grande: jefe > minijefe > Payaso)
 function fogVictoria(t,z){const c=camp(),ord='pmj';if(!c.vic||ord.indexOf(t)>ord.indexOf(c.vic.t))c.vic={t,n:z.n}}
@@ -3690,13 +3953,32 @@ async function vendCant(clave){const L=VEND_CANT[clave];if(!L)return;let i;do{i=
  const v=$('vend');v.classList.add('on');const el=$('vTxt'),tok=++vTok,txt='“'+dual(L[i][1],L[i][0])+'”';el.textContent='';
  vozTramo('voz/vend-cantina.mp3',L[i][2][0],L[i][2][1]);
  for(const ch of txt){if(tok!==vTok)return;el.textContent+=ch;await new Promise(r=>setTimeout(r,ch==='.'||ch===','?110:24))}}
-function pintarCantina(){const c=camp(),hoy=c.cantD===dia?c.cantH||{}:{};
+function pintarCantina(){const c=camp(),hoy=c.cantD===dia?c.cantH||{}:{};pintarPlatica();
+ {const b=$('cantina').querySelector('[data-k="suero"]'),p=sueroPrecio(),ya=c.sueroD===dia;b.querySelector('i').style.backgroundImage='url(cant-suero.webp)';
+  b.querySelector('b').textContent=dual('SUERO','SERUM');b.querySelector('em').textContent='−'+SUERO_BAJA;b.querySelector('small').textContent=ya?dual('MAÑANA','TOMORROW'):p+dual(' SUM',' SUP');
+  b.classList.toggle('agotada',ya);b.classList.toggle('caro',!ya&&sum<p);b.setAttribute('aria-label',dual(`Suero: baja ${SUERO_BAJA} tu infección por ${p} suministros`,`Serum: lowers your infection by ${SUERO_BAJA} for ${p} supplies`))}
  for(const k in CANT){const I=CANT[k],b=$('cantina').querySelector(`[data-k="${k}"]`);b.querySelector('i').style.backgroundImage=`url(${I.img})`;
   b.querySelector('b').textContent=k==='cig'?dual('CIGARROS','SMOKES'):dual('VINO','WINE');b.querySelector('em').textContent=I.da>1?'×'+I.da:'';
   b.querySelector('small').textContent=hoy[k]?dual('MAÑANA','TOMORROW'):I.p+dual(' SUM',' SUP');
   b.classList.toggle('agotada',!!hoy[k]);b.classList.toggle('caro',!hoy[k]&&sum<I.p);
   b.setAttribute('aria-label',k==='cig'?dual(`Cajetilla: ${I.da} cigarros por ${I.p} suministros`,`Pack: ${I.da} smokes for ${I.p} supplies`):dual(`Botella de vino por ${I.p} suministros`,`Bottle of wine for ${I.p} supplies`))}}
-function comprarCant(k){const c=camp(),I=CANT[k],b=$('cantina').querySelector(`[data-k="${k}"]`);if(!I||ocup2||vista2)return false;
+async function vendDice(L,src){const v=$('vend');v.classList.add('on');const el=$('vTxt'),tok=++vTok,txt='“'+dual(L[1],L[0])+'”';el.textContent='';
+ if(L[2])vozTramo(src,L[2][0],L[2][1]);else callarVend();
+ for(const ch of txt){if(tok!==vTok)return;el.textContent+=ch;await new Promise(r=>setTimeout(r,ch==='.'||ch===','?110:24))}}
+function vendSuero(clave){const L=VEND_SUERO[clave];let i;do{i=Math.random()*L.length|0}while(L.length>1&&i===vUlt['s'+clave]);vUlt['s'+clave]=i;return vendDice(L[i],'voz/vend-suero.mp3')}
+function comprarSuero(){const c=camp(),b=$('cantina').querySelector('[data-k="suero"]'),p=sueroPrecio();if(ocup2||vista2)return false;
+ const no=()=>{b.classList.remove('no');void b.offsetWidth;b.classList.add('no');ruido(.15,300,200,.3)};
+ if(c.sueroD===dia){vendSuero('tope');no();return false}
+ if(infec<=0){vendSuero('sano');no();return false}
+ if(sum<p){vendedor('pobre');no();return false}
+ sum-=p;c.dosis=(c.dosis||0)+1;c.sueroD=dia;infec=Math.max(0,infec-SUERO_BAJA);
+ sfx('trago');pintarEstado();precios();pintarChips();vendSuero('compra');guardarPartida();
+ const av=$('aviso2');av.textContent=dual(`−${SUERO_BAJA} INFECCIÓN (TIENES ${infec}/${INF_MAX})`,`−${SUERO_BAJA} INFECTION (YOU HAVE ${infec}/${INF_MAX})`);av.style.opacity=1;setTimeout(()=>av.style.opacity=0,1800);return true}
+function pintarPlatica(){const b=$('vPlat');if(!b)return;b.textContent=dual('PLATICAR','TALK');b.style.display=heroe&&platicaHay()?'':'none'}
+function platicar(){const c=camp();if(!platicaHay()||ocup2||vista2)return false;const i=c.plat||0;c.plat=i+1;c.platD=dia;pintarPlatica();
+ if(c.plat===PLATICA.length&&darAmuleto('moneda')){sfx('medalla');const av=$('aviso2'),A=AMULETOS.moneda;av.textContent=dual('AMULETO: ','AMULET: ')+tr(A.n).toUpperCase();av.style.opacity=1;setTimeout(()=>av.style.opacity=0,3200)}
+ guardarPartida();vendDice(PLATICA[i],'voz/vend-platica.mp3');return true}
+function comprarCant(k){if(k==='suero')return comprarSuero();const c=camp(),I=CANT[k],b=$('cantina').querySelector(`[data-k="${k}"]`);if(!I||ocup2||vista2)return false;
  if(c.cantD!==dia){c.cantD=dia;c.cantH={}}
  const no=()=>{b.classList.remove('no');void b.offsetWidth;b.classList.add('no');ruido(.15,300,200,.3)};
  if(c.cantH[k]){vendCant('tope');no();return false}
@@ -3991,12 +4273,12 @@ function pedirReinicio(){
  if(!heroe)return;
  $('panelR').innerHTML=dual(`<div class="tit">REINICIAR</div>
   <p>¿Empezar una partida nueva con <b>${esc(heroe.nom)}</b>?</p>
-  <p class="sm">Vuelves al <b>día 1</b> con salud completa, el mazo inicial, <b>60</b> de suministros y un compañero nuevo con infección <b>3</b>.</p>
+  <p class="sm">Vuelves al <b>día 1</b> con salud completa, el mazo inicial, <b>60</b> de suministros, un compañero nuevo y la infección en <b>3</b>.</p>
   <p class="sm">Tus <b class="malo">${medDe(heroe)} medallas</b> vuelven a <b>0</b> y las pasivas se bloquean otra vez.</p><p class="sm">Solo se conserva la hoja de servicio (récords y carrera).</p>
   <div class="bts"><button class="btnG" id="rNo">CANCELAR</button><button class="btnG rojo" id="rSi">REINICIAR</button></div>`,
   `<div class="tit">RESTART</div>
   <p>Start a new game with <b>${esc(tr(heroe.nom))}</b>?</p>
-  <p class="sm">You go back to <b>day 1</b> with full health, the starting deck, <b>60</b> supplies and a new squadmate at infection <b>3</b>.</p>
+  <p class="sm">You go back to <b>day 1</b> with full health, the starting deck, <b>60</b> supplies, a new squadmate and your infection at <b>3</b>.</p>
   <p class="sm">Your <b class="malo">${medDe(heroe)} medals</b> go back to <b>0</b> and the passives lock again.</p><p class="sm">Only the service record is kept (records and career).</p>
   <div class="bts"><button class="btnG" id="rNo">CANCEL</button><button class="btnG rojo" id="rSi">RESTART</button></div>`);
  $('reinicio').classList.add('on');sfx('sello');
@@ -4018,10 +4300,13 @@ function pintarSeguir(){const b=$('mSeguir'),d=hayPartida();if(!b)return;b.style
  if(d){const h=HEROES.find(x=>x.id===d.h);b.innerHTML=dual('CONTINUAR','CONTINUE')+`<span style="display:block;font-size:10px;letter-spacing:.14em;opacity:.85;margin-top:3px">${esc(tr(h.rol))} · ${dual('DÍA','DAY')} ${d.dia}</span>`}}
 function cargarPartida(d){
  const h=HEROES.find(x=>x.id===d.h);window._sinGuardar=true;
- try{iniciarPartida(h,d.modo);anotar(s=>s.partidas=Math.max(0,s.partidas-1));
+ const eraRapido=d.modo==='rapido';
+ try{iniciarPartida(h,MODOS[d.modo]?d.modo:'normal');anotar(s=>s.partidas=Math.max(0,s.partidas-1));
   dia=d.dia;extraMax=d.extraMax||0;vida=d.vida;infec=d.infec;sum=d.sum;reservaMun=d.reservaMun||0;mulaH=d.mulaH||0;metralla=d.metralla||0;runZ=d.runZ||0;uidZ=Math.max(uidZ,d.uidZ||0);uidS=Math.max(uidS,d.uidS||0);diaPuerta=d.diaPuerta??-1;sinSalir=d.sinSalir||0;
   if(d.comp){const c=HEROES.find(x=>x.id===d.comp.id);if(c)companero={...c,muerto:!!d.comp.muerto}}
-  mazo=d.mazo.map(c=>({...c})).sort(()=>Math.random()-.5);horda=d.horda;entraron=new Set(d.entraron||[]);J=d.J||J;if(!J.ecl)J.ecl=eclNuevo();if(!J.lista){const dj=diasJefes();J.lista=dj.lista;J.dia={...dj.dia,...(J.dia||{})}}escuadron=d.escuadron||[];
+  mazo=d.mazo.map(c=>({...c})).sort(()=>Math.random()-.5);horda=d.horda;entraron=new Set(d.entraron||[]);J=d.J||J;if(!J.ecl)J.ecl=eclNuevo();if(!J.lista){const dj=diasJefes();J.lista=dj.lista;J.dia={...dj.dia,...(J.dia||{})}}
+  if(eraRapido){JEFES4.filter(j=>!J.lista.includes(j)).forEach((j,i)=>{J.lista.push(j);J.dia[j]=Math.max(dia+3,[16,22][i]||22)});if(!(J.metido||{}).cero&&!(J.muertos||[]).includes('cero'))J.dia.cero=Math.max(dia+1,18)} // la campaña de 15 días ya no existe: sigue como la de 30
+  escuadron=d.escuadron||[];
   pintarMazo();pintarHorda();pintarEstado();pintarChips();pintarEscBtn();document.querySelectorAll('.nSumC').forEach(e=>e.textContent=sum)}
  finally{window._sinGuardar=false}}
 async function reiniciarPartida(){
@@ -4041,7 +4326,11 @@ $('reinicio').addEventListener('click',e=>{if(e.target.id==='reinicio')$('reinic
 $('cHoja').onclick=()=>abrirHoja();$('chipC').onclick=()=>abrirHoja();
 $('servicio').addEventListener('click',e=>{if(e.target.id==='servicio')$('servicio').classList.remove('on')});
 $('irBatalla').onclick=async()=>{if(camp().noche)campAmanece();await pantalla(null);pintarEstado();accion(prepararDia)};
-$('irTienda').onclick=()=>{pantalla('tienda').then(()=>{abrirTienda()})};
+$('irTienda').onclick=()=>{if(eclCerrada()){const b=$('irTienda');b.classList.remove('no');void b.offsetWidth;b.classList.add('no');ruido(.15,300,200,.3);const q=J.ecl.dia+ECL_DURA-dia;
+  avisoEn('cuaAviso',dual(`CERRADO · El Intendente bajó la cortina por el Eclipse. Abre en ${q} ${q>1?'días':'día'}.`,`CLOSED · The Quartermaster pulled the shutter for the Eclipse. He opens in ${q} day${q>1?'s':''}.`),3600);return}
+ pantalla('tienda').then(()=>{abrirTienda()})};
+function avisoEn(id,t,ms=2000){const av=$(id);av.textContent=t;av.style.opacity=1;clearTimeout(av._t);av._t=setTimeout(()=>av.style.opacity=0,ms)}
+function pintarCierre(){const b=$('irTienda'),c=eclCerrada();b.classList.toggle('cerrada',c);let e=b.querySelector('.cerr');if(!e){e=document.createElement('em');e.className='cerr';b.appendChild(e)}e.textContent=c?dual('CERRADO','CLOSED'):''}
 addEventListener('resize',()=>{if($('heroes').classList.contains('on'))medirHeroes(false);if($('cuartel').classList.contains('on'))medirCuartel();['fogata','juego'].forEach(p=>{if($(p).classList.contains('on'))medirCamp(p)})});
 
 if(location.search.includes('prueba')&&window._ronda===undefined)window._ronda='fin';
@@ -4050,15 +4339,15 @@ $('btnEsc').onclick=verEscuadron;pintarSeguir();
 if(location.search.includes('prueba')&&window._recluta===undefined)window._recluta='si';
 if(location.search.includes('prueba')&&window._fogata===undefined)window._fogata=0;
 $('radioBtn').onclick=radioClick;
-if(location.search.includes('prueba'))window._p={RAD,RADIO_TX,RADIO_PISTAS,RADIO_1A,RADIO_CADA,get musAct(){return musAct},radioTx,radioClick,radioVale,radioSonar,get radio(){return radio},set radio(v){radio=v},voz,VOZ_H,comprarCant,pintarCantina,fumar,trago,regalar,pintarRegalos,pintarVicios,CANT,VEND_CANT,get T(){return T},danoArma,mesaSentar,mesaLevantar,mjClick,mjCarta,mjBaraja,pkVal,pkCmp,pkNombre,pkDescarteIA,pkFuerza,v21,naipeH,deCod,cod,MESA_MANOS,get MJ(){return MJ},SFX_P,sfx,fraseMata,grunidoDem,quejidoZ,sonZ,golpeSold,get vozActual(){return vozActual},platicaFogata,platicaVictoria,fogVictoria,tocaVictoria,get companero(){return companero},set modo(v){modo=v},tocaFogata,volverDePelea,FOG_UMBRAL,get fogHablando(){return fogHablando},camp,campDia,medirCamp,irLugar,tomarHallazgo,campAnochece,campAmanece,amanecer,HALLAZGOS,get pantallaAct(){return pantallaAct},get amb(){return amb},get escuadron(){return escuadron},get musQuiere(){return musQuiere},alAparecer,get enMesa(){return enMesa},nuevoSoldado,llamarSoldado,ofrecerRecluta,verEscuadron,reclutar(s){escuadron.push(s);pintarEscBtn();return s},CLASES,PASIVAS_S,guardarPartida,hayPartida,cargarPartida,golpear,robarEnemigo,get ene(){return ene},get enes(){return enes},apuntar,get mano(){return mano},jugar,get estado(){return estado},get horda(){return horda},get vida(){return vida},set vida(v){vida=v;pintarEstado()},finRonda,get ronda(){return ronda},set infec(v){infec=v;pintarEstado()},
+if(location.search.includes('prueba'))window._p={C_ECLIPSE,ECL_CUENTA,ECL_DURA,ECL_DESDE,ECL_DICE,ECL_DICE_S,VEND_ECL,eclCarta,eclSale,eclPasaDia,eclCuenta,eclCerrada,eclVivas,eclActivo,eclDice,medirCamp,AMULETOS,AMU_BOTIN,darAmuleto,soltarAmuleto,tieneAmu,pintarAmuletos,comprarSuero,sueroPrecio,platicar,PLATICA,VEND_SUERO,SUERO_P0,SUERO_MAS,abrirTienda,comprarCant,CARTA_AMISTAD,regaloDelDia,REGALOS,REGALOS_S,REG_T,comprarMun,pintarParque,repartirMun,MUN_RACION,MUN_PRECIO,MUN_TOPE,get munVuelve(){return munVuelve},buscarSuero,RADIO_DEM,radioDem,radioDemonios,RAD,RADIO_TX,RADIO_PISTAS,RADIO_1A,RADIO_CADA,get musAct(){return musAct},radioTx,radioClick,radioVale,radioSonar,get radio(){return radio},set radio(v){radio=v},voz,VOZ_H,comprarCant,pintarCantina,fumar,trago,regalar,pintarRegalos,pintarVicios,CANT,VEND_CANT,get T(){return T},danoArma,mesaSentar,mesaLevantar,mjClick,mjCarta,mjBaraja,pkVal,pkCmp,pkNombre,pkDescarteIA,pkFuerza,v21,naipeH,deCod,cod,MESA_MANOS,get MJ(){return MJ},SFX_P,sfx,fraseMata,grunidoDem,quejidoZ,sonZ,golpeSold,get vozActual(){return vozActual},platicaFogata,platicaVictoria,fogVictoria,tocaVictoria,get companero(){return companero},set modo(v){modo=v},tocaFogata,volverDePelea,FOG_UMBRAL,get fogHablando(){return fogHablando},camp,campDia,medirCamp,irLugar,tomarHallazgo,campAnochece,campAmanece,amanecer,HALLAZGOS,get pantallaAct(){return pantallaAct},get amb(){return amb},get escuadron(){return escuadron},get musQuiere(){return musQuiere},alAparecer,get enMesa(){return enMesa},nuevoSoldado,llamarSoldado,ofrecerRecluta,verEscuadron,reclutar(s){escuadron.push(s);pintarEscBtn();return s},CLASES,PASIVAS_S,guardarPartida,hayPartida,cargarPartida,golpear,robarEnemigo,get ene(){return ene},get enes(){return enes},apuntar,get mano(){return mano},jugar,get estado(){return estado},get horda(){return horda},get vida(){return vida},set vida(v){vida=v;pintarEstado()},finRonda,get ronda(){return ronda},set infec(v){infec=v;pintarEstado()},
  async terminar(){const a=window._ronda;window._ronda='fin';try{await finRonda()}finally{window._ronda=a}},
  get muni(){return muni},set muni(v){muni=v;pintarEstado()},get desc(){return desc},get mazo(){return mazo},get sum(){return sum},get dia(){return dia},set dia(v){dia=v},
  zombi(n){const z={...(n==='Mula de carga'?MULA:[...ZOMBIS,PAYASO,PAYASITO].find(x=>x.n===n))};horda.push(z);return z},jefe(id){const z={...JEFES[id]};horda.push(z);return z},diasJefes,ultimoJefe,rodarCreditos,logro,ENT_TRAMOS,vozTramo,VE_ANOM,textoVidaS,detalleS,nuevoSoldado,PASIVAS_S,verEscuadron,DEMONIOS,DEM_TRAMOS,presentaDemonio,vozDemonio,lineaDem,entLinea(k){return textoEnt([...ENT_GUION,ENT_UNIR,...ENT_PELEA].find(x=>x.k===k))},leg(n){const z=cartaLeg(LEGENDARIAS.find(c=>c.n===n));horda.push(z);return z},LEGENDARIAS,legAzar,sacarMula,robarN,get T(){return T},get vidaMax(){return vidaMax()},set sum(v){sum=v;pintarChips()},get mulaH(){return mulaH},
  get est(){return est},comprarTest(i){const it=est[i];if(!it||it.vendido||sum<it.p)return false;sum-=it.p;it.vendido=true;mazo.splice(Math.random()*(mazo.length+1)|0,0,it.c);precios();return true},get infec(){return infec},
  get mus(){return musAct&&!musAct.fuera?musAct.n:null},sonarMus,
- get modo(){return modo},get J(){return J},refuerzos:refuerzosHorda,get ecl(){return J.ecl},apareceEntidad,ENTIDAD,entraEclipse,ANOMALIAS,NEGRAS,anomalia(id){const z={...ANOMALIAS.find(a=>a.anom===id)};horda.push(z);return z},pintarLinea,get extraMax(){return extraMax},get musQ(){return musQuiere},evento(ev){const z={...EVENTOS.find(x=>x.ev===ev)};horda.push(z);return z},jefe(id){const z={...JEFES[id]};horda.push(z);return z},hacerHolo,cartaAzar,salir,quedarse,prepararDia,pantalla,cerrarPanel,iniciar(i,m){iniciarPartida(HEROES[i],m)},set vel(v){vel=v},set turbo(v){turbo=!!v},get reserva(){return reservaMun},get runZ(){return runZ},surtir,alAparecer,
+ get modo(){return modo},get J(){return J},refuerzos:refuerzosHorda,get ecl(){return J.ecl},apareceEntidad,ENTIDAD,entraEclipse,ANOMALIAS,NEGRAS,anomalia(id){const z={...ANOMALIAS.find(a=>a.anom===id)};horda.push(z);return z},pintarLinea,get extraMax(){return extraMax},get musQ(){return musQuiere},evento(ev){const z={...(ev==='eclipse'?C_ECLIPSE:EVENTOS.find(x=>x.ev===ev))};horda.push(z);return z},jefe(id){const z={...JEFES[id]};horda.push(z);return z},hacerHolo,cartaAzar,salir,quedarse,prepararDia,pantalla,cerrarPanel,iniciar(i,m){iniciarPartida(HEROES[i],m)},set vel(v){vel=v},set turbo(v){turbo=!!v},get reserva(){return reservaMun},get runZ(){return runZ},surtir,alAparecer,
  darHolo(n,k){const c=hacerHolo([...VENTA,...LEGENDARIAS,C_MUN10,C_MUN20,C_CUCHILLO,C_COLT,C_REAB,...Object.values(ARMA_HEROE)].find(x=>x.n===n),k);const kk=crear(c,false);poner(kk,{...pos.desc,s:sC,rz:0,ry:180});mano.push(kk);acomodarMano(0);return kk},get musTramos(){return musTramos},get ctx(){return ac&&ac.state},
- darCarta(n){const c={...[...VENTA,...LEGENDARIAS,...Object.values(NEGRAS),C_MANO,C_MUN10,C_MUN20,C_CUCHILLO,C_COLT,C_REAB,...Object.values(ARMA_HEROE)].find(x=>x.n===n)};const k=crear(c,false);poner(k,{...pos.desc,s:sC,rz:0,ry:180});mano.push(k);acomodarMano(0);return k}};
+ darCarta(n){const c={...[...Object.values(CARTA_AMISTAD),...VENTA,...LEGENDARIAS,...Object.values(NEGRAS),C_MANO,C_MUN10,C_MUN20,C_CUCHILLO,C_COLT,C_REAB,...Object.values(ARMA_HEROE)].find(x=>x.n===n)};const k=crear(c,false);poner(k,{...pos.desc,s:sC,rz:0,ry:180});mano.push(k);acomodarMano(0);return k}};
 if(location.search.includes('prueba'))sonarMus('menu');
 
 // ---------- presentación: imágenes, frases y el logo sincronizados con la canción ----------
@@ -4074,7 +4363,7 @@ const INTRO=[
  {t:28.8,img:'intro/t05-lluvia.jpg',k:['-2%','0%','2%','0%']},                         // «the trenches filled with rain»
  {t:30.98,img:'intro/t06-regresan.jpg',cap:['Pueblo por pueblo, la horda fue creciendo.','Town by town, the horde kept growing.'],k:['0%','1%','-1%','-1%']}, // «And every fallen soldier came walking home again»
  {t:36.06,img:'intro/t07-telefono.jpg',k:['0%','0%','1%','1%']},                       // «Ring, ring, the general calls»
- {t:38.46,img:'intro/t12-hermano.jpg',cap:['Uno de tu escuadrón fue mordido. Dice que está bien.',"Someone in your squad got bitten. He says he's fine."],k:['2%','0%','-2%','1%']}, // «Cowards hide behind the walls»
+ {t:38.46,img:'intro/t12-hermano.jpg',cap:['Todos en tu escuadrón están infectados. Cada quien aguanta por su lado.',"Everyone in your squad is infected. Each of you is holding on alone."],k:['2%','0%','-2%','1%']}, // «Cowards hide behind the walls»
  {t:43.36,img:'intro/t13-cura.jpg',cap:['Tienes treinta días para encontrar la cura.','You have thirty days to find the cure.'],k:['-1%','1%','1%','-1%']}, // respiro («Oh…»)
  {t:45.66,img:'intro/t11-horda.jpg',k:['0%','0%','0%','-2%']},                         // coro: «Hold the line…»
  {t:47.44,logo:1},                                                                     // «…hold the LINE»
@@ -4136,7 +4425,7 @@ document.querySelectorAll('.bIdioma').forEach(b=>b.addEventListener('click',e=>{
 window.alCambiarIdioma=function(){
  pintarSeguir(); enMesa.forEach(pintarSold);pintarEscBtn();
  pintarFlechas();['fogata','juego'].forEach(p=>{if($(p).classList.contains('on'))medirCamp(p)});
- pintarMus();pintarSon();pintarVel();pintarRadio();if(RAD.txK)$('radioTxt').querySelector('span').textContent=dual(RADIO_TX[RAD.txK][2],RADIO_TX[RAD.txK][3]);if($('opciones').classList.contains('on'))pintarDorsos();
+ pintarMus();pintarSon();pintarVel();pintarRadio();if(RAD.txK&&RAD.txTxt){const e=$('radioTxt');e.querySelector('span').textContent=RAD.txTxt();e.querySelector('em').textContent=e.classList.contains('dem')?dual('ALGO EN LA CANCIÓN','SOMETHING IN THE SONG'):dual('SEÑAL CRUZADA','CROSSED SIGNAL')}if($('opciones').classList.contains('on'))pintarDorsos();
  document.querySelectorAll('.c').forEach(e=>{const fr=e.querySelector('.f.fr');if(!fr)return;if(e._c)fr.innerHTML=frente(e._c);else if(e._z)fr.innerHTML=e._z.ev?frenteEvento(e._z):frenteEne(e._z)});
  folEls.forEach((d,i)=>{d.innerHTML=carpetaHTML(HEROES[i])});
  if($('heroes').classList.contains('on'))medirHeroes(false);
