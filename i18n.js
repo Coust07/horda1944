@@ -449,8 +449,8 @@ const DLG={
 ],
 "alto": [
 {
-"en": "Kill me... please, before I turn into one of them. I don't want to hurt you.",
-"es": "Mátame... por favor, antes de que me convierta en uno de ellos. No quiero hacerte daño."
+"en": "Don't leave me here... please. I can feel it in my blood. Stay with me a little longer.",
+"es": "No me dejes aquí... por favor. Ya lo siento en la sangre. Quédate conmigo un ratito más."
 },
 {
 "en": "I can't see you right anymore... everything looks green.",

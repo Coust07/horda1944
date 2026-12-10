@@ -20,6 +20,8 @@ async def main():
     chk('(A) «yo sé quién eres» va después de N07e (5 renglones + el de todos)',g[i('N07e')+1:i('N07e')+7]==['HA0','HA1','HA2','HA3','HA4','HA5'],g[i('N07e'):i('N07e')+7])
     chk('(C) el epílogo de su familia reemplaza a N12e','N12e' not in g and g[i('N11h')+1:i('N11h')+3]==['HC1','HC2'])
     chk('(D) la tentación va justo antes de 20e',g[i('20e')-1]=='HD1')
+    q=await E("_p.entGuion().filter(l=>l.k[0]==='H').map(l=>l.q).join('')")
+    chk('en lo nuevo de la Entidad, ella dice sus líneas y Muro solo la suya (e/h bien marcados)',q=='eeeeeheeee',q)
     t=await E("_p.entGuion().find(l=>l.k==='HC2').es")
     chk('el epílogo de Muro habla del 33 de Lucy','33' in t and 'Lucy' not in t or '33' in t,t[:80])
     # ---- comentarios: bloqueados hasta oír la parte
