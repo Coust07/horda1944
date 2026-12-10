@@ -1,0 +1,21 @@
+# Efectos y voces en tramos: no deben arrancar en 0 (en celular sonaban los zombis del paquete al jugar póker)
+import asyncio,os,subprocess,time,json
+srv=subprocess.Popen(['python3','-m','http.server','8821'],cwd='/home/claude/mazo',stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(1)
+exec(open('/tmp/t150.py').read().split('async def main')[0].replace('file:///home/claude/mazo/index.html?prueba','http://localhost:8821/index.html?prueba'))
+async def main():
+  async with async_playwright() as p:
+    b=await p.chromium.launch(args=['--autoplay-policy=no-user-gesture-required']);pg,E,dia,errs=await abrir(b)
+    await E("()=>{_p.setSon(true)}");await pg.mouse.click(5,5);await pg.wait_for_timeout(2500)
+    chk('el paquete de efectos se carga decodificado',await E("!!_p.PAQ&&_p.PAQ.duration>60"))
+    d=await E("""(()=>{const n=document.querySelectorAll('audio').length;const r=['apostar','repartir','dados-agitar','dados-tirar','trago','fumar'].map(k=>{const a=_p.sfx(k);return a&&a.constructor.name});return {r,n}})()""")
+    chk('las fichas, cartas y dados del póker suenan solo su tramo (WebAudio, no el archivo desde 0)',all(x=='AudioBufferSourceNode' for x in d['r']),d)
+    chk('no se creó ningún audio del paquete que pudiera empezar en los zombis',await E("![...Object.keys(_p.AUD)].some(k=>/paquete/.test(k))"))
+    # voz en tramo: simulamos el fallo del celular (el clon arranca en 0)
+    await E("()=>{window._a=_p.audio('voz/vend-cantina.mp3#t=5.27,9.66',1);try{_a.currentTime=0}catch(e){}}")
+    await pg.wait_for_timeout(1800)
+    d=await E("({t:_a.currentTime,m:_a.muted})")
+    chk('una voz en tramo que arranca en 0 se recoloca en su inicio y se oye',5.2<=d['t']<=9.8 and not d['m'],d)
+    chk('sin errores',not errs,errs[:3]);await pg.close()
+    print(f'\n{OK[0]} OK, {OK[1]} MAL')
+try: asyncio.run(main())
+finally: srv.kill()
