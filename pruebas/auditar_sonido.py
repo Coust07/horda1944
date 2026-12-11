@@ -61,6 +61,11 @@ def entradas(T, html):
     for h, d in (T.get('HISTVT') or {}).items():
         for k, tr in d.items():
             for c, t in tr.items(): add(f'voz/hist-{h}-{k}.mp3', t, f'historia {h} {k} {c}')
+    # la voz de la puerta: el ser querido y lo que dice la Entidad antes y después
+    for h, o in (T.get('PUERTA') or {}).items():
+        if o.get('tm'): add('voz/puerta.mp3', o['tm'], f'puerta {h}')
+    for h, o in (T.get('PUERTA_ENT') or {}).items():
+        if o.get('tm'): add('voz/puerta-ent.mp3', o['tm'], f'puerta Entidad {h}')
     for k, f in T['MUS'].items(): add(f, None, f'música {k}')
     for l in T['RADIO_PISTAS']: add(l[0], None, f'radio canción {l[1]}')
     # voces por índice: voz() las busca primero como tramo del archivo del héroe (VOZ_H), si no, como archivo propio

@@ -1,0 +1,25 @@
+# En la fogata salen los retratos de descanso (h-<id>-fog.jpg); en combate siguen los de siempre
+import asyncio,os,subprocess,time,json
+srv=subprocess.Popen(['python3','-m','http.server','8827'],cwd='/home/claude/mazo',stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(1)
+exec(open('/tmp/t150.py').read().split('async def main')[0].replace('file:///home/claude/mazo/index.html?prueba','http://localhost:8827/index.html?prueba'))
+async def main():
+  async with async_playwright() as p:
+    b=await p.chromium.launch();pg,E,dia,errs=await abrir(b)
+    await E("()=>{ponerIdioma('es');window._fogata=0;window._hist=1}")
+    await dia(3,[['z','Caminante',500]]);await E("()=>_p.setComp('demoliciones')")
+    chk('en combate el héroe sigue con su retrato de siempre',await E("_p.heroe?_p.heroe.img:document.body.innerHTML.includes('h-francotirador.jpg')"))
+    await E("async()=>{await _p.salir()}");await E("async()=>{await _p.terminar();await new Promise(r=>setTimeout(r,400))}")
+    await pg.click('#pVolver');await pg.wait_for_timeout(900)
+    s=await E("[...document.querySelectorAll('#fogata .sent i')].map(i=>i.style.backgroundImage)")
+    chk('junto al fuego, el compañero está sentado con su retrato de fogata',any('h-demoliciones-fog.jpg' in x for x in s),s)
+    await pg.screenshot(path='/tmp/t242-fogata.png')
+    await pg.click('#fogata .sentarse');await pg.wait_for_timeout(2500)
+    bi=await E("document.querySelector('#fogata .fogDlg i').style.backgroundImage")
+    chk('cuando cuenta su historia, sale su retrato de fogata',"h-demoliciones-fog.jpg" in bi,bi)
+    await pg.screenshot(path='/tmp/t242-cuenta.png')
+    ok=await E("async()=>{const r=await Promise.all(['fusilero','medico','demoliciones','francotirador'].map(h=>fetch('h-'+h+'-fog.jpg').then(x=>x.ok)));return r.every(Boolean)}")
+    chk('existen los 4 retratos de fogata',ok)
+    chk('sin errores',not errs,errs[:3]);await pg.close()
+    print(f'\n{OK[0]} OK, {OK[1]} MAL')
+try: asyncio.run(main())
+finally: srv.terminate()
