@@ -289,7 +289,7 @@ body.dAlt .c.ene .dorso{background-image:url(dorso.jpg);box-shadow:none}
  <div id="charla"><i></i><div><b></b><span></span></div></div>
  <div id="bar">
   <div class="chip" id="chipB" style="margin-right:auto"><i></i><div><b>—</b><small data-en="HEALTH —">SALUD —</small></div></div>
-  <div class="sum"><span class="lg" data-en="AMMO">MUNICIÓN</span><span class="co" style="display:none" data-en="AMMO">MUN</span> <b id="nMuni">0</b></div><div class="sum" id="sCob" style="display:none"><svg viewBox="0 0 20 22" aria-hidden="true"><path d="M10 1 2 4v6c0 5.2 3.4 9.4 8 11 4.6-1.6 8-5.8 8-11V4z" fill="#3a4148" stroke="#c3ccd2" stroke-width="1.6"/></svg><span class="lg" data-en="COVER">COBERTURA</span><span class="co" style="display:none" data-en="COV">COB</span> <b id="nCob">0</b><em id="nCobR"></em></div><div class="sum"><span data-en="DAY">DÍA</span> <b class="nDia">1</b></div><div class="chip infec"></div>
+  <div class="sum"><span class="lg" data-en="AMMO">MUNICIÓN</span><span class="co" style="display:none" data-en="AMMO">MUN</span> <b id="nMuni">0</b></div><div class="sum" id="sCob" style="display:none"><svg viewBox="0 0 20 22" aria-hidden="true"><path d="M10 1 2 4v6c0 5.2 3.4 9.4 8 11 4.6-1.6 8-5.8 8-11V4z" fill="#3a4148" stroke="#c3ccd2" stroke-width="1.6"/></svg><span class="lg" data-en="COVER">COBERTURA</span><span class="co" style="display:none" data-en="COV">COB</span> <b id="nCob">0</b><em id="nCobR"></em></div><div class="sum calMini" onclick="calVer()" role="button"><i class="calIco"></i><span class="calTx"><b class="calN">18</b><small class="calM">JUN</small></span><b class="nDia" hidden>1</b></div><div class="chip infec"></div>
   <button id="bTienda" data-en="Barracks">Cuartel</button>
   <button id="bVel"><span class="lg">Velocidad </span>1×</button><button id="bMus" class="on" data-en="Music">Música</button><button id="bSon" class="on" data-en="Sound">Sonido</button>
  </div>
@@ -450,6 +450,29 @@ body.dAlt .c.ene .dorso{background-image:url(dorso.jpg);box-shadow:none}
 .chip#chipC{cursor:pointer}
 @media(max-width:700px){.hojaS{grid-template-columns:1fr!important}.hojaS .tabsH{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding-right:0}.tabsH button{flex-direction:column;gap:3px;padding:4px 2px;text-align:center;font-size:9px;letter-spacing:-.02em}.tabsH button small{display:none}.tabsH button i{width:40px;height:40px}.hojaS .num{grid-template-columns:repeat(2,minmax(0,1fr))}#cHoja,#cReini,#cMenu{font-size:11px;padding:0 9px;letter-spacing:.06em}}
 #telon{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:5000;transition:opacity .28s}
+/* calendario de pared (11-dic): chiquito en la barra en lugar de «DÍA 1/30»; grande al amanecer, se arranca la hoja */
+.calMini{cursor:pointer;display:flex;align-items:center;gap:6px}
+.calMini .calIco{width:17px;height:28px;flex:none;background:url(calendario.webp) center/contain no-repeat;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
+.calMini .calTx{display:flex;flex-direction:column;line-height:1;align-items:center}
+.calMini .calN{font-size:17px}.calMini .calM{font-size:9px;letter-spacing:.14em;opacity:.8;margin-top:2px}
+.calMini.rojo .calN{color:#ff5a4a;text-shadow:0 0 6px rgba(255,60,40,.6)}
+#calG{position:fixed;inset:0;z-index:3900;display:none;align-items:center;justify-content:center;background:rgba(6,5,4,.62);opacity:0;transition:opacity .35s;cursor:pointer}
+#calG.on{display:flex}#calG.ver{opacity:1}
+#calG .cg{position:relative;height:min(78vh,620px);aspect-ratio:640/1041;transform:rotate(-1.5deg);filter:drop-shadow(0 18px 30px rgba(0,0,0,.7))}
+#calG .cg>div{position:absolute;inset:0}
+#calG img{position:absolute;inset:0;width:100%;height:100%}
+#calG .hoja{clip-path:inset(29% 7.5% 4.5% 1.5%);transform-origin:88% 30%}
+#calG .hoja.va{animation:calArranca 1s cubic-bezier(.5,0,.75,.4) forwards}
+@keyframes calArranca{0%{transform:none}18%{transform:rotate(-4deg) translate(-1%,1%)}100%{transform:rotate(-26deg) translate(-38%,95%);opacity:0}}
+#calG .base.cae{animation:calCae .55s ease-out}
+@keyframes calCae{0%{transform:translateY(-14%);opacity:0}100%{transform:none;opacity:1}}
+#calG .pg{position:absolute;left:9.1%;width:77.3%;top:33.4%;height:57%;color:#2a1d14;text-align:center;font-family:'Oswald',sans-serif}
+#calG .mes{height:8.4%;display:flex;align-items:center;justify-content:center;font:600 clamp(11px,2.3vh,18px)/1 'Oswald',sans-serif;letter-spacing:.24em;color:#9b2a1e}
+#calG .num{margin-top:11%;font:700 clamp(70px,22vh,170px)/1 'Oswald',sans-serif;letter-spacing:-.02em;color:#2a1d14;position:relative;display:inline-block;padding:0 .12em}
+#calG .sem{margin-top:3%;font:600 clamp(12px,2.6vh,20px)/1 'Oswald',sans-serif;letter-spacing:.3em;color:#4a3524}
+#calG .nota{position:absolute;left:0;right:0;bottom:7%;font:400 clamp(12px,2.5vh,19px)/1.15 'Special Elite',monospace;color:#a3241a;transform:rotate(-3deg);opacity:.9}
+#calG .circ{position:absolute;inset:-6% -14% -2% -14%;border:4px solid #c0261b;border-radius:52% 48% 55% 45%/50% 55% 45% 50%;transform:rotate(-6deg);opacity:.85}
+#calG .circ::after{content:'';position:absolute;inset:-5% -3% 2% 1%;border:2px solid #c0261b;border-radius:48% 52% 45% 55%/55% 45% 50% 50%;opacity:.6}
 #telon.on{opacity:1;pointer-events:auto}
 .st{font-family:'Allerta Stencil',Oswald,sans-serif;font-weight:400}
 .btnG{font:400 15px 'Allerta Stencil',Oswald,sans-serif;letter-spacing:.2em;color:#EDE3CF;background:rgba(16,11,9,.9);border:1px solid #8E2A1C;border-radius:2px;min-height:46px;padding:0 22px;box-shadow:0 4px 14px rgba(0,0,0,.6);cursor:pointer;transition:background .15s,transform .15s}
@@ -949,7 +972,7 @@ body.dAlt .c.ene .dorso{background-image:url(dorso.jpg);box-shadow:none}
  <div id="burbuja"></div>
  <div id="amuletos"></div><div id="amuTip"></div><div id="cuaAviso"></div>
  <div id="linea"></div>
- <div class="arriba"><div class="chip" id="chipC"><i></i><div><b>—</b><small data-en="HEALTH —">SALUD —</small></div></div><div class="sum"><span class="lg" data-en="SUPPLIES">SUMINISTROS</span><span class="co" data-en="SUP">SUM</span> <b class="nSumC">60</b></div><div class="sum"><span data-en="DAY">DÍA</span> <b class="nDia">1</b></div><div class="chip infec"></div><span style="flex:1"></span><button class="btnG" id="cHoja" data-en="SERVICE RECORD">HOJA DE SERVICIO</button><button class="btnG" id="cReini" data-en="RESTART">REINICIAR</button><button class="btnG" id="cMenu" data-en="MENU">MENÚ</button></div>
+ <div class="arriba"><div class="chip" id="chipC"><i></i><div><b>—</b><small data-en="HEALTH —">SALUD —</small></div></div><div class="sum"><span class="lg" data-en="SUPPLIES">SUMINISTROS</span><span class="co" data-en="SUP">SUM</span> <b class="nSumC">60</b></div><div class="sum calMini" onclick="calVer()" role="button"><i class="calIco"></i><span class="calTx"><b class="calN">18</b><small class="calM">JUN</small></span><b class="nDia" hidden>1</b></div><div class="chip infec"></div><span style="flex:1"></span><button class="btnG" id="cHoja" data-en="SERVICE RECORD">HOJA DE SERVICIO</button><button class="btnG" id="cReini" data-en="RESTART">REINICIAR</button><button class="btnG" id="cMenu" data-en="MENU">MENÚ</button></div>
  <button class="ir" id="irBatalla" style="--g:-4deg"><i class="tex"></i><svg viewBox="0 0 40 40" fill="none" stroke="#EDE3CF" stroke-width="2.4" stroke-linecap="round"><circle cx="20" cy="20" r="13"/><circle cx="20" cy="20" r="4" fill="#EDE3CF"/><path d="M20 2v8M20 30v8M2 20h8M30 20h8"/></svg><span data-en="BATTLE">BATALLA</span><small data-en="Go out and fight the horde">Sal a combatir a la horda</small></button>
  <button class="ir" id="irTienda" style="--g:3deg"><i class="tex"></i><svg viewBox="0 0 40 40" fill="none" stroke="#EDE3CF" stroke-width="2.4" stroke-linejoin="round"><path d="M5 15h30v19H5z"/><path d="M3 9h34v6H3z"/><path d="M17 21h6"/></svg><span data-en="SHOP">TIENDA</span><small data-en="Weapons, ammo and supplies">Armas, munición y suministros</small></button>
 </div>
@@ -1239,7 +1262,7 @@ function audio(src,vol=1,respaldo){
 // corta un audio al llegar a un segundo dado (el #t= del navegador se pasa hasta un cuarto de segundo)
 function cortarEn(a,fin){const p=()=>{try{a.pause()}catch(e){}};a.addEventListener('playing',()=>setTimeout(p,Math.max(0,(fin-a.currentTime)/(a.playbackRate||1)*1000)+90),{once:true});a.addEventListener('timeupdate',()=>{if(a.currentTime>=fin)p()})}
 // efectos que viven juntos en sfx/paquete.mp3 (nombre → tramo en segundos); el resto es un archivo por sonido
-const SFX_P={'z-herido-1':[0.43,1.51],'z-herido-2':[1.88,2.96],'z-herido-3':[3.33,4.41],'z-herido-4':[4.78,5.86],'z-zancudo-aparece':[6.23,9.0],'z-zancudo-ataca':[9.37,10.93],'z-zancudo-muere':[11.3,13.95],'z-sacristan-aparece':[14.32,20.4],'z-sacristan-ataca':[20.77,22.21],'z-sacristan-muere':[22.58,25.38],'z-trapero-aparece':[25.75,28.78],'z-trapero-ataca':[29.15,30.62],'z-trapero-muere':[30.99,33.88],'z-gemelos-aparece':[34.25,36.34],'z-gemelos-ataca':[36.71,37.94],'z-gemelos-muere':[38.31,40.37],'z-remendado-aparece':[40.74,43.29],'z-remendado-ataca':[43.66,45.17],'z-remendado-muere':[45.54,48.5],'z-cero-aparece':[48.87,51.64],'z-cero-ataca':[52.01,53.48],'z-cero-muere':[53.85,56.81],'apostar':[57.18,57.97],'repartir':[58.34,58.63],'dados-agitar':[59.0,60.14],'dados-tirar':[60.51,61.57],'fumar':[61.94,63.66],'trago':[64.03,66.08]};
+const SFX_P={'z-herido-1':[0.43,1.51],'z-herido-2':[1.88,2.96],'z-herido-3':[3.33,4.41],'z-herido-4':[4.78,5.86],'z-zancudo-aparece':[6.23,9.0],'z-zancudo-ataca':[9.37,10.93],'z-zancudo-muere':[11.3,13.95],'z-sacristan-aparece':[14.32,20.4],'z-sacristan-ataca':[20.77,22.21],'z-sacristan-muere':[22.58,25.38],'z-trapero-aparece':[25.75,28.78],'z-trapero-ataca':[29.15,30.62],'z-trapero-muere':[30.99,33.88],'z-gemelos-aparece':[34.25,36.34],'z-gemelos-ataca':[36.71,37.94],'z-gemelos-muere':[38.31,40.37],'z-remendado-aparece':[40.74,43.29],'z-remendado-ataca':[43.66,45.17],'z-remendado-muere':[45.54,48.5],'z-cero-aparece':[48.87,51.64],'z-cero-ataca':[52.01,53.48],'z-cero-muere':[53.85,56.81],'apostar':[57.18,57.97],'repartir':[58.34,58.63],'dados-agitar':[59.0,60.14],'dados-tirar':[60.51,61.57],'fumar':[61.94,63.66],'trago':[64.03,66.08],'z-heraldo-aparece':[66.9,69.33],'z-heraldo-ataca':[69.7,71.15],'z-heraldo-muere':[71.52,74.3],'z-acechador-aparece':[74.67,77.23],'z-acechador-ataca':[77.6,78.4],'z-acechador-muere':[78.77,80.43],'z-hurtador-aparece':[80.8,82.8],'z-hurtador-ataca':[83.17,84.28],'z-hurtador-muere':[84.65,86.12],'z-espejo-aparece':[86.49,88.69],'z-espejo-ataca':[89.06,89.83],'z-espejo-muere':[90.2,92.5]};
 // el paquete se decodifica una vez y cada efecto suena como su tramo exacto (el #t= del navegador falla en celular: empezaba en 0 y sonaban los zombis)
 let PAQ=null,paqPide=0;
 function paqCarga(){if(PAQ||paqPide||!sonido)return;paqPide=1;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)()}catch(e){return}
@@ -2671,7 +2694,7 @@ function pintarEstado(){
  brilloArmas();pintarCob();
  $('bJugar').style.display=estado==='combate'?'':'none';$('bDesc').style.display='none';
  pintarChips();pintarVicios();
- {const lim=MODOS[modo].dias;document.querySelectorAll('.nDia').forEach(e=>e.textContent=lim&&dia<=lim?dia+'/'+lim:dia)}
+ {const lim=MODOS[modo].dias;document.querySelectorAll('.nDia').forEach(e=>e.textContent=lim&&dia<=lim?dia+'/'+lim:dia)}calPintar();
  document.querySelectorAll('.infec').forEach(e=>{ // la infección es tuya: tu retrato en verde
   if(!heroe){e.innerHTML='';return}
   const n=Math.min(infec,INF_MAX),pct=n/INF_MAX*100;e.classList.toggle('grave',n>=7);
@@ -4008,7 +4031,7 @@ function pantalla(id){
   const sigueIntro=musAct&&musAct.n==='intro'&&!musAct.fuera&&(id==='menu'||id==='heroes');
   if(id&&!sigueIntro)sonarMus(id==='heroes'?'menu':id==='fogata'?(heroe&&J.camp&&J.camp.noche?null:'cuartel'):id==='juego'?'cuartel':id);
   if(id==='heroes')medirHeroes(true);
-  if(id==='cuartel'){pintarLinea();medirCuartel()}
+  if(id==='cuartel'){pintarLinea();medirCuartel();setTimeout(calArrancar,420)}
   if(id==='fogata'||id==='juego')medirCamp(id);
   ambCamp(id);
   setTimeout(()=>{t.classList.remove('on');r()},60);
@@ -4101,6 +4124,30 @@ const HALLAZGOS={
  cigarros:{img:'h-cigarros.png',w:150,h:149,s:'sacar',dar:c=>{c.cigs+=2},t:()=>dual('Cigarros a medio fumar: +2 cigarros para apostar en la mesa.','Half-smoked cigarettes: +2 smokes to bet at the table.')},
  naipe:{cls:'naipe',w:92,h:129,s:'voltear',dar:(c,h)=>{c.manga++;(c.naipes=c.naipes||[]).push(h.n)},t:h=>{const n=NAIPES.find(x=>x[0]===h.n)||NAIPES[0];return dual(`Un naipe suelto: ${n[1]}. Te lo guardas en la manga.`,`A stray card: ${n[2]}. You slip it up your sleeve.`)}}};
 const camp=()=>J.camp||(J.camp={noche:0,cigs:0,manga:0});
+// ===== Calendario de pared (11-dic, idea de Raúl). Día 1 = domingo 18 de junio de 1944; el día 30 = lunes 17 de julio, marcado en rojo
+// (los soldados creen que es el rescate; no lo es). En Superviviente no hay círculo ni cuenta. Una sola imagen (calendario.webp); el texto va por código.
+const CAL_D1=Date.UTC(1944,5,18),CAL_ROJO=30,
+ CAL_MES=[['ENERO','JANUARY'],['FEBRERO','FEBRUARY'],['MARZO','MARCH'],['ABRIL','APRIL'],['MAYO','MAY'],['JUNIO','JUNE'],['JULIO','JULY'],['AGOSTO','AUGUST'],['SEPTIEMBRE','SEPTEMBER'],['OCTUBRE','OCTOBER'],['NOVIEMBRE','NOVEMBER'],['DICIEMBRE','DECEMBER']],
+ CAL_SEM=[['DOMINGO','SUNDAY'],['LUNES','MONDAY'],['MARTES','TUESDAY'],['MIÉRCOLES','WEDNESDAY'],['JUEVES','THURSDAY'],['VIERNES','FRIDAY'],['SÁBADO','SATURDAY']];
+function calFecha(d){const f=new Date(CAL_D1+(Math.max(1,d)-1)*864e5),L=LANG==='es'?0:1,cuenta=modo==='normal';
+ return{n:f.getUTCDate(),mes:CAL_MES[f.getUTCMonth()][L],sem:CAL_SEM[f.getUTCDay()][L],rojo:cuenta&&d===CAL_ROJO,faltan:cuenta&&d<CAL_ROJO?CAL_ROJO-d:null}}
+function calPintar(){const f=calFecha(dia);document.querySelectorAll('.calMini').forEach(e=>{e.querySelector('.calN').textContent=f.n;e.querySelector('.calM').textContent=f.mes.slice(0,3);e.classList.toggle('rojo',f.rojo);
+ e.title=`${f.sem} ${f.n} ${f.mes} 1944`})}
+function calHoja(d){const f=calFecha(d);
+ const nota=f.rojo?dual('¡EL RESCATE!','RESCUE!'):f.faltan?(f.faltan===1?dual('Mañana…','Tomorrow…'):dual(`Faltan ${f.faltan} días`,`${f.faltan} days left`)):'';
+ return `<img src="calendario.webp" alt=""><div class="pg"><div class="mes">${f.mes} · 1944</div><div class="num">${f.n}${f.rojo?'<i class="circ"></i>':''}</div><div class="sem">${f.sem}</div>${nota?`<div class="nota">${nota}</div>`:''}</div>`}
+let calT=[];
+function calCerrar(){const g=$('calG');if(!g)return;calT.forEach(clearTimeout);calT=[];g.classList.remove('ver');setTimeout(()=>{if(!g.classList.contains('ver'))g.classList.remove('on')},360)}
+function calMostrar(d,antes){let g=$('calG');if(!g){g=document.createElement('div');g.id='calG';g.onclick=calCerrar;document.body.appendChild(g)}
+ calT.forEach(clearTimeout);calT=[];
+ g.innerHTML=`<div class="cg"><div class="base${antes?'':' cae'}">${calHoja(d)}</div>${antes?`<div class="hoja">${calHoja(antes)}</div>`:''}</div>`;
+ g.classList.add('on');requestAnimationFrame(()=>g.classList.add('ver'));
+ if(antes)calT.push(setTimeout(()=>{const h=g.querySelector('.hoja');if(h){h.classList.add('va');sfx('voltear')}},750));
+ calT.push(setTimeout(calCerrar,antes?3300:2600))}
+// al llegar al cuartel en un día nuevo: se arranca la hoja (una vez por día; se guarda con la partida)
+function calArrancar(){if(!heroe||!J)return;const c=camp();if(c.calD===dia)return;const antes=c.calD&&c.calD<dia?dia-1:0;c.calD=dia;
+ if(location.search.includes('prueba')&&!window._cal)return;calMostrar(dia,antes)}
+function calVer(){if(heroe)calMostrar(dia,0)}
 // quién anda por el campamento: tu compañero y los soldados del escuadrón
 function campGente(){const g=[];if(companero&&!companero.muerto)g.push({k:'c',img:companero.img,fimg:imgFog(companero),nom:tr(companero.nom).split(' ').pop()});
  escuadron.forEach(s=>g.push({k:'s'+s.id,img:CLASES[s.cls].img,nom:s.nom.split(' ').pop(),am:s.am||0,s}));return g}
@@ -4463,9 +4510,18 @@ function mjCarta(i){const M=MJ,p=M&&M.pide;if(!p||!M.tu[i])return;
  if(!p.extra.sel)return;if(M.sel.has(i))M.sel.delete(i);else if(M.sel.size<3)M.sel.add(i);else return;sfx('sacar',null,1.15);
  const b=mjEl('.mjBots [data-k="cambia"]');if(b)b.textContent=M.sel.size?dual(`CAMBIAR ${M.sel.size}`,`DRAW ${M.sel.size}`):dual('QUEDARTE CON LAS CINCO','STAND PAT');mjPintar()}
 // tu compañero dice una de sus frases de juego (con su voz); un soldado no dice nada
-function mjDecir(k,siempre){const M=MJ;if(!M||!M.voz||!sonido)return false;if(!siempre&&M.dichas[k])return false;
+// frases de la mesa: cada momento puede tener variantes (j_gana, j_gana_2, j_gana_3…). Primero salen las que no ha dicho en esta
+// sentada; ya que dijo todas, puede repetir (MESA_REPITE de probabilidad), pero nunca la misma dos veces seguidas. La invitación, una vez por sentada.
+const MESA_REPITE=.4,mvAzar=()=>window._mv??Math.random();   // azar aparte del de la partida (las pruebas fijan _ia)
+function mjVariantes(k){const sinBase=k.endsWith('!');if(sinBase)k=k.slice(0,-1);   // «j_x!»: la de base dice un número que no salió; solo sus variantes
+ const H=FOG.h[companero.id]||{},T=FOG.t['fog-'+companero.id]||{};return Object.keys(H).filter(x=>(x===k&&!sinBase||x.startsWith(k+'_'))&&/^j_[a-z]+(_\d+)?$/.test(x)&&T[x])}
+function mjDecir(k,siempre){const M=MJ;if(!M||!M.voz||!sonido)return false;
  if(vozActual&&!vozActual.paused&&!vozActual.ended)return false;
- const L=FOG.h[companero.id][k],tm=(FOG.t['fog-'+companero.id]||{})[k];if(!L||!tm)return false;M.dichas[k]=1;
+ if(k==='j_inv'&&M.dichas.j_inv)return false;const V=mjVariantes(k);if(!V.length)return false;
+ const dv=M.dv||(M.dv={});let C=V.filter(x=>!dv[x]);
+ if(!C.length){if(k==='j_inv'||(!siempre&&mvAzar()>=MESA_REPITE))return false;C=V.filter(x=>x!==M.ultK);if(!C.length)C=V}
+ const kk=C[Math.floor(mvAzar()*C.length)%C.length];
+ const L=FOG.h[companero.id][kk],tm=FOG.t['fog-'+companero.id][kk];dv[kk]=1;M.dichas[k.replace('!','')]=1;M.ultK=kk;
  const g=mjEl('.mjGlobo'),s=mjEl('.sent');g.querySelector('b').textContent=M.q.nom.toUpperCase();escribir(g.querySelector('span'),'“'+dual(L[1],L[0])+'”');g.classList.add('on');if(s)s.classList.add('habla');
  const a=vozTramo('voz/fog-'+companero.id+'.mp3',tm[0],tm[1]);if(a&&typeof agachar==='function')agachar(.45,tm[1]-tm[0]);
  clearTimeout(M.tGlobo);let ya=false;const fin=()=>{if(ya)return;ya=true;M.tGlobo=setTimeout(()=>{g.classList.remove('on');const s2=$('juego').querySelector('.sent');if(s2)s2.classList.remove('habla')},1100)};
@@ -4480,8 +4536,8 @@ function mjAmistad(){const M=MJ,c=camp();if(c.amD===dia)return;c.amD=dia;let sub
  if(sube){const s=$('juego').querySelector('.sent');if(s){const m=document.createElement('span');m.className='mas';m.textContent=dual('+1 AMISTAD','+1 FRIENDSHIP');s.appendChild(m);setTimeout(()=>m.remove(),2100)}}}
 // ---- sentarse, elegir juego, levantarse
 function mesaSentar(){const c=camp(),q=campGente().find(p=>p.k===c.m);if(!q||MJ||pantallaAct!=='juego'||campYendo||estado!=='cuartel')return;
- if(c.manosD!==dia){c.manosD=dia;c.manos=0}if(c.jd!==dia||!c.jk){c.jd=dia;c.jk={}}
- const M=MJ={q,voz:q.k==='c'&&!!(FOG.h[companero.id]&&FOG.h[companero.id].j_inv),dichas:c.jk,g:null,racha:0,nota:'',tu:[],riv:[]};
+ if(c.manosD!==dia){c.manosD=dia;c.manos=0}
+ const M=MJ={q,voz:q.k==='c'&&!!(FOG.h[companero.id]&&FOG.h[companero.id].j_inv),dichas:{},ultK:null,g:null,racha:0,nota:'',tu:[],riv:[]};
  if(!c.cigs&&c.fio!==dia){c.fio=dia;c.cigs=2;M.nota=dual(`${q.nom} te fía 2 cigarros`,`${q.nom} spots you 2 smokes`)}
  $('juego').classList.remove('invita');$('juego').classList.add('jugando');mjMedir();mjLimpia();sfx('barajar');mjDecir('j_inv');mjMenu();if(q.k==='c')setTimeout(()=>{if(MJ===M&&!favHabla())favPon('mesa')},window._favPon!=null?300:5200)}
 function mesaLevantar(nota){if(!MJ)return;clearTimeout(MJ.tGlobo);MJ=null;const el=$('juego');el.classList.remove('jugando');mjEl('.mjGlobo').classList.remove('on');mjEl('.mjBots').innerHTML='';
@@ -4537,11 +4593,11 @@ async function mj21(){const M=MJ,c=camp();M.g='21';mjLimpia();mjMsg(dual('VEINTI
    if(a==='manga'){const r=await mjManga();if(MJ!==M)return;if(r==='pillado'){res='pillado';break}continue}
    await mjDar('tu');if(MJ!==M)return}
   if(!res){const t=v21(M.tu);
-   if(t>21){res='pierde';pre=dual(`TE PASASTE CON ${t}`,`YOU BUST WITH ${t}`);k=mjNum('j_tepasas',t)?'j_tepasas':'nada'}
+   if(t>21){res='pierde';pre=dual(`TE PASASTE CON ${t}`,`YOU BUST WITH ${t}`);k=mjNum('j_tepasas',t)?'j_tepasas':'j_tepasas!'}
    else{mjMsg('');M.tapada=false;M.riv[1]._g=1;sfx('voltear');mjPintar();await dormir(650);if(MJ!==M)return;
     if(nat(M.riv)){res='pierde';pre=dual('VEINTIUNO DE MANO','A NATURAL')}
     else{while(v21(M.riv)<17){mj21Numero();await mjDar('riv');if(MJ!==M)return;await dormir(380)}
-     const r=v21(M.riv);if(r>21){res='gana';pre=dual(`SE PASÓ CON ${r}`,`BUSTS WITH ${r}`);k=mjNum('j_sepasa',r)?'j_sepasa':null}
+     const r=v21(M.riv);if(r>21){res='gana';pre=dual(`SE PASÓ CON ${r}`,`BUSTS WITH ${r}`);k=mjNum('j_sepasa',r)?'j_sepasa':'j_sepasa!'}
      else{res=r>t?'pierde':r<t?'gana':'empate';pre=`${t} – ${r}`}}}}}
  mjFin(res,{b,k,pre})}
 // si la carta que viene ya pasa a la banca y su frase dice un número («¡Veintitrés!»), busca en la baraja una que lo pase con ese número exacto
