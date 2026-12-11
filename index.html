@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="screen-orientation" content="landscape"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Horda 1944"><meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="No Man's Door 1944"><meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icono-180.png"><link rel="icon" href="icono-192.png">
-<title>Horda 1944 · prototipo</title>
+<title>No Man's Door 1944 · prototipo</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Allerta+Stencil&family=Special+Elite&family=Cinzel:wght@700;900&family=Source+Sans+3:wght@400;600;700&display=swap">
 <style>
 /* VOICE: mesa de juego en trinchera, oscura y táctil
@@ -460,8 +460,8 @@ body.dAlt .c.ene .dorso{background-image:url(dorso.jpg);box-shadow:none}
 #menu{background-image:url(menu.jpg);background-position:70% center}
 #menu::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,7,9,.88) 0%,rgba(5,7,9,.55) 38%,transparent 62%)}
 #menu .caja{position:absolute;left:max(6vw,22px);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:14px;max-width:min(80vw,460px)}
-#menu h1{margin:0;font:400 clamp(40px,8vw,84px)/1 'Allerta Stencil',Oswald,sans-serif;letter-spacing:.06em;color:#EDE3CF;text-shadow:0 0 30px rgba(120,255,90,.25),0 4px 0 #000}
-#menu h1 span{color:#8CFF6E;text-shadow:0 0 18px rgba(120,255,90,.6)}
+#menu h1{margin:0;font:400 clamp(40px,8vw,84px)/1 'Allerta Stencil',Oswald,sans-serif;letter-spacing:.06em;color:#EDE3CF;text-shadow:0 0 30px rgba(255,110,40,.22),0 4px 0 #000}
+#menu h1 span{color:#FF7A2E;text-shadow:0 0 18px rgba(255,100,30,.65)}#menu h1 em,.logo h1 em,.ini b em{display:block;font-style:normal;font-size:.4em;letter-spacing:.62em;margin-top:.35em;color:#FF7A2E;text-shadow:0 0 14px rgba(255,100,30,.55),0 3px 0 #000}.logo h1 em{margin-left:.62em}.ini b em{color:#8a3a18;text-shadow:none}
 #menu .sub{font:400 12px 'Allerta Stencil',Oswald;letter-spacing:.3em;color:rgba(237,227,207,.6);margin-top:-6px}
 #menu .btns{display:flex;flex-direction:column;gap:10px;margin-top:18px;max-width:260px}
 /* selección de héroe */
@@ -716,15 +716,15 @@ body.dAlt .c.ene .dorso{background-image:url(dorso.jpg);box-shadow:none}
 #intro .cap.ve{opacity:1}
 #intro .cap.centro{bottom:auto;top:50%;transform:translateY(-50%);font:400 clamp(14px,2vw,22px) 'Allerta Stencil',Oswald,sans-serif;letter-spacing:.42em;color:#c9bfa7}
 #intro .logo{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none}
-#intro .logo h1{margin:0;font:400 clamp(54px,13vw,170px)/1 'Allerta Stencil',Oswald,sans-serif;letter-spacing:.06em;color:#EDE3CF;text-shadow:0 0 50px rgba(120,255,90,.35),0 6px 0 #000}
-#intro .logo h1 span{color:#8CFF6E;text-shadow:0 0 30px rgba(120,255,90,.8)}
+#intro .logo h1{margin:0;text-align:center;font:400 clamp(44px,min(11vw,19vh),150px)/1.02 'Allerta Stencil',Oswald,sans-serif;letter-spacing:.06em;color:#EDE3CF;text-shadow:0 0 50px rgba(255,110,40,.32),0 6px 0 #000}
+#intro .logo h1 span{color:#FF7A2E;text-shadow:0 0 30px rgba(255,100,30,.85)}
 #intro .logo.ve{opacity:1;animation:golpeLogo .9s cubic-bezier(.2,1.4,.4,1) both}
 @keyframes golpeLogo{0%{transform:scale(1.9);filter:blur(14px);opacity:0}35%{opacity:1}100%{transform:scale(1);filter:blur(0)}}
 #intro .flash{position:absolute;inset:0;z-index:6;background:#fff;opacity:0;pointer-events:none}
 #intro.temblor{animation:temblor .5s}
 @keyframes temblor{0%,100%{transform:none}20%{transform:translate(-10px,6px)}40%{transform:translate(9px,-7px)}60%{transform:translate(-6px,4px)}80%{transform:translate(4px,-2px)}}
 #intro .ini{position:absolute;inset:0;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#000;cursor:pointer;text-align:center;padding:20px}
-#intro .ini b{font:400 clamp(30px,6vw,64px) 'Allerta Stencil',Oswald,sans-serif;letter-spacing:.08em;color:#5f594d}#intro .ini b span{color:#3d6a2e}
+#intro .ini b{font:400 clamp(30px,6vw,64px) 'Allerta Stencil',Oswald,sans-serif;letter-spacing:.08em;color:#5f594d}#intro .ini b span{color:#8a3a18}
 #intro .ini p{margin:0;font:400 clamp(13px,1.8vw,17px) 'Allerta Stencil',Oswald,sans-serif;letter-spacing:.3em;color:#E8DCC8;animation:parpadeo 1.6s ease-in-out infinite}
 #intro .ini small{font:400 12px 'Special Elite',monospace;color:#7d7363}
 .idiomas{display:flex;gap:8px;margin-top:6px}
@@ -916,16 +916,16 @@ body.dAlt .c.ene .dorso{background-image:url(dorso.jpg);box-shadow:none}
  <div class="esc"></div><div class="esc"></div>
  <div class="grano"></div><div class="barra a"></div><div class="barra b"></div>
  <div class="cap"></div>
- <div class="logo"><h1>HORDA <span>1944</span></h1></div>
+ <div class="logo"><h1>NO MAN'S<br><span>DOOR</span><em>1944</em></h1></div>
  <div class="flash"></div>
- <div class="ini"><b>HORDA <span>1944</span></b><p data-en="Tap the screen to start">Toca la pantalla para empezar</p><small data-en="Best with headphones">Mejor con audífonos</small><div class="idiomas"><button class="bIdioma" data-l="en">ENGLISH</button><button class="bIdioma" data-l="es">ESPAÑOL</button></div></div>
+ <div class="ini"><b>NO MAN'S <span>DOOR</span><em>1944</em></b><p data-en="Tap the screen to start">Toca la pantalla para empezar</p><small data-en="Best with headphones">Mejor con audífonos</small><div class="idiomas"><button class="bIdioma" data-l="en">ENGLISH</button><button class="bIdioma" data-l="es">ESPAÑOL</button></div></div>
  <button class="saltar" data-en="SKIP ›">SALTAR ›</button>
 </div>
-<div id="girar"><div class="tel"><i></i></div><b data-en="ROTATE YOUR PHONE">GIRA TU CELULAR</b><span data-en="Horda 1944 is played in landscape.">Horda 1944 se juega de lado.</span></div>
+<div id="girar"><div class="tel"><i></i></div><b data-en="ROTATE YOUR PHONE">GIRA TU CELULAR</b><span data-en="No Man's Door 1944 is played in landscape.">No Man's Door 1944 se juega de lado.</span></div>
 <div id="menu" class="pant on">
  <div class="caja">
-  <h1>HORDA <span>1944</span></h1>
-  <div class="sub" data-en="WORKING TITLE">TÍTULO PROVISIONAL</div>
+  <h1>NO MAN'S <span>DOOR</span><em>1944</em></h1>
+  <div class="sub" data-en="NOBODY LEAVES WITHOUT HIS NAME">NADIE SE VA SIN SU NOMBRE</div>
   <div class="btns"><button class="btnG rojo" id="mSeguir" style="display:none"></button><button class="btnG rojo" id="mJugar" data-en="PLAY">JUGAR</button><button class="btnG" id="mBeta" data-en="BETA GAME&lt;small&gt;NEW&lt;/small&gt;">BETA GAME<small>NUEVO</small></button><button class="btnG" id="mOpc" data-en="OPTIONS">OPCIONES</button></div>
  </div>
 </div>
