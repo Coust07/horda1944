@@ -68,6 +68,10 @@ def entradas(T, html):
         if o.get('tm'): add('voz/puerta-ent.mp3', o['tm'], f'puerta Entidad {h}')
     for k, f in T['MUS'].items(): add(f, None, f'música {k}')
     for l in T['RADIO_PISTAS']: add(l[0], None, f'radio canción {l[1]}')
+    add(T['RADIO_ANUNCIO'][0], None, 'radio anuncio')
+    # las favoritas: lo que comentan y «pongo música»
+    for h, d in (T.get('FAV_T') or {}).items():
+        for k, t in d.items(): add('voz/fav.mp3', t, f'favorita {h} {k}')
     # voces por índice: voz() las busca primero como tramo del archivo del héroe (VOZ_H), si no, como archivo propio
     def voz_h(f, de):
         m = re.match(r'^voz/(fusilero|medico|demoliciones|francotirador)-(.+)\.mp3$', f)
