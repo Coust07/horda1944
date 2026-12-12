@@ -48,7 +48,9 @@ def entradas(T, html):
     for i, l in enumerate(T['VEND_ECL']):
         if len(l) > 2 and l[2]: add('voz/vend-eclipse.mp3', l[2], f'Intendente eclipse {i+1}')
     for i, l in enumerate(T['PLATICA']):
-        if len(l) > 2 and l[2]: add('voz/vend-platica.mp3', l[2], f'Intendente plática {i+1}')
+        if len(l) > 2 and l[2]: add(l[3] if len(l) > 3 and l[3] else 'voz/vend-platica.mp3', l[2], f'Intendente plática {i+1}')
+    for k, l in (T.get('VEND_LIGAR') or {}).items(): add('voz/vend-ligar.mp3', l[2], f'Intendente {k}')
+    for h, l in (T.get('COMP_INT') or {}).items(): add('voz/comp-intendente.mp3', l[2], f'{h} sobre el Intendente')
     for h, L in T['ECL_DICE'].items():
         for i, l in enumerate(L):
             if len(l) > 2 and l[2]: add(f'voz/ecl-{h}.mp3', l[2], f'eclipse {h} {i+1}')

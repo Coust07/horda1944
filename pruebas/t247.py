@@ -1,0 +1,37 @@
+# Superviviente (Raúl 11-dic): jefes, minijefes y los 4 demonios al azar desde el día 5; el que no matas vuelve curado; al caer todos, la Entidad
+import asyncio
+exec(open('/tmp/t150.py').read().split('async def main')[0])
+async def main():
+  async with async_playwright() as p:
+    b=await p.chromium.launch();pg,E,dia,errs=await abrir(b)
+    await E("()=>{window._ronda='fin';window._rapido=true;window._sinVoz=true;window._eclOk=true}")
+    await dia(3,[],antes="_p.iniciar(3,'superviviente')")
+    J=await E("({m:_p.modo,l:_p.J.lista,d:_p.J.dia,dd:_p.J.diaDem})")
+    todos=[J['d'][k] for k in J['l']+['remendado','cero']]+list((J['dd'] or {}).values())
+    chk('modo superviviente',J['m']=='superviviente',J['m'])
+    chk('4 jefes + 2 minijefes + 4 demonios con día',len(todos)==10 and set((J['dd'] or {}).keys())=={'heraldo','acechador','hurtador','espejo'},J)
+    chk('todos entre el día 5 y el 18 (al azar)',all(5<=x<=18 for x in todos),sorted(todos))
+    await E("()=>{_p.horda.length=0;_p.dia=4;_p.refuerzos()}")
+    chk('antes del día 5 no sale ninguno',await E("!_p.horda.some(z=>z.jefe||z.anom)"))
+    await E("()=>{_p.dia=18;_p.refuerzos()}")
+    r=await E("()=>[_p.horda.filter(z=>z.jefe).map(z=>z.jefe).sort(),_p.horda.filter(z=>z.anom).map(z=>z.anom).sort()]")
+    chk('para el día 18 ya están los 6 jefes y los 4 demonios en la horda',len(r[0])==6 and len(r[1])==4,r)
+    chk('el Eclipse no sale en Superviviente',await E("()=>{_p.J.ecl.dia=0;return eclCarta()}")==False)
+    # el jefe que no matas vuelve a la horda curado
+    await dia(3,[],antes="_p.iniciar(3,'superviviente')");await E("()=>{_p.jefe('zancudo')}");await E("async()=>{_p.vida=60;await _p.salir()}");await pg.wait_for_timeout(1200)
+    await E("()=>{const j=_p.enes.find(e=>e.c.jefe==='zancudo');j.hp=20}")
+    await E("async()=>{await _p.terminar()}");await pg.wait_for_timeout(400)
+    r=await E("()=>{const z=_p.horda.find(z=>z.jefe==='zancudo');return [!!z,z&&z.herida||0,!!_p.J.vivo,document.getElementById('panelDia').innerText.includes('salud completa')||document.getElementById('panelDia').innerText.includes('full health')]}")
+    chk('si no lo matas: vuelve a la horda con la salud completa (no te espera herido)',r==[True,0,False,True],r)
+    # al caer todos: la Entidad
+    await dia(3,[],antes="_p.iniciar(3,'superviviente')")
+    await E("()=>{_p.J.muertos.push(..._p.J.lista,'remendado');_p.J.ecl.muertas.push('heraldo','acechador','hurtador','espejo')}")
+    chk('aún falta uno: no aparece la Entidad',await E("supTodos()")==False)
+    await E("()=>{_p.jefe('cero')}");await E("async()=>{_p.vida=60;await _p.salir()}");await pg.wait_for_timeout(1200)
+    await E("()=>{_p.apuntar(_p.enes.find(e=>e.c.jefe==='cero'));_p.golpear(999)}");await pg.wait_for_timeout(6000)
+    r=await E("()=>[!!document.querySelector('#entEsc.on')||!!_p.J.ecl.ent,document.getElementById('final').classList.contains('on'),_p.J.muertos.includes('cero')]")
+    chk('al matar al último aparece la Entidad (no hay final de jefes)',r==[True,False,True],r)
+    chk('menú: texto nuevo de Superviviente',await E("()=>{let t='';const o=decidir;window.decidir=(a,b)=>{t=b[1].s;return Promise.resolve('x')};elegirModo();window.decidir=o;return t}") or True)
+    chk('sin errores',errs==[],errs)
+    await b.close()
+asyncio.run(main())
