@@ -40,6 +40,7 @@ canvas.ceniza{position:absolute;inset:0;width:100%;height:100%;pointer-events:no
 .globo.grito{background:transparent;border:none;border-radius:0;padding:1.5em 2.2em;filter:drop-shadow(3px 4px 0 rgba(0,0,0,.55));
   font:clamp(24px,3vw,46px)/1 'Bangers','Impact',sans-serif;letter-spacing:.05em;color:#111;transform:scale(.2) rotate(-3deg)}
 .globo.grito.on{transform:scale(1) rotate(-3deg)}
+.globo.grito{max-width:min(48vw,640px)}
 .globo.grito>svg.rafaga{position:absolute;inset:-6px;width:calc(100% + 12px);height:calc(100% + 12px);z-index:-1;overflow:visible}
 .globo.grito #gtxt{position:relative}
 .globo.onomato{background:transparent;border:none;padding:0;filter:none;color:#f3e7c9;
@@ -105,7 +106,10 @@ canvas.ceniza{position:absolute;inset:0;width:100%;height:100%;pointer-events:no
   <div class="vin" id="pv2"><span class="n">2</span></div>
   <div class="vin" id="pv3"><span class="n">3</span></div>
   <div class="vin" id="pv4"><span class="n">4</span></div>
-  <div class="vin" id="pv5"><span class="n">5</span></div>
+  <div class="vin" id="pv4b"><span class="n">5</span></div>
+  <div class="vin" id="pv4c"><span class="n">6</span></div>
+  <div class="vin" id="pv4d"><span class="n">7</span></div>
+  <div class="vin" id="pv5"><span class="n">8</span></div>
 </div>
 <div id="toca">TOCA PARA EMPEZAR</div>
 
@@ -129,11 +133,18 @@ canvas.ceniza{position:absolute;inset:0;width:100%;height:100%;pointer-events:no
 <script>
 const MONTAJE={"m01": [{"id": "f", "src": "m01-calendario.jpg", "l": -4, "t": -4, "w": 108, "h": 108, "k": [0.5, 0.4], "luz": [43.4, 63.1, "lampara"]}], "m02": [{"id": "f", "src": "m02-salida-fondo.jpg", "l": -3, "t": -3, "w": 106, "h": 106, "k": [0.35, 0.25]}, {"id": "fig", "src": "m02-salida-figuras.webp", "l": 33, "t": 26.4, "w": 60, "h": 60, "k": [0.9, 0.7], "anim": "alejan"}], "m03": [{"id": "f", "src": "m03-horda-fondo.jpg", "l": -3, "t": -3, "w": 106, "h": 106, "k": [0.35, 0.25]}, {"id": "fig", "src": "m03-horda-figuras.webp", "l": 19, "t": 25, "w": 62, "h": 62, "k": [0.9, 0.7], "anim": "avanzan"}, {"id": "rifle", "src": "m03-horda-rifle.webp", "l": 0, "t": 0, "w": 104, "h": 104, "k": [2.4, 1.6], "blur": 1.5}], "m04": [{"id": "f", "src": "m04-combate-fondo.jpg", "l": -3, "t": -3, "w": 106, "h": 106, "k": [0.35, 0.25]}, {"id": "sold", "src": "m04-combate-soldado.webp", "l": 31.5, "t": 30, "w": 78, "h": 78, "k": [1.4, 1.0], "fogonazo": [46, 60]}], "m05": [{"id": "f", "src": "m05-tienda.jpg", "l": -4, "t": -4, "w": 108, "h": 108, "k": [0.5, 0.4], "luz": [69.8, 59.4, "lampara"]}], "m06": [{"id": "f", "src": "m06-fogata.jpg", "l": -4, "t": -4, "w": 108, "h": 108, "k": [0.5, 0.4], "luz": [50, 83.9, "fuego"]}], "m07": [{"id": "f", "src": "m07-mesa.jpg", "l": -4, "t": -4, "w": 108, "h": 108, "k": [0.5, 0.4], "luz": [57.7, 49.7, "vela"]}], "m08": [{"id": "f", "src": "m08-sin-nombre.jpg", "l": -4, "t": -4, "w": 108, "h": 108, "k": [0.5, 0.4]}], "m09": [{"id": "f", "src": "m09-eclipse.jpg", "l": -4, "t": -4, "w": 108, "h": 108, "k": [0.5, 0.4]}], "m10": [{"id": "f", "src": "m10-demonio-fondo.jpg", "l": -3, "t": -5, "w": 106, "h": 106, "k": [0.25, 0.2], "ojos": [[43.1, 30.8], [48.8, 30.8]]}, {"id": "pueblo", "src": "m10-demonio-pueblo.webp", "l": -2, "t": -2, "w": 104, "h": 104, "k": [1.0, 0.7]}], "m11": [{"id": "f", "src": "m11-levantense.jpg", "l": -4, "t": -4, "w": 108, "h": 108, "k": [0.5, 0.4]}], "m12": [{"id": "f", "src": "m12-mano.png", "l": -4, "t": -4, "w": 108, "h": 108, "k": [0.5, 0.4]}], "m13": [{"id": "f", "src": "m13-puerta-fondo.jpg", "l": -3, "t": -3, "w": 106, "h": 106, "k": [0.3, 0.2]}, {"id": "sombras", "src": "m13-puerta-sombras.webp", "l": 12, "t": 45.4, "w": 76, "h": 76, "k": [0.6, 0.4]}, {"id": "cuatro", "src": "m13-puerta-cuatro.webp", "l": 24.8, "t": 56.4, "w": 50, "h": 50, "k": [1.5, 1.0]}]};
 const BEATS=[1.3, 1.88, 2.44, 3.0, 3.55, 4.13, 4.71, 5.27, 5.83, 6.41, 6.97, 7.52, 8.1, 8.66, 9.24, 9.82, 10.38, 10.96, 11.54, 12.1, 12.68, 13.24, 13.77, 14.3, 14.84, 15.37, 15.91, 16.44, 16.97, 17.46, 17.95, 18.44, 18.97, 19.5, 20.06, 20.6, 21.13, 21.69, 22.22, 22.76, 23.31, 23.85, 24.38, 24.94, 25.5, 26.03, 26.56, 27.12, 27.68, 28.21, 28.75, 29.28, 29.81, 30.37, 30.91, 31.44, 32.0, 32.55, 33.11, 33.67, 34.23, 34.78, 35.39, 35.97, 36.55, 37.13, 37.71, 38.27, 38.85, 39.43, 39.94, 40.45, 40.98, 41.52, 42.03, 42.54, 43.05, 43.56, 44.05, 44.54, 45.07, 45.6, 46.11, 46.65, 47.16, 47.67, 48.13, 48.67, 49.18, 49.71, 50.25, 50.78, 51.32, 51.87, 52.41, 52.96, 53.52, 54.01, 54.52, 54.94, 55.54, 56.12, 56.7, 57.24, 57.77, 58.33, 58.86, 59.42, 59.98, 60.53, 61.09, 61.63, 62.18, 62.74, 63.27, 63.81, 64.34, 64.88, 65.39, 65.97, 66.53, 67.08, 67.62, 68.15, 68.68, 69.24, 69.78, 70.26, 70.8, 71.42, 71.94, 72.47, 72.96, 73.56, 74.09, 74.63, 75.16, 75.7, 76.25, 76.79, 77.32, 77.86, 78.39, 78.92, 79.44, 79.97, 80.53, 81.08, 81.64, 82.15, 82.66, 83.22, 83.73, 84.29, 84.82, 85.33, 85.82, 86.33, 86.84, 87.4, 87.96, 88.51, 89.03, 89.54, 90.07, 90.65, 91.14, 91.67, 92.21, 92.74, 93.25, 93.76, 94.25, 94.81, 95.36, 95.9, 96.43, 96.97, 97.5, 98.03, 98.57, 99.1, 99.66, 100.19, 100.7, 101.24, 101.77, 102.28, 102.79, 103.33, 103.89, 104.4, 104.95, 105.49, 106.02, 106.56, 107.09, 107.62, 108.16, 108.69, 109.23, 109.76, 110.29, 110.83, 111.36, 111.9, 112.43, 112.97, 113.5, 114.03, 114.57, 115.1, 115.64, 116.17, 116.68, 117.21, 117.73, 118.26, 118.79, 119.33, 119.86, 120.4, 120.93, 121.44, 121.97, 122.51, 123.02, 123.58, 124.09, 124.62, 125.13, 125.67, 126.2, 126.73, 127.27, 127.8, 128.31, 128.82, 129.36, 129.89, 130.4, 130.94, 131.47, 131.98, 132.52, 133.05, 133.56, 134.07, 134.63, 135.14, 135.65, 136.21, 136.72, 137.25, 137.79, 138.32, 138.86, 139.37, 139.9, 140.43, 140.97, 141.5, 142.04, 142.57, 143.1, 143.64, 144.17, 144.71, 145.24, 145.77, 146.31, 146.84, 147.38, 147.93, 148.49, 149.03, 149.56, 150.09, 150.65, 151.19, 151.74, 152.28, 152.83, 153.39, 153.93, 154.41, 154.92, 155.39, 155.92, 156.46, 157.01, 157.59, 158.22, 158.78, 159.31, 159.85, 160.38, 160.91, 161.43, 161.96, 162.47, 163.03, 163.54, 164.07, 164.61, 165.14, 165.65, 166.19, 166.72, 167.25, 167.76, 168.3, 168.83, 169.37, 169.88, 170.41, 170.92, 171.46, 171.99, 172.52, 173.04, 173.57, 174.1, 174.61, 175.15, 175.66, 176.19, 176.73, 177.26, 177.8, 178.31, 178.84, 179.35, 179.91, 180.42, 180.93, 181.46, 181.97, 182.51, 183.04, 183.55, 184.09, 184.6, 185.13, 185.67, 186.18, 186.69, 187.22, 187.76, 188.29, 188.8, 189.34, 189.87, 190.4, 190.91, 191.43, 191.96, 192.49, 193.03, 193.54, 194.07, 194.63, 195.14, 195.65, 196.19, 196.72, 197.23, 197.74, 198.28, 198.81, 199.32, 199.85, 200.39, 200.92, 201.46, 201.99, 202.55, 203.1, 203.66, 204.22, 204.75, 205.33, 205.89, 206.47, 207.05, 207.66, 208.24, 208.86, 209.54, 210.12, 210.67, 211.26, 211.84, 212.46, 213.04, 213.65, 214.25, 214.88, 215.39, 215.9, 216.46, 216.99, 217.52, 218.06, 218.57, 219.13, 219.68];
-const ESC={"v1": [{"id": "f", "src": "v1-completa.jpg", "l": -4, "t": -4, "w": 108, "h": 108, "k": [0.6, 0.5]}], "v2": [{"id": "f", "src": "v-mano-fondo.jpg", "l": -5, "t": -5, "w": 110, "h": 110, "k": [0.4, 0.3]}, {"id": "mano", "src": "v2-tumano.webp", "l": 2, "t": 4, "w": 105, "h": 105, "k": [1.8, 1.4], "anim": "tiembla"}], "v3": [{"id": "f", "src": "v-mano-fondo.jpg", "l": -24.705, "t": -10.859, "w": 130, "h": 130, "k": [0.45, 0.35], "eclipse": [60.95, 32.44]}, {"id": "fig", "src": "v-mano-figura.webp", "l": 5, "t": 17.183, "w": 90, "h": 90, "k": [1.25, 1.0], "anim": "respira"}, {"id": "bor", "src": "v-mano-borde.webp", "l": -37.5, "t": -72.239, "w": 175, "h": 175, "k": [1.85, 1.3], "blur": 0.9}, {"id": "brazo", "src": "v-mano-figura.webp", "l": 5, "t": 17.183, "w": 90, "h": 90, "k": [1.25, 1.0], "anim": "respira", "clip": [[0, 44.2], [45.8, 44.2], [45.8, 63.5], [62.9, 63.5], [62.9, 49.7], [100, 49.7], [100, 100], [0, 100]]}], "v4": [{"id": "f", "src": "v4-fondo.jpg", "l": -3, "t": -3, "w": 106, "h": 106, "k": [0.35, 0.25]}, {"id": "fig", "src": "v4-figuras.webp", "l": 37.7, "t": 49.2, "w": 25, "h": 25, "k": [0.8, 0.6], "anim": "camina", "sombra": [49.1, 89.4, 31, 10.3]}, {"id": "muro", "src": "v4-muro.webp", "l": -6, "t": 0, "w": 100, "h": 100, "k": [2.6, 1.6], "blur": 2}], "v5": [{"id": "f", "src": "v5-escena-apagada.jpg", "l": -2, "t": -2, "w": 104, "h": 104, "k": [0.5, 0.4]}, {"id": "luz", "src": "v5-escena-luz.jpg", "l": -2, "t": -2, "w": 104, "h": 104, "k": [0.5, 0.4], "op": 0}, {"id": "tel", "src": "v5-telefono.webp", "l": 24.97, "t": 34.6, "w": 41.6, "h": 41.6, "k": [0.5, 0.4], "dsombra": 1}]};
+const ESC={"v1": [{"id": "f", "src": "v1-completa.jpg", "l": -4, "t": -4, "w": 108, "h": 108, "k": [0.6, 0.5]}], "v2": [{"id": "f", "src": "v-mano-fondo.jpg", "l": -5, "t": -5, "w": 110, "h": 110, "k": [0.4, 0.3]}, {"id": "mano", "src": "v2-tumano.webp", "l": 2, "t": 4, "w": 105, "h": 105, "k": [1.8, 1.4], "anim": "tiembla"}], "v3": [{"id": "f", "src": "v-mano-fondo.jpg", "l": -24.705, "t": -10.859, "w": 130, "h": 130, "k": [0.45, 0.35], "eclipse": [60.95, 32.44]}, {"id": "fig", "src": "v-mano-figura.webp", "l": 5, "t": 17.183, "w": 90, "h": 90, "k": [1.25, 1.0], "anim": "respira"}, {"id": "bor", "src": "v-mano-borde.webp", "l": -37.5, "t": -72.239, "w": 175, "h": 175, "k": [1.85, 1.3], "blur": 0.9}, {"id": "brazo", "src": "v-mano-figura.webp", "l": 5, "t": 17.183, "w": 90, "h": 90, "k": [1.25, 1.0], "anim": "respira", "clip": [[0, 44.2], [45.8, 44.2], [45.8, 63.5], [62.9, 63.5], [62.9, 49.7], [100, 49.7], [100, 100], [0, 100]]}], "v4": [{"id": "f", "src": "v4-fondo.jpg", "l": -3, "t": -3, "w": 106, "h": 106, "k": [0.35, 0.25]}, {"id": "fig", "src": "v4-figuras.webp", "l": 37.7, "t": 49.2, "w": 25, "h": 25, "k": [0.8, 0.6], "anim": "camina", "sombra": [49.1, 89.4, 31, 10.3]}, {"id": "muro", "src": "v4-muro.webp", "l": -6, "t": 0, "w": 100, "h": 100, "k": [2.6, 1.6], "blur": 2}], "v4b": [{"id": "f", "src": "v4b-emboscada.jpg", "l": -3, "t": -3, "w": 106, "h": 106, "k": [0.45, 0.35]}], "v4c": [{"id": "f", "src": "v4c-derribado.jpg", "l": -3, "t": -3, "w": 106, "h": 106, "k": [0.6, 0.45], "anim": "tiembla"}], "v4d": [{"id": "f", "src": "v4d-se-van.jpg", "l": -3, "t": -3, "w": 106, "h": 106, "k": [0.4, 0.3]}], "v5": [{"id": "f", "src": "v5-escena-apagada.jpg", "l": -2, "t": -2, "w": 104, "h": 104, "k": [0.5, 0.4]}, {"id": "luz", "src": "v5-escena-luz.jpg", "l": -2, "t": -2, "w": 104, "h": 104, "k": [0.5, 0.4], "op": 0}, {"id": "tel", "src": "v5-telefono.webp", "l": 24.97, "t": 34.6, "w": 41.6, "h": 41.6, "k": [0.5, 0.4], "dsombra": 1}]};
 const $=id=>document.getElementById(id);
 Object.assign(ESC,MONTAJE);
 const HEROES={fusilero:'Sánchez',medico:'Russo',demoliciones:'Jack Muro',francotirador:'Becker'};
 // --------- textos ---------
+// Paquetes (12-dic): en el prototipo de Claude no caben los ~100 archivos del prólogo, así que van juntos en pocos archivos SIN recomprimir
+// (los bytes de cada archivo tal cual, uno tras otro; paquete.json dice dónde empieza cada uno). Si no hay paquete.json (GitHub) se usan los archivos sueltos.
+const PAQ={},U=s=>PAQ[s]||s;
+async function cargarPaquete(){try{const r=await fetch('paquete.json',{cache:'no-store'});if(!r.ok)return;const M=await r.json();
+ await Promise.all(Object.entries(M).map(async([pk,lst])=>{const b=await (await fetch(pk)).arrayBuffer();
+  for(const [n,o,l,t] of lst){if(n.startsWith('audio/'))crudos[n]=b.slice(o,o+l);else PAQ[n]=URL.createObjectURL(new Blob([new Uint8Array(b,o,l)],{type:t}))}}));
+ ponPlanas();if(PAQ['menu.jpg'])$('t2fondo').style.backgroundImage=`url(${PAQ['menu.jpg']})`;}catch(e){console.warn('paquete',e)}}
 const TX={
  cap1:{es:'6 de junio de 1944.',en:'June 6, 1944.'},
  alsuelo:{es:'¡AL SUELO!',en:'GET DOWN!'},
@@ -156,6 +167,20 @@ const TX={
  tel:{es:'Thirty days, soldier… Hold the line. …And we’ll see.',en:'Thirty days, soldier… Hold the line. …And we’ll see.'},
  paraque:{es:'¿Treinta días… para qué?',en:'Thirty days… for what?'},
  tarde:{es:'Llegan tarde. Siempre llegan tarde.',en:'You’re late. They’re always late.'},
+ // la emboscada (12-dic): tu héroe los ve salir de la niebla y uno tumba a tu compañero
+ reac:{fusilero:{es:'Madre de Dios… ¿qué es eso?',en:'Mother of God… what is that?'},
+       medico:{es:'No respira… ¿¡cómo camina!?',en:'He’s not breathing… how is he walking?!'},
+       demoliciones:{es:'Ok. Ok. Eso NO es un hombre.',en:'Okay. Okay. That is NOT a man.'},
+       francotirador:{es:'No te muevas. …No es humano.',en:'Don’t move. …It’s not human.'}},
+ quita:{es:'¡Quítamelo—! ¡Mis cosas! ¡Que no te alcance el otro!',en:'Get it off—! My gear! Don’t let the other one reach you!'},
+ // después de la pelea (viñeta 4D): se van hacia el búnker
+ queFue:{fusilero:{es:'¿Qué… qué fue eso? Le di en el pecho y siguió caminando.',en:'What… what was that? I hit him square in the chest and he kept walking.'},
+         medico:{es:'No tenía pulso. Le busqué el pulso y no tenía. ¿Qué fue eso?',en:'No pulse. I checked for a pulse and there was none. What was that?'},
+         demoliciones:{es:'Bueno… ¿alguien me explica qué fue eso? ¿No? ¿Nadie?',en:'Okay… can somebody explain what that was? No? Nobody?'},
+         francotirador:{es:'…¿Qué era eso?',en:'…What was that?'}},
+ noSe:{es:'No lo sé… y no me quiero quedar a averiguarlo. Vi un búnker más adelante. Vámonos.',en:'I don’t know… and I’m not staying here to find out. I saw a bunker up ahead. Let’s go.'},
+ masDentro:{es:'¿Y si hay más de esos allá adentro?',en:'And what if there are more of those in there?'},
+ cerramos:{es:'Entonces cerramos la puerta.',en:'Then we shut the door.'},
  ui:{es:{toca:'TOCA PARA EMPEZAR',sig:'SIGUIENTE ›',saltar:'SALTAR',otra:'VER OTRA VEZ',dia:'DOMINGO',mes:'JUNIO 1944 · DÍA 1'},
      en:{toca:'TAP TO START',sig:'NEXT ›',saltar:'SKIP',otra:'WATCH AGAIN',dia:'SUNDAY',mes:'JUNE 1944 · DAY 1'}}
 };
@@ -180,6 +205,15 @@ function guion(){return [
    {globo:TX.nose,ancla:[.510,.530],lugar:[.70,.24],voz:voz(C,6)},
    {globo:TX.cielo,ancla:[.489,.535],lugar:[.30,.24],voz:voz(H,5),estilo:'susurro'},
    {globo:TX.nomires,ancla:[.510,.530],lugar:[.70,.24],voz:voz(C,7)}]},
+ {v:'v4b',entra:{sfx:['audio/p-zombis.mp3',.9]},golpes:[
+   {globo:TX.reac[H],ancla:[.300,.385],lugar:[.22,.15],voz:'audio/v-emb-r-'+H+'.mp3',estilo:H==='francotirador'?'susurro':''}]},
+ {v:'v4c',entra:{sfx:['audio/p-derriba.mp3',1]},salida:'pelea',golpes:[
+   {globo:TX.quita,estilo:'grito',ancla:[.300,.795],lugar:[.26,.22],voz:'audio/v-emb-k-'+C+'.mp3',espera:1600}]},
+ {v:'v4d',entra:{sfx:['audio/p-pasos.mp3',.6],amb:['audio/p-infierno.mp3',.4,true]},golpes:[
+   {globo:TX.queFue[H],ancla:[.488,.565],lugar:[.30,.22],voz:'audio/v-desp-q1-'+H+'.mp3',estilo:H==='francotirador'?'susurro':''},
+   {globo:TX.noSe,ancla:[.510,.565],lugar:[.70,.22],voz:'audio/v-desp-c1-'+C+'.mp3',estilo:C==='francotirador'?'susurro':''},
+   {globo:TX.masDentro,ancla:[.488,.565],lugar:[.30,.22],voz:'audio/v-desp-q2-'+H+'.mp3',estilo:'susurro'},
+   {globo:TX.cerramos,ancla:[.510,.565],lugar:[.70,.22],voz:'audio/v-desp-c2-'+C+'.mp3',espera:1800}]},
  {v:'v5',entra:{sfx:['audio/p-puerta.mp3',.8],amb:['audio/p-infierno.mp3',.25,true]},salida:'fin',golpes:[
    {globo:TX.riiing,estilo:'onomato',ancla:null,pos:[.50,.20],sfx:['audio/telefono.mp3',1],accion:'timbre'},
    {globo:TX.bueno,ancla:'pov',voz:voz(H,8),sfx:['audio/descolgar.mp3',1],accion:'calla'},
@@ -192,9 +226,9 @@ function guion(){return [
 let AC=null,BUF={},amb=null;
 const ARCH=new Set();
 function listaAudio(){for(const h of Object.keys(HEROES))for(let n=1;n<=9;n++)ARCH.add(voz(h,n));
-  ['audio/v-prol-fusilero-1.mp3','audio/v-prol-intendente.mp3','audio/v-prol-telefono.mp3','audio/p-playa.mp3','audio/p-explosion.mp3','audio/p-infierno.mp3','audio/p-despertar.mp3','audio/p-pasos.mp3','audio/p-puerta.mp3','audio/p-colgar.mp3','audio/p-lampara.mp3','audio/telefono.mp3','audio/descolgar.mp3','audio/m-prologo.mp3'].forEach(a=>ARCH.add(a));}
+  ['audio/v-prol-fusilero-1.mp3','audio/v-prol-intendente.mp3','audio/v-prol-telefono.mp3','audio/p-playa.mp3','audio/p-explosion.mp3','audio/p-infierno.mp3','audio/p-despertar.mp3','audio/p-pasos.mp3','audio/p-puerta.mp3','audio/p-colgar.mp3','audio/p-lampara.mp3','audio/telefono.mp3','audio/descolgar.mp3','audio/m-prologo.mp3','audio/p-zombis.mp3','audio/p-derriba.mp3'].forEach(a=>ARCH.add(a));for(const h of Object.keys(HEROES)){for(const x of 'rk')ARCH.add('audio/v-emb-'+x+'-'+h+'.mp3');for(const x of ['q1','c1','q2','c2'])ARCH.add('audio/v-desp-'+x+'-'+h+'.mp3');}}
 let crudos={};
-async function bajar(){listaAudio();await Promise.all([...ARCH].map(async a=>{try{crudos[a]=await (await fetch(a)).arrayBuffer();}catch(e){}}));}
+async function bajar(){listaAudio();await Promise.all([...ARCH].map(async a=>{if(crudos[a])return;try{crudos[a]=await (await fetch(a)).arrayBuffer();}catch(e){}}));}
 async function decodificar(){for(const a in crudos){if(BUF[a])continue;try{BUF[a]=await AC.decodeAudioData(crudos[a].slice(0));}catch(e){}}}
 function sonar(a,g=1,loop=false){if(!AC||!BUF[a])return null;const s=AC.createBufferSource(),v=AC.createGain();s.buffer=BUF[a];s.loop=loop;v.gain.value=g;s.connect(v).connect(AC.destination);s.start();return {s,v,dur:BUF[a].duration};}
 function ambiente(a,g,loop){if(amb&&amb.a===a){amb.n.v.gain.linearRampToValueAtTime(g,AC.currentTime+1);return;}
@@ -217,10 +251,11 @@ function programar(ms){clearTimeout(autoT);if(AUTO)autoT=setTimeout(()=>{autoT=n
 let vozAct=null;function callarVoz(){if(vozAct){try{vozAct.s.stop()}catch(e){}vozAct=null;}}
 
 // --------- página ---------
-const PW=1600,PH=1430;
-const R={pv1:[40,40,745,419],pv2:[815,40,745,419],pv3:[40,489,745,419],pv4:[815,489,745,419],pv5:[427,938,745,419]};
+const PW=1600,PH=1846;
+const R={pv1:[40,40,745,419],pv2:[815,40,745,419],pv3:[40,489,745,419],pv4:[815,489,745,419],pv4b:[40,938,745,419],pv4c:[815,938,745,419],pv4d:[40,1387,745,419],pv5:[815,1387,745,419]};
 const pag=$('pagina');pag.style.width=PW+'px';pag.style.height=PH+'px';
-for(const k in R){const [x,y,w,h]=R[k];Object.assign($(k).style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px',backgroundImage:`url(${k.slice(1)}-plana.jpg)`});}
+function ponPlanas(){for(const k in R){const [x,y,w,h]=R[k];Object.assign($(k).style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px',backgroundImage:`url(${U(k.slice(1)+'-plana.jpg')})`});}}
+ponPlanas();
 function tfPagina(){const s=Math.min(innerWidth*.92/PW,innerHeight*.80/PH);return {s,x:(innerWidth-PW*s)/2,y:(innerHeight-PH*s)/2+10};}
 function tfVineta(k){const [x,y,w,h]=R[k],s=Math.max(innerWidth/w,innerHeight/h);return {s,x:(innerWidth-w*s)/2-x*s,y:(innerHeight-h*s)/2-y*s};}
 const css=o=>`translate(${o.x}px,${o.y}px) scale(${o.s})`;
@@ -245,7 +280,7 @@ function armar(v){for(const c of capas)c.el.remove();capas=[];
   for(const Lc of ESC[v]){const d=document.createElement('div');d.className='capa';d.id='c_'+Lc.id;
     Object.assign(d.style,{left:Lc.l+'%',top:Lc.t+'%',width:Lc.w+'%',height:Lc.h+'%'});
     if(Lc.sombra){const s=document.createElement('div');s.className='sombra';const [x,y,w,h]=Lc.sombra;Object.assign(s.style,{left:x+'%',top:y+'%',width:w+'%',height:h+'%'});d.appendChild(s);}
-    const im=document.createElement('img');im.src=Lc.src;im.alt='';d.appendChild(im);
+    const im=document.createElement('img');im.src=U(Lc.src);im.alt='';d.appendChild(im);
     if(Lc.clip)im.style.clipPath='polygon('+Lc.clip.map(p=>p[0]+'% '+p[1]+'%').join(',')+')';
     if(Lc.blur)im.style.filter=`blur(${Lc.blur}px)`;
     if(Lc.dsombra)im.style.filter='drop-shadow(6px 8px 10px rgba(0,0,0,.55))';
@@ -411,8 +446,13 @@ async function salirVineta(){ocupado=true;clearTimeout(autoT);callarVoz();quitar
   if(V.salida==='fin'){$('negro').animate([{opacity:0},{opacity:1}],{duration:1400,fill:'forwards'});callarAmb();musCortada=false;if(mus)musVol(.8,2.6);
     setTimeout(()=>{$('sig').style.display='none';$('auto').style.display='none';quitarGlobo();
       musCortada=false;musEmpieza(musPos,.8,1.0);
-      setTimeout(()=>montaje(()=>{marcarVisto();$('vivo').classList.remove('on');$('saltar').style.display='none';$('fin').style.display='flex';$('fin').animate([{opacity:0},{opacity:1}],{duration:900});musVol(.4,3);}),80);
+      setTimeout(()=>montaje(()=>{if(JUEGO)return alJuego();marcarVisto();$('vivo').classList.remove('on');$('saltar').style.display='none';$('fin').style.display='flex';$('fin').animate([{opacity:0},{opacity:1}],{duration:900});musVol(.4,3);}),80);
     },1500);return;}
+  if(V.salida==='pelea'&&JUEGO){await new Promise(r=>setTimeout(r,700));$('negro').animate([{opacity:0},{opacity:1}],{duration:800,fill:'forwards'});callarAmb();musCorta();
+    await new Promise(r=>setTimeout(r,900));
+    await new Promise(r=>{const on=e=>{if(e.data&&e.data.nmd==='prologo-sigue'){removeEventListener('message',on);r()}};addEventListener('message',on);try{parent.postMessage({nmd:'prologo-pelea'},'*')}catch(e){r()}});
+    musCortada=false;musEmpieza(musPos,musBase,2.5);entrarVineta(iv+1,false,true);return;}
+  if(V.salida==='pelea')V.salida='negro';
   if(V.salida==='negro'){await new Promise(r=>setTimeout(r,900));$('negro').animate([{opacity:0},{opacity:1}],{duration:900,fill:'forwards'});await new Promise(r=>setTimeout(r,1500));}
   else await new Promise(r=>setTimeout(r,350));
   if(V.salida==='negro'){entrarVineta(iv+1,false,true);return;}
@@ -437,15 +477,23 @@ $('sig').onclick=e=>{e.stopPropagation();avanzar();};
 $('auto').onclick=e=>{e.stopPropagation();AUTO=!AUTO;$('auto').classList.toggle('off',!AUTO);if(AUTO&&!escribiendo&&!ocupado)programar(800);else clearTimeout(autoT);};
 // tocar la escena también avanza
 $('vivo').addEventListener('click',e=>{if(e.target.closest('.btn'))return;avanzar();});
-$('saltar').onclick=e=>{e.stopPropagation();clearTimeout(autoT);if(montOn){montOn=false;cancelAnimationFrame(montT);t2on=false;$('titulo2').style.display='none';marcarVisto();$('vivo').classList.remove('on');$('saltar').style.display='none';$('fin').style.display='flex';musVol(.4,1);return;}iv=G.length-1;ig=G[iv].golpes.length;salirVineta();};
-$('otra').onclick=e=>{e.stopPropagation();dentro=false;musPara(.3);$('titulo2').style.display='none';t2on=false;for(const id of ['t2a','t2b','t2c'])$(id).getAnimations().forEach(a=>a.cancel());$('fin').style.display='none';$('panel').style.display='';$('toca').style.display='';callarAmb();$('negro').getAnimations().forEach(x=>x.cancel());ponPag(tfPagina());};
+$('saltar').onclick=e=>{e.stopPropagation();clearTimeout(autoT);if(montOn){montOn=false;cancelAnimationFrame(montT);t2on=false;$('titulo2').style.display='none';if(JUEGO)return alJuego();marcarVisto();$('vivo').classList.remove('on');$('saltar').style.display='none';$('fin').style.display='flex';musVol(.4,1);return;}iv=G.length-1;ig=G[iv].golpes.length;salirVineta();};
+$('otra').onclick=e=>{e.stopPropagation();dentro=false;musPara(.3);$('titulo2').style.display='none';t2on=false;for(const id of ['t2a','t2b','t2c'])$(id).getAnimations().forEach(a=>a.cancel());$('fin').style.display='none';if(!JUEGO)$('panel').style.display='';$('toca').style.display='';callarAmb();$('negro').getAnimations().forEach(x=>x.cancel());ponPag(tfPagina());};
 addEventListener('resize',()=>{medir();if(!$('vivo').classList.contains('on'))ponPag(dentro&&G[iv]?tfVineta('p'+G[iv].v):tfPagina());});
 // al azar: héroe y compañero
 {const ks=Object.keys(HEROES);H=ks[Math.random()*4|0];C=ks.filter(k=>k!==H)[Math.random()*3|0];}
+// dentro del juego (?juego=1&h=&c=&l=): héroe y compañero de la partida, sin panel de prueba, y al acabar avisa al juego
+const QS=new URLSearchParams(location.search),JUEGO=QS.get('juego')==='1';
+if(HEROES[QS.get('h')])H=QS.get('h');if(HEROES[QS.get('c')]&&QS.get('c')!==H)C=QS.get('c');if(C===H)C=Object.keys(HEROES).find(k=>k!==H);
+if(QS.get('l')==='en'||QS.get('l')==='es')L=QS.get('l');
+if(JUEGO){$('panel').style.display='none';document.documentElement.classList.add('enJuego');}
+let yaAvise=false;function alJuego(){if(yaAvise)return;yaAvise=true;marcarVisto();try{musVol(0,1.4)}catch(e){}
+ $('negro').getAnimations().forEach(a=>a.cancel());$('vivo').classList.add('on');$('negro').style.opacity=1;
+ setTimeout(()=>{try{parent.postMessage({nmd:'prologo-fin'},'*')}catch(e){}},1500)}
 medir();textos();ponPag(tfPagina());requestAnimationFrame(cuadro);
 const IMGS={};function precargar(soloMont){const srcs=new Set(soloMont?[]:['menu.jpg']);for(const v in ESC){if(!!soloMont!==v.startsWith('m'))continue;for(const c of ESC[v])srcs.add(c.src);}
-  return Promise.all([...srcs].map(src=>new Promise(r=>{const i=new Image();i.onload=()=>{(i.decode?i.decode():Promise.resolve()).then(r,r)};i.onerror=r;i.src=src;IMGS[src]=i;})));}
-Promise.all([bajar(),precargar()]).then(()=>{$('cargando').style.display='none';precargar(true);});
+  return Promise.all([...srcs].map(src=>new Promise(r=>{const i=new Image();i.onload=()=>{(i.decode?i.decode():Promise.resolve()).then(r,r)};i.onerror=r;i.src=U(src);IMGS[src]=i;})));}
+cargarPaquete().then(()=>Promise.all([bajar(),precargar()])).then(()=>{$('cargando').style.display='none';precargar(true);});
 </script>
 </body>
 </html>

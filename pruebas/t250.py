@@ -8,7 +8,7 @@ async def main():
     await dia(3,[['z','Rezagado',50],['z','Rezagado',2]])
     await E("async()=>{await _p.salir()}");await pg.wait_for_timeout(800)
     r=await E("async()=>{const e=_p.enes[0];_p.apuntar(e);await _p.golpear(5);await new Promise(r=>setTimeout(r,2600));const t=document.getElementById('tutoT');return [t&&t.classList.contains('on'),t&&t.querySelector('em')?.textContent,_p.sum,_p.enes.map(x=>x.hp),localStorage.getItem('nmd_tuto')]}")
-    chk('al matar al primero: consejo de suministros',r[0] and 'SUMINISTROS' in (r[1] or ''),r)
+    chk('al matar al primero: consejo de suministros',r[0] and ('SUMINISTROS' in (r[1] or '') or 'SUPPLIES' in (r[1] or '')),r)
     await E("()=>{const t=document.getElementById('tutoT');if(t)t.click()}")
     r=await E("async()=>{await _p.terminar();await new Promise(r=>setTimeout(r,3500));const t=document.getElementById('tutoT');return [_p.enes.length,t.classList.contains('on'),t.querySelector('em')?.textContent||t.querySelector('span').textContent]}")
     print('tras terminar',r)
