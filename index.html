@@ -1259,9 +1259,12 @@ function ruido(dur,f0,f1,g=.25){
 // Audios de ElevenLabs (carpetas sfx/ y voz/). Si un archivo no está, suena el respaldo hecho con código.
 const SON_ARMA={'La última carga de Muro':'arma-granada','M1 Garand':'arma-garand','Colt M1911':'arma-colt','Colt de mando':'arma-colt','Thompson':'arma-thompson','Springfield M1903':'arma-springfield','Granada Mk 2':'arma-granada','Cuchillo M3':'arma-cuchillo','Fusil BAR M1918':'arma-bar','Carabina M1':'arma-garand','Browning M1919':'arma-browning','Escopeta M1897':'arma-escopeta','Kar 98k con mira':'arma-kar98k','Lanzallamas M2':'arma-lanzallamas','Escopeta Ithaca 37':'arma-escopeta','Revólver M1917':'arma-revolver','Luger capturada':'arma-luger','Subfusil M3':'arma-m3','MG 42 capturada':'arma-mg42','Rifle antitanque':'arma-antitanque','Bayoneta':'arma-bayoneta','Hacha de trinchera':'arma-hacha','Katana':'arma-katana','Motosierra':'arma-motosierra'};
 const AUD={},VOL={'z-herido-1':.42,'z-herido-2':.4,'z-herido-3':.42,'z-herido-4':.42,'z-zancudo-aparece':0.75,'z-zancudo-ataca':0.7,'z-zancudo-muere':0.75,'z-sacristan-aparece':0.75,'z-sacristan-ataca':0.8,'z-sacristan-muere':0.8,'z-trapero-aparece':0.85,'z-trapero-ataca':0.85,'z-trapero-muere':0.8,'z-gemelos-aparece':0.8,'z-gemelos-ataca':0.8,'z-gemelos-muere':0.85,'z-remendado-aparece':0.85,'z-remendado-ataca':0.75,'z-remendado-muere':0.75,'z-cero-aparece':0.9,'z-cero-ataca':0.7,'z-cero-muere':0.9,fumar:.8,trago:.8,apostar:.7,repartir:.6,'dados-agitar':.7,'dados-tirar':.75,'arma-garand':.9,'arma-colt':.85,'arma-thompson':.85,'arma-springfield':.95,'arma-granada':.9,'arma-cuchillo':.9,sacar:.7,voltear:.6,caer:.7,barajar:.8,golpe:.85,grunido:.7,muere:.8,zarpazo:.9,medalla:.5,telefono:.6,descolgar:.8,sello:.8,'arma-bar':.85,'arma-browning':.8,'arma-escopeta':.9,'arma-kar98k':.95,'arma-lanzallamas':.8,'arma-humo':.7,'arma-bengala':.75,'z-corneta':.75,'z-silbato':.7,'z-perro-grunido':.75,'z-perro-ladra':.8,'z-camillero':.8,'z-tanquista':.8,'arma-revolver':.9,'arma-luger':.85,'arma-m3':.85,'arma-mg42':.85,'arma-antitanque':1,'arma-bayoneta':.9,'arma-hacha':.9,'arma-katana':.9,'arma-motosierra':.8,'z-payaso-risa-1':.9,'z-payaso-risa-2':.9};
+// 13-dic: audios largos (fogata, historias) que se bajan completos a memoria antes de usarse; en el cel tardaban en llegar y las frases se cortaban
+const VOZ_BLOB={},VOZ_BAJANDO={};
+function precargaVoz(src){if(VOZ_BLOB[src]||VOZ_BAJANDO[src])return VOZ_BAJANDO[src];return VOZ_BAJANDO[src]=fetch(src).then(r=>r.ok?r.blob():null).then(b=>{if(b){VOZ_BLOB[src]=URL.createObjectURL(b);for(const k in AUD)if(k.split('#')[0]===src)delete AUD[k]}}).catch(()=>{}).finally(()=>{delete VOZ_BAJANDO[src]})}
 function audio(src,vol=1,respaldo){
  if(!sonido)return null;
- try{let base=AUD[src];if(!base){base=AUD[src]=new Audio(src);base.preload='auto'}
+ try{let base=AUD[src];if(!base){const[pa,fr]=src.split('#'),bl=VOZ_BLOB[pa];base=AUD[src]=new Audio(bl?bl+(fr?'#'+fr:''):src);base.preload='auto'}
   const a=base.cloneNode();a.volume=vol;a.playbackRate=1;
   // tramo #t=: en celular el clon puede arrancar en 0 y sonar otro pedazo; va callado hasta estar en su inicio
   {const m=/#t=([\d.]+)/.exec(src);if(m){const ini=+m[1];a.muted=true;let ok=0;const pon=()=>{if(ok)return;if(Math.abs(a.currentTime-ini)>.3){try{a.currentTime=ini}catch(e){}}else{ok=1;a.muted=false}};
@@ -4257,7 +4260,7 @@ function tocaVictoria(){const c=camp();if(!c.vic)return false;
 function volverDePelea(){cerrarPanel();estado='cuartel';const c=camp();c.pelea=(c.pelea||0)+1;
  const vic=tocaVictoria(),fog=!vic&&tocaFogata();
  if(!vic&&!fog&&!histParte())return pantalla('cuartel');
- campDia();if(vic){c.pend='v';c.vicT=c.vic.t;c.vicN=c.vic.n;c.vic=null}else if(fog){c.pelea=0;c.pend=1}else c.pend='h';c.m=null;campAnochece();fetch(`voz/fog-${companero.id}.mp3`).catch(()=>{});if(escuadron.length)fetch('voz/fog-soldados.mp3').catch(()=>{});
+ campDia();if(vic){c.pend='v';c.vicT=c.vic.t;c.vicN=c.vic.n;c.vic=null}else if(fog){c.pelea=0;c.pend=1}else c.pend='h';c.m=null;campAnochece();precargaVoz(`voz/fog-${companero.id}.mp3`);if(escuadron.length)precargaVoz('voz/fog-soldados.mp3');{const k=histParte();if(k)precargaVoz(`voz/hist-${companero.id}-${k}.mp3`)}
  guardarPartida();return pantalla('fogata').then(()=>{setTimeout(()=>tutoTip('fogata'),1500)})}
 // quién habla: tu compañero o un soldado del escuadrón (sus líneas van por clase)
 // en la fogata los héroes salen descansando, sin casco, con su objeto de la historia (h-<id>-fog.jpg); en combate, su retrato de siempre
@@ -4275,7 +4278,12 @@ function fogLinea(p,texto,tm,clase=''){
   const a=tm?vozTramo(p.src,tm[0],tm[1]):null;if(a&&typeof agachar==='function')agachar(.4,tm[1]-tm[0]);
   let hecho=false,t1;const fin=ya=>{if(hecho)return;hecho=true;clearTimeout(t1);fogTeclas=null;d.onclick=null;sp._tk++;sp.textContent=texto;if(ya&&a)try{a.pause()}catch(e){}setTimeout(ok,(ya?80:700)/vel)};
   if(a){a.addEventListener('ended',()=>fin(false));a.addEventListener('error',()=>fin(false))}
-  t1=setTimeout(()=>fin(false),(a?(tm[1]-tm[0])*1000+2500:1500+texto.length*55)/vel);
+  // 13-dic: el tope de tiempo cuenta desde que la voz SUENA (en el cel el archivo tarda en llegar y la frase se cortaba);
+  // mientras carga, espera hasta 20 s; si nunca suena, sigue con el texto solo
+  const dur=a?(tm[1]-tm[0])*1000:0,tope=ms=>{clearTimeout(t1);t1=setTimeout(()=>fin(false),ms/vel)};
+  if(a){let armado=false;const suena=()=>{if(armado||a.muted||a.currentTime<tm[0]-.35)return;armado=true;tope(Math.max(0,(tm[1]-a.currentTime)*1000)+2500)};
+   a.addEventListener('timeupdate',suena);a.addEventListener('playing',suena);tope(20000+dur)}
+  else tope(1500+texto.length*55);
   d.onclick=fogTeclas=()=>{if(!escrito){i=texto.length;sp.textContent=texto;escrito=true}else fin(true)}})}
 const fogDice=(p,k)=>{const t=p.tx(k);return fogLinea(p,'“'+dual(t[1],t[0])+'”',sonido?p.tm(k):null)};
 function fogElige(o){
@@ -4290,7 +4298,7 @@ async function platicaFogata(){
  const el=$('fogata'),k=(c.fn||0)+1,p=fogComp(),o=FOG.op[companero.id][k-1],yo={k:'yo',img:imgFog(heroe),nom:tr(heroe.nom)};
  el.classList.remove('invita');el.classList.add('platica');el.querySelector('.fogTit').textContent=`${dual('PLÁTICA','TALK')} ${k}/${FOG_NOCHES} · ${dual(o.t[1],o.t[0]).toUpperCase()}`;ambFuego(.32);
  try{
-  await dormir(700);
+  await Promise.all([dormir(700),fogListo()]);
   if(k>=5&&infec>=FOG_OLVIDO&&(c.olv||0)<2){c.olv=(c.olv||0)+1;await fogDice(p,'olv'+c.olv);await dormir(500)}
   if(k===FOG_NOCHES)await fogDice(p,'miedo');
   await fogDice(p,'n'+k+'a');await fogDice(p,'n'+k+'b');
@@ -4316,7 +4324,7 @@ async function platicaVictoria(){
  const rie=()=>el.querySelectorAll('.sent').forEach(x=>{x.classList.remove('rie');void x.offsetWidth;x.classList.add('rie')});
  el.classList.remove('invita');el.classList.add('platica');el.querySelector('.fogTit').textContent=`${dual('NOCHE DE VICTORIA','VICTORY NIGHT')} · ${(c.vicN?tr(c.vicN):'').toUpperCase()}`;ambFuego(.32);
  try{
-  await dormir(700);
+  await Promise.all([dormir(700),fogListo()]);
   if(p){await fogDice(p,'v'+t+'a');rie();if(sol[0]){await fogDice(fogSold(sol[0]),'v');rie()}await fogDice(p,'v'+t+'b');rie()}
   else for(const s of sol.slice(0,2)){await fogDice(fogSold(s),'v');rie()}
   // todos los que están ganan +1 de amistad
@@ -4344,7 +4352,7 @@ async function historiaFogata(){
  el.classList.remove('invita');el.classList.add('platica');el.querySelector('.fogTit').textContent=`${dual('SU HISTORIA','HIS STORY')} ${k}/${HIST_N} · ${histTx(P.t).toUpperCase()}`;ambFuego(.36);
  let antes=c.am||0;
  try{
-  await dormir(700);
+  await Promise.all([dormir(700),fogListo()]);
   for(const[li,l]of P.l.entries()){
    if(l.d){await fogLinea(p,'“'+histTx(l.d)+'”',tmH('d'+li));continue}
    const o=l.o,e=await fogElige({a:[o.a[1],o.a[0],o.acc_a],b:[o.b[1],o.b[0],o.acc_b]}),dice=e?o.b:o.a,acc=e?o.acc_b:o.acc_a;
@@ -4716,7 +4724,12 @@ async function mjDados(){const M=MJ,c=camp(),nom=M.q.nom.toUpperCase(),tu=M.tira
  else{const punto=s;for(;;){mjMsg(dual(`PUNTO DE ${quien}: ${punto}`,`${quien==='YOU'?'YOUR':quien+"'S"} POINT: ${punto}`));d=await mjTirar(tu);if(!d)return;s=d[0]+d[1];
    if(s===punto){gana=true;pre=dual(`REPITE EL ${punto}`,`MAKES THE ${punto}`);break}if(s===7){gana=false;pre=dual('SIETE ANTES DEL PUNTO','SEVEN OUT');break}}}
  const yo=tu?gana:!gana;mjFin(yo?'gana':'pierde',{b,pre,k:k||(yo?'j_ganas':'j_gana')})}
-function ambCamp(id){marcarFogata();ambFuego(heroe&&J.camp&&J.camp.noche?({fogata:.55,juego:.2,cuartel:.1}[id]||0):0)}
+// lo que se va a oír en la fogata esta noche: se baja a memoria al llegar (también al cargar una partida de noche)
+function fogPrecarga(){if(!heroe||!J.camp||!J.camp.noche||!companero||companero.muerto)return Promise.resolve();const k=histParte();
+ return Promise.all([precargaVoz(`voz/fog-${companero.id}.mp3`),escuadron.length?precargaVoz('voz/fog-soldados.mp3'):0,k?precargaVoz(`voz/hist-${companero.id}-${k}.mp3`):0])}
+// antes de empezar a hablar espera a que el audio esté listo (máximo 5 s; si no llega, sigue y la voz entra cuando cargue)
+const fogListo=()=>sonido?Promise.race([fogPrecarga(),dormir(5000)]):Promise.resolve();
+function ambCamp(id){marcarFogata();if(id==='fogata')fogPrecarga();ambFuego(heroe&&J.camp&&J.camp.noche?({fogata:.55,juego:.2,cuartel:.1}[id]||0):0)}
 LUGARES.forEach(id=>{const el=$(id),i=LUGARES.indexOf(id);
  [[-1,'izq','M15 3 4 16l11 13'],[1,'der','M5 3l11 13L5 29']].forEach(([dir,cl,d])=>{const b=document.createElement('button');b.className='flecha '+cl;b.dataset.dir=dir;
   b.innerHTML=`<svg viewBox="0 0 20 32" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg><span></span>`;
@@ -5087,7 +5100,7 @@ function abrirLibreta(){libUI();const L=$('libreta');LIB.pags=libPaginas();LIB.p
  tp.animate([{transform:'rotateY(0)'},{transform:'rotateY(0)',offset:.3},{transform:'rotateY(-180deg)'}],{duration:1300,easing:'cubic-bezier(.45,.05,.35,1)',fill:'forwards'}).onfinish=()=>tp.style.display='none';
  for(const q of ['.libHojas','.libCuero'])L.querySelector(q).animate([{opacity:0},{opacity:0,offset:.35},{opacity:1}],{duration:1300});try{sfx('voltear')}catch(e){}}
 function cerrarLibreta(){const L=$('libreta');if(!L)return;L.animate([{opacity:1},{opacity:0}],{duration:250}).onfinish=()=>L.classList.remove('on')}
-if(location.search.includes('prueba'))window._p={get pos(){return pos},ZOMBIS,JEFES,frenteEne,get stats(){return stats},abrirLibreta,varianteZ,libTotales,libCuenta,practica,get PRACT(){return PRACT},tablasAudio:()=>({VEND_LIGAR,COMP_INT,VEND_TUTO,COMP_NOMBRE,COMP_FOG,HISTVT:HIST.vt,PUERTA,PUERTA_ENT,FAV_T,RADIO_ANUNCIO,SFX_P,VOL,VOZ_H,DEM_TRAMOS,ENT_TRAMOS,REG_T,VEND_CANT,VEND_SUERO,VEND_ECL,PLATICA,ECL_DICE,ECL_DICE_S,RADIO_TX,RADIO_DEM,MUS,RADIO_PISTAS,SON_Z,SON_ARMA,SON_JEFE,ENT_FRASES,ANOM_MUERE,VE_ANOM,GENERAL,COMP,HEROES:HEROES.map(h=>h.id),CLASES:Object.keys(CLASES)}),comentario,comentarios,vozX,get ultCo(){return ultCo},alivioQuedarse,entGuion,lineasAbandono,gritosQuedarse,oleadaFinal,HIST,histParte,historiaFogata,histOida,setComp(id){companero={...HEROES.find(x=>x.id===id),muerto:false}},get PAQ(){return PAQ},sfx,audio,AUD,setSon(v){sonido=v},pintarHCarta,voltearHCarta,MARCO_H,cobHoy,pintarCob,C_ECLIPSE,ECL_CUENTA,ECL_DURA,ECL_DESDE,ECL_DICE,ECL_DICE_S,VEND_ECL,eclCarta,eclSale,eclPasaDia,eclCuenta,eclCerrada,eclVivas,eclActivo,eclDice,medirCamp,AMULETOS,AMU_BOTIN,darAmuleto,soltarAmuleto,tieneAmu,pintarAmuletos,comprarSuero,sueroPrecio,platicar,PLATICA,VEND_SUERO,SUERO_P0,SUERO_MAS,abrirTienda,comprarCant,CARTA_AMISTAD,regaloDelDia,REGALOS,REGALOS_S,REG_T,comprarMun,pintarParque,repartirMun,MUN_RACION,MUN_PRECIO,MUN_TOPE,get munVuelve(){return munVuelve},buscarSuero,RADIO_DEM,radioDem,radioDemonios,RAD,RADIO_TX,RADIO_PISTAS,RADIO_1A,RADIO_CADA,FAV,FAV_T,RADIO_ANUNCIO,favComenta,radioPoner,favPon,radioSig,get musAct(){return musAct},radioTx,radioClick,radioVale,radioSonar,get radio(){return radio},set radio(v){radio=v},voz,VOZ_H,comprarCant,pintarCantina,fumar,trago,regalar,pintarRegalos,pintarVicios,CANT,VEND_CANT,get T(){return T},danoArma,mesaSentar,mesaLevantar,mjClick,mjCarta,mjBaraja,pkVal,pkCmp,pkNombre,pkDescarteIA,pkFuerza,v21,naipeH,deCod,cod,MESA_MANOS,get MJ(){return MJ},SFX_P,sfx,fraseMata,grunidoDem,quejidoZ,sonZ,golpeSold,get vozActual(){return vozActual},platicaFogata,platicaVictoria,fogVictoria,tocaVictoria,get companero(){return companero},get heroe(){return heroe},set modo(v){modo=v},tocaFogata,volverDePelea,FOG_UMBRAL,get fogHablando(){return fogHablando},camp,campDia,medirCamp,irLugar,tomarHallazgo,campAnochece,campAmanece,amanecer,HALLAZGOS,get pantallaAct(){return pantallaAct},get amb(){return amb},get escuadron(){return escuadron},get musQuiere(){return musQuiere},alAparecer,get enMesa(){return enMesa},nuevoSoldado,llamarSoldado,ofrecerRecluta,verEscuadron,reclutar(s){escuadron.push(s);pintarEscBtn();return s},CLASES,PASIVAS_S,guardarPartida,hayPartida,cargarPartida,golpear,robarEnemigo,get ene(){return ene},get enes(){return enes},apuntar,get mano(){return mano},jugar,get estado(){return estado},get horda(){return horda},get vida(){return vida},set vida(v){vida=v;pintarEstado()},finRonda,get ronda(){return ronda},set infec(v){infec=v;pintarEstado()},
+if(location.search.includes('prueba'))window._p={get pos(){return pos},ZOMBIS,JEFES,frenteEne,get stats(){return stats},abrirLibreta,varianteZ,libTotales,libCuenta,practica,get PRACT(){return PRACT},tablasAudio:()=>({VEND_LIGAR,COMP_INT,VEND_TUTO,COMP_NOMBRE,COMP_FOG,HISTVT:HIST.vt,PUERTA,PUERTA_ENT,FAV_T,RADIO_ANUNCIO,SFX_P,VOL,VOZ_H,DEM_TRAMOS,ENT_TRAMOS,REG_T,VEND_CANT,VEND_SUERO,VEND_ECL,PLATICA,ECL_DICE,ECL_DICE_S,RADIO_TX,RADIO_DEM,MUS,RADIO_PISTAS,SON_Z,SON_ARMA,SON_JEFE,ENT_FRASES,ANOM_MUERE,VE_ANOM,GENERAL,COMP,HEROES:HEROES.map(h=>h.id),CLASES:Object.keys(CLASES)}),comentario,comentarios,vozX,get ultCo(){return ultCo},alivioQuedarse,entGuion,lineasAbandono,gritosQuedarse,oleadaFinal,HIST,histParte,historiaFogata,histOida,setComp(id){companero={...HEROES.find(x=>x.id===id),muerto:false}},get PAQ(){return PAQ},sfx,audio,AUD,setSon(v){sonido=v},pintarHCarta,voltearHCarta,MARCO_H,cobHoy,pintarCob,C_ECLIPSE,ECL_CUENTA,ECL_DURA,ECL_DESDE,ECL_DICE,ECL_DICE_S,VEND_ECL,eclCarta,eclSale,eclPasaDia,eclCuenta,eclCerrada,eclVivas,eclActivo,eclDice,medirCamp,AMULETOS,AMU_BOTIN,darAmuleto,soltarAmuleto,tieneAmu,pintarAmuletos,comprarSuero,sueroPrecio,platicar,PLATICA,VEND_SUERO,SUERO_P0,SUERO_MAS,abrirTienda,comprarCant,CARTA_AMISTAD,regaloDelDia,REGALOS,REGALOS_S,REG_T,comprarMun,pintarParque,repartirMun,MUN_RACION,MUN_PRECIO,MUN_TOPE,get munVuelve(){return munVuelve},buscarSuero,RADIO_DEM,radioDem,radioDemonios,RAD,RADIO_TX,RADIO_PISTAS,RADIO_1A,RADIO_CADA,FAV,FAV_T,RADIO_ANUNCIO,favComenta,radioPoner,favPon,radioSig,get musAct(){return musAct},radioTx,radioClick,radioVale,radioSonar,get radio(){return radio},set radio(v){radio=v},voz,VOZ_H,comprarCant,pintarCantina,fumar,trago,regalar,pintarRegalos,pintarVicios,CANT,VEND_CANT,get T(){return T},danoArma,mesaSentar,mesaLevantar,mjClick,mjCarta,mjBaraja,pkVal,pkCmp,pkNombre,pkDescarteIA,pkFuerza,v21,naipeH,deCod,cod,MESA_MANOS,get MJ(){return MJ},SFX_P,sfx,fraseMata,grunidoDem,quejidoZ,sonZ,golpeSold,get vozActual(){return vozActual},VOZ_BLOB,precargaVoz,platicaFogata,platicaVictoria,fogVictoria,tocaVictoria,get companero(){return companero},get heroe(){return heroe},set modo(v){modo=v},tocaFogata,volverDePelea,FOG_UMBRAL,get fogHablando(){return fogHablando},camp,campDia,medirCamp,irLugar,tomarHallazgo,campAnochece,campAmanece,amanecer,HALLAZGOS,get pantallaAct(){return pantallaAct},get amb(){return amb},get escuadron(){return escuadron},get musQuiere(){return musQuiere},alAparecer,get enMesa(){return enMesa},nuevoSoldado,llamarSoldado,ofrecerRecluta,verEscuadron,reclutar(s){escuadron.push(s);pintarEscBtn();return s},CLASES,PASIVAS_S,guardarPartida,hayPartida,cargarPartida,golpear,robarEnemigo,get ene(){return ene},get enes(){return enes},apuntar,get mano(){return mano},jugar,get estado(){return estado},get horda(){return horda},get vida(){return vida},set vida(v){vida=v;pintarEstado()},finRonda,get ronda(){return ronda},set infec(v){infec=v;pintarEstado()},
  async terminar(){const a=window._ronda;window._ronda='fin';try{await finRonda()}finally{window._ronda=a}},
  get muni(){return muni},set muni(v){muni=v;pintarEstado()},get desc(){return desc},get mazo(){return mazo},get sum(){return sum},get dia(){return dia},set dia(v){dia=v},
  zombi(n){const z={...(n==='Mula de carga'?MULA:[...ZOMBIS,PAYASO,PAYASITO].find(x=>x.n===n))};horda.push(z);return z},jefe(id){const z={...JEFES[id]};horda.push(z);return z},diasJefes,ultimoJefe,rodarCreditos,logro,ENT_TRAMOS,vozTramo,VE_ANOM,textoVidaS,detalleS,nuevoSoldado,PASIVAS_S,verEscuadron,DEMONIOS,DEM_TRAMOS,presentaDemonio,vozDemonio,lineaDem,entLinea(k){return textoEnt([...ENT_GUION,ENT_UNIR,...ENT_PELEA].find(x=>x.k===k))},leg(n){const z=cartaLeg(LEGENDARIAS.find(c=>c.n===n));horda.push(z);return z},LEGENDARIAS,legAzar,sacarMula,robarN,get T(){return T},get vidaMax(){return vidaMax()},set sum(v){sum=v;pintarChips()},get mulaH(){return mulaH},
