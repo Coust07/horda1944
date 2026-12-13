@@ -64,28 +64,28 @@ const EN={
  'Al empezar cada combate recuperas <em>1</em> de salud.':'At the start of each fight, restore <em>1</em> health.',
  'Tus explosivos hacen <em>+2</em> a todos los zombis.':'Your explosives deal <em>+2</em> to every zombie.',
  'Tu primer disparo de cada ronda hace el <em>doble</em>. Si solo hay <em>un</em> zombi en la mesa, te pega <em>1</em> menos.':'Your first shot each round deals <em>double</em>. While only <em>one</em> zombie is on the table, it hits you for <em>1</em> less.',
- 'Pittsburgh, Pensilvania':'Pittsburgh, Pennsylvania','Brooklyn, Nueva York':'Brooklyn, New York','Chicago, Illinois':'Chicago, Illinois','Montana':'Montana',
+ 'Indiana Harbor, Indiana':'Indiana Harbor, Indiana','Brooklyn, Nueva York':'Brooklyn, New York','Chicago, Illinois':'Chicago, Illinois','Montana':'Montana',
  '2.º Batallón, 116.º Regimiento de Infantería':'2nd Battalion, 116th Infantry Regiment',
  'Compañía Médica, 29.ª División de Infantería':'Medical Company, 29th Infantry Division',
  'Batallón de Ingenieros de Combate':'Combat Engineer Battalion',
  'Pelotón de reconocimiento, 101.ª Aerotransportada':'Recon Platoon, 101st Airborne',
  'Obrero de acería':'Steel mill worker','Estudiante de medicina':'Medical student','Minero y dinamitero':'Miner and blaster','Guía de cacería en las montañas':'Mountain hunting guide',
  'Terco · Protector · No suelta el cigarro':'Stubborn · Protective · Never without a cigarette',
- 'Paciente · Callado · No duerme':"Patient · Quiet · Doesn't sleep",
+ 'Cálido · Nervioso · No duerme':"Warm · Nervous · Doesn't sleep",
  'Bromista · Temerario · Ruidoso':'Joker · Reckless · Loud',
- 'Paciente · Frío · Observador':'Patient · Cold · Watchful',
+ 'Paciente · Callado · Observador':'Patient · Quiet · Watchful',
  '“Nadie se queda atrás. Ni vivo ni muerto.”':'“Nobody gets left behind. Not alive, not dead.”',
- '“Primero el vendaje. Después las preguntas.”':'“Bandage first. Questions later.”',
- '“Si no lo puedes matar, vuélalo. Si sigue de pie, vuélalo otra vez.”':"“If you can't kill it, blow it up. If it's still standing, blow it up again.”",
- '“Un tiro. Uno solo. Los demás se dan cuenta tarde.”':'“One shot. Just one. The rest notice too late.”',
- 'Desembarcó en Normandía y sobrevivió a la playa cuando la mitad de su pelotón no lo hizo. La cicatriz de la mandíbula se la dejó uno de los primeros infectados, en un granero cerca de Saint-Lô, cuando todavía nadie sabía qué eran. Desde esa noche lleva la cuenta de cada hombre que pierde y jura que esa cuenta no va a crecer.':
-  "He landed in Normandy and survived the beach when half his platoon didn't. The scar on his jaw came from one of the first infected, in a barn near Saint-Lô, back when nobody knew what they were. Since that night he keeps count of every man he loses, and he swears that count won't grow.",
- 'Dejó la carrera a medias para alistarse. Fue el primero en notar que las heridas de mordida no sanaban: la fiebre llegaba en horas y el pulso desaparecía antes del amanecer. Guarda en su libreta todo lo que ha visto del contagio, convencido de que en esas páginas está la cura.':
-  'He left medical school halfway through to enlist. He was the first to notice that bite wounds never healed: the fever came within hours and the pulse was gone before dawn. He writes down everything he has seen of the infection in his notebook, convinced the cure is somewhere in those pages.',
- 'Creció entre minas de carbón y aprendió a usar dinamita antes que a manejar. En el frente voló puentes, búnkeres y, cuando llegó la horda, un pueblo entero que ya no tenía a nadie vivo. Se ríe para no pensar, y dice que el hollín de la cara ya no se le quita.':
-  "He grew up around coal mines and learned to use dynamite before he learned to drive. At the front he blew up bridges, bunkers and, when the horde came, an entire town with nobody left alive in it. He laughs so he doesn't have to think, and says the soot on his face won't come off anymore.",
- 'Pasó media vida rastreando venados y osos en la nieve. Saltó en paracaídas la noche del Día D y cayó lejos de su unidad; caminó solo tres días y fue el primero en ver a la horda cruzar los campos. Habla poco y anota en la culata cada tiro que hace, aunque ya se le acabó el espacio.':
-  'He spent half his life tracking deer and bears through the snow. He jumped on the night of D-Day and landed far from his unit; he walked alone for three days and was the first to see the horde crossing the fields. He says little and carves every shot into his rifle stock, even though he ran out of room long ago.',
+ '“Quédate quieto. Ya te tengo.”':"“Hold still. I've got you.”",
+ '“De lo oscuro se sale. Yo ya salí una vez.”':"“You can get out of the dark. I already did once.”",
+ '“Respira. Exhala la mitad. Y en el silencio entre dos latidos…”':'“Breathe. Let half of it out. And in the quiet between two heartbeats…”',
+ 'Hijo de un obrero de la acería, entró a los hornos a los quince años y salió de ahí con la nariz rota y sin ganas de explicarla. Carga una lata vieja de cigarros donde apunta el nombre de cada hombre que pierde. El 6 de junio de 1944 bajó la rampa en Normandía con su pelotón; el parte de ese día no dice más.':
+  "The son of a steel mill worker, he walked into the furnaces at fifteen and walked out with a broken nose he doesn't care to explain. He carries an old cigarette tin where he writes the name of every man he loses. On June 6, 1944, he went down the ramp in Normandy with his platoon; that day's report says nothing more.",
+ 'Dejó la escuela de medicina a dos años de graduarse para alistarse, y no deja que nadie le diga doctor. La cruz de su brazalete está chueca y es de un rojo raro; se ha negado cinco veces a cambiarla por la del reglamento. En junio de 1944 atendía heridos entre los setos de Normandía, de noche y bajo fuego. Ahí se le pierde el rastro.':
+  "He left medical school two years short of graduating to enlist, and he won't let anyone call him doctor. The cross on his armband is crooked and an odd shade of red; five times he has refused to trade it for the regulation one. In June 1944 he was treating the wounded in the Normandy hedgerows, at night and under fire. That is where his trail ends.",
+ 'Bajó a la mina antes de aprender a manejar, y ahí aprendió a abrir la piedra con dinamita. Lleva un 33 tatuado en el cuello y cuenta chistes malísimos, sobre todo cuando tiene miedo; hay uno, el del pato, que nunca termina. En junio de 1944 abría paso entre los escombros de un pueblo normando para sacar a unos hombres atrapados. No hay parte posterior.':
+  "He went down the mine before he learned to drive, and that is where he learned to open rock with dynamite. He has a 33 tattooed on his neck and tells terrible jokes, mostly when he's scared; there is one, about a duck, that he never finishes. In June 1944 he was clearing the rubble of a Norman village to reach some trapped men. No later report exists.",
+ 'Fue el mejor rastreador de su valle antes de cumplir veinte años, y se fue de Montana sin despedirse de nadie. Nunca se quita la bufanda de lana gris, ni en verano, y talla pájaros de madera con una navaja vieja. Saltó sobre Normandía en junio de 1944 y perdió a su observador a los pocos días. Su último puesto conocido fue el campanario de un pueblo.':
+  "He was the best tracker in his valley before he turned twenty, and he left Montana without saying goodbye to anyone. He never takes off his gray wool scarf, not even in summer, and he carves wooden birds with an old knife. He jumped over Normandy in June 1944 and lost his spotter within days. His last known position was the bell tower of a village.",
  // ---- pasivas ----
  'Bayoneta calada':'Fixed Bayonet','Recarga rápida':'Quick Reload','Fuego de cobertura':'Covering Fire','Veterano de Normandía':'Normandy Veteran',
  'Vendaje firme':'Tight Bandage','Morfina':'Morphine','Diagnóstico':'Diagnosis','La libreta':'The Notebook',

@@ -2816,7 +2816,7 @@ async function quedarse(){
  ultimaAccion='quedarse';
  sinSalir++;
  // el General sólo llama cuando ya llevas varios días seguidos sin salir
- if(companero&&!companero.muerto&&sinSalir>=DIAS_LLAMADA)await llamar(infec>=8?'critico':'quedarse');
+ if(companero&&!companero.muerto&&sinSalir>=DIAS_LLAMADA)await llamar('quedarse');
  dia++;eclPasaDia();pintarEstado();
  panel(`<div class="tit">${dual('DESCANSASTE EN EL CUARTEL','YOU RESTED IN THE BARRACKS')}</div><p class="${curo?'bueno':'sm'}">${curo?dual(`Recuperas <b>+${curo}</b> de salud.`,`You restore <b>+${curo}</b> health.`):dual('Ya tenías la salud completa.','You were already at full health.')}</p>
   <p class="sm malo">${dual(`No saliste a combatir: tu infección sube <b>+${subeD}</b>${subeD>1?' (Eclipse)':''}.`,`You did not go out to fight: your infection rises <b>+${subeD}</b>${subeD>1?' (Eclipse)':''}.`)}</p>${lineasNoche(0,sube,false)}
@@ -3151,7 +3151,7 @@ function llamar(tipo){
   $('lCont').onclick=async()=>{
    clearInterval(rep);L.classList.remove('sonando');sfx('descolgar',()=>ruido(.08,900,400,.3));
    $('lCont').parentNode.innerHTML='';
-   const i=Math.random()*GENERAL[tipo].length|0;
+   const okI=GEN_OK[tipo]||GENERAL[tipo].map((_,k)=>k),i=okI[Math.random()*okI.length|0];
    await dormir(350);voz(`voz/general-${tipo}-${i+1}.mp3`);
    await escribir($('lFrase'),'“'+decir(dlg(GENERAL[tipo][i]))+'”');
    L.querySelector('.bts').innerHTML=`<button class="btnG" id="lColgar">${dual('COLGAR','HANG UP')}</button>`;
@@ -3161,8 +3161,12 @@ function llamar(tipo){
 }
 // el compañero habla cuando regresas al cuartel
 let nivelDicho='';
+// frases del General que ya no van (hablaban del compañero infectado que se muere): solo estas se usan
+const GEN_OK={quedarse:[0,3,5,6,7],espera:[1],critico:[]};
 function hablaCompanero(){
  const b=$('burbuja');b.classList.remove('regalo','fav');if(!companero||!heroe){b.classList.remove('on');return}
+ // 13-dic (Raúl): estas frases eran del diseño viejo (el compañero infectado que se muere). Ya no salen.
+ if(!window._compViejo){b.classList.remove('on');return}
  const nivel=infec>=7?'alto':infec>=4?'medio':'bajo';
  // todos están infectados y cada quien va por su lado: él habla de lo suyo según va la infección (la barra es la tuya). Solo habla si pasó algo (subió de nivel, hallaste suero, te quedaste) o 1 de cada 4 días
  const importa=companero.muerto||ultimaAccion==='suero'||ultimaAccion==='quedarse'||nivel!==nivelDicho;
@@ -3318,11 +3322,12 @@ function regaloDelDia(){
 // ---------- el compañero habla de vez en cuando ----------
 const CHARLA=DLG.charla;
 let tCharla=null,ultCharla={};
+// 13-dic (Raúl): frases del diseño viejo que ya no salen (el compañero esperando que le traigas la cura)
+const CHARLA_NO={salir:[1]};
 function charla(clave,prob=1){
  if(!companero||companero.muerto||!heroe||Math.random()>prob)return;
- // con la infección alta a veces dice cosas raras
- if(infec>=7&&clave!=='herido'&&Math.random()<.4)clave='raro';
- const L=CHARLA[clave];if(!L)return;let i;do{i=Math.random()*L.length|0}while(L.length>1&&i===ultCharla[clave]);ultCharla[clave]=i;
+ // 13-dic (Raúl): ya no dice las frases «raras» de infectado (grupo 'raro'), ni el vendedor habla del compañero infectado
+ const L=CHARLA[clave];if(!L)return;let i;do{i=Math.random()*L.length|0}while(L.length>1&&(i===ultCharla[clave]||(CHARLA_NO[clave]||[]).includes(i)));ultCharla[clave]=i;
  const c=$('charla');c.querySelector('i').style.backgroundImage=`url(${companero.img})`;
  c.querySelector('b').textContent=tr(companero.nom);
  c.classList.toggle('grave',infec>=7);c.classList.add('on');clearTimeout(tCharla);
@@ -3401,7 +3406,7 @@ function platicaCuartel(){
 function vigilarCuartel(){
  clearTimeout(tLlamada);
  if(!heroe||!companero||companero.muerto||llamoHoy===dia)return;
- tLlamada=setTimeout(async()=>{if(!$('cuartel').classList.contains('on')||$('llamada').classList.contains('on'))return;llamoHoy=dia;await llamar(infec>=8?'critico':'espera')},25000);
+ tLlamada=setTimeout(async()=>{if(!$('cuartel').classList.contains('on')||$('llamada').classList.contains('on'))return;llamoHoy=dia;await llamar('espera')},25000);
 }
 
 // arrastrar desde la mano: la carta se levanta al tocarla y se juega si la sueltas arriba de la mano
@@ -3949,7 +3954,7 @@ function abrirTienda(){
  tienda.classList.add('on');medirTienda();precios();pintarRerolls();entrarCartas();
  const fE=eclCuenta();if(fE&&window._eclDice!==false){setTimeout(()=>vendDice(VEND_ECL[ECL_CUENTA-fE],'voz/vend-eclipse.mp3'),450);return}
  if(vendLigar())return;if(tutoHoloTienda())return;
- setTimeout(()=>vendedor(nuevo?'camion':(est.every(it=>it.vendido)?'vacio':(companero&&!companero.muerto&&infec>=7&&Math.random()<.5)?'infectado':'hola')),450);
+ setTimeout(()=>vendedor(nuevo?'camion':(est.every(it=>it.vendido)?'vacio':'hola')),450);
 }
 async function otroSurtido(){
  if(rerolls<=0){vendedor('sinRe');return}
@@ -4031,14 +4036,14 @@ addEventListener('resize',()=>{if(est.length)medirTienda()});
 // Héroes de muestra (nombres y números de ejemplo)
 const PERFIL={
 
- fusilero:{edad:31,origen:'Pittsburgh, Pensilvania',unidad:'2.º Batallón, 116.º Regimiento de Infantería',antes:'Obrero de acería',rasgos:'Terco · Protector · No suelta el cigarro',frase:'“Nadie se queda atrás. Ni vivo ni muerto.”',
-  hist:'Desembarcó en Normandía y sobrevivió a la playa cuando la mitad de su pelotón no lo hizo. La cicatriz de la mandíbula se la dejó uno de los primeros infectados, en un granero cerca de Saint-Lô, cuando todavía nadie sabía qué eran. Desde esa noche lleva la cuenta de cada hombre que pierde y jura que esa cuenta no va a crecer.'},
- medico:{edad:24,origen:'Brooklyn, Nueva York',unidad:'Compañía Médica, 29.ª División de Infantería',antes:'Estudiante de medicina',rasgos:'Paciente · Callado · No duerme',frase:'“Primero el vendaje. Después las preguntas.”',
-  hist:'Dejó la carrera a medias para alistarse. Fue el primero en notar que las heridas de mordida no sanaban: la fiebre llegaba en horas y el pulso desaparecía antes del amanecer. Guarda en su libreta todo lo que ha visto del contagio, convencido de que en esas páginas está la cura.'},
- demoliciones:{edad:28,origen:'Chicago, Illinois',unidad:'Batallón de Ingenieros de Combate',antes:'Minero y dinamitero',rasgos:'Bromista · Temerario · Ruidoso',frase:'“Si no lo puedes matar, vuélalo. Si sigue de pie, vuélalo otra vez.”',
-  hist:'Creció entre minas de carbón y aprendió a usar dinamita antes que a manejar. En el frente voló puentes, búnkeres y, cuando llegó la horda, un pueblo entero que ya no tenía a nadie vivo. Se ríe para no pensar, y dice que el hollín de la cara ya no se le quita.'},
- francotirador:{edad:35,origen:'Montana',unidad:'Pelotón de reconocimiento, 101.ª Aerotransportada',antes:'Guía de cacería en las montañas',rasgos:'Paciente · Frío · Observador',frase:'“Un tiro. Uno solo. Los demás se dan cuenta tarde.”',
-  hist:'Pasó media vida rastreando venados y osos en la nieve. Saltó en paracaídas la noche del Día D y cayó lejos de su unidad; caminó solo tres días y fue el primero en ver a la horda cruzar los campos. Habla poco y anota en la culata cada tiro que hace, aunque ya se le acabó el espacio.'}};
+ fusilero:{edad:31,origen:'Indiana Harbor, Indiana',unidad:'2.º Batallón, 116.º Regimiento de Infantería',antes:'Obrero de acería',rasgos:'Terco · Protector · No suelta el cigarro',frase:'“Nadie se queda atrás. Ni vivo ni muerto.”',
+  hist:'Hijo de un obrero de la acería, entró a los hornos a los quince años y salió de ahí con la nariz rota y sin ganas de explicarla. Carga una lata vieja de cigarros donde apunta el nombre de cada hombre que pierde. El 6 de junio de 1944 bajó la rampa en Normandía con su pelotón; el parte de ese día no dice más.'},
+ medico:{edad:24,origen:'Brooklyn, Nueva York',unidad:'Compañía Médica, 29.ª División de Infantería',antes:'Estudiante de medicina',rasgos:'Cálido · Nervioso · No duerme',frase:'“Quédate quieto. Ya te tengo.”',
+  hist:'Dejó la escuela de medicina a dos años de graduarse para alistarse, y no deja que nadie le diga doctor. La cruz de su brazalete está chueca y es de un rojo raro; se ha negado cinco veces a cambiarla por la del reglamento. En junio de 1944 atendía heridos entre los setos de Normandía, de noche y bajo fuego. Ahí se le pierde el rastro.'},
+ demoliciones:{edad:28,origen:'Chicago, Illinois',unidad:'Batallón de Ingenieros de Combate',antes:'Minero y dinamitero',rasgos:'Bromista · Temerario · Ruidoso',frase:'“De lo oscuro se sale. Yo ya salí una vez.”',
+  hist:'Bajó a la mina antes de aprender a manejar, y ahí aprendió a abrir la piedra con dinamita. Lleva un 33 tatuado en el cuello y cuenta chistes malísimos, sobre todo cuando tiene miedo; hay uno, el del pato, que nunca termina. En junio de 1944 abría paso entre los escombros de un pueblo normando para sacar a unos hombres atrapados. No hay parte posterior.'},
+ francotirador:{edad:35,origen:'Montana',unidad:'Pelotón de reconocimiento, 101.ª Aerotransportada',antes:'Guía de cacería en las montañas',rasgos:'Paciente · Callado · Observador',frase:'“Respira. Exhala la mitad. Y en el silencio entre dos latidos…”',
+  hist:'Fue el mejor rastreador de su valle antes de cumplir veinte años, y se fue de Montana sin despedirse de nadie. Nunca se quita la bufanda de lana gris, ni en verano, y talla pájaros de madera con una navaja vieja. Saltó sobre Normandía en junio de 1944 y perdió a su observador a los pocos días. Su último puesto conocido fue el campanario de un pueblo.'}};
 const UMBRALES=[5,15,30,50];
 const A_DISTANCIA=1,UN_TIRO=10,DIAG_DANO=2,VENDAJE=1;   // Francotirador: lo que le quita al golpe de un zombi solo · munición que recupera (una vez por día) si su primer disparo de la ronda mata · Médico: lo que cura al ganar
 const PASIVAS={
@@ -5156,7 +5161,8 @@ function terminarIntro(saltada){
  else if(!musAct)sonarMus('menu');
  I.classList.add('sale');setTimeout(()=>{I.classList.remove('on','sale','corre','abierto','temblor')},1450);
 }
-$('intro').querySelector('.ini').addEventListener('click',e=>{if(e.target.closest('.idiomas'))return;empezarIntro()});
+// 13-dic (Raúl): la intro vieja (cajita y 13 imágenes) ya no sale; el prólogo en cómic cuenta la historia al elegir héroe. Tocar la pantalla de inicio lleva directo al menú.
+$('intro').querySelector('.ini').addEventListener('click',async e=>{if(e.target.closest('.idiomas'))return;try{musCtx();if(ac.state==='suspended')await ac.resume()}catch(er){}intro.activa=true;terminarIntro(true);sonarMus('menu')});
 $('intro').querySelector('.saltar').addEventListener('click',e=>{e.stopPropagation();terminarIntro(true)});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('intro').classList.contains('on')&&intro.activa)terminarIntro(true)});
 if(location.search.includes('prueba')){musQuiere=null}
