@@ -5253,10 +5253,10 @@ aplicarIdioma();pintarMus();pintarSon();pintarVel();
 medir();mazo=SET.slice();for(let i=mazo.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[mazo[i],mazo[j]]=[mazo[j],mazo[i]]}
 pintarMazo();
 horda=barajaHorda();pintarHorda();
-// lo que la BETA (beta.js) puede leer del juego base: solo lectura, no cambia nada de aquí
-window.HORDA={VENTA,C_MUN10,C_MUN20,C_CUCHILLO,C_COLT,C_REAB,ARMA_HEROE,ZOMBIS,HEROES,OBJ,SON_ARMA,frente,frenteEne,esc,sfx,sonZ,sonarMus,sDesliz,sGolpe,sVuelta};
+// lo que la BETA (campana.js; antes beta.js) puede leer del juego base: solo lectura, no cambia nada de aquí
+window.HORDA={VENTA,C_MUN10,C_MUN20,C_CUCHILLO,C_COLT,C_REAB,ARMA_HEROE,ZOMBIS,HEROES,OBJ,SON_ARMA,ARTE,DEMONIOS,lineaDem,frente,frenteEne,esc,sfx,sonZ,sonarMus,sDesliz,sGolpe,sVuelta};
 }
 </script>
-<script src="beta.js"></script>
+<script src="campana.js"></script>
 </body>
 </html>
