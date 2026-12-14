@@ -16,7 +16,7 @@ let turbo=false;const espera=ms=>turbo?Promise.resolve():new Promise(r=>setTimeo
 
 // ---------- perillas de balance (las pruebas las mueven por CAMP.T) ----------
 const T={mando:3,mano:5,entra1:2,ola2:4,grupo:3,beng:3,bengCd:2,quema:2,quemaR:2,cub:2,perc:3,sigilo:7,nocheAtq:1,nocheHp:.25,
- rac:10,racGana:2,racRecluta:3,paradasDia:3,marcha:3,marchaMas:2,hambre:2,cura:8,curaSold:3,infIni:3,infMax:10,dias:30,meta:6,reserva:20,pToca:.3,verRango:2,salidaMax:5,zBase:6,frena:2,vetRas:2,vetPas:3,vetApo:5,amuMax:3,puesto:1,pasiva:1};
+ rac:10,racGana:2,racRecluta:3,paradasDia:3,marcha:3,marchaMas:2,hambre:2,cura:8,curaSold:3,infIni:3,infMax:10,dias:30,meta:6,reserva:20,pToca:.3,verRango:2,salidaMax:5,zBase:6,frena:2,vetRas:2,vetPas:3,vetApo:5,amuMax:3,puesto:1,pasiva:1,expPaga:1};
 
 // ---------- soldados ----------
 const RG='EDCBAS',HP={E:6,D:7,C:8,B:9,A:10,S:12},BONO={E:-1,D:0,C:1,B:1,A:2,S:3},PESO_PUERTA=[22,26,24,16,9,3],PESO_RESCATE=[8,18,28,24,15,7];
@@ -163,13 +163,36 @@ const TIPO_TXT={mun:['MUNICIÓN','AMMO'],arma:['ARMA','WEAPON'],orden:['ORDEN','
 let P=null,C=null,fase='bunker',zoom=null,modal=null,ocupado=false;
 const CLAVE='nmd1944_campana';
 function sold(nom,cl,rg){return {id:++P.nid,nom,cl,rg,hp:HP[rg],hpMax:HP[rg],pel:0,caido:0}}
+// ---------- colección: lo descubierto se guarda aparte de la campaña y se queda entre campañas ----------
+const CLAVE_K='nmd1944_coleccion';let K=null;
+function colLee(){if(K)return K;K={ident:{},visto:{},reac:{},muertos:{},sin:{},amu:{},pas:{},eclMax:0,ganadas:0};if(!turbo)try{const k=JSON.parse(localStorage.getItem(CLAVE_K)||'null');if(k&&k.ident)Object.assign(K,k)}catch(e){}return K}
+function colSync(){const k=colLee();if(!P)return k;for(const c of ['ident','visto','reac','sin'])for(const x in (P[c]||{}))if(P[c][x])k[c][x]=1;
+ for(const x in (P.muertos||{}))k.muertos[x]=Math.max(k.muertos[x]||0,P.muertos[x]);(P.amu||[]).forEach(a=>k.amu[a]=1);(P.plantel||[]).forEach(q=>{if(q.pas)k.pas[q.pas]=1});
+ if(!turbo)try{localStorage.setItem(CLAVE_K,JSON.stringify(k))}catch(e){}return k}
+function colCarga(){const k=colLee();expIni();for(const c of ['ident','visto','reac','muertos','sin']){P[c]=P[c]||{};Object.assign(P[c],k[c])}}
+function colGana(){const k=colLee();k.ganadas=(k.ganadas||0)+1;k.eclMax=Math.min(ECL.length,Math.max(k.eclMax||0,(P.ecl||0)+1));colSync();return k}
+// ---------- niveles de Eclipse: cada mapa ganado abre uno; cada nivel suma una regla en contra (se acumulan) ----------
+const ECL=[['Penumbra','Penumbra',['Un zombi más en cada pelea.','One more zombie in every fight.']],
+ ['Hambre','Hunger',['Empiezas con 4 raciones menos.','You start with 4 fewer rations.']],
+ ['Noche larga','Long night',['La noche llega una parada antes.','Night falls one stop earlier.']],
+ ['Élites dobles','Double elites',['Los élites con afijo traen dos, y El Remendado tiene 8 más de vida.','Affix elites carry two, and the Patchwork has 8 more health.']],
+ ['Eclipse total','Total eclipse',['Mammon tiene 10 más de vida y roba nombres desde la primera ronda.','Mammon has 10 more health and steals names from round one.']]];
+const ecl=k=>!!P&&(P.ecl||0)>=k,diaMax=()=>T.paradasDia-(ecl(3)?1:0),eclLibre=()=>!P.fuera&&P.dia<=1&&!P.stats.peleas;
+function ponEclipse(k){if(!eclLibre())return false;k=Math.max(0,Math.min(k,colLee().eclMax||0));const antes=ecl(2);P.ecl=k;if(ecl(2)&&!antes)P.rac-=4;if(!ecl(2)&&antes)P.rac+=4;guardar();return true}
+const colLista=()=>{const k=colSync(),c=o=>Object.keys(o||{}).filter(x=>o[x]).length;return `<h2>${D('COLECCIÓN','COLLECTION')}</h2><p>${D('Expedientes identificados','Files identified')}: <b>${EXP.filter(e=>k.ident[e.n]).length}/${EXP.length}</b> · ${D('Sinergias','Synergies')}: <b>${c(k.sin)}/${Object.keys(SIN).length}</b> · ${D('Amuletos vistos','Amulets seen')}: <b>${c(k.amu)}/${Object.keys(AMU).length}</b> · ${D('Pasivas vistas','Passives seen')}: <b>${c(k.pas)}/16</b> · ${D('Mapas ganados','Maps won')}: <b>${k.ganadas||0}</b></p>`+
+ `<p>${D('Un zombi identificado se queda identificado en todas tus campañas: le haces +1 de daño y Hollis siempre lo detecta.','An identified zombie stays identified in all your campaigns: you deal +1 damage to it and Hollis always spots it.')}</p>`+
+ `<h2>ECLIPSE ${P.ecl||0}/${k.eclMax||0}</h2>`+((k.eclMax||0)?ECL.slice(0,k.eclMax).map((e,i)=>`<p><b>${i+1}. ${D(e[0],e[1])}.</b> ${D(...e[2])}${(P.ecl||0)>i?' ✔':''}</p>`).join(''):`<p>${D('Gana el mapa para abrir el primer nivel: más difícil, y con sello en tu colección.','Win the map to open the first level: harder, and with a seal in your collection.')}</p>`)};
+function elElite(tier,noche){if(Math.random()<.5){const z=zom(REMENDADO,noche);if(ecl(4)){z.max+=8;z.hp+=8}return z}
+ const z=eliteAfijo(elige(POZO[tier].filter(x=>x!=='Rezagado'&&x!=='Mula de carga')),noche);
+ if(ecl(4)){const k2=elige(Object.keys(AFIJOS).filter(a=>a!==z.afk&&!(ZC[z.n]||{})[a])),A=AFIJOS[k2];z.af[k2]=A.v;z.x=[z.x[0]+' <b>'+A.n[0]+':</b> '+A.x[0],z.x[1]+' <b>'+A.n[1]+':</b> '+A.x[1]]}return z}
+function jefeZ(noche){const z=zom(BELIAL,noche);if(ecl(5)){z.max+=10;z.hp+=10}return z}
 function expIni(){P.muertos=P.muertos||{};P.ident=P.ident||{};P.expVisto=P.expVisto||{}}
 function nueva(){const h=HEROES.find(x=>x.id==='fusilero');
  P={v:1,nid:0,dia:1,rac:T.rac,salud:h.salud,saludMax:h.salud,inf:T.infIni,binos:2,mazo:MAZO_INI.slice(),plantel:[],van:[],visto:{},reac:{},mapa:null,pos:'ini',limpios:[],fuera:false,hoy:0,marcha:0,toca:null,nota:null,stats:{peleas:0,bajas:0},fin:null};
- INICIAL.forEach(a=>P.plantel.push(sold(...a)));P.van=P.plantel.map(s=>s.id);expIni();P.mapa=genMapa();
+ INICIAL.forEach(a=>P.plantel.push(sold(...a)));P.van=P.plantel.map(s=>s.id);expIni();if(!turbo)colCarga();P.mapa=genMapa();
  P.nota=[D('Afuera hay cinco hombres de espaldas a la puerta, haciendo guardia. No recuerdas haberlos visto llegar.','Outside, five men stand guard with their backs to the door. You don\'t remember seeing them arrive.')];
  C=null;fase='bunker';guardar()}
-function guardar(){if(turbo)return;try{localStorage.setItem(CLAVE,JSON.stringify(P))}catch(e){}}
+function guardar(){if(turbo)return;try{localStorage.setItem(CLAVE,JSON.stringify(P))}catch(e){}colSync()}
 function cargar(){try{const p=JSON.parse(localStorage.getItem(CLAVE)||'null');if(p&&p.v===1&&p.plantel&&p.mapa){P=p;expIni();return true}}catch(e){}return false}
 const vivosP=()=>P.plantel.filter(s=>!s.caido&&s.hp>0),fecha=d=>d<=13?`${17+d} JUN`:`${d-13} JUL`;
 const pesoAzar=w=>{let r=Math.random()*w.reduce((a,b)=>a+b,0);for(let i=0;i<w.length;i++)if((r-=w[i])<0)return RG[i];return 'D'};
@@ -188,7 +211,7 @@ function genMapa(){const N=[],E=[],cols=[[{id:'ini',c:0,r:0,k:1,t:'ini'}]];let i
  const c0=2+rnd(2);E.push([elige(cols[c0]).id,elige(cols[c0+2]).id,1]);   // el atajo peligroso
  return {n:1,N:[cols[0][0],...N],E}}
 const nodo=id=>P.mapa.N.find(n=>n.id===id),alcanzables=()=>P.mapa.E.filter(e=>e[0]===P.pos).map(e=>({n:nodo(e[1]),atajo:!!e[2]}));
-const esNoche=()=>P.hoy>T.paradasDia+P.marcha;
+const esNoche=()=>P.hoy>diaMax()+P.marcha;
 const NODO={combate:['COMBATE','COMBAT','e-horda.jpg'],elite:['ÉLITE','ELITE','z-remendado.jpg'],sumin:['SUMINISTROS','SUPPLIES','e-lanzamiento.jpg'],socorro:['SOCORRO','AID POST','e-socorro.jpg'],rescate:['RESCATE','RESCUE','e-prisionero.jpg'],evento:['EVENTO','EVENT','e-patrulla.jpg'],jefe:['MAMMON','MAMMON','z-hurtador.jpg'],ini:['LA PUERTA','THE DOOR','e-puerta.jpg']};
 function salir(){if(P.fin)return;P.van=P.van.filter(id=>vivosP().some(s=>s.id===id)).slice(0,T.salidaMax);
  if(!P.van.length)P.van=vivosP().slice(0,T.salidaMax).map(s=>s.id);
@@ -246,7 +269,7 @@ function pTienda(){const Tn=P.tienda||{ya:{}},op=(q,t,nn,x,img,dis)=>`<button cl
   `</div><div class="ops"><button class="chico" data-a="tX">${D('CERRAR','CLOSE')}</button></div></div></div>`}
 // ORDEN ESPECIAL DEL HÉROE (una vez por pelea). Sánchez: ¡Aguanten!
 function ordenEspecial(){if(!C||C.espec||C.turnoZ)return false;C.espec=1;C.aguanta=1;enPie().forEach(u=>u.blind+=1);zoom=null;son(sVuelta);aviso(D(`¡Aguanten! Esta ronda frenan a ${T.frena+1} por agrupación y todos ganan Blindaje 1.`,`Hold the line! This round they hold ${T.frena+1} per cluster and everyone gains Armor 1.`));return true}
-function marchaForzada(){if(P.marcha||P.hoy<T.paradasDia||P.salud<=T.marcha)return;P.salud-=T.marcha;P.marcha=T.marchaMas;son(sVuelta);guardar();pintar()}
+function marchaForzada(){if(P.marcha||P.hoy<diaMax()||P.salud<=T.marcha)return;P.salud-=T.marcha;P.marcha=T.marchaMas;son(sVuelta);guardar();pintar()}
 function regresar(retirada){if(P.fin)return;surtir();tiendaV=null;const cay=P.cayeronHoy||[];P.fuera=false;P.dia++;C=null;
  const cam=vivosP().some(s=>s.cl==='camillero');P.salud=Math.min(P.saludMax,P.salud+T.cura);vivosP().forEach(s=>s.hp=Math.min(s.hpMax,s.hp+T.curaSold+(cam?1:0)));
  P.nota=[];if(retirada)P.nota.push(D('Te retiraste. La puerta se cerró detrás de ti.','You fell back. The door shut behind you.'));
@@ -262,7 +285,7 @@ function regresar(retirada){if(P.fin)return;surtir();tiendaV=null;const cay=P.ca
 function abrirPuerta(si){const r=P.toca;if(!r)return;P.van=P.van.filter(id=>vivosP().some(s=>s.id===id));if(si){if(P.rac<T.racRecluta)return;P.rac-=T.racRecluta;const s=sold(r.nom,r.cl,r.rg);P.plantel.push(s);if(P.van.length<T.salidaMax)P.van.push(s.id);
   P.nota=[D(`En la lata hay un nombre nuevo con tu letra: ${r.nom}. No recuerdas haberlo escrito.`,`There is a new name in the tin, in your handwriting: ${r.nom}. You don't remember writing it.`)]}
  P.toca=null;son(sVuelta);guardar();pintar()}
-function acabar(r){P.fin=r;P.fuera=false;C=null;fase='fin';son(()=>sonarMus(r==='mapa1'?'victoria':'derrota'));guardar();pintar()}
+function acabar(r){if(r==='mapa1'){const m0=colLee().eclMax||0;if(colGana().eclMax>m0)P.eclNuevo=colLee().eclMax}P.fin=r;P.fuera=false;C=null;fase='fin';son(()=>sonarMus(r==='mapa1'?'victoria':'derrota'));guardar();pintar()}
 
 // ---------- zombis que vienen del juego principal, con su reacción de campaña ----------
 Object.assign(ZC,{'Bruto':{carga:1,x:['Pega muy fuerte, pero una ronda sí y otra no.','Hits very hard, but only every other round.']},
@@ -304,13 +327,13 @@ function zom(n,noche){const c0=typeof n==='string'?(ZOMBIS.find(z=>z.n===n)||Z_E
  return {id:'z'+(++zid),n:c.n,nom:c.en?D(c.n,c.en):null,img:c.img||ARTE[c.n],hp:m,max:m,atq:c.atq+(noche?T.nocheAtq:0),prov:0,quema:0,supr:0,anom:c.anom||0,jefe:c.jefe||0,elite:c.elite||0,x:kz(c).x||(Array.isArray(c.x)?c.x:null)}}
 const grupos=(a,noche)=>{const g=[];a=a.slice();while(a.length)g.push(a.splice(0,a.length===4?2:T.grupo).map(n=>zom(n,noche)));return g};
 function genOlas(tipo,col,noche){const tier=col<=2?0:col<=4?1:2,toma=k=>Array.from({length:k},()=>elige(Math.random()<.3&&tier?POZO[tier-1]:POZO[tier]));
- if(tipo==='jefe')return [[[zom(BELIAL,noche)],...grupos(['Caminante','Perro infectado','Artillero blindado'],noche)],grupos(['Soldado infectado','Portador','Rezagado'],noche)];
- if(tipo==='elite')return [[[Math.random()<.5?zom(REMENDADO,noche):eliteAfijo(elige(POZO[tier].filter(x=>x!=='Rezagado'&&x!=='Mula de carga')),noche)],...grupos(toma(2),noche)],grupos(toma(2),noche)];
- const tot=(tipo==='emb'?T.zBase-1:T.zBase)+col,k1=Math.ceil(tot*.6);return [grupos(toma(k1),noche),grupos(toma(tot-k1),noche)]}
+ if(tipo==='jefe')return [[[jefeZ(noche)],...grupos(['Caminante','Perro infectado','Artillero blindado'],noche)],grupos(['Soldado infectado','Portador','Rezagado'],noche)];
+ if(tipo==='elite')return [[[elElite(tier,noche)],...grupos(toma(2),noche)],grupos(toma(2),noche)];
+ const tot=(tipo==='emb'?T.zBase-1:T.zBase)+col+(ecl(1)?1:0),k1=Math.ceil(tot*.6);return [grupos(toma(k1),noche),grupos(toma(tot-k1),noche)]}
 function prepararPelea(n,tipo,noche){const van=P.van.map(id=>P.plantel.find(s=>s.id===id)).filter(s=>s&&!s.caido&&s.hp>0);
  C={nodo:n.id,tipo,noche,col:n.c,olas:genOlas(tipo,n.c,noche),ola:1,grupos:[],orden:van.map(s=>s.id),ronda:0,mando:0,muni:0,mazo:baraja(P.mazo.slice()),mano:[],desc:[],mesa:[],cola:[],heroCob:0,sel:null,msg:'',dice:null,caidos:[],rac:0,suero:0,swap:null,swapO:null,form:armarForm(van),movio:false,mov:false};
  C.grupos=C.olas[0];const todos=C.grupos.flat(),k=tipo==='emb'?0:Math.max(0,P.binos-(noche?1:0));
- C.inf=baraja(todos.slice()).slice(0,k).map(z=>z.id);
+ C.inf=baraja(todos.slice()).slice(0,k).map(z=>z.id);if(T.expPaga&&tipo!=='emb')todos.forEach(z=>{if(P.ident&&P.ident[z.n]&&!C.inf.includes(z.id))C.inf.push(z.id)});
  if(tipo==='jefe')son(()=>sonarMus('jefe'));C.presenta=tipo==='jefe';
  C.todos=todos.concat(C.olas.slice(1).flat(2)).map(z=>z.n);
  if(tipo==='emb'){fase='pelea';return empezar()}
@@ -363,7 +386,7 @@ async function nuevaRonda(){C.ronda++;C.mando=T.mando;C.heroCob=0;C.sel=null;C.m
  const tope=Math.max(1,T.mano-(C.menos||0));C.menos=0;while(C.mano.length<tope){if(!C.mazo.length){if(!C.desc.length)break;C.mazo=baraja(C.desc);C.desc=[]}C.mano.push(C.mazo.pop())}
  llegan(C.grupos);if(C.ronda===1&&amu('baraja'))robar(2);
  for(let i=0,k=C.ronda===1?T.entra1:1;i<k&&C.cola.length;i++)await entra(C.cola.shift());
- if(C.tipo==='jefe'&&C.ronda>=2&&vivos().some(z=>z.jefe)){const c=enPie().filter(u=>!u.pancho);if(c.length){const u=elige(c),[dk,di]=elige(BELIAL_DICE),jz=vivos().find(z=>z.jefe);u.pancho=true;u.oculto=false;aviso(demLinea(dk,di),1);demVoz(jz,dk,di);pintar();onda('u'+u.s.id,'#ff6a4a');splat('u'+u.s.id,'PANCHO','txt');await espera(900)}}
+ if(C.tipo==='jefe'&&C.ronda>=(ecl(5)?1:2)&&vivos().some(z=>z.jefe)){const c=enPie().filter(u=>!u.pancho);if(c.length){const u=elige(c),[dk,di]=elige(BELIAL_DICE),jz=vivos().find(z=>z.jefe);u.pancho=true;u.oculto=false;aviso(demLinea(dk,di),1);demVoz(jz,dk,di);pintar();onda('u'+u.s.id,'#ff6a4a');splat('u'+u.s.id,'PANCHO','txt');await espera(900)}}
  {const jz=vivos().find(z=>z.jefe);if(jz&&jz.hp<=jz.max/2&&C.mano.length){if(!C.fase2){C.fase2=1;aviso(D('Mammon abre su jaula: ahora también te quita una carta cada ronda.','Mammon opens his cage: now he also takes a card from you each round.'),1);pintar();await espera(turbo?0:1100)}const k=C.mano.splice(rnd(C.mano.length),1)[0];(C.jaula=C.jaula||[]).push(k);if(C.fase2>1)aviso(D(`Mammon se guarda tu ${CARTAS[k].n[0]}.`,`Mammon pockets your ${CARTAS[k].n[1]}.`));C.fase2=2;pintar()}}
  vivos().forEach(z=>P.visto[z.n]=1);
  if(C.presenta){C.presenta=false;const jz=vivos().find(z=>z.jefe);if(jz&&!turbo){aviso(demLinea('pres',0)+' '+demLinea('pres',1),1);demVoz(jz,'pres',0)}}
@@ -381,7 +404,7 @@ async function bengala(u){const c=bengC();onda('u'+u.s.id,'#ff4a2e');if(!c.lengt
 // los sacos del zapador son para él y para el de al lado: si entra solo, se los pone al primero que quede junto a él
 function sacosZap(){for(const u of enPie())if(u.sacos&&!u.pancho){const v=ADY[u.pos].map(p=>enPie().find(x=>x.pos===p&&x!==u)).find(x=>x);if(v){v.fijo+=1;u.sacos=0;const id='u'+v.s.id;if(!turbo)setTimeout(()=>splat(id,'+1','bloq'),260)}}}
 function limpia(){C.grupos=C.grupos.map(g=>g.filter(z=>z.hp>0)).filter(g=>g.length)}
-async function golpe(z,d,tipo,perf){if(z.hp<=0)return;const k=kz(z);if(z.marca&&C.quien){d+=3;z.marca=0}if(tipo==='expl'&&amu('anilla'))d+=1;
+async function golpe(z,d,tipo,perf){if(z.hp<=0)return;const k=kz(z);if(z.marca&&C.quien){d+=3;z.marca=0}if(tipo==='expl'&&amu('anilla'))d+=1;if(T.expPaga&&C.quien&&P.ident&&P.ident[z.n])d+=1;
  if(C.quien){if(tipo==='expl'&&z.quema>0){d+=2;z.quema++;sinergia('avivar',z.id)}if(tipo==='bala'&&!C.area&&z.supr){d+=2;sinergia('fijo',z.id)}if(C.area&&z.prov>0){d+=1;sinergia('juntos',z.id)}}if(k.acor&&tipo==='bala'&&!perf){d=Math.max(0,d-k.acor);P.reac[z.n]=1}
  const e0=!turbo&&elId(z.id),c0=e0?centro(e0):null;z.hp-=d;son(sGolpe);
  if(z.hp>0){pintar();destello(z.id,tipo==='fuego'?'#ffb060':'#fff');sacude(z.id,d>=5)}
@@ -786,16 +809,16 @@ function pBunker(){const h=HEROES.find(x=>x.id==='fusilero'),espera2=P.plantel.f
  const fila=espera2.map(s=>fichaSold(s,'sombra '+(P.van.includes(s.id)?'va':''))).join('')+caidos.map(s=>fichaSold(s,'fuera',{a:'nada'})).join('');
  const toca=P.toca?`<div class="cNota">${D('<b>Alguien toca la puerta.</b> No puede entrar. Por la rendija se ve una sombra con equipo de','<b>Someone knocks at the door.</b> He cannot come in. Through the slot you see a shadow with the gear of a')} <b>${D(...CL[P.toca.cl].n)}</b>. <button class="chico verde" data-a="abre" ${P.rac<T.racRecluta?'disabled':''}>${D(`PASARLE ${T.racRecluta} RACIONES`,`PASS HIM ${T.racRecluta} RATIONS`)}</button> <button class="chico" data-a="noabre">${D('NO ABRIR','LEAVE HIM')}</button></div>`:'';
  return barraTop(`<button class="chico" data-a="cerrar">${D('MENÚ','MENU')}</button>`)+`<div class="cCuerpo"><div class="cHeroe"><div class="ret" style="background-image:url(${h.img})"><b>${esc(h.nom)}</b></div>
-  <p>${D('Binoculares','Binoculars')}: <b>${D(...BINOS[P.binos])}</b> (${D('Hollis detecta','Hollis spots')} ${P.binos})</p><p>${D('Baraja','Deck')}: <b>${P.mazo.length}</b> ${D('cartas','cards')} · ${D('Mapa 1: la playa de las placas','Map 1: the beach of tags')}</p></div>
+  <p>${D('Binoculares','Binoculars')}: <b>${D(...BINOS[P.binos])}</b> (${D('Hollis detecta','Hollis spots')} ${P.binos})</p><p>${D('Baraja','Deck')}: <b>${P.mazo.length}</b> ${D('cartas','cards')} · ${D('Mapa 1: la playa de las placas','Map 1: the beach of tags')}</p>${(colLee().eclMax||0)?`<p><button class="chico" data-a="eclMas" ${eclLibre()?'':'disabled'}>ECLIPSE ${P.ecl||0}/${colLee().eclMax}</button> ${P.ecl?ECL.slice(0,P.ecl).map(e=>D(e[0],e[1])).join(' · '):D('Sin eclipse. Tócalo antes de salir para subirlo.','No eclipse. Tap it before going out to raise it.')}</p>`:''}</div>
   <div class="cPuerta"><h3>${D('LOS QUE ESPERAN EN LA PUERTA','THE ONES WHO WAIT AT THE DOOR')} · ${D('salen','going')} ${P.van.length}/${T.salidaMax}${caidos.length?' · '+D(`Mammon tiene ${caidos.length}`,`Mammon holds ${caidos.length}`):''}</h3><div class="cFila">${fila}</div>
   ${(P.nota||[]).map(n=>`<div class="cNota">${n}</div>`).join('')}${toca}</div></div>
   <div class="cPie"><button class="rojo" data-a="salir" ${vivosP().length?'':'disabled'}>${D('SALIR (−1 DÍA)','GO OUT (−1 DAY)')}</button><button data-a="xpo">${D('EXPEDIENTES','FIELD FILES')} <small>${EXP.filter(e=>etapa(e.n)>=2).length}/${EXP.length}</small></button><button data-a="ayuda">${D('CÓMO SE JUEGA','HOW TO PLAY')}</button><button data-a="tienda">${D('INTENDENTE','QUARTERMASTER')}</button><span class="sp" style="flex:1"></span><button class="chico" data-a="reinicia">${D('EMPEZAR DE NUEVO','START OVER')}</button></div>`}
-function pMapa(){const M=P.mapa,xy=n=>[7+n.c*12.3,(n.r+1)/(n.k+1)*100],al=alcanzables(),noche=P.hoy>=T.paradasDia+P.marcha;
+function pMapa(){const M=P.mapa,xy=n=>[7+n.c*12.3,(n.r+1)/(n.k+1)*100],al=alcanzables(),noche=P.hoy>=diaMax()+P.marcha;
  const lin=M.E.map(e=>{const a=xy(nodo(e[0])),b=xy(nodo(e[1])),h=P.limpios.includes(e[1])&&(e[0]==='ini'||P.limpios.includes(e[0]));return `<line class="${h?'hecho':''} ${e[2]?'atajo':''}" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/>`}).join('');
  const nds=M.N.map(n=>{const p=xy(n),a=al.find(x=>x.n===n),t=NODO[n.t];return `<div class="nd ${n.id===P.pos?'aqui':''} ${a?'alc':''} ${a&&a.atajo?'atajo':''} ${P.limpios.includes(n.id)&&n.id!==P.pos?'limpio':''}" ${a?`data-a="ir" data-id="${n.id}"`:''} style="left:${p[0]}%;top:${p[1]}%;background-image:url(${t[2]})">${a&&a.atajo?`<i>${D('ATAJO','SHORTCUT')}</i>`:''}<b>${D(t[0],t[1])}</b></div>`}).join('');
- const sol=noche?`<span class="cch noche">${D('NOCHE: +1 infección por parada','NIGHT: +1 infection per stop')}</span>`:`<span class="cch">${D('PARADAS DE DÍA','DAYLIGHT STOPS')} <b>${Math.max(0,T.paradasDia+P.marcha-P.hoy)}</b></span>`;
+ const sol=noche?`<span class="cch noche">${D('NOCHE: +1 infección por parada','NIGHT: +1 infection per stop')}</span>`:`<span class="cch">${D('PARADAS DE DÍA','DAYLIGHT STOPS')} <b>${Math.max(0,diaMax()+P.marcha-P.hoy)}</b></span>`;
  return barraTop()+`<div class="cMapa"><svg viewBox="0 0 100 100" preserveAspectRatio="none">${lin}</svg>${nds}</div>
-  <div class="cPie">${sol}<span class="cch">${P.rac>0?D('Parada: 1 ración','Stop: 1 ration'):D(`Sin raciones: −${T.hambre} de salud`,`No rations: −${T.hambre} health`)}</span><span style="flex:1"></span>${!P.marcha&&P.hoy>=T.paradasDia?`<button class="chico" data-a="marcha" ${P.salud<=T.marcha?'disabled':''}>${D(`MARCHA FORZADA (−${T.marcha})`,`FORCED MARCH (−${T.marcha})`)}</button>`:''}<button class="rojo" data-a="regresa">${D('REGRESAR','GO BACK')}</button></div>`}
+  <div class="cPie">${sol}<span class="cch">${P.rac>0?D('Parada: 1 ración','Stop: 1 ration'):D(`Sin raciones: −${T.hambre} de salud`,`No rations: −${T.hambre} health`)}</span><span style="flex:1"></span>${!P.marcha&&P.hoy>=diaMax()?`<button class="chico" data-a="marcha" ${P.salud<=T.marcha?'disabled':''}>${D(`MARCHA FORZADA (−${T.marcha})`,`FORCED MARCH (−${T.marcha})`)}</button>`:''}<button class="rojo" data-a="regresa">${D('REGRESAR','GO BACK')}</button></div>`}
 function pInforme(){const z1=C.grupos.flat(),det=z1.filter(z=>C.inf.includes(z.id));
  const fz=det.map(z=>P.visto[z.n]||z.jefe||z.elite?`<div class="ft z ${z.jefe?'jefe':''}" data-a="zi" data-id2="${z.id}" style="background-image:url(${z.img})"><b>${esc(nomZ(z))}</b><span class="bd atq">${z.atq}</span><span class="bd vid">${z.hp}</span></div>`:`<div class="ft z sil"><span>???</span></div>`).join('');
  const sabe=det.filter(z=>P.visto[z.n]&&P.reac[z.n]&&z.x).map(z=>`<p><b>${esc(nomZ(z))}:</b> ${D(...z.x)}</p>`).filter((v,i,a)=>a.indexOf(v)===i).join('');
@@ -849,7 +872,7 @@ function pPremio(){const R=P.premio||{};let x=`<p>${D(`Ganaste. <b>+${R.rac} rac
 function pFin(){const R=P.premio||{},ok=P.fin==='mapa1',atr=P.dia-T.meta;
  const t={mapa1:D('MAPA 1 COMPLETADO','MAP 1 COMPLETE'),caiste:D('CAÍSTE','YOU FELL'),tiempo:D('SE ACABARON LOS 30 DÍAS','THE 30 DAYS ARE OVER'),hambre:D('EL HAMBRE TE ALCANZÓ','HUNGER CAUGHT YOU'),infeccion:D('OLVIDASTE QUIÉN ERES','YOU FORGOT WHO YOU ARE')}[P.fin];
  let x=ok?`<p>${D(`Mammon cayó el <b>día ${P.dia}</b> (meta: día ${T.meta}). ${atr>0?`Vas atrasado ${atr} días.`:'Vas a tiempo.'}`,`Mammon fell on <b>day ${P.dia}</b> (target: day ${T.meta}). ${atr>0?`You are ${atr} days behind.`:'You are on time.'}`)}</p>`+
-  (R.vuelven&&R.vuelven.length?`<p>${D('Los nombres vuelven a la lata','The names return to the tin')}: <b>${R.vuelven.map(s=>esc(s.nom)).join(', ')}</b>.</p>`:'')+`<p>${D('Aquí termina la prueba: el mapa 2, la acería, todavía no existe.','The test ends here: map 2, the steel mill, does not exist yet.')}</p>`
+  (R.vuelven&&R.vuelven.length?`<p>${D('Los nombres vuelven a la lata','The names return to the tin')}: <b>${R.vuelven.map(s=>esc(s.nom)).join(', ')}</b>.</p>`:'')+(P.eclNuevo?`<p>${D(`Se abrió el <b>Eclipse ${P.eclNuevo}: ${ECL[P.eclNuevo-1][0]}</b>. ${ECL[P.eclNuevo-1][2][0]} Lo eliges en el búnker al empezar de nuevo.`,`<b>Eclipse ${P.eclNuevo}: ${ECL[P.eclNuevo-1][1]}</b> is now open. ${ECL[P.eclNuevo-1][2][1]} Pick it in the bunker when you start over.`)}</p>`:'')+`<p>${D('Aquí termina la prueba: el mapa 2, la acería, todavía no existe.','The test ends here: map 2, the steel mill, does not exist yet.')}</p>`
   :`<p>${D(`Llegaste al día ${Math.min(P.dia,T.dias)}.`,`You reached day ${Math.min(P.dia,T.dias)}.`)}</p>`;
  x+=`<p>${D('Peleas ganadas','Fights won')}: <b>${P.stats.peleas}</b> · ${D('Soldados caídos','Soldiers fallen')}: <b>${P.stats.bajas}</b></p>`;
  return `<div class="cModal" style="position:relative;flex:1;background:none"><div class="caja"><h2>${t}</h2>${x}<div class="ops"><button class="rojo" data-a="reinicia2">${D('EMPEZAR DE NUEVO','START OVER')}</button><button data-a="cerrar">${D('MENÚ','MENU')}</button></div></div></div>`}
@@ -971,7 +994,7 @@ const AC={
  beng(){const s=C.sel;if(s&&s.t==='u'){const u=C.mesa[s.i];if(u&&!u.usado&&C.mando>=1&&u.cd<=0){if(!bengC().length){aviso(SIN_BENG());return pintar()}C.mando--;u.usado=true;C.sel=null;accion(()=>bengala(u))}}},
  info(){const s=C.sel;if(!s)return;zoom=s.t==='u'?zoomS(C.mesa[s.i].s):zoomC(C.mano[s.i]);pintar()},
  toma(t){tomarCarta(t.dataset.id2!=null?t.dataset.id2:t.dataset.id)},
- amus(){zoom=amuLista()+sinLista();pintar()},ev(t,i){resolverEv(i)},espec(){ordenEspecial();pintar()},
+ amus(){zoom=amuLista()+sinLista()+colLista();pintar()},eclMas(){const m=colLee().eclMax||0;if(m&&ponEclipse(((P.ecl||0)+1)%(m+1)))son(sVuelta);pintar()},ev(t,i){resolverEv(i)},espec(){ordenEspecial();pintar()},
  tienda(){if(!P.tienda)surtir();tiendaV='menu';pintar()},tX(){tiendaV=null;pintar()},tCompra(t){const q=t.dataset.id2;if(q==='quitar'){tiendaV='quitar';return pintar()}comprar(q)},tQuita(t,i){comprar('quitar',i)},amuSi(){tomarAmu(null)},amuNo(){dejarAmu()},amuCambia(t,i){tomarAmu(i)},
  botin(t,i){tomarBotin(i)},asc(t,i){if(P.asc&&P.asc.length)elegirPasiva(P.asc[0],i)},
  sigue(){if(P.premio&&pasoPremio(P.premio))return;P.premio=null;fase='mapa';guardar();pintar()}};
@@ -1146,12 +1169,12 @@ async function auto(maxPasos){turbo=true;let pasos=0;const log=[];
   if(fase==='premio'){botPremio();P.premio=null;fase='mapa';continue}
   if(fase==='mapa'){const al=alcanzables(),van=P.van.map(id=>P.plantel.find(s=>s.id===id)).filter(s=>s&&!s.caido&&s.hp>0),sanos=van.filter(s=>s.hp>s.hpMax/2).length;
    const jefe=al.some(a=>a.n.t==='jefe'),mal=P.salud<=P.saludMax*.45||van.length<2||sanos<Math.min(3,van.length);
-   if(!al.length||P.hoy>=T.paradasDia+P.marcha||(P.hoy>0&&(mal||jefe))||(P.hoy===0&&mal&&P.dia<T.dias-2)){regresar();continue}
+   if(!al.length||P.hoy>=diaMax()+P.marcha||(P.hoy>0&&(mal||jefe))||(P.hoy===0&&mal&&P.dia<T.dias-2)){regresar();continue}
    const op=al.filter(a=>!a.atajo),pref=op.find(a=>a.n.t==='socorro'&&sanos<van.length)||op.find(a=>a.n.t==='sumin')||elige(op.length?op:al);await irA(pref.n.id);continue}
   if(fase==='informe'){C.orden.sort((a,b)=>ORD_BOT.indexOf(P.plantel.find(s=>s.id===a).cl)-ORD_BOT.indexOf(P.plantel.find(s=>s.id===b).cl));await empezar();continue}
   if(fase==='pelea'){if(C.ronda>30||(C.ronda>1&&!enPie().length&&!C.cola.length&&(vivos().length>=2||P.salud<=5))){regresar(true);continue}await botRonda();continue}
   break}
  return {fin:P.fin,dia:P.dia,peleas:P.stats.peleas,bajas:P.stats.bajas,pasos}}finally{turbo=false;pintar()}}
 window.CAMP={abrir,nueva,auto,T,CL,ZC,CARTAS,HP,EXP,etapa,get P(){return P},get C(){return C},get fase(){return fase},set fase(v){fase=v},get ocupado(){return ocupado},
- irA,salir,regresar,empezar,finRonda,atacar,blancos,amenazas,mover,alcanza,entra,jugarCarta,bengala,golpe,zom,prepararPelea,nuevaRonda,pintar,alcanzables,MEJ,armarBotin,tomarBotin,robar,EVS,evento,resolverEv,surtir,comprar,ordenEspecial,SIN,AFIJOS,eliteAfijo,sinergia,genOlas,AMU,legar,soltarAmu,tomarAmu,dejarAmu,RASGOS,PASIVAS_C,veterania,elegirPasiva,ganar,curar,curarH,resguardar,nombrar,dano,sold,vivos:()=>vivos(),set turbo(v){turbo=v}};
+ irA,salir,regresar,empezar,finRonda,atacar,blancos,amenazas,mover,alcanza,entra,jugarCarta,bengala,golpe,zom,prepararPelea,nuevaRonda,pintar,alcanzables,MEJ,armarBotin,tomarBotin,robar,colLee,colSync,colCarga,colGana,ECL,ecl,diaMax,ponEclipse,elElite,jefeZ,EVS,evento,resolverEv,surtir,comprar,ordenEspecial,SIN,AFIJOS,eliteAfijo,sinergia,genOlas,AMU,legar,soltarAmu,tomarAmu,dejarAmu,RASGOS,PASIVAS_C,veterania,elegirPasiva,ganar,curar,curarH,resguardar,nombrar,dano,sold,vivos:()=>vivos(),set turbo(v){turbo=v}};
 })();
