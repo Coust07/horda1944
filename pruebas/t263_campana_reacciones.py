@@ -6,7 +6,7 @@ def chk(c,t):
     global ok,mal
     if c: ok+=1;print('OK ',t)
     else: mal+=1;print('MAL',t)
-PREP="""(async(nombres)=>{CAMP.turbo=true;CAMP.nueva();CAMP.salir();const P=CAMP.P;await CAMP.prepararPelea(P.mapa.N.find(n=>n.c===1),'combate',false);const C=CAMP.C;
+PREP="""(async(nombres)=>{CAMP.turbo=true;CAMP.T.puesto=0;CAMP.nueva();CAMP.salir();const P=CAMP.P;await CAMP.prepararPelea(P.mapa.N.find(n=>n.c===1),'combate',false);const C=CAMP.C;
  C.olas=[[nombres.map(n=>CAMP.zom(n,false))],[]];C.grupos=C.olas[0];C.todos=nombres;C.orden=[4,2,1,3,5];await CAMP.empezar();C.muni=200;return true})"""
 async def main():
     async with async_playwright() as p:
@@ -33,7 +33,7 @@ async def main():
             r=await pg.evaluate("(async(d)=>{const C=CAMP.C,t=C.mesa.find(u=>u.cl==='tirador')||C.mesa[1];t.cl='tirador';t.oculto=true;const R=Math.random;Math.random=()=>d;try{await CAMP.finRonda()}finally{Math.random=R}return t.oculto})",dado)
             chk(r==esp,f'perro con dado {"alto" if dado>.5 else "bajo"}: el tirador queda {"oculto" if esp else "descubierto"}')
         # bengala: el Rezagado no va, la Corneta llama refuerzo
-        await pg.evaluate("""(async()=>{CAMP.turbo=true;CAMP.nueva();CAMP.salir();const P=CAMP.P;await CAMP.prepararPelea(P.mapa.N.find(n=>n.c===1),'combate',false);const C=CAMP.C;
+        await pg.evaluate("""(async()=>{CAMP.turbo=true;CAMP.T.puesto=0;CAMP.nueva();CAMP.salir();const P=CAMP.P;await CAMP.prepararPelea(P.mapa.N.find(n=>n.c===1),'combate',false);const C=CAMP.C;
           C.olas=[[['Rezagado','Corneta','Caminante'].map(n=>CAMP.zom(n,false))],[]];C.grupos=C.olas[0];C.todos=[];await CAMP.empezar()})()""")
         r=await pg.evaluate("[CAMP.C.grupos.map(g=>g.map(z=>z.n+(z.prov?'*':''))),CAMP.C.mesa[0].cl]")
         chk(r[0][0]==['Rezagado'] and sorted(r[0][1])==sorted(['Corneta*','Caminante*','Caminante']),'bengala: el Rezagado se queda, la Corneta llama un refuerzo '+str(r[0]))

@@ -10,7 +10,7 @@ def chk(c,t):
     global ok,mal
     if c: ok+=1;print('OK ',sec,t)
     else: mal+=1;print('MAL',sec,t)
-ARMA="""window.arma=async(grupos,form,o)=>{o=o||{};CAMP.turbo=true;CAMP.T.frena=o.frena==null?2:o.frena;CAMP.nueva();CAMP.salir();const P=CAMP.P;
+ARMA="""window.arma=async(grupos,form,o)=>{o=o||{};CAMP.turbo=true;CAMP.T.frena=o.frena==null?2:o.frena;CAMP.T.puesto=o.puesto?1:0;CAMP.T.pasiva=o.pasiva?1:0;CAMP.nueva();CAMP.salir();const P=CAMP.P;
  for(const id in (o.cl||{}))P.plantel.find(s=>s.id==id).cl=o.cl[id];for(const id in (o.rg||{}))P.plantel.find(s=>s.id==id).rg=o.rg[id];
  P.plantel.forEach(s=>{s.hp=s.hpMax=o.hp||30});
  await CAMP.prepararPelea(P.mapa.N.find(n=>n.c===1),o.tipo||'combate',!!o.noche);const C=CAMP.C;
@@ -155,7 +155,7 @@ async def main():
         chk(r[0]==1 and r[1]==r[2],'de noche: +1 de ataque y +25 % de vida '+str(r))
 
         sec='[El Remendado]'
-        await ev("arma(null,{1:0,3:1},{tipo:'elite'})")
+        await ev("(async()=>{for(let i=0;i<60;i++){await arma(null,{1:0,3:1},{tipo:'elite'});if(zs().some(z=>z.n==='El Remendado'))break}})()")
         r=await ev("(async()=>{const C=CAMP.C,e=zs().find(z=>z.elite),o=[e.n,e.max,e.atq,e.prov];e.hp=10;const v=zs().find(z=>!z.elite);await CAMP.golpe(v,99,'bala');o.push(e.hp);e.hp=e.max-1;const w=zs().find(z=>!z.elite);if(w)await CAMP.golpe(w,99,'bala');o.push(e.hp===e.max);const r0=C.rac;return o})()")
         chk(r[0]=='El Remendado' and r[1]==24 and r[2]==4,'24 de vida y pega 4 '+str(r[:3]));chk(r[3]==0,'la bengala no lo jala');chk(r[4]==13,'se remienda 3 cada vez que muere otro zombi');chk(r[5],'sin pasar de su vida máxima')
 

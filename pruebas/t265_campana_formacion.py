@@ -9,7 +9,7 @@ def chk(c,t):
     global ok,mal
     if c: ok+=1;print('OK ',t)
     else: mal+=1;print('MAL',t)
-ARMA="""window.arma=async(grupos,form,o)=>{o=o||{};CAMP.turbo=true;CAMP.nueva();CAMP.salir();const P=CAMP.P;
+ARMA="""window.arma=async(grupos,form,o)=>{o=o||{};CAMP.turbo=true;CAMP.T.puesto=0;CAMP.nueva();CAMP.salir();const P=CAMP.P;
  if(!o.sen)P.plantel.forEach(s=>{if(s.cl==='senalero')s.cl='ametrallador'});P.plantel.forEach(s=>{s.hp=s.hpMax=30});
  await CAMP.prepararPelea(P.mapa.N.find(n=>n.c===1),'combate',false);const C=CAMP.C;
  C.olas=[grupos.map(g=>g.map(n=>CAMP.zom(n,false))),[]];C.grupos=C.olas[0];C.todos=[];
