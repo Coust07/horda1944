@@ -34,7 +34,7 @@ async def main():
         chk(r==[7,False,True,True,9,False,7],'pasiva: cada 3 cartas, el siguiente ataque a un solo zombi hace +2 (7 → 9); un ataque de área no lo gasta '+str(r))
         await ev("arma([['Caminante','Caminante','Caminante']],{3:0,5:2})")
         r=await ev("(async()=>{const C=CAMP.C,o=[CAMP.amenazas().heroe];o.push(CAMP.ordenEspecial(),CAMP.amenazas().heroe,un(3).blind,CAMP.ordenEspecial());const d=await ronda(0);o.push(d.h||0,CAMP.amenazas().heroe,un(3).blind);return o})()")
-        chk(r==[2,True,0,1,False,0,2,0],'¡Aguanten!: esta ronda frenan a 3 por agrupación y todos ganan Blindaje 1; una vez por pelea '+str(r))
+        chk(r==[2,True,0,2,False,0,2,0],'¡Aguanten!: esta ronda frenan a 3 por agrupación y todos ganan Blindaje 2; una vez por pelea '+str(r))
         sec='[Bot]'
         r=await ev("(async()=>{const o=[];for(let i=0;i<10;i++){CAMP.turbo=true;CAMP.T.puesto=1;CAMP.T.pasiva=1;CAMP.T.frena=2;CAMP.nueva();const x=await CAMP.auto(1500);o.push(x.fin)}return o})()")
         chk('mapa1' in r,'10 campañas del bot completas con eventos y órdenes '+str(r))
