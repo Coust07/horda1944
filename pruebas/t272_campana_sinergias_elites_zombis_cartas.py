@@ -8,7 +8,7 @@ def chk(c,t):
     global ok,mal
     if c: ok+=1;print('OK ',sec,t)
     else: mal+=1;print('MAL',sec,t)
-ARMA="""window.arma=async(grupos,form,o)=>{o=o||{};CAMP.turbo=true;CAMP.T.frena=o.frena==null?2:o.frena;CAMP.T.puesto=o.puesto?1:0;CAMP.T.pasiva=o.pasiva?1:0;CAMP.nueva();if(o.heroe)CAMP.ponHeroe(o.heroe);CAMP.salir();const P=CAMP.P,S=id=>P.plantel.find(s=>s.id==id);
+ARMA="""window.arma=async(grupos,form,o)=>{o=o||{};CAMP.turbo=true;CAMP.T.frena=o.frena==null?2:o.frena;CAMP.T.puesto=o.puesto?1:0;CAMP.T.pasiva=o.pasiva?1:0;CAMP.T.grave=o.grave?1:0;CAMP.nueva();if(o.heroe)CAMP.ponHeroe(o.heroe);CAMP.salir();const P=CAMP.P,S=id=>P.plantel.find(s=>s.id==id);
  for(const id in (o.cl||{}))S(id).cl=o.cl[id];for(const id in (o.pas||{}))S(id).pas=o.pas[id];
  P.plantel.forEach(s=>{s.hp=s.hpMax=o.hp||30});P.amu=(o.amu||[]).slice();
  await CAMP.prepararPelea(P.mapa.N.find(n=>n.c===1),o.tipo||'combate',false);const C=CAMP.C;
@@ -67,7 +67,7 @@ async def main():
         for f in (0,1):
             await ev("arma([['Caminante']],{2:3,3:%d},{puesto:1})"%f);o.append(await ev("(async()=>{gordo();return await pega(2,zs()[0])})()"))
         chk(o==[8,7],'Por encima del hombro: el de atrás hace +1 de bala si el puesto de enfrente está ocupado (7 → 8) '+str(o))
-        r=await ev("Object.keys(CAMP.SIN).length");chk(r==11,'son 11 sinergias con nombre')
+        r=await ev("Object.keys(CAMP.SIN).length");chk(r==12,'son 12 sinergias con nombre (con «Tiro limpio»)')
 
         sec='[Élites con afijo]'
         await ev("arma([['Caminante'],['Rezagado']],{1:0,2:3})")
