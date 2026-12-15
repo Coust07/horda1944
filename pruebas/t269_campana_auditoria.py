@@ -156,7 +156,7 @@ async def main():
 
         sec='[El Remendado]'
         await ev("(async()=>{for(let i=0;i<60;i++){await arma(null,{1:0,3:1},{tipo:'elite'});if(zs().some(z=>z.n==='El Remendado'))break}})()")
-        r=await ev("(async()=>{const C=CAMP.C,e=zs().find(z=>z.elite),o=[e.n,e.max,e.atq,e.prov];e.hp=10;const v=zs().find(z=>!z.elite);await CAMP.golpe(v,99,'bala');o.push(e.hp);e.hp=e.max-1;const w=zs().find(z=>!z.elite);if(w)await CAMP.golpe(w,99,'bala');o.push(e.hp===e.max);const r0=C.rac;return o})()")
+        r=await ev("(async()=>{const C=CAMP.C,e=zs().find(z=>z.elite),o=[e.n,e.max,e.atq,e.prov];zs().filter(z=>!z.elite).forEach(z=>{z.n='Caminante';z.cad=null});e.hp=10;const v=zs().find(z=>!z.elite);await CAMP.golpe(v,99,'bala');o.push(e.hp);e.hp=e.max-1;const w=zs().find(z=>!z.elite);if(w)await CAMP.golpe(w,99,'bala');o.push(e.hp===e.max);const r0=C.rac;return o})()")
         chk(r[0]=='El Remendado' and r[1]==24 and r[2]==4,'24 de vida y pega 4 '+str(r[:3]));chk(r[3]==0,'la bengala no lo jala');chk(r[4]==13,'se remienda 3 cada vez que muere otro zombi');chk(r[5],'sin pasar de su vida máxima')
 
         sec='[Mammon]'
