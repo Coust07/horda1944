@@ -25,7 +25,7 @@ const CL={
  tirador:{n:['Tirador','Marksman'],img:'s-tirador.jpg',d:7,tipo:'bala',mun:20,x:['Entra <b>oculto</b>. 7 de bala a uno (20). Si le dispara a un zombi provocado, sigue oculto.','Enters <b>hidden</b>. 7 bullet to one (20). Stays hidden if he shoots a lured zombie.']},
  granadero:{n:['Granadero','Grenadier'],img:'s-granadero.jpg',d:4,tipo:'expl',mun:0,area:1,gran:2,x:['<b>Granada:</b> 4 de explosión a toda una agrupación. Lleva 2 por pelea; después, pistola: 2 de bala (10).','<b>Grenade:</b> 4 blast to a whole cluster. Carries 2 per fight; then pistol: 2 bullet (10).']},
  lanzallamas:{n:['Lanzallamas','Flamethrower'],img:'s-lanzallamas.jpg',d:2,tipo:'fuego',mun:20,area:1,x:['2 de fuego a toda una agrupación y la deja <b>ardiendo</b> 2 rondas (20). <b>Solo ataca desde el frente.</b>','2 fire to a whole cluster and leaves it <b>burning</b> for 2 rounds (20). <b>Front row only.</b>']},
- escopetero:{n:['Escopetero','Shotgunner'],img:'s-escopetero.jpg',d:6,tipo:'bala',mun:10,x:['6 de bala a uno (10). Toca el letrero de la agrupación para repartir mitad y mitad entre dos. <b>Solo ataca desde el frente.</b>','6 bullet to one (10). Tap the cluster label to split it between two. <b>Front row only.</b>']},
+ escopetero:{n:['Escopetero','Shotgunner'],img:'s-escopetero.jpg',d:6,tipo:'bala',mun:10,x:['6 de bala a uno (10). <b>Apunta entre dos zombis</b> de la misma agrupación y reparte mitad y mitad. <b>Solo ataca desde el frente.</b>','6 bullet to one (10). <b>Aim between two zombies</b> of the same cluster to split it half and half. <b>Front row only.</b>']},
  ametrallador:{n:['Ametrallador','Machine gunner'],img:'s-ametrallador.jpg',d:2,tipo:'bala',mun:20,area:1,supr:1,x:['2 de bala a toda una agrupación (20). Los que hiere pegan 1 menos este turno.','2 bullet to a whole cluster (20). Those he hits deal 1 less this turn.']},
  zapador:{n:['Zapador','Sapper'],img:'s-zapador.jpg',d:3,tipo:'filo',mun:0,x:['Al entrar pone sacos: <b>Blindaje 1</b> para él y para el de al lado. Pala: 3 de filo, sin munición. <b>Solo ataca desde el frente.</b>','On entry he lays sandbags: <b>Armor 1</b> for him and his neighbor. Shovel: 3 blade, no ammo. <b>Front row only.</b>']},
  camillero:{n:['Camillero','Stretcher bearer'],img:'s-camillero.jpg',d:2,tipo:'bala',cura:3,mun:10,x:['Su orden <b>cura 3</b> a un compañero o a ti, o <b>dispara su pistola</b>: 2 de bala (10). Con él vivo, el pelotón sana más cada noche.','His order <b>heals 3</b> on a comrade or on you, or he <b>fires his pistol</b>: 2 bullet (10). While he lives, the platoon heals more each night.']}};
@@ -407,7 +407,7 @@ function aviso(t,dice){if(!C)return;if(dice)C.dice=t;else C.msg=t}
 // sin munición: el contador se pone rojo y tiembla, tus cartas de munición brillan, suena el percutor en seco y sale el letrero
 function faltaMun(n,donde){if(!C)return;aviso(D(`Falta munición: pide ${n}. Juega una carta de munición.`,`Not enough ammo: needs ${n}. Play an ammo card.`));if(turbo)return;C.sinMun=performance.now();sfxS('descolgar',1.25);if(donde)splat(donde,D('SIN MUNICIÓN','NO AMMO'),'txt no');
  setTimeout(()=>{if(C&&performance.now()-C.sinMun<1500)return;raiz.querySelectorAll('.cRec .plc.falta,.cMano.pide').forEach(e=>e.classList.remove('falta','pide'))},1560)}
-async function accion(fn){if(ocupado)return;ocupado=true;try{await fn()}catch(e){console.error(e)}finally{ocupado=false;pintar()}}
+async function accion(fn){if(ocupado)return;ocupado=true;pvPinta();try{await fn()}catch(e){console.error(e)}finally{ocupado=false;pintar()}}
 async function empezar(){const ord=C.orden.map(id=>P.plantel.find(s=>s.id===id));
  ord.forEach(s=>s.pto=C.form[s.id]);
  C.cola=ord.map(s=>({s,cl:s.cl,pos:-1,dest:C.form[s.id],blind:0,fijo:CL[s.cl].fijo||0,oculto:false,usado:false,gran:(CL[s.cl].gran||0)+(s.pas==='bolsa'?1:0),traz:0,cd:0,pancho:false}));
@@ -459,16 +459,36 @@ async function muere(z,tipo,ang,c0){const k=kz(z),g=grupoDe(z);if(ang==null)ang=
   if(ult){pantalla('radial-gradient(ellipse at center,transparent 42%,rgba(0,0,0,.7))',1,850);limpia();pintar();return void await espera(430)}}
  limpia();pintar();await espera(200)}
 function cobra(u){if(!u.pancho&&u.s.ras==='suertudo'&&Math.random()<.25){const id='u'+u.s.id;if(!turbo)setTimeout(()=>splat(id,D('SUERTE','LUCKY'),'txt'),60);return}C.mando--}
-function bonoU(u,z,tp){if(u.pancho)return 0;const s=u.s;let b=0;
- if(T.puesto){const gj=C.grupos.filter(g=>g.some(x=>x.hp>0)).findIndex(g=>g.includes(z));if((u.pos===0||u.pos===2)&&gj>=0&&Math.min(gj,2)===PCOL[u.pos]){b+=1;sinergia('flanco')}if(u.pos>=3&&tp==='bala'&&enPie().some(x=>x.pos===(u.pos===3?0:2))){b+=1;sinergia('apoyo')}}
- if(C.bono3){b+=2;C.bono3=0;C.bonoUso=1}
- if(tp==='bala'&&esH('francotirador')&&!C.balaR){b+=2;C.balaR=1}
+function bonoU(u,z,tp,ver){if(u.pancho)return 0;const s=u.s;let b=0;
+ if(T.puesto){const gj=C.grupos.filter(g=>g.some(x=>x.hp>0)).findIndex(g=>g.includes(z));if((u.pos===0||u.pos===2)&&gj>=0&&Math.min(gj,2)===PCOL[u.pos]){b+=1;if(!ver)sinergia('flanco')}if(u.pos>=3&&tp==='bala'&&enPie().some(x=>x.pos===(u.pos===3?0:2))){b+=1;if(!ver)sinergia('apoyo')}}
+ if(C.bono3){b+=2;if(!ver){C.bono3=0;C.bonoUso=1}}
+ if(tp==='bala'&&esH('francotirador')&&!C.balaR){b+=2;if(!ver)C.balaR=1}
  if(s.ras==='sangre'&&(grupoDe(z)||[]).filter(x=>x.hp>0).length>=3)b+=2;
  if(s.ras==='rematador'&&z.hp<z.max)b+=3;
  if(s.pas==='respira'&&u.quieto)b+=3;
  if(s.pas==='quemarropa'){const gi=C.grupos.filter(g=>g.some(x=>x.hp>0)).findIndex(g=>g.includes(z));if(gi>=0&&Math.min(gi,2)===PCOL[u.pos])b+=2}
  return b}
-const danoA=(u,z,base,tp)=>(dano(u,base,tp)+bonoU(u,z,tp))*(tiene(u,'cazalideres')&&(z.elite||z.jefe)?2:1);
+// ver=1: solo para enseñar el número mientras apuntas; no gasta bonos ni descubre sinergias
+const danoA=(u,z,base,tp,ver)=>(dano(u,base,tp)+bonoU(u,z,tp,ver))*(tiene(u,'cazalideres')&&(z.elite||z.jefe)?2:1);
+// lo que de verdad le va a quitar un golpe tuyo: las mismas cuentas de golpe(), en el mismo orden y sin tocar nada (area = arma de agrupación)
+function prevGolpe(z,d,tipo,perf,area){const k=kz(z);if(z.marca)d+=3;if(tipo==='expl'&&amu('anilla'))d+=1;if(tipo==='expl'&&esH('demoliciones'))d+=1;if(T.expPaga&&P.ident&&P.ident[z.n])d+=1;
+ if(tipo==='expl'&&z.quema>0)d+=2;if(tipo==='bala'&&!area&&z.supr)d+=2;if(area&&z.prov>0)d+=1;
+ if(z.doble)d*=2;if(k.acor&&tipo==='bala'&&!perf)d=Math.max(0,d-k.acor);if(z.jefe&&robados())d=Math.max(0,d-robados());if(z.jefe&&T.jefeTope)d=Math.min(d,Math.ceil(z.max/T.jefeTope));return d}
+// lo que la ficha del soldado dice que pega ahora mismo. d = con lo que trae encima sin importar a quién le tire (trazadoras,
+// el +2 de Sánchez, la primera bala de Becker, «respira», el apoyo del de enfrente); b = su arma y su rango, a secas
+function danoVer(u){if(u.pancho){const d=dano(u,PANCHO.d,'filo');return {d,b:d}}const cl=CL[u.cl],pist=u.cl==='granadero'&&!(u.gran>0);
+ if(cl.area&&!pist)return {d:cl.d+(cl.tipo==='expl'?(amu('anilla')?1:0)+(esH('demoliciones')?1:0):0),b:cl.d};
+ const tp=pist?'bala':cl.tipo,base=pist?2:cl.d,b=Math.max(1,base+BONO[u.s.rg]);let d=dano(u,base,tp);
+ if(!u.usado){if(T.puesto&&u.pos>=3&&tp==='bala'&&enPie().some(x=>x.pos===(u.pos===3?0:2)))d+=1;if(C.bono3)d+=2;if(tp==='bala'&&esH('francotirador')&&!C.balaR)d+=2;if(u.s.pas==='respira'&&u.quieto)d+=3}
+ return {d,b}}
+// lo que esta fuente (un soldado de la mesa o una carta tuya de arma) le quitaría a este zombi: d = lo real, ver = lo que dice su ficha o su carta
+function prevAtq(src,z){if(!C||!z||z.hp<=0)return null;let d,ver;
+ if(src.t==='c'){const k0=C.mano[src.i],c=CARTAS[k0];if(!c)return null;const key=c.base||k0;
+  if(key==='garand'){ver=c.d;d=prevGolpe(z,c.d+(amu('mira')?2:0)+(esH('francotirador')&&!C.balaR?2:0),'bala',c.perf)}
+  else if(key==='granada'){ver=4;d=prevGolpe(z,4,'expl',0,1)}else if(key==='molotov'){ver=2;d=prevGolpe(z,2,'fuego',0,1)}else return null}
+ else{const u=C.mesa[src.i];if(!u||u.s.hp<=0)return null;ver=danoVer(u).d;const cl=u.pancho?PANCHO:CL[u.cl],pist=!u.pancho&&u.cl==='granadero'&&!(u.gran>0);
+  if(!u.pancho&&cl.area&&!pist)d=prevGolpe(z,cl.d,cl.tipo,0,1);else{const tp=pist?'bala':cl.tipo;d=prevGolpe(z,danoA(u,z,pist?2:cl.d,tp,1),tp)}}
+ return {d,ver,cae:d>=z.hp}}
 function dano(u,base,tipo){return Math.max(1,base+BONO[u.s.rg]+(tipo==='filo'?0:u.traz))}
 // un soldado ataca: z = el zombi apuntado; repartir = escopetero mitad y mitad
 async function atacar(u,z,repartir,gratis){const cl=u.pancho?PANCHO:CL[u.cl];if(!z||z.hp<=0||u.usado||u.s.hp<=0)return false;
@@ -479,7 +499,9 @@ async function atacar(u,z,repartir,gratis){const cl=u.pancho?PANCHO:CL[u.cl];if(
  C.muni-=mun;if(!deG)cobra(u);u.gratis=0;u.usado=true;C.quien=u;cta('ac',quienK());cta('mu',quienK(),mun);const g0=(grupoDe(z)||[]).filter(x=>x.hp>0),g=(!u.pancho&&u.cl==='lanzallamas'&&u.pos>=3)?[z]:g0,yo='u'+u.s.id;
  if(!u.pancho&&cl.area&&!pist){C.area=1;if(gran){if(vecino(u,'lanzallamas')&&!u.torm&&g.some(x=>x.quema>0)){u.torm=1;sinergia('tormenta',yo)}else u.gran--}await fxArea(yo,g,u.cl);for(const x of g){if(cl.supr)x.supr=tiene(u,'cinta')?2:1;if(cl.tipo==='fuego')x.quema=T.quemaR+(tiene(u,'tierra')?1:0);await golpe(x,cl.d,cl.tipo)}
   if(gran&&tiene(u,'metralla')&&g.some(x=>x.hp<=0))for(const x of g)if(x.hp>0)await golpe(x,2,'expl')}
- else if(repartir&&u.cl==='escopetero'&&!u.pancho&&g.length>1){const d=danoA(u,z,cl.d,'bala'),o=g.slice().sort((a,b)=>a.hp-b.hp);await fxTiro(yo,[o[0],o[1]],'escopeta',SON_CL.escopetero);await golpe(o[0],Math.floor(d/2),'bala');await golpe(o[1],Math.ceil(d/2),'bala')}
+ else if(repartir&&u.cl==='escopetero'&&!u.pancho&&g.length>1){const d=danoA(u,z,cl.d,'bala'),ot=repartir.otro&&repartir.otro.hp>0&&g.includes(repartir.otro)&&repartir.otro!==z?repartir.otro:null;
+  if(ot){await fxTiro(yo,[z,ot],'escopeta',SON_CL.escopetero);await golpe(z,Math.ceil(d/2),'bala');if(ot.hp>0)await golpe(ot,Math.floor(d/2),'bala')}
+  else{const o=g.slice().sort((a,b)=>a.hp-b.hp);await fxTiro(yo,[o[0],o[1]],'escopeta',SON_CL.escopetero);await golpe(o[0],Math.floor(d/2),'bala');await golpe(o[1],Math.ceil(d/2),'bala')}}
  else{const prov=z.prov>0||!!(z.supr>0&&u.cl==='tirador'&&u.oculto&&vecino(u,'ametrallador')&&(sinergia('cruzado',yo),1)),tp=pist?'bala':cl.tipo;await fxTiro(yo,[z],u.pancho?'filo':pist?'pistola':(PERFIL_CL[u.cl]||(tp==='filo'?'filo':'pistola')),u.pancho?'arma-bayoneta':pist?'arma-colt':SON_CL[u.cl]);await golpe(z,danoA(u,z,pist?2:cl.d,tp),tp);if(u.cl==='senalero'&&tiene(u,'marcar')&&z.hp>0){z.marca=1;pintar()}if(u.cl==='tirador'&&!u.pancho&&u.oculto&&!prov){u.oculto=false;aviso(D(`${corto(u.s.nom)} disparó y quedó a la vista.`,`${corto(u.s.nom)} fired and gave away his position.`))}}
  if(tiene(u,'corredera')&&!u.corr&&g0.some(x=>x.hp<=0)&&vivos().length){u.corr=1;u.usado=false;u.gratis=1;aviso(D(`${corto(u.s.nom)} corre la corredera: dispara otra vez gratis.`,`${corto(u.s.nom)} racks the pump: he fires again for free.`))}
  if(u.cl==='escopetero'&&!u.pancho&&g0.some(x=>x.hp<=0)){const zp=ADY[u.pos].map(q=>enPie().find(x=>x.pos===q&&x.cl==='zapador'&&!x.pancho)).find(x=>x);if(zp){u.blind+=1;zp.blind+=1;sinergia('trinchera',yo)}}
@@ -702,6 +724,19 @@ css.textContent=`
 
 .ft .vet{position:absolute;left:.35em;top:1.75em;z-index:2;font:normal 400 .62em sans-serif;color:#f2c94c;letter-spacing:.06em;text-shadow:0 0 .25em #000,0 0 .1em #000}
 .ft .mk{position:absolute;right:.3em;top:1.9em;z-index:3;font:normal 400 .72em 'Allerta Stencil',Oswald,sans-serif;color:#1a1206;background:#f2c94c;border-radius:.25em;padding:.08em .32em 0}
+#camp .ft.u .bd.atq.buf{color:#e2ffd2;text-shadow:0 .08em .1em #000,0 0 .3em #28c416,0 0 .2em #000}
+#camp .ft.u .bd.atq.buf::before{box-shadow:0 0 0 .09em #130c05,0 0 0 .19em #9dff7c,0 0 .75em rgba(140,255,110,.95);animation:cBuf 1.4s ease-in-out infinite}
+#camp .ft.u .bd.atq.buf::after{content:'▲';position:absolute;right:-.34em;top:-.42em;font-size:.6em;line-height:1;color:#9dff7c;text-shadow:0 0 .25em #000,0 .1em .1em #000,0 0 .15em #000,0 0 .1em #000}
+#camp .ft.u.gris .bd.atq.buf::before{animation:none}
+@keyframes cBuf{50%{box-shadow:0 0 0 .09em #130c05,0 0 0 .19em #dcffcc,0 0 1.2em rgba(140,255,110,1)}}
+#camp .pv{position:absolute;left:50%;bottom:-.62em;z-index:5;transform:translateX(-50%);transform-origin:50% 100%;min-width:1.9em;padding:.14em .3em 0;border-radius:.3em;background:#161006;border:.1em solid #e2bf6a;color:#ffe9a8;font:normal 400 .98em 'Allerta Stencil',Oswald,sans-serif;letter-spacing:0;line-height:1.2;text-align:center;white-space:nowrap;box-shadow:0 .2em .45em rgba(0,0,0,.75);pointer-events:none;transition:transform .12s}
+#camp .pv s{text-decoration:none;font-size:.55em;margin-left:.14em;vertical-align:.32em}
+#camp .pv u{display:block;text-decoration:none;font-size:.5em;letter-spacing:.1em;line-height:1.05;padding-bottom:.18em}
+#camp .pv.mas{background:#0c1a08;border-color:#8cff6e;color:#c9ffb4}#camp .pv.menos{background:#08141c;border-color:#7fc4ee;color:#bfe3ff}#camp .pv.cae{background:#a31d13;border-color:#fff1d0;color:#fff}
+#camp .ft.cblanco .pv,#camp .ft.afectado .pv{transform:translateX(-50%) scale(1.3)}
+#camp.conaban .ft.cblanco .pv,#camp.conaban .ft.afectado .pv,#camp.conpv .ft.cblanco .pv,#camp .ft.cmira .pv{display:none}
+#cDano{display:none}#cDano rect{fill:#161006;stroke:#e2bf6a;stroke-width:1.8}#cDano text{fill:#ffe9a8;font:400 20px 'Allerta Stencil',Oswald,sans-serif;letter-spacing:0;text-anchor:middle}#cDano tspan.m{font-size:.52em}
+#cDano.mas rect{fill:#0c1a08;stroke:#8cff6e}#cDano.mas text{fill:#c9ffb4}#cDano.menos rect{fill:#08141c;stroke:#7fc4ee}#cDano.menos text{fill:#bfe3ff}#cDano.cae rect{fill:#a31d13;stroke:#fff1d0}#cDano.cae text{fill:#fff}
 #camp .amuB{min-height:0;font-family:inherit;letter-spacing:inherit;color:inherit;cursor:pointer;border-radius:0}#camp .cTop .amuB{font-size:1.1em;padding:.45em .7em .3em}
 #camp .cMid .amuB{font-size:.8em;padding:.45em .8em .3em;margin:0 auto 0 .7em;align-self:center;border-radius:.3em}.amuB b{color:#f2c94c}
 .amuL{border-left:.25em solid #d9a93a;padding:.3em 0 .3em .8em;background:rgba(217,169,58,.08)}.amuL b{color:#f2c94c;font-size:1.1em}
@@ -811,6 +846,19 @@ css.textContent=`
 .xpFl.l{left:.6em}.xpFl.r{right:.6em}.xpFl:disabled{opacity:.2}
 #cArea{display:none}#cFlecha.modo-area #cArea{display:block}
 #cArea circle{fill:var(--area-fill);stroke:var(--area-color);stroke-width:2.5;transition:fill .15s}#cArea .borde{fill:none;stroke-dasharray:9 6}
+#camp #cMira{position:absolute;left:0;top:0;z-index:58;width:7.4em;height:7.4em;margin:-3.7em 0 0 -3.7em;pointer-events:none;filter:drop-shadow(0 .35em .5em rgba(0,0,0,.75));will-change:transform}
+#camp #cMira .lente{position:absolute;inset:5.714%;border-radius:50%;overflow:hidden;background:#18231e}
+#camp #cMira .esc{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+#camp #cMira svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#camp #cMira .lec{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:.4em;white-space:nowrap;font:400 .8em 'Allerta Stencil',Oswald,sans-serif;letter-spacing:.08em;color:#f4ebd4;background:rgba(20,13,8,.9);border:1px solid #6d6a55;border-radius:.3em;padding:.32em .7em .18em}
+#camp #cMira.fijo .lec{border-color:#f4bb68;color:#ffe2ad}#camp #cMira .lec.arriba{top:auto;bottom:100%;margin:0 0 .4em}
+#camp.mirando .cTab>.cZ{filter:brightness(.8)}
+.cmira{box-shadow:0 0 0 .12em #0d0a07,0 0 0 .36em #f4bb68,0 0 0 .5em #0d0a07,0 0 1.6em rgba(244,187,104,.9)!important;transform:scale(1.04)}
+#cFlecha.modo-mira .segs,#cFlecha.modo-mira .cabeza,#cFlecha.modo-mira .anillo{display:none}
+#cAban{display:none}#cFlecha.modo-esc #cAban{display:block}
+#cAban path{fill:rgba(255,226,122,.17);stroke:#ffe27a;stroke-width:2.4;stroke-dasharray:9 6;stroke-linejoin:round;animation:cDash .8s linear infinite}#cAban path.w2{fill:rgba(255,226,122,.11)}
+@keyframes cDash{to{stroke-dashoffset:-30}}
+#cAban .placa{fill:rgba(20,13,8,.9);stroke:#ffe27a;stroke-width:1.3}#cAban text{fill:#fff4d8;font:400 14px 'Allerta Stencil',Oswald,sans-serif;letter-spacing:.08em;text-anchor:middle}#cAban .tg text{font-size:20px;fill:#ffe9a8}
 #cArea .placa{fill:rgba(20,13,8,.88);stroke:#c9a24a;stroke-width:1.2}#cArea text{fill:#fff4d8;font:400 14px 'Allerta Stencil',Oswald,sans-serif;letter-spacing:.08em;text-anchor:middle;}
 `;
 document.head.appendChild(css);
@@ -818,7 +866,7 @@ const raiz=document.createElement('div');raiz.id='camp';document.body.appendChil
 const fx=document.createElement('div');fx.id='cFx';document.body.appendChild(fx);
 const fl=document.createElementNS('http://www.w3.org/2000/svg','svg');fl.id='cFlecha';
 // la flecha original del juego: 16 chevrones sobre una curva, latón libre y rojo con anillos al fijar; más el círculo de daño en área
-fl.innerHTML=`<defs><linearGradient id="cLaton" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3cf"/><stop offset=".45" stop-color="#e2bf6a"/><stop offset="1" stop-color="#8a5f1e"/></linearGradient><linearGradient id="cRojo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb199"/><stop offset=".45" stop-color="#f0402a"/><stop offset="1" stop-color="#7d1209"/></linearGradient><filter id="cBrillo" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g id="cArea"><circle class="relleno"/><circle class="borde"/><path d="M-8 0H8M0 -8V8" stroke="#fff" opacity=".7"/><rect class="placa" rx="5"/><text></text></g><g class="segs">${'<polygon points="-11,-12 3,0 -11,12 -5,0"/>'.repeat(16)}</g><g class="anillo"><circle r="52"/><circle r="40"/></g><g class="cabeza"><polygon points="30,0 -16,-22 -7,0 -16,22"/><polygon class="filo" points="30,0 -7,0 -16,-22"/></g>`;
+fl.innerHTML=`<defs><linearGradient id="cLaton" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3cf"/><stop offset=".45" stop-color="#e2bf6a"/><stop offset="1" stop-color="#8a5f1e"/></linearGradient><linearGradient id="cRojo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb199"/><stop offset=".45" stop-color="#f0402a"/><stop offset="1" stop-color="#7d1209"/></linearGradient><filter id="cBrillo" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g id="cArea"><circle class="relleno"/><circle class="borde"/><path d="M-8 0H8M0 -8V8" stroke="#fff" opacity=".7"/><rect class="placa" rx="5"/><text></text></g><g id="cAban"><path class="w1"/><path class="w2"/><g class="tg"><rect class="placa" rx="5"/><text></text></g><g class="tg"><rect class="placa" rx="5"/><text></text></g><g class="tt"><rect class="placa" rx="5"/><text></text></g></g><g class="segs">${'<polygon points="-11,-12 3,0 -11,12 -5,0"/>'.repeat(16)}</g><g class="anillo"><circle r="52"/><circle r="40"/></g><g class="cabeza"><polygon points="30,0 -16,-22 -7,0 -16,22"/><polygon class="filo" points="30,0 -7,0 -16,-22"/></g><g id="cDano"><rect/><text><tspan></tspan><tspan class="m"></tspan></text></g>`;
 document.body.appendChild(fl);
 function medir(){const u=Math.min(innerWidth/66.7,innerHeight/37.5);raiz.style.setProperty('--u',u);raiz.style.setProperty('--sob',Math.max(0,innerHeight/u-37.5).toFixed(2));fx.style.setProperty('--u',u);return u}
 medir();
@@ -1033,8 +1081,8 @@ function cartaS(s){const cl=CL[s.cl];return cartaBase({n:s.nom,t:'orden',sub:D(.
 function fichaSold(s,cls,extra){const cl=CL[s.cl],ve=s.pel>=T.verRango;
  return `<div class="ft u ${cls||''}" data-a="${extra&&extra.a||'sold'}" data-i="${s.id}" style="background-image:url(${cl.img})"><b>${esc(corto(s.nom))}</b>${estrellas(s)}<em>${D(...cl.n)}</em>${extra&&extra.num?`<span class="bd num">${extra.num}</span>`:''}<span class="bd rg">${ve?s.rg:'?'}</span><span class="bd vid ${s.hp<s.hpMax?'her':''}">${s.hp}</span></div>`}
 function fichaU(u,i,am){const s=u.s,cl=CL[s.cl],sel=C.sel&&C.sel.t==='u'&&C.sel.i===i,b=blindDe(u),cam=u.cl==='camillero'&&!u.pancho,puede=!u.usado&&C.mando>=1&&!C.turnoZ;
- const d=u.pancho?dano(u,PANCHO.d,'filo'):cam?'+'+curaDe(u):u.cl==='granadero'?(u.gran>0?cl.d:dano(u,2)):cl.area?cl.d:dano(u,cl.d,cl.tipo);
- return `<div class="ft u ${sel?'sel':''} ${puede?'puede':''} ${u.usado?'gris':''} ${u.oculto?'ocu':''}" data-a="u" data-i="${i}" data-id="u${s.id}" style="background-image:url(${cl.img})"><b>${u.pancho?'Pancho':esc(corto(s.nom))}</b>${u.pancho?'':estrellas(s)}${u.mina&&!u.pancho?'<i class="gra">▲</i>':''}${u.pancho?'<i class="csello">PANCHO</i>':u.oculto?`<i class="cin">${D('OCULTO','HIDDEN')}</i>`:''}${!u.pancho&&!alcanza(u)?`<i class="cin g">${D('SIN ALCANCE','NO REACH')}</i>`:''}${u.cl==='granadero'&&!u.pancho&&u.gran?`<i class="gra">${'●'.repeat(u.gran)}</i>`:''}${ame(am)}${b?`<span class="bd esc">${b}</span>`:''}<span class="bd atq ${cam?'cur':''}">${d}</span><span class="bd vid ${s.hp<s.hpMax?'her':''}">${s.hp}</span></div>`}
+ const v=danoVer(u),d=cam?'+'+curaDe(u):v.d,buf=!cam&&v.d>v.b;
+ return `<div class="ft u ${sel?'sel':''} ${puede?'puede':''} ${u.usado?'gris':''} ${u.oculto?'ocu':''}" data-a="u" data-i="${i}" data-id="u${s.id}" style="background-image:url(${cl.img})"><b>${u.pancho?'Pancho':esc(corto(s.nom))}</b>${u.pancho?'':estrellas(s)}${u.mina&&!u.pancho?'<i class="gra">▲</i>':''}${u.pancho?'<i class="csello">PANCHO</i>':u.oculto?`<i class="cin">${D('OCULTO','HIDDEN')}</i>`:''}${!u.pancho&&!alcanza(u)?`<i class="cin g">${D('SIN ALCANCE','NO REACH')}</i>`:''}${u.cl==='granadero'&&!u.pancho&&u.gran?`<i class="gra">${'●'.repeat(u.gran)}</i>`:''}${ame(am)}${b?`<span class="bd esc">${b}</span>`:''}<span class="bd atq ${cam?'cur':''} ${buf?'buf':''}">${d}</span><span class="bd vid ${s.hp<s.hpMax?'her':''}">${s.hp}</span></div>`}
 const ame=a=>a&&(a.n||a.q)?`<span class="ame ${a.n&&!a.d&&!a.q?'blo':''}">−${a.n?a.d+(a.q?'+':''):'?'}</span>`:'';
 function fichaZ(z,va){va=va===true;return `<div class="ft z ${z.jefe?'jefe':''} ${z.elite?'eli':''} ${z.prov>0?'prov':''} ${z.quema>0?'arde':''} ${va?'cuela':''}" data-a="z" data-id="${z.id}" style="background-image:url(${z.img})"><b>${esc(nomZ(z))}</b>${z.doble?'<i class="mk">×2</i>':z.marca?'<i class="mk">+3</i>':''}${z.jefe&&robados()?`<i class="cin r">${D('NOMBRES','NAMES')} ${robados()}</i>`:''}${z.prov>0?`<i class="cin r">${D('BENGALA','FLARE')}</i>`:va?`<i class="cin t">${D('VA POR TI','ON YOU')}</i>`:''}${z.quema>0?`<i class="cin f">${D('ARDE','BURNS')} ${z.quema}</i>`:''}<span class="bd atq ${z.supr||(z.prov>0&&z.humo)?'baja':''}">${atqZ(z)}</span><span class="bd vid ${z.hp<z.max?'her':''}">${Math.max(0,z.hp)}</span></div>`}
 function cartaHTML(k,i,n){const c=CARTAS[k],sel=C.sel&&C.sel.t==='c'&&C.sel.i===i,no=(c.m&&C.mando<c.m)||(c.mun&&C.muni<c.mun),nth=C.mano.slice(0,i).filter(x=>x===k).length,off=i-(n-1)/2;
@@ -1088,7 +1136,7 @@ function pPelea(){const h=HE(),u=C.sel&&C.sel.t==='u'?C.mesa[C.sel.i]:null,ck=C.
  const sm=!turbo&&C.sinMun&&performance.now()-C.sinMun<1500;
  let bar='';
  if(u&&C.mov)bar=`<span class="msg"><b>${u.pancho?'Pancho':esc(u.s.nom)}</b> · ${D('Toca un puesto vacío o al compañero con quien cambia de lugar.','Tap an empty post or the comrade he swaps with.')}</span><button class="chico" data-a="nomov">${D('CANCELAR','CANCEL')}</button>`;
- else if(u){const cl=CL[u.cl];bar=`<span class="msg ${sm?'rojo':''}">${sm?esc(C.msg||'')+'</span><span hidden>':''}<b>${u.pancho?'Pancho':esc(u.s.nom)}</b> · ${u.usado?D('Ya actuó esta ronda.','Already acted this round.'):!alcanza(u)?D('Desde atrás su arma no alcanza: muévelo al frente.','His weapon cannot reach from the rear: move him to the front.'):u.pancho?D('Sin nombre no tiene clase: solo da culatazos.','Nameless, he has no class: he can only club.'):u.cl==='camillero'?D('Toca a un herido, o a ti, para curarlo. O arrastra o toca a un zombi: dispara su pistola.','Tap a wounded comrade, or yourself, to heal. Or drag or tap a zombie: he fires his pistol.'):cl.area&&(u.cl!=='granadero'||u.gran>0)?D('Arrastra o toca una agrupación: le pega a todos.','Drag or tap a cluster: it hits them all.'):D('Arrastra o toca a un zombi para atacar.','Drag or tap a zombie to attack.')}</span>`+
+ else if(u){const cl=CL[u.cl];bar=`<span class="msg ${sm?'rojo':''}">${sm?esc(C.msg||'')+'</span><span hidden>':''}<b>${u.pancho?'Pancho':esc(u.s.nom)}</b> · ${u.usado?D('Ya actuó esta ronda.','Already acted this round.'):!alcanza(u)?D('Desde atrás su arma no alcanza: muévelo al frente.','His weapon cannot reach from the rear: move him to the front.'):u.pancho?D('Sin nombre no tiene clase: solo da culatazos.','Nameless, he has no class: he can only club.'):u.cl==='camillero'?D('Toca a un herido, o a ti, para curarlo. O arrastra o toca a un zombi: dispara su pistola.','Tap a wounded comrade, or yourself, to heal. Or drag or tap a zombie: he fires his pistol.'):cl.area&&(u.cl!=='granadero'||u.gran>0)?D('Arrastra o toca una agrupación: le pega a todos.','Drag or tap a cluster: it hits them all.'):(u.cl==='escopetero'&&!u.pancho?D('Arrastra a un zombi: todo a uno. Apunta entre dos de la misma agrupación y reparte mitad y mitad.','Drag to a zombie: all to one. Aim between two of the same cluster to split it half and half.'):D('Arrastra o toca a un zombi para atacar.','Drag or tap a zombie to attack.'))}</span>`+
    (u.pancho?`<button class="chico verde" data-a="nombra">${D('DECIR SU NOMBRE','SAY HIS NAME')} ●</button>`:'')+
    (!u.usado?`<button class="chico" data-a="cubre">${D('RESGUARDAR','TAKE COVER')} ●</button>`:'')+
    (u.cl==='senalero'&&!u.pancho&&!u.usado&&u.cd<=0?`<button class="chico" data-a="beng">${D('BENGALA','FLARE')} ●</button>`:'')+
@@ -1130,7 +1178,7 @@ function pintar(){if(!raiz.classList.contains('on')||!P)return;
  if(P.legado&&P.legado.length&&fase!=='pelea'&&!zoom&&!modal)h+=pLegado();
  if(tiendaV&&fase==='bunker')h+=pTienda();
  if(zoom)h+=`<div class="cModal" data-a="okz">${zoom.carta?`<div class="zFila"><div class="zc">${zoom.carta}</div><div class="zTxt">${zoom.x}</div></div>`:`<div class="caja">${zoom.x||zoom}</div>`}</div>`;
- raiz.classList.toggle('pelea',fase==='pelea');raiz.innerHTML=h;raiz.scrollTop=0;medir();if(FXM)regresa();if(expV&&expV.i>=0)xpArma();if(fase==='pelea'){manoReata();manoPon()}else{MH.d=null;MH.q=null;MH.hov=-1}
+ raiz.classList.toggle('pelea',fase==='pelea');raiz.innerHTML=h;raiz.scrollTop=0;medir();if(FXM)regresa();if(expV&&expV.i>=0)xpArma();if(fase==='pelea'){manoReata();manoPon();pvPinta()}else{MH.d=null;MH.q=null;MH.hov=-1}
  if(!turbo&&fase==='pelea'){let n=0;
   raiz.querySelectorAll('[data-id]').forEach(e=>{const p=prev.get(e.dataset.id);
    if(p){prev.delete(e.dataset.id);const r=e.getBoundingClientRect(),dx=p.r.left+p.r.width/2-r.left-r.width/2,dy=p.r.top+p.r.height/2-r.top-r.height/2;
@@ -1259,38 +1307,98 @@ function flPaso(now){if(!FL.el)return;const a=FL.fijo?.34:.45;FL.x+=(FL.tx-FL.x)
  fl.querySelector('.anillo').setAttribute('transform',`translate(${ex} ${ey}) rotate(${(now/12)%360}) scale(${1+.08*Math.sin(now/140)})`);
  if(fl.classList.contains('modo-area')){AR.x+=(AR.tx-AR.x)*.4;AR.y+=(AR.ty-AR.y)*.4;AR.r+=(AR.tr-AR.r)*.3;const g=fl.querySelector('#cArea');
   g.setAttribute('transform',`translate(${AR.x} ${AR.y})`);g.querySelector('.relleno').setAttribute('r',AR.r);const b=g.querySelector('.borde');b.setAttribute('r',Math.max(4,AR.r-5));b.setAttribute('transform',`rotate(${(now/45)%360})`);const tx=g.querySelector('text'),ty=AR.y-AR.r-12<22?AR.r+26:-AR.r-12,pl=g.querySelector('.placa'),w=tx.getComputedTextLength()+26;tx.setAttribute('y',ty);pl.setAttribute('x',-w/2);pl.setAttribute('y',ty-17);pl.setAttribute('width',w);pl.setAttribute('height',24);const mx=Math.max(w/2+6-AR.x,Math.min(0,innerWidth-w/2-6-AR.x));tx.setAttribute('x',mx);pl.setAttribute('x',mx-w/2)}
+ if(arr&&arr.escT&&fl.classList.contains('modo-esc'))dibAban(sx,sy,arr.escT);
  FL.raf=requestAnimationFrame(flPaso)}
-function flLimpia(){raiz.querySelectorAll('.cblanco,.afectado,.area,.cmv').forEach(e=>e.classList.remove('cblanco','afectado','area','cmv'))}
-function flQuita(){cancelAnimationFrame(FL.raf);FL.el=null;fl.classList.remove('on','fijo','modo-area','mueve');flLimpia()}
+function flLimpia(){raiz.querySelectorAll('.cblanco,.cmira,.afectado,.area,.cmv').forEach(e=>e.classList.remove('cblanco','cmira','afectado','area','cmv'))}
+function flQuita(){cancelAnimationFrame(FL.raf);FL.el=null;fl.classList.remove('on','fijo','modo-area','mueve','modo-esc','modo-mira');raiz.classList.remove('conaban');miraQuita();flLimpia();danoPon(null);pvPinta()}
 function apunta(src){if(src.t==='u'){const u=C.mesa[src.i];return u&&!u.usado&&u.s.hp>0&&C.mando>=1&&alcanza(u)}const c=CARTAS[C.mano[src.i]];return c&&c.obj==='z'&&!(c.m&&C.mando<c.m)&&!(c.mun&&C.muni<c.mun)}
 // qué golpea el arma de área: tipo de daño, daño por zombi y color del círculo
 function infoArea(src){if(src.t==='c')return CARTAS[C.mano[src.i]].area?{c:'#ffd23a',f:'rgba(255,210,58,.16)',t:D('todos atacan','all attack')}:null;const u=C.mesa[src.i],cl=CL[u.cl];if(u.pancho||!cl.area||(u.cl==='granadero'&&u.gran<1))return null;
- return cl.tipo==='expl'?{c:'#ff4935',f:'rgba(255,48,37,.17)',t:cl.d+' '+D('de explosión','blast')}:cl.tipo==='fuego'?{c:'#ff9b35',f:'rgba(255,131,31,.2)',t:cl.d+' '+D('de fuego','fire')}:{c:'#ffe27a',f:'rgba(255,226,122,.15)',t:cl.d+' '+D('de bala','bullet')}}
+ const dv=danoVer(u).d;return cl.tipo==='expl'?{c:'#ff4935',f:'rgba(255,48,37,.17)',t:dv+' '+D('de explosión','blast')}:cl.tipo==='fuego'?{c:'#ff9b35',f:'rgba(255,131,31,.2)',t:dv+' '+D('de fuego','fire')}:{c:'#ffe27a',f:'rgba(255,226,122,.15)',t:dv+' '+D('de bala','bullet')}}
 const esArea=src=>!!infoArea(src);
+// ---------- cuánto va a quitar: con un soldado o un arma tuya en la mano (seleccionado o apuntando), cada zombi enseña «−N» ----------
+// verde ▲ si le quita más de lo que dice la ficha de quien dispara (marcado, flanco, rematador…), azul ▼ si menos (blindaje); rojo si cae
+function pvFuente(){if(!C||fase!=='pelea'||turbo||ocupado||C.turnoZ)return null;if(arr&&arr.on&&arr.pa)return arr.src;const s=C.sel;return s&&apunta(s)?s:null}
+// con la flecha fija en un zombi, su «−N» sube arriba de la ficha, dibujado encima de la flecha (abajo lo taparía) y sin tapar el nombre
+function danoPon(zt){const g=fl.querySelector('#cDano'),p=zt&&arr&&!ocupado?prevAtq(arr.src,zPorId(zt.dataset.id)):null;if(!p){g.style.display='none';raiz.classList.remove('conpv');return}
+ const r=zt.getBoundingClientRect(),u=UU(),t=g.querySelector('text'),pl=g.querySelector('rect'),ts=t.querySelectorAll('tspan'),h=u*2.15;
+ g.setAttribute('class',p.cae?'cae':p.d>p.ver?'mas':p.d<p.ver?'menos':'');g.style.display='block';t.style.fontSize=u*1.6+'px';t.setAttribute('y',u*.58);
+ ts[0].textContent='\u2212'+p.d;ts[1].textContent=p.cae?' '+D('CAE','KILL'):p.d>p.ver?' \u25B2':p.d<p.ver?' \u25BC':'';
+ g.setAttribute('transform',`translate(${r.left+r.width/2} ${Math.max(h/2+2,r.top-h*.4)})`);const w=t.getComputedTextLength()+u*1.1;
+ pl.setAttribute('x',-w/2);pl.setAttribute('y',-h/2);pl.setAttribute('width',w);pl.setAttribute('height',h);pl.setAttribute('rx',u*.32);raiz.classList.add('conpv')}
+function pvPinta(){raiz.querySelectorAll('.cTab>.cZ .pv').forEach(e=>e.remove());const src=pvFuente();if(!src){danoPon(null);return}
+ raiz.querySelectorAll('.cTab>.cZ [data-a="z"]').forEach(e=>{const p=prevAtq(src,zPorId(e.dataset.id));if(!p)return;
+  e.insertAdjacentHTML('beforeend',`<i class="pv ${p.cae?'cae':p.d>p.ver?'mas':p.d<p.ver?'menos':''}">\u2212${p.d}${p.cae?`<u>${D('CAE','KILL')}</u>`:p.d>p.ver?'<s>\u25B2</s>':p.d<p.ver?'<s>\u25BC</s>':''}</i>`)})}
+// ---------- mira de francotirador (paquete de Raúl «Código y diseño mira», 15-dic) ----------
+// Para el Tirador y el Springfield de Becker la flecha se cambia por la mira libre: una lente que sigue al dedo y enseña a los
+// zombis aumentados; el punto del centro se pone ámbar y la ficha queda enmarcada cuando hay blanco. Con el dedo, la lente va
+// arriba de él para que no la tape. Soltar sin blanco cancela, como siempre.
+const MIRA={el:null,z:null,zr:null,on:false},MIRA_M=1.48,miraSube=()=>UU()*5;
+function infoMira(src){if(src.t==='c')return ((P&&P.heroe)||'fusilero')==='francotirador'&&baseDe(C.mano[src.i])==='garand'?{c:1}:null;const u=C.mesa[src.i];return u&&u.cl==='tirador'&&!u.pancho?{u:1}:null}
+function miraEl(){if(MIRA.el)return MIRA.el;const e=document.createElement('div');e.id='cMira';e.style.display='none';
+ e.innerHTML='<div class="lente"><div class="esc"></div></div><svg viewBox="-70 -70 140 140" aria-hidden="true"><defs><radialGradient id="cVidrio"><stop offset=".64" stop-color="#111c14" stop-opacity="0"/><stop offset="1" stop-color="#05110d" stop-opacity=".62"/></radialGradient></defs><circle r="64.6" fill="none" stroke="#18231e" stroke-width="5.4"/><circle r="67.6" fill="none" stroke="#090e0b" stroke-width="1.6"/><circle r="67" fill="none" stroke="#d1b986" stroke-width="2"/><circle r="62" fill="url(#cVidrio)" stroke="#090e0b" stroke-width="2"/><path d="M-62 0h54m16 0h54M0 -62v54m0 16v54" fill="none" stroke="#172019" stroke-width="3"/><path d="M-62 0h54m16 0h54M0 -62v54m0 16v54" fill="none" stroke="#f3e0ae" stroke-width="1.2"/><circle class="pto" r="2.6" fill="#fff3cf"/></svg><div class="lec"></div>';
+ return MIRA.el=e}
+// la lente lleva dentro una copia de la fila de zombis; se vuelve a copiar cada vez que la mesa se repinta
+function miraMonta(){const e=miraEl(),z=raiz.querySelector('.cTab>.cZ');if(!z)return false;if(e.parentNode!==raiz)raiz.appendChild(e);
+ const c=z.cloneNode(true),r=z.getBoundingClientRect(),h=e.querySelector('.esc');c.querySelectorAll('*').forEach(n=>{for(const k of ['data-a','data-id','data-id2','data-i','data-p'])n.removeAttribute(k)});
+ c.querySelectorAll('.cblanco,.cmira,.afectado,.area').forEach(n=>n.classList.remove('cblanco','cmira','afectado','area'));c.querySelectorAll('.pv').forEach(n=>n.remove());
+ c.style.cssText+=`;position:absolute;left:0;top:0;width:${r.width}px;height:${r.height}px;margin:0;flex:none;filter:none`;h.innerHTML='';h.appendChild(c);MIRA.z=z;MIRA.zr=r;return true}
+function miraPon(x,y,zt,txt){const e=miraEl();if(e.parentNode!==raiz||MIRA.z!==raiz.querySelector('.cTab>.cZ')){if(!miraMonta())return}
+ if(!MIRA.on){MIRA.on=true;raiz.classList.add('mirando');e.style.display='';if(!QUIETO&&e.animate)e.animate([{opacity:.35,scale:'1.1'},{opacity:1,scale:'1'}],{duration:230,easing:'ease-out'})}
+ const ri=e.offsetWidth/2*62/70,zr=MIRA.zr;e.style.transform=`translate(${x}px,${y}px)`;
+ e.querySelector('.esc').style.transform=`translate(${ri-MIRA_M*(x-zr.left)}px,${ri-MIRA_M*(y-zr.top)}px) scale(${MIRA_M})`;
+ e.querySelector('.pto').setAttribute('fill',zt?'#ffa849':'#fff3cf');e.classList.toggle('fijo',!!zt);const l=e.querySelector('.lec');if(l.textContent!==txt)l.textContent=txt;l.classList.toggle('arriba',y+e.offsetHeight/2+UU()*2.4>innerHeight)}
+function miraQuita(){if(!MIRA.on)return;MIRA.on=false;raiz.classList.remove('mirando');if(MIRA.el)MIRA.el.style.display='none'}
+// lo que dice la mira: el zombi apuntado y el daño que le haría este disparo
+function miraTxt(a,zt){if(!zt)return D('Sin blanco','No target');const z=zPorId(zt.dataset.id),p=z&&prevAtq(a.src,z);if(!p)return D('Sin blanco','No target');
+ const b=zt.querySelector('b');return `${b?b.textContent:nomZ(z)} · ${p.d} ${D('de daño previsto','expected damage')}`}
+// la escopeta apunta en abanico: el Escopetero (tú eliges uno o dos) y la M1897 de Muro (uno y, sola, el más débil de al lado)
+function infoEsc(src){if(src.t==='c'){const c=CARTAS[C.mano[src.i]];return c&&c.otro?{c:1}:null}const u=C.mesa[src.i];return u&&u.cl==='escopetero'&&!u.pancho?{u:1}:null}
+// a quién le pega: zt = la ficha apuntada, x = dónde va el dedo. En el centro de la ficha, todo a uno; cargado hacia un vecino
+// de la misma agrupación (o en el hueco entre los dos), mitad y mitad: la mitad hacia arriba para el apuntado.
+function blancosEsc(a,zt,x){const z=zPorId(zt.dataset.id);if(!z||z.hp<=0)return null;const g=(grupoDe(z)||[]).filter(q=>q.hp>0);
+ if(a.src.t==='c'){const c=CARTAS[C.mano[a.src.i]];if(!c)return null;const o=g.filter(q=>q!==z).sort((p,q)=>p.hp-q.hp)[0]||null,d=c.d+(amu('mira')?2:0);return {z,o,dz:prevGolpe(z,d,'bala',c.perf),do:o?prevGolpe(o,c.otro,'bala',c.perf):0,txt:o?`${d} + ${c.otro} ${D('DE BALA','BULLET')}`:`${d} ${D('DE BALA','BULLET')}`}}
+ const u=C.mesa[a.src.i],d=danoA(u,z,CL.escopetero.d,'bala',1),r=zt.getBoundingClientRect(),f=(x-r.left)/r.width,m1=Math.ceil(d/2),m2=Math.floor(d/2);let o=null;
+ if(g.length>1&&(f<.3||f>.7)){const els=[...zt.closest('.grp').querySelectorAll('[data-a="z"]')],ve=els[els.indexOf(zt)+(f<.5?-1:1)];if(ve)o=zPorId(ve.dataset.id)}
+ return o&&o.hp>0?{z,o,dz:prevGolpe(z,m1,'bala'),do:prevGolpe(o,m2,'bala'),txt:`${m1} ${D('Y','AND')} ${m2} ${D('DE BALA','BULLET')}`}:{z,o:null,dz:prevGolpe(z,d,'bala'),do:0,txt:g.length>1?`${d} ${D('A UNO','TO ONE')} · \u25C2 \u25B8 ${m1} ${D('Y','AND')} ${m2}`:`${d} ${D('DE BALA','BULLET')}`}}
+// el abanico: un cono desde quien dispara que envuelve a cada zombi que va a recibir, con su número; la placa dice el modo
+function dibAban(ox,oy,b){const g=fl.querySelector('#cAban'),ws=g.querySelectorAll('path'),ts=g.querySelectorAll('.tg');let x0=1e9,x1=-1e9;
+ [[b.z,b.dz],[b.o,b.do]].forEach(([z,d],k)=>{const e=z&&z.hp>0&&elId(z.id);if(!e){ws[k].setAttribute('d','');ts[k].style.display='none';return}
+  const r=e.getBoundingClientRect(),L=r.left-4,R=r.right+4,T=r.top+r.height*.16,B=r.bottom-r.height*.08,cx=(L+R)/2;
+  ws[k].setAttribute('d',`M${ox} ${oy}L${L} ${B}L${L} ${T}Q${cx} ${r.top-r.height*.16} ${R} ${T}L${R} ${B}Z`);
+  const t=ts[k],tx=t.querySelector('text'),pl=t.querySelector('rect');t.style.display='';tx.textContent='\u2212'+d;t.setAttribute('transform',`translate(${cx} ${r.bottom-r.height*.1})`);
+  const w=tx.getComputedTextLength()+18;pl.setAttribute('x',-w/2);pl.setAttribute('y',-20);pl.setAttribute('width',w);pl.setAttribute('height',28);x0=Math.min(x0,L);x1=Math.max(x1,R)});
+ const tt=g.querySelector('.tt'),tx=tt.querySelector('text'),pl=tt.querySelector('rect'),cm=raiz.querySelector('.cMid'),pc=raiz.querySelector('.cMid .plc'),rt=raiz.querySelector('.cTab .ret');if(!cm)return;
+ tx.textContent=b.txt;const w=tx.getComputedTextLength()+26,m=cm.getBoundingClientRect(),lo=(pc?pc.getBoundingClientRect().right+10:6)+w/2,hi=(rt?rt.getBoundingClientRect().left-10:innerWidth-6)-w/2;
+ const lado=ox>=(x0+x1)/2?x0-w/2-10:x1+w/2+10,otro=ox>=(x0+x1)/2?x1+w/2+10:x0-w/2-10,px=lado>=lo&&lado<=hi?lado:otro>=lo&&otro<=hi?otro:Math.max(lo,Math.min(hi,lado));
+ tt.setAttribute('transform',`translate(${px} ${m.top+m.height/2+5})`);pl.setAttribute('x',-w/2);pl.setAttribute('y',-17);pl.setAttribute('width',w);pl.setAttribute('height',24)}
 raiz.addEventListener('pointerdown',ev=>{if(fase!=='pelea'||!C||modal||zoom||C.turnoZ)return;const t=ev.target.closest('[data-a="u"]');if(!t)return;
- const src={t:t.dataset.a,i:+t.dataset.i},pa=apunta(src),pm=src.t==='u'&&!C.movio&&C.mando>=1&&C.mesa[src.i]&&C.mesa[src.i].s.hp>0;if(!pa&&!pm)return;arr={src,el:t,x0:ev.clientX,y0:ev.clientY,on:false,area:pa?infoArea(src):null,pa,pm}});
+ const src={t:t.dataset.a,i:+t.dataset.i},pa=apunta(src),pm=src.t==='u'&&!C.movio&&C.mando>=1&&C.mesa[src.i]&&C.mesa[src.i].s.hp>0;if(!pa&&!pm)return;arr={src,el:t,x0:ev.clientX,y0:ev.clientY,on:false,area:pa?infoArea(src):null,esc:pa?infoEsc(src):null,mira:pa?infoMira(src):null,tactil:ev.pointerType!=='mouse',pa,pm}});
 addEventListener('pointermove',ev=>{if(!arr)return;
  if(!arr.on){if(Math.hypot(ev.clientX-arr.x0,ev.clientY-arr.y0)<14)return;arr.on=true;FL.el=arr.el;const r=arr.el.getBoundingClientRect();FL.x=FL.tx=r.left+r.width/2;FL.y=r.top-30;FL.t0=performance.now();AR.x=ev.clientX;AR.y=ev.clientY;AR.r=20;
-  fl.classList.add('on');if(arr.area){fl.classList.add('modo-area');const g=fl.querySelector('#cArea');g.style.setProperty('--area-color',arr.area.c);g.style.setProperty('--area-fill',arr.area.f)}FL.raf=requestAnimationFrame(flPaso)}
- flLimpia();const el=document.elementFromPoint(ev.clientX,ev.clientY),pt=puestoBajo(el,arr),zt=arr.pa&&!pt&&((el&&el.closest('[data-a="z"]'))||(!arr.area&&zCerca(ev.clientX,ev.clientY,false))),gt=arr.pa&&!pt&&((el&&el.closest('.grp'))||(arr.area&&zCerca(ev.clientX,ev.clientY,true)));
+  fl.classList.add('on');if(arr.area){fl.classList.add('modo-area');const g=fl.querySelector('#cArea');g.style.setProperty('--area-color',arr.area.c);g.style.setProperty('--area-fill',arr.area.f)}FL.raf=requestAnimationFrame(flPaso);pvPinta()}
+ flLimpia();const X=ev.clientX,Y=ev.clientY-(arr.mira&&arr.tactil?miraSube():0),el=document.elementFromPoint(X,Y),pt=puestoBajo(el,arr)||(arr.mira&&arr.tactil?puestoBajo(document.elementFromPoint(ev.clientX,ev.clientY),arr):null),zt=arr.pa&&!pt&&((el&&el.closest('[data-a="z"]'))||(!arr.area&&zCerca(X,Y,false))),gt=arr.pa&&!pt&&((el&&el.closest('.grp'))||(arr.area&&zCerca(X,Y,true)));
  fl.classList.toggle('mueve',!!pt);if(arr.area)fl.classList.toggle('modo-area',!pt);
- if(pt){const r=pt.getBoundingClientRect();FL.tx=r.left+r.width/2;FL.ty=r.top+r.height/2;FL.fijo=true;fl.classList.add('fijo');pt.classList.add('cmv');return}
+ if(pt){const r=pt.getBoundingClientRect();FL.tx=r.left+r.width/2;FL.ty=r.top+r.height/2;FL.fijo=true;fl.classList.add('fijo');pt.classList.add('cmv');arr.escT=null;fl.classList.remove('modo-esc','modo-mira');raiz.classList.remove('conaban');miraQuita();danoPon(null);return}
  if(arr.area){const txt=fl.querySelector('#cArea text');
   if(gt){const r=gt.getBoundingClientRect(),zs=gt.querySelectorAll('[data-a="z"]');AR.tx=r.left+r.width/2;AR.ty=r.top+r.height/2;AR.tr=Math.hypot(r.width,r.height)/2+6;gt.classList.add('area');gt.style.setProperty('--ac',arr.area.c);
    zs.forEach(z=>{z.classList.add('afectado');z.style.setProperty('--ac',arr.area.c)});txt.textContent=`${gt.querySelector('.gl').dataset.t} · ${zs.length} ${D(zs.length===1?'objetivo':'objetivos',zs.length===1?'target':'targets')} · ${arr.area.t}`}
   else{AR.tx=ev.clientX;AR.ty=ev.clientY;AR.tr=medir()*5.5;txt.textContent=D('Apunta a una agrupación','Aim at a cluster')}
   FL.tx=AR.tx;FL.ty=AR.ty;FL.fijo=!!gt;fl.classList.toggle('fijo',!!gt)}
- else{FL.fijo=!!zt;fl.classList.toggle('fijo',!!zt);if(zt){const r=zt.getBoundingClientRect();FL.tx=r.left+r.width/2;FL.ty=r.top+r.height/2;zt.classList.add('cblanco')}else{FL.tx=ev.clientX;FL.ty=ev.clientY}}});
+ else if(arr.mira){fl.classList.add('modo-mira');FL.tx=X;FL.ty=Y;FL.fijo=!!zt;if(zt)zt.classList.add('cmira');miraPon(X,Y,zt,miraTxt(arr,zt))}
+ else{FL.fijo=!!zt;fl.classList.toggle('fijo',!!zt);if(zt){const r=zt.getBoundingClientRect();FL.tx=r.left+r.width/2;FL.ty=r.top+r.height/2;zt.classList.add('cblanco')}else{FL.tx=ev.clientX;FL.ty=ev.clientY}
+  arr.escT=arr.esc&&zt?blancosEsc(arr,zt,ev.clientX):null;fl.classList.toggle('modo-esc',!!arr.escT);raiz.classList.toggle('conaban',!!arr.escT);danoPon(zt&&!arr.escT?zt:null);
+  if(arr.escT&&arr.escT.o){const e=elId(arr.escT.o.id);if(e){e.classList.add('afectado');e.style.setProperty('--ac','#ffe27a')}}}});
 // el puesto de la formación que hay bajo el dedo, si este soldado puede moverse ahí
 const UU=()=>Math.min(innerWidth/66.7,innerHeight/37.5);
 // el zombi (o la agrupación) más cercano al dedo, con margen: no hay que atinarle justo a la ficha
-function zCerca(x,y,grp){let m=null,dm=1e9;raiz.querySelectorAll(grp?'.cZ .grp':'.cZ [data-a="z"]').forEach(e=>{const r=e.getBoundingClientRect(),q=Math.hypot(Math.max(r.left-x,0,x-r.right),Math.max(r.top-y,0,y-r.bottom));if(q<dm){dm=q;m=e}});return m&&dm<UU()*(grp?1.2:1.6)?m:null}
+function zCerca(x,y,grp){let m=null,dm=1e9;raiz.querySelectorAll(grp?'.cTab>.cZ .grp':'.cTab>.cZ [data-a="z"]').forEach(e=>{const r=e.getBoundingClientRect(),q=Math.hypot(Math.max(r.left-x,0,x-r.right),Math.max(r.top-y,0,y-r.bottom));if(q<dm){dm=q;m=e}});return m&&dm<UU()*(grp?1.2:1.6)?m:null}
 function puestoBajo(el,a){if(!a.pm||!el)return null;const pt=el.closest('.cS .pto');return pt&&C.mesa[a.src.i]&&+pt.dataset.p!==C.mesa[a.src.i].pos?pt:null}
 function sueltaFl(ev){if(!arr)return;const a=arr;arr=null;if(!a.on)return;arrastro=true;setTimeout(()=>arrastro=false,120);flQuita();
- if(!ev||!C)return;const x=ev.clientX,y=ev.clientY,el=document.elementFromPoint(x,y),pt=puestoBajo(el,a);
+ if(!ev||!C)return;const x=ev.clientX,y=ev.clientY-(a.mira&&a.tactil?miraSube():0),el=document.elementFromPoint(x,y),pt=puestoBajo(el,a)||(a.mira&&a.tactil?puestoBajo(document.elementFromPoint(ev.clientX,ev.clientY),a):null);
  if(pt){const u=C.mesa[a.src.i],p=+pt.dataset.p;return alLibre(()=>{mover(u,p);pintar()})}
  if(!a.pa)return;const g=a.area?((el&&el.closest('.grp'))||zCerca(x,y,true)):null,zt=(el&&el.closest('[data-a="z"]'))||(g?g.querySelector('[data-a="z"]'):(a.area?null:zCerca(x,y,false)));
- if(zt){const z=zPorId(zt.dataset.id);alLibre(()=>{if(!z||z.hp<=0||(a.k&&C.mano[a.src.i]!==a.k))return pintar();C.sel=a.src;sobreZ(z)})}}   // fuera de un blanco: se cancela sin gastar Mando ni munición
+ if(zt){const z=zPorId(zt.dataset.id),b=a.esc&&a.src.t==='u'?blancosEsc(a,zt,x):null,rep=b&&b.o?{otro:b.o}:undefined;alLibre(()=>{if(!z||z.hp<=0||(a.k&&C.mano[a.src.i]!==a.k))return pintar();C.sel=a.src;sobreZ(z,rep)})}}   // fuera de un blanco: se cancela sin gastar Mando ni munición
 addEventListener('pointerup',sueltaFl);addEventListener('pointercancel',()=>sueltaFl(null));
 // ---------- la mano, con la fluidez del juego base (14-dic): la carta bajo el dedo o el mouse se levanta grande y las vecinas
 // se abren; deslizar de lado cambia de carta; hacia arriba la saca: flecha si apunta a un zombi, y si no la carta sigue al dedo
@@ -1335,7 +1443,8 @@ function manoReata(){
   if(d.mov){e.classList.add('vuelo');e.style.transition='none';e.style.zIndex=70;e.style.pointerEvents='none';manoLleva(d,x,y,!!fijo)}else if(d.flecha&&arr&&arr.src.t==='c')e.classList.add('arma');return e};
  if(MH.d&&!document.contains(MH.d.el)){const d=MH.d;if(!liga(d,d.x==null?d.x0:d.x,d.y==null?d.y0:d.y,d.fijo)){MH.d=null;if(MH.tactil)MH.hov=-1}}
  if(MH.q&&!document.contains(MH.q.el)){const q=MH.q,e=liga(q.d,q.x,q.y,q.fijo);if(e){q.el=e;e.classList.add('lista')}else MH.q=null}
- if(arr&&!document.contains(arr.el)){const e=raiz.querySelector(arr.src.t==='u'?`.cS [data-a="u"][data-i="${arr.src.i}"]`:`.cMano .ct[data-i="${arr.src.i}"]`);if(e){arr.el=e;if(FL.el)FL.el=e}else{arr=null;flQuita()}}}
+ if(arr&&!document.contains(arr.el)){const e=raiz.querySelector(arr.src.t==='u'?`.cS [data-a="u"][data-i="${arr.src.i}"]`:`.cMano .ct[data-i="${arr.src.i}"]`);if(e){arr.el=e;if(FL.el)FL.el=e}else{arr=null;flQuita()}}
+ if(MIRA.on&&arr&&arr.mira)miraMonta();else if(MIRA.on)miraQuita()}
 function manoLimpia(){raiz.querySelectorAll('.cdrop').forEach(e=>e.classList.remove('cdrop'));const t=raiz.querySelector('.cTab');if(t)t.classList.remove('arrU','arrH')}
 raiz.addEventListener('pointerdown',ev=>{if(fase!=='pelea'||!C||modal||zoom||expV)return;const t=ev.target.closest('.cMano .ct');if(!t||MH.q)return;const tactil=ev.pointerType!=='mouse';
  MH.d={i:+t.dataset.i,k:C.mano[+t.dataset.i],x0:ev.clientX,y0:ev.clientY,mov:false,el:t,tactil};manoHov(+t.dataset.i,tactil)});
@@ -1346,7 +1455,7 @@ addEventListener('pointermove',ev=>{if(fase!=='pelea'||!C)return;const d=MH.d;
   if(!(sube&&!C.turnoZ&&!MH.q)){const i=manoBajo(x,y);if(i>=0){if(i!==d.i){d.x0=x;d.y0=y}manoHov(i,d.tactil);d.i=i;d.k=C.mano[i]}return}
   const cs=manoEls(),i=MH.hov>=0&&cs[MH.hov]?MH.hov:d.i,el=cs[i],c=el&&CARTAS[C.mano[i]];if(!c)return;d.i=i;d.k=C.mano[i];d.el=el;son(sDesliz);
   if(c.obj==='z'){if(!apunta({t:'c',i})){d.flecha=true;MH.hov=-1;C.sel=null;if(c.m&&C.mando<c.m)aviso(D(`Pide ${c.m} de Mando.`,`Needs ${c.m} Command.`));else faltaMun(c.mun,'heroe');pintar();return}   // no alcanza: el letrero dice qué falta
-   d.flecha=true;MH.hov=-1;el.classList.add('arma');manoPon();arr={src:{t:'c',i},k:C.mano[i],el,x0:d.x0,y0:d.y0,on:false,area:infoArea({t:'c',i}),pa:true,pm:false};return}
+   d.flecha=true;MH.hov=-1;el.classList.add('arma');manoPon();arr={src:{t:'c',i},k:C.mano[i],el,x0:d.x0,y0:d.y0,on:false,area:infoArea({t:'c',i}),esc:infoEsc({t:'c',i}),mira:infoMira({t:'c',i}),tactil:d.tactil,pa:true,pm:false};return}
   d.mov=true;MH.hov=-1;manoPon();el.classList.remove('alza');el.classList.add('vuelo');el.style.transition='transform .1s ease-out';el.style.zIndex=70;el.style.pointerEvents='none';
   setTimeout(()=>{if(MH.d===d)el.style.transition='none'},110);if(c.obj==='u'||c.obj==='a'){const t=raiz.querySelector('.cTab');if(t){t.classList.add('arrU');t.classList.toggle('arrH',c.obj==='a')}}}
  raiz.querySelectorAll('.cdrop').forEach(e=>e.classList.remove('cdrop'));const b=manoBlanco(d,x,y),fijo=!!(b&&b.el);if(fijo)b.el.classList.add('cdrop');d.el.classList.toggle('lista',!!b);
