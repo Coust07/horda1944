@@ -362,6 +362,7 @@ function prepararPelea(n,tipo,noche){const van=P.van.map(id=>P.plantel.find(s=>s
  C={nodo:n.id,tipo,noche,col:n.c,olas:genOlas(tipo,n.c,noche),ola:1,grupos:[],orden:van.map(s=>s.id),ronda:0,mando:0,muni:0,mazo:baraja(P.mazo.slice()),mano:[],desc:[],mesa:[],cola:[],heroCob:0,sel:null,msg:'',dice:null,caidos:[],rac:0,suero:0,swap:null,swapO:null,form:armarForm(van),movio:false,mov:false};C.olas.flat(2).forEach(z=>cta('zv',z.n));
  C.grupos=C.olas[0];const todos=C.grupos.flat(),k=tipo==='emb'?0:Math.max(0,P.binos-(noche?1:0));
  C.inf=baraja(todos.slice()).slice(0,k).map(z=>z.id);if(T.expPaga&&tipo!=='emb')todos.forEach(z=>{if(P.ident&&P.ident[z.n]&&!C.inf.includes(z.id))C.inf.push(z.id)});
+ if(tipo==='rescate'&&P.plantel.filter(s=>!s.caido).length<T.reserva)C.resc=recluta(PESO_RESCATE);
  if(tipo==='jefe')son(()=>sonarMus('jefe'));C.presenta=tipo==='jefe';
  C.todos=todos.concat(C.olas.slice(1).flat(2)).map(z=>z.n);
  if(tipo==='emb'){fase='pelea';return empezar()}
@@ -549,7 +550,8 @@ async function ganar(){const n=nodo(C.nodo);P.stats.peleas++;C.todos.forEach(n=>
  C.rac+=(C.tipo==='emb'?1:T.racGana)+(amu('oro')?1:0);P.rac+=C.rac;llegar(n);if(amu('brazalete'))vivosP().forEach(s=>s.hp=Math.min(s.hpMax,s.hp+1));if(C.tipo==='elite')soltarAmu();
  const R={rac:C.rac,caidos:C.caidos,suero:C.suero,tipo:C.tipo,nuevos};
  if(C.tipo!=='jefe')R.botin=armarBotin(C.tipo);
- if(C.tipo==='rescate'&&P.plantel.filter(s=>!s.caido).length<T.reserva){const r=recluta(PESO_RESCATE),s=sold(r.nom,r.cl,r.rg);P.plantel.push(s);R.recluta=s}
+ if(C.tipo==='rescate'&&P.plantel.filter(s=>!s.caido).length<T.reserva){const r=C.resc||recluta(PESO_RESCATE),s=sold(r.nom,r.cl,r.rg);P.plantel.push(s);R.recluta=s;
+  if(P.van.filter(id=>vivosP().some(q=>q.id===id)).length<T.salidaMax){P.van.push(s.id);R.recVa=1}sfxS('medalla')}
  if(C.tipo==='jefe'){R.vuelven=P.plantel.filter(s=>s.caido===P.mapa.n);R.vuelven.forEach(s=>{s.caido=0;s.hp=1});C=null;P.premio=R;return acabar('mapa1')}
  C=null;P.premio=R;fase='premio';guardar()}
 // BOTÍN: tras cada pelea eliges 1 de 3: una carta nueva, una mejora para una carta de tu baraja, o provisiones (raciones o vendas)
@@ -570,6 +572,10 @@ function opBotin(o,j){let t,n,x,img;
  return `<button class="opB" data-a="botin" data-i="${j}"><i style="background-image:url(${img})"></i><small>${t}</small><b>${n}</b><span>${x}</span></button>`}
 // lo que toca decidir en la pantalla de victoria, de una cosa en una; vacío = ya puedes seguir
 function pasoPremio(R){
+ if(R.recluta&&!R.recOk){const s=P.plantel.find(q=>q.id===R.recluta.id)||R.recluta,cl=CL[s.cl],van=P.van.map(id=>P.plantel.find(q=>q.id===id)).filter(q=>q&&!q.caido&&q.hp>0&&q.id!==s.id);
+  // con la salida completa tú decides: alguien regresa a la puerta y el rescatado toma su lugar, o el rescatado espera allá
+  return `<div class="cRescP">${fichaSold(s,'va',{a:'nada'})}<div><p><b>${D('RESCATADO.','RESCUED.')}</b> ${D('Lo sacaste vivo:','You got him out alive:')} <b>${esc(s.nom)}</b>, ${D(...cl.n)}.</p><p class="chi">${D(...cl.x)}</p><p>${R.recVa?D('Toma un arma de los caídos y <b>marcha contigo desde ahora</b>.','He picks up a weapon and <b>marches with you from now on</b>.'):D(`Tu salida va completa. <b>Toca a quien regresa a la puerta</b> y ${esc(corto(s.nom))} toma su lugar, o déjalo esperando allá.`,`Your sortie is full. <b>Tap who goes back to the door</b> and ${esc(corto(s.nom))} takes his place, or let him wait there.`)}</p></div></div>`+
+   (R.recVa?`<div class="ops"><button class="rojo" data-a="recok">${D('BIENVENIDO','WELCOME')}</button></div>`:`<div class="cRescV">${van.map(q=>fichaSold(q,'',{a:'reccambia'})).join('')}</div><div class="ops"><button class="chico" data-a="recok">${D('QUE ESPERE EN LA PUERTA','LET HIM WAIT AT THE DOOR')}</button></div>`)}
  if(R.botin)return `<p>${D('<b>Botín.</b> Elige una cosa:','<b>Loot.</b> Pick one:')}</p><div class="bot3">${R.botin.map(opBotin).join('')}</div>`;
  if(P.asc&&P.asc.length){const s=P.plantel.find(x=>x.id===P.asc[0]);if(!s||s.caido||s.pas){P.asc.shift();return pasoPremio(R)}
   return `<p><b>${D('Ascenso.','Promotion.')}</b> ${esc(s.nom)}, ${D(...CL[s.cl].n)}, ${D('ya es veterano. Elige su pasiva:','is a veteran now. Pick his passive:')}</p><div class="bot3">${PASIVAS_C[s.cl].map((o,j)=>`<button class="opB" data-a="asc" data-i="${j}"><i style="background-image:url(${CL[s.cl].img})"></i><small>${D('PASIVA','PASSIVE')}</small><b>${D(...o[1])}</b><span>${D(...o[2])}</span></button>`).join('')}</div>`}
@@ -604,6 +610,11 @@ css.textContent=`
 .cPuerta{flex:1;min-width:0;display:flex;flex-direction:column;gap:.5em}
 #camp h3{margin:0;font-weight:400;font-size:1.2em;color:#d9c9a3}
 .cFila{display:flex;gap:1.3em 1.1em;flex-wrap:wrap;overflow:auto;touch-action:pan-y;align-content:flex-start;padding:.7em .7em .9em}
+#camp .cResc{display:flex;gap:.9em;align-items:center;padding:.6em .8em;border:1px solid #5bd43f;border-radius:.4em;background:rgba(36,66,26,.42);box-shadow:0 0 1.2em rgba(91,212,63,.18)}
+#camp .cResc>i{flex:none;width:6.2em;height:4.6em;border-radius:.3em;background:#111 center/cover;box-shadow:0 0 0 1px #0d0a07,0 0 0 2px #5bd43f}
+#camp .cResc h3{margin:0 0 .15em;color:#b9ff8f}#camp .cResc p{font-size:1.15em;line-height:1.3}#camp .cResc p b{color:#ffd58a}
+#camp .cRescP{display:flex;gap:1.3em;align-items:center;padding:.4em .6em .7em}#camp .cRescP .ft{flex:none;font-size:1.15em;cursor:default}#camp .cRescP>div{display:flex;flex-direction:column;gap:.5em}#camp .cRescP p.chi{font-size:1.1em;color:#cdbf9c}
+#camp .cRescV{display:flex;gap:1.2em;justify-content:center;padding:.9em 0 .7em}#camp .cRescV .ft{font-size:.92em}#camp .cRescV .ft:hover{box-shadow:0 0 0 .12em #0d0a07,0 0 0 .36em #ffd23a,0 0 0 .5em #0d0a07,0 0 1.4em rgba(255,210,58,.8)}
 .cNota{font-size:1.25em;line-height:1.35;font-style:italic;color:#d9c9a3;background:rgba(0,0,0,.45);border-left:3px solid #8a6a2a;padding:.5em .8em}
 .cPie{display:flex;gap:.7em;padding:.7em 1em;flex:none;align-items:center}
 /* ---- fichas: retrato con aro, daño abajo a la izquierda y salud abajo a la derecha ---- */
@@ -1044,6 +1055,10 @@ function pMapa(){const M=P.mapa,xy=n=>[7+n.c*12.3,(n.r+1)/(n.k+1)*100],al=alcanz
  const sol=(ecl(5)&&!noche?`<span class="cch noche">${D('ECLIPSE: toda pelea es de noche','ECLIPSE: every fight is at night')}</span>`:'')+(noche?`<span class="cch noche">${D('NOCHE: +1 infección por parada','NIGHT: +1 infection per stop')}</span>`:`<span class="cch">${D('PARADAS DE DÍA','DAYLIGHT STOPS')} <b>${Math.max(0,diaMax()+P.marcha-P.hoy)}</b></span>`);
  return barraTop()+`<div class="cMapa"><svg viewBox="0 0 100 100" preserveAspectRatio="none">${lin}</svg>${nds}</div>
   <div class="cPie">${sol}<span class="cch">${P.rac>0?D('Parada: 1 ración','Stop: 1 ration'):D(`Sin raciones: −${T.hambre} de salud`,`No rations: −${T.hambre} health`)}</span><span style="flex:1"></span>${!P.marcha&&P.hoy>=diaMax()?`<button class="chico" data-a="marcha" ${P.salud<=T.marcha?'disabled':''}>${D(`MARCHA FORZADA (−${T.marcha})`,`FORCED MARCH (−${T.marcha})`)}</button>`:''}<button class="rojo" data-a="regresa">${D('REGRESAR','GO BACK')}</button></div>`}
+// la parada de RESCATE, anunciada en el informe: a quién vas a sacar y qué ganas
+function cajaResc(){const r=C.resc;if(!r)return `<div class="cResc"><i style="background-image:url(e-prisionero.jpg)"></i><div><h3>${D('RESCATE','RESCUE')}</h3><p>${D('«Hay uno de los nuestros ahí, sargento.» Pero en la puerta ya no cabe nadie más.','“One of ours is in there, Sarge.” But there is no room left at the door.')}</p></div></div>`;
+ const hay=P.van.filter(id=>vivosP().some(s=>s.id===id)).length<T.salidaMax;
+ return `<div class="cResc"><i style="background-image:url(e-prisionero.jpg)"></i><div><h3>${D('RESCATE','RESCUE')}</h3><p>${D('«Hay uno de los nuestros ahí, sargento.»','“One of ours is in there, Sarge.”')} ${D('Gana la pelea y','Win the fight and')} <b>${esc(r.nom)}</b>, ${D(...CL[r.cl].n)}, ${hay?D('<b>marcha contigo</b> desde ese momento.','<b>marches with you</b> from that moment.'):D('se une al pelotón. Tu salida va completa: <b>tú eliges si toma el lugar de alguien</b> o te espera en la puerta.','joins the platoon. Your sortie is full: <b>you choose whether he takes someone\'s place</b> or waits at the door.')}</p></div></div>`}
 function pInforme(){const z1=C.grupos.flat(),det=z1.filter(z=>C.inf.includes(z.id));
  const fz=det.map(z=>P.visto[z.n]||z.jefe||z.elite?`<div class="ft z ${z.jefe?'jefe':''}" data-a="zi" data-id2="${z.id}" style="background-image:url(${z.img})"><b>${esc(nomZ(z))}</b><span class="bd atq">${z.atq}</span><span class="bd vid">${z.hp}</span></div>`:`<div class="ft z sil"><span>???</span></div>`).join('');
  const sabe=det.filter(z=>P.visto[z.n]&&P.reac[z.n]&&z.x).map(z=>`<p><b>${esc(nomZ(z))}:</b> ${D(...z.x)}</p>`).filter((v,i,a)=>a.indexOf(v)===i).join('');
@@ -1052,7 +1067,7 @@ function pInforme(){const z1=C.grupos.flat(),det=z1.filter(z=>C.inf.includes(z.i
  const ent=C.orden.map((id,i)=>`<button class="chico cent ${C.swapO===i?'sel':''}" data-a="ent" data-i="${i}"><b>${i+1}</b> ${esc(corto(P.plantel.find(x=>x.id===id).nom))}</button>`).join('');
  return barraTop()+`<div class="cInf"><div class="iz"><h3>${D('INFORME DE HOLLIS','HOLLIS\'S REPORT')}${C.noche?' · '+D('DE NOCHE','AT NIGHT'):''}</h3>
   <p>${det.length?D(`«Sargento, vi <b>${det.length}</b>. Puede haber más.»`,`“Sarge, I saw <b>${det.length}</b>. There may be more.”`):D('«No se ve nada, sargento. Están ahí, pero no los distingo.»','“Can\'t see a thing, Sarge. They\'re out there, but I can\'t make them out.”')}</p>
-  <div class="cFila">${fz}</div>${sabe}${C.tipo==='jefe'?`<p><b>Mammon:</b> ${D(...BELIAL.x)}</p>`:''}</div>
+  <div class="cFila">${fz}</div>${sabe}${C.tipo==='jefe'?`<p><b>Mammon:</b> ${D(...BELIAL.x)}</p>`:''}${C.tipo==='rescate'?cajaResc():''}</div>
   <div class="de"><h3>${D('FORMACIÓN','FORMATION')}</h3><p>${D('Arrastra a cada soldado al puesto que quieras (o toca uno y luego el puesto). <b>Al frente les pegan primero.</b> Escopeta, lanzallamas y pala solo atacan desde el frente.','Drag each soldier to the post you want (or tap one, then the post). <b>The front gets hit first.</b> Shotgun, flamethrower and shovel only attack from the front.')}</p>
   <div class="cForm">${fila}</div>
   <h3>${D('ORDEN DE ENTRADA','ENTRY ORDER')} <small>${D('entran 2 y luego 1 por ronda · arrástralos para cambiar el orden','2 enter, then 1 per round · drag to reorder')}</small></h3><div class="cEnt">${ent}</div></div></div>
@@ -1082,7 +1097,7 @@ function pPelea(){const h=HE(),u=C.sel&&C.sel.t==='u'?C.mesa[C.sel.i]:null,ck=C.
  else bar=`<span class="msg ${C.dice?'dice':sm?'rojo':''}">${C.dice?'Mammon: «'+C.dice+'»':C.msg||D('Toca a un soldado para darle una orden, o una carta para jugarla.','Tap a soldier to give him an order, or a card to play it.')}</span>`;
  return `<div class="cTab ${apZ?'apZ':''} ${apU?'apU':''} ${apH?'apH':''} ${C.mov?'mv':''}"><button class="chico ret" data-a="retira">${D('RETIRADA','RETREAT')}</button>
   <div class="cZ" style="font-size:${f.toFixed(3)}em">${gz}</div>
-  <div class="cMid"><span class="plc ${C.noche?'noche':''}">${D('RONDA','ROUND')} <b>${C.ronda}</b> · ${D('OLEADA','WAVE')} <b>${C.ola}</b>/${C.olas.length}${C.noche?' · '+D('NOCHE','NIGHT'):''}</span>${(P.amu||[]).length?`<button class="plc amuB" data-a="amus">${D('AMULETOS','AMULETS')} <b>${P.amu.length}</b></button>`:''}<button class="bFin ${listo?'listo':''}" data-a="fin">${D('FIN DE RONDA','END ROUND')}</button></div>
+  <div class="cMid"><span class="plc ${C.noche?'noche':''}">${D('RONDA','ROUND')} <b>${C.ronda}</b> · ${D('OLEADA','WAVE')} <b>${C.ola}</b>/${C.olas.length}${C.noche?' · '+D('NOCHE','NIGHT'):''}${C.tipo==='rescate'&&C.resc?' · '+D('RESCATE','RESCUE'):''}</span>${(P.amu||[]).length?`<button class="plc amuB" data-a="amus">${D('AMULETOS','AMULETS')} <b>${P.amu.length}</b></button>`:''}<button class="bFin ${listo?'listo':''}" data-a="fin">${D('FIN DE RONDA','END ROUND')}</button></div>
   <div class="cS">${form}</div>
   <div class="cBar">${bar}</div>
   <div class="cBajo"><div class="cH"><div class="ft h" data-a="h" data-id="heroe" style="background-image:url(${h.img})"><b>${D('TÚ','YOU')} · ${esc(h.nom.split(' ').pop())}</b>${C.espec?'':`<i class="esp">★</i>`}${C.heroCob?`<span class="bd esc">${C.heroCob}</span>`:''}${am.hn?`<span class="ame ${am.heroe?'':'blo'}">−${am.heroe}</span>`:''}<span class="bd vid ${P.salud<P.saludMax?'her':''}">${P.salud}</span></div></div>
@@ -1090,7 +1105,7 @@ function pPelea(){const h=HE(),u=C.sel&&C.sel.t==='u'?C.mesa[C.sel.i]:null,ck=C.
   <div class="cRec"><span class="plc" data-id="mando">${D('MANDO','COMMAND')}<br>${pips(C.mando,T.mando)}</span><span class="plc ${sm?'falta':''}" data-id="muni">${D('MUNICIÓN','AMMO')}<b class="${C.muni>0?'':'cero'}">${C.muni}</b></span></div></div></div>`}
 function pPremio(){const R=P.premio||{};let x=`<p>${D(`Ganaste. <b>+${R.rac} raciones.</b>`,`You won. <b>+${R.rac} rations.</b>`)}</p>`;const x0=x;
  if(R.caidos&&R.caidos.length)x+=`<p>${D('Cayeron','Fallen')}: <b>${R.caidos.map(esc).join(', ')}</b>. ${D('Mammon tiene sus nombres. Si lo vences, regresan.','Mammon holds their names. Beat him and they return.')}</p>`;
- if(R.recluta)x+=`<p>${D('Lo sacaste vivo.','You got him out alive.')} <b>${esc(R.recluta.nom)}</b>, ${D(...CL[R.recluta.cl].n)}, ${D('se une a los que esperan en la puerta.','joins the ones who wait at the door.')}</p>`;
+ if(R.recluta)x+=`<p>${D('Lo sacaste vivo.','You got him out alive.')} <b>${esc(R.recluta.nom)}</b>, ${D(...CL[R.recluta.cl].n)}, ${R.recVa?D('marcha contigo.','marches with you.'):D('se une a los que esperan en la puerta.','joins the ones who wait at the door.')}${R.recPor&&P.plantel.find(q=>q.id===R.recPor)?' '+D(`<b>${esc(corto(P.plantel.find(q=>q.id===R.recPor).nom))}</b> regresó a la puerta.`,`<b>${esc(corto(P.plantel.find(q=>q.id===R.recPor).nom))}</b> went back to the door.`):''}</p>`;
  for(const [id,t] of R.nuevos||[]){const s=P.plantel.find(q=>q.id===id);if(!s)continue;
   x+=t==='ras'?`<p>${D(`<b>${esc(corto(s.nom))}</b> ya tiene oficio. Rasgo: <b>${RASGOS[s.ras].n[0]}</b>. ${RASGOS[s.ras].x[0]}`,`<b>${esc(corto(s.nom))}</b> knows the trade now. Trait: <b>${RASGOS[s.ras].n[1]}</b>. ${RASGOS[s.ras].x[1]}`)}</p>`:`<p>${D(`A <b>${esc(corto(s.nom))}</b> ya le dicen <b>«${s.apo[0]}»</b>. +1 de vida máxima.`,`They call <b>${esc(corto(s.nom))}</b> <b>“${s.apo[1]}”</b> now. +1 max health.`)}</p>`}
  const cs=R.cartas?`<p>${D('Elige una carta para tu baraja:','Pick a card for your deck:')}</p><div class="ops">${R.cartas.map(k=>`<button class="chico" data-a="toma" data-id="${k}">${D(...CARTAS[k].n)}</button>`).join('')}<button class="chico" data-a="toma" data-id="">${D('NINGUNA','NONE')}</button></div>`:`<div class="ops"><button class="rojo" data-a="sigue">${D('SEGUIR','CONTINUE')}</button></div>`;
@@ -1223,6 +1238,8 @@ const AC={
  amus(){zoom=amuLista()+sinLista()+colLista();pintar()},heroeMas(){zoom=heroLista();son(sVuelta);pintar()},heroePon(t,i){if(ponHeroe(ORDEN_H[i]))son(sVuelta);zoom=null;pintar()},eclMas(){const m=colLee().eclMax||0;if(m&&ponEclipse(((P.ecl||0)+1)%(m+1)))son(sVuelta);pintar()},ev(t,i){resolverEv(i)},espec(){const r=ordenEspecial();if(r&&r.then)return accion(()=>r);pintar()},
  tienda(){if(!P.tienda)surtir();tiendaV='menu';pintar()},tX(){tiendaV=null;pintar()},tCompra(t){const q=t.dataset.id2;if(q==='quitar'){tiendaV='quitar';return pintar()}comprar(q)},tQuita(t,i){comprar('quitar',i)},amuSi(){tomarAmu(null)},amuNo(){dejarAmu()},amuCambia(t,i){tomarAmu(i)},
  botin(t,i){tomarBotin(i)},asc(t,i){if(P.asc&&P.asc.length)elegirPasiva(P.asc[0],i)},
+ recok(){if(P.premio){P.premio.recOk=1;son(sVuelta);guardar();pintar()}},
+ reccambia(t,i){const R=P.premio,k=P.van.indexOf(i);if(!R||!R.recluta||R.recOk||R.recVa||k<0)return;P.van.splice(k,1,R.recluta.id);R.recVa=1;R.recPor=i;R.recOk=1;son(sVuelta);guardar();pintar()},
  sigue(){if(P.premio&&pasoPremio(P.premio))return;P.premio=null;fase='mapa';guardar();pintar()}};
 raiz.addEventListener('click',ev=>{if(arrastro){arrastro=false;return}const t=ev.target.closest('[data-a]');if(!t)return;const a=t.dataset.a;
  if(ocupado&&a!=='okz'&&a!=='okm')return;if(AC[a])AC[a](t,+t.dataset.i)});
