@@ -84,7 +84,9 @@ async def main():
         chk(r[1]==[[1,0],[2,3]],'entran 2 a su puesto '+str(r[1]));chk(len(r[2])==3 and r[2][2][1]!=r[3] and r[2][2][1]<3,'si le ganan el puesto, el que entra cae en el libre más cercano de su fila '+str(r[2]))
         # --- en pantalla: botón MOVER y arrastrar con la flecha ---
         await ev("CAMP.turbo=false;localStorage.removeItem('nmd1944_campana')");await pg.reload();await pg.wait_for_timeout(900)
-        await pg.click('#mBeta');await pg.wait_for_timeout(300);await pg.click('[data-a="salir"]');await pg.wait_for_timeout(300);await pg.click('.nd.alc');await pg.wait_for_timeout(400)
+        await pg.click('#mBeta');await pg.wait_for_timeout(300);await pg.click('[data-a="salir"]');await pg.wait_for_timeout(300);await pg.click('.nd.alc');await pg.wait_for_timeout(250)
+        if await pg.evaluate("!!document.querySelector('#camp .pop [data-a=\"ir\"]')"):await pg.click('#camp .pop [data-a="ir"]')   # camino en niebla (beta 0.16): con miradas, tocar una «???» abre el globo MIRAR / IR A CIEGAS
+        await pg.wait_for_timeout(400)
         await pg.click('[data-a="pelear"]');await pg.wait_for_timeout(600);await pg.wait_for_function("!CAMP.ocupado",timeout=20000);await pg.wait_for_timeout(300)
         fuera=await ev("[...document.querySelectorAll('.cS .pto')].filter(e=>{const r=e.getBoundingClientRect();return r.left<0||r.right>innerWidth||r.top<0||r.bottom>innerHeight+2}).length")
         chk(await ev("document.querySelectorAll('.cS .pto').length")==5 and fuera==0,'los 5 puestos se ven completos en pantalla')

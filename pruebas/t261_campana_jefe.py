@@ -7,7 +7,7 @@ def chk(c,t):
     if c: ok+=1;print('OK ',t)
     else: mal+=1;print('MAL',t)
 async def fuera(pg):
-    return await pg.evaluate("""[...document.querySelectorAll('#camp .ft,#camp .ct,#camp button,#camp .chip,#camp .nd,#camp .grp,#camp .plc,#camp .bd')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&(r.right>innerWidth+1||(!e.classList.contains('ct')&&r.bottom>innerHeight+1)||r.left<-1||r.top<-1)}).map(e=>e.textContent.trim().slice(0,18))""")
+    return await pg.evaluate("""[...document.querySelectorAll('#camp .ft,#camp .ct,#camp button,#camp .chip,#camp .nd,#camp .grp,#camp .plc,#camp .bd')].filter(e=>{const r=e.getBoundingClientRect(),S=e.closest('.cMapS');if(S){const s=S.getBoundingClientRect();return r.width&&(r.bottom>s.bottom+1||r.top<s.top-1)}return r.width&&(r.right>innerWidth+1||(!e.classList.contains('ct')&&r.bottom>innerHeight+1)||r.left<-1||r.top<-1)}).map(e=>e.textContent.trim().slice(0,18))""")
 async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch();ctx=await b.new_context(viewport=dict(width=W,height=H));pg=await ctx.new_page();errs=[]

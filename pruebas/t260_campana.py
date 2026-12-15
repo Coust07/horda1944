@@ -18,7 +18,9 @@ async def main():
         await pg.screenshot(path=f'/tmp/camp/a-bunker-{W}.png')
         await pg.click('[data-a="salir"]');await pg.wait_for_timeout(300)
         await pg.screenshot(path=f'/tmp/camp/b-mapa-{W}.png')
-        await pg.click('.nd.alc');await pg.wait_for_timeout(400)
+        await pg.click('.nd.alc');await pg.wait_for_timeout(250)
+        if await pg.evaluate("!!document.querySelector('#camp .pop [data-a=\"ir\"]')"):await pg.click('#camp .pop [data-a="ir"]')   # camino en niebla (beta 0.16): con miradas, tocar una «???» abre el globo MIRAR / IR A CIEGAS
+        await pg.wait_for_timeout(400)
         chk(await pg.evaluate("CAMP.fase")=='informe','llega al informe')
         o1=await pg.evaluate("CAMP.C.orden.slice()")
         await pg.locator('[data-a="ent"]').nth(0).click();await pg.locator('[data-a="ent"]').nth(2).click();await pg.wait_for_timeout(150)
