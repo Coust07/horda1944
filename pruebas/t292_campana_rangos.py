@@ -1,4 +1,4 @@
-# 15-dic · beta 0.19 · ASCENSOS y PASIVAS POR RANGO, tanda 1 (27 de familia + 9 generales).
+# 15-dic · beta 0.19 y 0.20 · ASCENSOS y PASIVAS POR RANGO, tandas 1 y 2 (40 de familia + 10 generales).
 # Sorteo (2 de la familia + 1 general), apertura por rango (C, B, A; S mejora la general), ascensos por peleas y por jefe,
 # cada pasiva en la pelea, el porqué que cuadra con el número de la ficha, y la interfaz.
 import asyncio,sys,re,io,os,json
@@ -42,10 +42,10 @@ async def main():
           o.combos=Object.values(o.combos).map(x=>Object.keys(x).length);o.gens=Object.keys(o.gens).length;o.ini=CAMP.P.plantel.map(s=>s.rg+CAMP.prN(s)).join(' ');return o})()""")
         chk(r['n']==400 and r['tres'] and r['fam'] and r['gen'] and r['dist'],'cada soldado nace con 3: dos distintas de la bolsa de su familia y una general '+str(r['n']))
         chk(not r['off'],'las que quedan para la tanda 2 no entran al sorteo')
-        chk(min(r['combos'])>=3 and r['gens']==9,'dos soldados de la misma clase no salen iguales: combinaciones por clase %s, generales vistas %d'%(r['combos'],r['gens']))
+        chk(min(r['combos'])>=6 and r['gens']==10,'dos soldados de la misma clase no salen iguales: combinaciones por clase %s, generales vistas %d'%(r['combos'],r['gens']))
         chk(r['ini']=='D0 D0 E0 D0 C1','al empezar solo El Viejo (rango C) trae una abierta: '+r['ini'])
         r=await ev("Object.values(CAMP.PR).reduce((o,p)=>{const k=p.off?'off':p.f==='g'?'g':'fam';o[k]=(o[k]||0)+1;return o},{})")
-        chk(r=={'fam':27,'g':9,'off':16},'tanda 1: 27 de familia y 9 generales construidas, 16 en espera '+json.dumps(r))
+        chk(r=={'fam':40,'g':10,'off':2},'tandas 1 y 2: 40 de familia y 10 generales construidas, 2 en espera '+json.dumps(r))
 
         sec='[Ascensos]'
         r=await ev("""(()=>{CAMP._n1();const s=CAMP.sold('Prueba','tirador','E');s.pr=['puntoalto','cabeza','pato'];s.prHp=0;const o=[],nv=[];const paso=(n,j)=>{for(let i=0;i<n;i++)CAMP.ascenso(s,nv,j);o.push(s.rg+CAMP.prN(s)+'/'+s.hpMax)};
@@ -132,6 +132,36 @@ async def main():
         chk(r==[1,2,2],'Veterano: +1 de vida máxima, +2 en rango S, y no se aplica dos veces '+str(r))
         r=await ev("""(async()=>{const o=[];for(const v of [0,.99]){CAMP._n1();const P=CAMP.P,s=P.plantel[0];s.rg='A';s.pr=['pies','pies','comepoco'];CAMP.salir();const R=Math.random,r0=P.rac;let n=0;Math.random=()=>n++?R():v;await CAMP.irA(CAMP.alcanzables()[0].n.id);Math.random=R;o.push(r0-P.rac)}return o})()""")
         chk(r==[0,1],'Come poco: cuando sale la tirada, la parada no gasta ración '+str(r))
+
+        sec='[Tanda 2]'
+        r=await ev("""(async()=>{const o=[];for(const ks of [['contratiro'],[]]){await pl({1:ks,2:ks,3:ks,4:ks,5:ks},{g:[['Gaseado']],atq:1});const z=zs()[0];await ronda(.5);o.push(60-z.hp,CAMP.C.mesa.filter(u=>u.ctiro).length)}return o})()""")
+        chk(r[0]>0 and r[1]==1 and r[2]==0 and r[3]==0,'Contratiro: al que le pega de lejos le devuelve su disparo, una vez '+str(r))
+        r=await ev("""(async()=>{const o=[];for(const ks of [['limpia'],[]]){await pl({3:ks});const [a,b]=zs();a.hp=2;const d=dA(3,a);un(3).usado=false;CAMP.C.mando=3;await CAMP.atacar(un(3),a);o.push(d-2,60-b.hp)}return o})()""")
+        chk(r[0]>0 and r[1]==r[0] and r[3]==0,'Limpia trincheras: lo que sobra al matar pasa al siguiente de la agrupación '+str(r))
+        r=await ev("""(async()=>{const o=[];for(const ks of [['tapon'],[]]){await pl({1:ks,3:ks,5:ks},{atq:2});const d=await ronda(.5);o.push(d.h||0)}return o})()""")
+        chk(r[0]==0 and r[1]>0,'Tapón: con él al frente nadie se cuela hasta ti (sin él, sí) '+str(r))
+        r=await ev("""(async()=>{const G=[['Caminante','Caminante'],['Caminante','Caminante']],o={};await pl({3:['barrido']},{cl:{3:'ametrallador'},g:G});const g1=CAMP.C.grupos[1].slice();await pega(3,CAMP.C.grupos[0][0]);o.barr=g1.every(x=>x.supr>=1);
+          await pl({3:['caliente']},{cl:{3:'ametrallador'},g:G});const z=CAMP.C.grupos[0][0],g0=CAMP.C.grupos[0].slice();await pega(3,z);await CAMP.finRonda();await pega(3,z);const q2=g0.some(x=>x.quema>0);await CAMP.finRonda();await pega(3,z);o.cal=[q2,g0.every(x=>x.quema>0)];
+          await pl({3:['brazo']},{cl:{3:'granadero'},g:G});const h1=CAMP.C.grupos[1].slice();await pega(3,CAMP.C.grupos[0][0]);o.brazo=h1.every(x=>x.hp<60);
+          const c=[];for(const ks of [['cuidado'],[]]){await pl({3:ks},{cl:{3:'granadero'},g:[['Portador','Caminante']]});zn('Portador').hp=1;await pega(3,zn('Portador'));c.push(zs().length)}o.cui=c;
+          await pl({3:['cauteriza']},{cl:{3:'lanzallamas'}});un(5).sangra=2;await pega(3,zs()[0]);o.cau=un(5).sangra;return o})()""")
+        chk(r['barr'],'Barrido: su ráfaga suprime también a la agrupación vecina')
+        chk(r['cal']==[False,True],'Cañón caliente: a la tercera ronda seguida disparando, su ataque prende '+str(r['cal']))
+        chk(r['brazo'],'Brazo largo: su granada le hace daño también a la agrupación vecina')
+        chk(r['cui']==[1,3],'Con cuidado: su granada mata al Portador sin que suelte Caminantes (sin la pasiva salen 2) '+str(r['cui']))
+        chk(r['cau']==0,'Cauteriza: al atacar le quita el sangrado al compañero de al lado')
+        r=await ev("""(async()=>{await pl({5:['tunel']});const C=CAMP.C;C.mando=0;C.movio=true;const a=CAMP.mover(un(5),1),p=[un(5).pos,un(3).pos,C.mando],b=CAMP.mover(un(5),2);return [a,p,b]})()""")
+        chk(r==[True,[1,2,0],False],'Túnel: cambia de puesto con un compañero sin gastar Mando, una vez por ronda '+str(r))
+        r=await ev("""(async()=>{const o=[];for(const ks of [['desactivador'],[]]){await pl({1:ks,3:ks,5:ks},{g:[['Dinamitero']],atq:5});const am=CAMP.amenazas().m,av=Object.values(am).reduce((t,x)=>t+x.d,0),d=await ronda(.5);o.push(av,Object.values(d).reduce((t,x)=>t+x,0),zs().length)}return o})()""")
+        chk(r[:3]==[0,0,0] and r[3]>0 and r[4]>0,'Desactivador: el Dinamitero que lo alcanza no explota ni le hace daño, y el aviso rojo lo sabe '+str(r))
+        r=await ev("""(async()=>{const o=[];for(const ks of [['triage'],[]]){await pl({4:ks},{grave:1});const u=un(3);u.s.hp=0;u.grave=2;o.push(CAMP.tendido(u));CAMP.C.mando=3;CAMP.curar(un(4),u);o.push(u.s.hp)}return o})()""")
+        chk(r==[True,5,True,3],'Triage: al herido de gravedad lo levanta con 2 más de vida '+str(r))
+        r=await ev("""(async()=>{await pl({1:['clave']});const c=CAMP.CARTAS.cubierto,v=CAMP.prCostoVer(c),a=await carta('cubierto');CAMP.C.mando=3;const b=await carta('cubierto');return [c.m-v,c.m-a.mando,c.m-b.mando,a.queda,b.queda]})()""")
+        chk(r==[1,1,0,0,0],'Clave: la primera orden de la pelea cuesta 1 de Mando menos, la segunda ya no '+str(r))
+        r=await ev("""(async()=>{const o=[];for(const ks of [['corre'],[]]){RP={1:ks};RPon=1;CAMP.T.rangos=1;CAMP.turbo=true;CAMP.nueva();RPon=0;CAMP.salir();const P=CAMP.P;await CAMP.prepararPelea(P.mapa.N.find(n=>n.c===1),'combate',false);const C=CAMP.C;C.orden=[2,3,1,4,5];await CAMP.empezar();const a=C.mesa.length;CAMP.vivos().forEach(z=>z.atq=0);await CAMP.finRonda();o.push(a,CAMP.C.mesa.length)}return o})()""")
+        chk(r==[2,4,2,3],'Corre y avisa: al entrar, el siguiente de la fila entra con él '+str(r))
+        r=await ev("""(async()=>{const o=[];for(const ks of [['manosrapidas'],[]]){await pl({3:ks});await pega(3,zs()[0]);CAMP.C.mando=3;const b=CAMP.blindDe(un(3));CAMP.resguardar(un(3));const b1=CAMP.blindDe(un(3));CAMP.C.mando=3;CAMP.resguardar(un(3));o.push(b1-b,CAMP.blindDe(un(3))-b1)}return o})()""")
+        chk(r[0]>0 and r[1]==0 and r[2]==0,'Manos rápidas: después de atacar todavía puede resguardarse, una vez por pelea '+str(r))
 
         sec='[Interfaz]'
         r=await ev("""(()=>{CAMP._n1();const s=S(5);s.pel=2;const t=CAMP.prTxt(s),l=CAMP.pelLista(),n=S(1);n.pel=0;const t0=CAMP.prTxt(n);return [(t.match(/●/g)||[]).length,(t.match(/○/g)||[]).length,t.includes('se abre en rango B'),t.includes('se abre en rango A'),t.includes('Asciende en'),t0.includes('todavía no lo conoces'),l.includes('○'),l.includes(CAMP.PR[s.pr[0]].n[0])]})()""")
