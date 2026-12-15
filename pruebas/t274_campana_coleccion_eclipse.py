@@ -33,10 +33,10 @@ async def main():
         r=await ev("(async()=>{const o=[];for(const e of [4,5]){let c=null;for(let i=0;i<30&&c==null;i++){CAMP.turbo=true;CAMP.nueva();CAMP.colLee().eclMax=5;CAMP.ponEclipse(e);CAMP.salir();const n=CAMP.alcanzables().map(a=>a.n).find(n=>n.t==='combate');if(!n)continue;const inf=CAMP.P.inf;await CAMP.irA(n.id);c=[!!CAMP.C.noche,CAMP.P.inf-inf]}o.push(c)}return o})()")
         chk(r==[[False,0],[True,0]],'5 Eclipse total: todas las peleas son de noche desde la primera parada, sin subir la infección por eso '+str(r))
         r=await ev("(()=>{CAMP.turbo=true;CAMP.nueva();CAMP.colLee().eclMax=5;CAMP.ponEclipse(4);let dos=0,rem=0;for(let i=0;i<60;i++){const z=CAMP.elElite(1,false);if(z.n==='El Remendado')rem=z.max;else if(Object.keys(z.af).length===2)dos++;else dos=-999}CAMP.ponEclipse(5);const j=CAMP.jefeZ(false);return [dos>0,rem,j.max]})()")
-        chk(r==[True,32,44],'4 Élites dobles: dos afijos y El Remendado con 32 · 5 Eclipse total: Mammon con 44 '+str(r))
+        chk(r==[True,32,58],'4 Élites dobles: dos afijos y El Remendado con 32 · 5 Eclipse total: Mammon con 58 '+str(r))
         await ev("(async()=>{await arma(null,{1:0,3:1,5:2,2:3,4:4},{tipo:'jefe'})})()");a=await ev("CAMP.C.mesa.filter(u=>u.pancho).length")
         await ev("(async()=>{CAMP.turbo=true;CAMP.T.frena=2;CAMP.T.puesto=0;CAMP.T.pasiva=0;CAMP.nueva();CAMP.colLee().eclMax=5;CAMP.ponEclipse(5);CAMP.salir();const P=CAMP.P;await CAMP.prepararPelea(P.mapa.N.find(n=>n.c===1),'jefe',false);await CAMP.empezar()})()");b2=await ev("[CAMP.C.mesa.filter(u=>u.pancho).length,CAMP.vivos().find(z=>z.jefe).max]")
-        chk(a==0 and b2==[1,44],'en Eclipse total Mammon roba un nombre desde la ronda 1 '+str([a,b2]))
+        chk(a==0 and b2==[1,58],'en Eclipse total Mammon roba un nombre desde la ronda 1 '+str([a,b2]))
         r=await ev("(()=>{const P=CAMP.P;const a=CAMP.ponEclipse(2);CAMP.nueva();CAMP.salir();return [a,CAMP.ponEclipse(1)]})()")
         chk(r==[False,False],'el nivel solo se cambia en el búnker antes de la primera salida '+str(r))
         sec='[Bot]'

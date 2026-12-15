@@ -53,8 +53,8 @@ async def main():
         # carta con blanco de soldado: soltarla fuera regresa; sobre un soldado que ya actuó, se juega
         await pg.evaluate("(()=>{CAMP.C.mesa[0].usado=true;CAMP.pintar()})()");await pg.wait_for_timeout(200)
         ca=await caja(pg,'.cMano .ct[data-i="1"]');n0=await pg.evaluate("CAMP.C.mano.length")
-        await pg.mouse.move(ca['x']+ca['width']/2,ca['y']+30);await pg.wait_for_timeout(250);await pg.mouse.down();await pg.mouse.move(ca['x']+ca['width']/2,ca['y']-90,steps=6);await pg.mouse.move(300,300,steps=5);await pg.mouse.up();await pg.wait_for_timeout(500)
-        chk(await pg.evaluate("CAMP.C.mano.length")==n0,'Segundo aliento soltado en la mesa regresa a la mano sin gastarse')
+        await pg.mouse.move(ca['x']+ca['width']/2,ca['y']+30);await pg.wait_for_timeout(250);await pg.mouse.down();await pg.mouse.move(ca['x']+ca['width']/2,ca['y']-90,steps=6);await pg.mouse.move(300,40,steps=5);await pg.mouse.up();await pg.wait_for_timeout(500)
+        chk(await pg.evaluate("CAMP.C.mano.length")==n0,'Segundo aliento soltado lejos de todo soldado (sobre los zombis) regresa a la mano sin gastarse')
         ut=await caja(pg,'.cS [data-a="u"][data-i="0"]');ca=await caja(pg,'.cMano .ct[data-i="1"]')
         await pg.mouse.move(ca['x']+ca['width']/2,ca['y']+30);await pg.wait_for_timeout(250);await pg.mouse.down();await pg.mouse.move(ca['x']+ca['width']/2,ca['y']-90,steps=6);await pg.mouse.move(ut['x']+ut['width']/2,ut['y']+ut['height']/2,steps=8);await pg.wait_for_timeout(200)
         chk(await pg.evaluate("!!document.querySelector('.cS .ft.cdrop')"),'el soldado bajo la carta se marca');await pg.screenshot(path='/tmp/camp/M-sobre-soldado-1280.png');await pg.mouse.up();await pg.wait_for_timeout(700)

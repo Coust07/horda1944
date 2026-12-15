@@ -92,9 +92,9 @@ async def main():
 
         sec='[Camillero]'
         await ev("arma([['Caminante']],{4:4,3:0})")
-        r=await ev("(async()=>{const C=CAMP.C,P=CAMP.P,o=[];un(3).s.hp=10;CAMP.curar(un(4),un(3));o.push(un(3).s.hp,C.mando,un(4).usado);un(4).usado=false;un(3).s.hp=29;CAMP.curar(un(4),un(3));o.push(un(3).s.hp);un(4).usado=false;C.mando=3;CAMP.curar(un(4),un(3));o.push(C.mando,un(4).usado);o.push(await CAMP.atacar(un(4),zs()[0]));P.salud=5;CAMP.curarH(un(4));o.push(P.salud,C.mando);un(4).usado=false;P.salud=P.saludMax;CAMP.curarH(un(4));o.push(C.mando,un(4).usado);return o})()")
+        r=await ev("(async()=>{const C=CAMP.C,P=CAMP.P,o=[];un(3).s.hp=10;CAMP.curar(un(4),un(3));o.push(un(3).s.hp,C.mando,un(4).usado);un(4).usado=false;un(3).s.hp=29;CAMP.curar(un(4),un(3));o.push(un(3).s.hp);un(4).usado=false;C.mando=3;CAMP.curar(un(4),un(3));o.push(C.mando,un(4).usado);{const z=zs()[0],h=z.hp,mu=C.muni;const ok=await CAMP.atacar(un(4),z);o.push([ok!==false,h-z.hp,mu-C.muni,un(4).usado]);un(4).usado=false;C.mando=3}P.salud=5;CAMP.curarH(un(4));o.push(P.salud,C.mando);un(4).usado=false;P.salud=P.saludMax;CAMP.curarH(un(4));o.push(C.mando,un(4).usado);return o})()")
         chk(r[:3]==[13,2,True],'cura 3 a un compañero por 1 de Mando '+str(r[:3]));chk(r[3]==30,'no pasa de la salud máxima');chk(r[4:6]==[3,False],'a uno entero no lo cura ni gasta nada')
-        chk(r[6] is False,'no ataca');chk(r[7:9]==[8,2],'te cura 3 a ti también '+str(r[7:9]));chk(r[9:]==[2,False],'si estás entero no gasta nada')
+        chk(r[6][0] and r[6][1]>=1 and r[6][2]==10 and r[6][3],'si no cura, dispara su pistola: 2 de bala menos su rango, gasta 10 y usa su orden '+str(r[6]));chk(r[7:9]==[8,2],'te cura 3 a ti también '+str(r[7:9]));chk(r[9:]==[2,False],'si estás entero no gasta nada')
         r=await ev("(()=>{CAMP.nueva();CAMP.salir();const P=CAMP.P;P.plantel.forEach(s=>s.hp=1);P.salud=2;CAMP.regresar();const a=[P.plantel[0].hp,P.salud];CAMP.salir();P.plantel.forEach(s=>s.hp=1);P.plantel.find(s=>s.cl==='camillero').caido=1;CAMP.regresar();return a.concat([P.plantel[0].hp])})()")
         chk(r==[5,10,4],'al volver al búnker: tú +8; los soldados +3, y +1 más con el camillero vivo '+str(r))
 
@@ -162,7 +162,7 @@ async def main():
         sec='[Mammon]'
         await ev("arma(null,{1:0,3:1,5:2,2:3,4:4},{tipo:'jefe'})")
         r=await ev("(async()=>{const C=CAMP.C,j=zs().find(z=>z.jefe),o=[j.n,j.max,j.atq,j.prov,C.mesa.filter(u=>u.pancho).length];CAMP.T.frena=0;await CAMP.finRonda();const p=C.mesa.filter(u=>u.pancho);o.push(p.length);const u=p[0];u.usado=false;u.pos=0;C.mesa.forEach(x=>{if(x!==u&&x.pos===0)x.pos=u.pos});gordo();const z=zs().find(z=>!z.jefe),h=z.hp,mu=C.muni;await CAMP.atacar(u,z);o.push(h-z.hp,mu-C.muni);u.pos=3;u.usado=false;o.push(await CAMP.atacar(u,z));const m=C.mando;CAMP.nombrar(u);o.push(u.pancho,m-C.mando);return o})()")
-        chk(r[0].startswith('Mammon') and r[1]==34 and r[2]==3,'34 de vida y pega 3 '+str(r[:3]));chk(r[3]==0,'la bengala no lo jala');chk(r[4]==0 and r[5]==1,'en la ronda 1 no roba; desde la 2 roba un nombre por ronda '+str(r[4:6]))
+        chk(r[0].startswith('Mammon') and r[1]==48 and r[2]==3,'48 de vida y pega 3 '+str(r[:3]));chk(r[3]==0,'la bengala no lo jala');chk(r[4]==0 and r[5]==1,'en la ronda 1 no roba; desde la 2 roba un nombre por ronda '+str(r[4:6]))
         chk(r[6] in (1,2,3,4,5) and r[7]==0,'«Pancho» solo da culatazos: 2 de daño (más rango), sin munición '+str(r[6:8]));chk(r[8] is False,'y solo desde el frente');chk(r[9:]==[False,1],'decir su nombre cuesta 1 de Mando y lo recupera')
         r=await ev("(async()=>{const C=CAMP.C,P=CAMP.P;const s=P.plantel[4];s.caido=P.mapa.n;s.hp=0;const j=zs().find(z=>z.jefe);j.hp=1;C.muni=50;await carta('garand',{z:j});return [P.fin,CAMP.fase,s.caido,s.hp]})()")
         chk(r==['mapa1','fin',0,1],'si Mammon cae, los demás huyen, ganas el mapa y los caídos regresan con 1 de vida '+str(r))
