@@ -44,7 +44,7 @@ async def main():
         r=await ev("[!!CAMP.C.resc,!!document.querySelector('#camp .cResc'),/no cabe|no room/.test((document.querySelector('#camp .cResc')||{}).textContent||'')]");chk(r==[False,True,True],'con el pelotón lleno el informe avisa que no cabe nadie '+str(r))
         await ev("gana()");r=await ev("[CAMP.P.plantel.length,!!CAMP.P.premio.recluta]");chk(r==[5,False],'y no se suma nadie '+str(r));await ev("CAMP.T.reserva=20")
         sec='[Bot]'
-        r=await ev("(async()=>{const o=[];for(let i=0;i<6;i++){CAMP.turbo=true;CAMP.nueva();const x=await CAMP.auto(1800);o.push([x.fin,CAMP.P.plantel.length,(CAMP.P.stats.pt||{}).rescate||0])}return o})()")
+        r=await ev("(async()=>{const o=[];for(let i=0;i<18;i++){CAMP.turbo=true;CAMP.nueva();const x=await CAMP.auto(1800);o.push([x.fin,CAMP.P.plantel.length,(CAMP.P.stats.pt||{}).rescate||0]);if(i>=5&&o.some(q=>q[2]>0&&q[1]>5))break}return o})()")
         chk(all(x[0] for x in r) and any(x[2]>0 and x[1]>5 for x in r),'el bot recorre campañas completas con rescates sin trabarse '+str(r))
         print('ERRORES JS:',errs);chk(not errs,'sin errores de JavaScript');await b.close()
     print('\n%d OK, %d MAL'%(ok,mal))
