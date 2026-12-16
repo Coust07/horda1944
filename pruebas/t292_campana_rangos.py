@@ -44,8 +44,8 @@ async def main():
         chk(not r['off'],'las que quedan para la tanda 2 no entran al sorteo')
         chk(min(r['combos'])>=6 and r['gens']==10,'dos soldados de la misma clase no salen iguales: combinaciones por clase %s, generales vistas %d'%(r['combos'],r['gens']))
         chk(r['ini']=='D0 D0 E0 D0 C1','al empezar solo El Viejo (rango C) trae una abierta: '+r['ini'])
-        r=await ev("Object.values(CAMP.PR).reduce((o,p)=>{const k=p.off?'off':p.f==='g'?'g':'fam';o[k]=(o[k]||0)+1;return o},{})")
-        chk(r=={'fam':40,'g':10,'off':2},'tandas 1 y 2: 40 de familia y 10 generales construidas, 2 en espera '+json.dumps(r))
+        r=await ev("Object.values(CAMP.PR).reduce((o,p)=>{const k=p.off?'off':p.f==='g'?'g':p.f==='x'?'rara':'fam';o[k]=(o[k]||0)+1;return o},{})")
+        chk(r=={'fam':40,'g':10,'off':2,'rara':1},'tandas 1 y 2: 40 de familia y 10 generales construidas, 2 en espera, y 1 rara aparte («En su sitio», etapa 1 del 16-dic) '+json.dumps(r))
 
         sec='[Ascensos]'
         r=await ev("""(()=>{CAMP._n1();const s=CAMP.sold('Prueba','tirador','E');s.pr=['puntoalto','cabeza','pato'];s.prHp=0;const o=[],nv=[];const paso=(n,j)=>{for(let i=0;i<n;i++)CAMP.ascenso(s,nv,j);o.push(s.rg+CAMP.prN(s)+'/'+s.hpMax)};
