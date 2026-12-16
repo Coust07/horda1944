@@ -23,7 +23,7 @@ async def main():
         await pg.goto('http://localhost:8766/index.html?prueba');await pg.wait_for_timeout(800);await ev("localStorage.removeItem('nmd1944_campana')");await pg.click('#mBeta');await pg.wait_for_timeout(400);await ev(ARMA);await ev(MAS)
 
         sec='[Registro]'
-        r=await ev("""(()=>{const o=[CAMP.T.enem1,M1.every(n=>CAMP.Z_EXTRA[n]&&CAMP.Z_EXTRA[n].en&&String(CAMP.Z_EXTRA[n].img).startsWith('data:image/svg')&&CAMP.ZC[n]&&CAMP.ZC[n].x.length===2)];
+        r=await ev("""(()=>{const o=[CAMP.T.enem1,M1.every(n=>CAMP.Z_EXTRA[n]&&CAMP.Z_EXTRA[n].en&&/^(data:image\\/svg|z-|movil\\/z-)/.test(String(CAMP.Z_EXTRA[n].img))&&CAMP.ZC[n]&&CAMP.ZC[n].x.length===2)];
           const ve=()=>{const v={};for(let i=0;i<300;i++)for(const c of [1,3,6])CAMP.nombresOlas('combate',c).flat().forEach(n=>v[n]=1);return M1.filter(n=>v[n]).length};o.push(ve());CAMP.T.enem1=1;o.push(ve());CAMP.T.enem1=0;
           o.push(CAMP.POZO_M1.map(x=>x.length).join());return o})()""")
         chk(r==[0,True,0,5,'2,5,3'],'los cinco tienen ficha, regla y pictograma; con ?prueba no salen en las peleas y con la perilla encendida salen los cinco, repartidos por columnas '+str(r))

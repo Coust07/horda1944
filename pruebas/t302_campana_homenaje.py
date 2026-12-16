@@ -1,5 +1,6 @@
 # 16-dic: HOMENAJE. En el cuartel, un muro con la placa de identificación de cada caído. Tocas una: se acerca y lees el nombre;
 # la tocas otra vez y se voltea: rango, edad (generada sola), familia, peleas y cómo cayó. Perilla T.homenaje (0 con ?prueba).
+# La letra es monoespaciada y en relieve, como la de las placas de verdad (Share Tech Mono).
 import asyncio,sys
 from playwright.async_api import async_playwright
 ok=mal=0
@@ -26,12 +27,12 @@ async def main():
         chk(r[0] and r[1] and r[2] is False,'al tocarla se acerca y se lee el nombre y su tipo '+str(r[:3]))
         chk(r[3] and r[4],'al tocarla otra vez se voltea, sin volver a dibujar la pantalla')
         bk=' | '.join(r[5])
-        chk('RANGOB' in bk and 'EDAD' in bk and 'FAMILIAAmetralladores · BAR' in bk and 'PELEAS4' in bk and 'CAYÓdía 4 · ante El Buzo' in bk,'al dorso: rango, edad, familia y tipo, peleas y cómo cayó '+bk)
+        chk('RANGOB' in bk and 'EDAD' in bk and 'FAMILIAAmetralladores' in bk and 'TIPOBAR' in bk and 'PELEAS4' in bk and 'CAYÓdía 4' in bk and 'ANTEEl Buzo' in bk,'al dorso, un dato por renglón: rango, edad, familia, tipo, peleas y cómo cayó '+bk)
         r=await ev("""(()=>{const P=CAMP.P,L=P.plantel.filter(s=>s.caido),a=L.map(s=>CAMP.edadDe(s)),b=L.map(s=>CAMP.edadDe(s));const m=[];for(let i=0;i<200;i++)m.push(CAMP.edadDe({id:i+1,nom:'N'+i,rg:'EDCBAS'[i%6]}));CLIC('.cHomV');return [a,b,Math.min(...m),Math.max(...m),!!document.querySelector('.cHomV'),L.every(s=>s.edad>0)]})()""")
         chk(r[0]==r[1] and r[5] and 18<=r[2] and r[3]<=46,'la edad se genera sola una vez, se queda guardada y cae entre 18 y 46 '+str(r[:4]))
         chk(r[4] is False,'tocando fuera la placa vuelve al muro')
         r=await ev("""(()=>{const P=CAMP.P,s=P.plantel.find(x=>x.nom==='Tanner');CLIC('[data-a=cuTab][data-id2=hom]');document.querySelectorAll('.cPl')[0].click();const bk=[...document.querySelectorAll('.cPlB p')].map(p=>p.textContent).join('|');CLIC('.cHomV');CLIC('[data-a=cuTab][data-id2=enf]');const m=CAMP.CU_MUS;CLIC('[data-a=cuX]');return [bk,m]})()""")
-        chk('FAMILIACirujano' in r[0] and r[1]=='enfermeria','el personal del búnker también tiene su placa; al cambiar de pestaña vuelve la música de esa sala '+str(r))
+        chk('PUESTOCirujano' in r[0] and r[1]=='enfermeria','el personal del búnker también tiene su placa; al cambiar de pestaña vuelve la música de esa sala '+str(r))
         await ev("localStorage.removeItem('nmd1944_campana')")
         print(f'{ok} OK, {mal} MAL');print('ERRORES JS:',errs[:3]);await b.close();sys.exit(1 if mal or errs else 0)
 asyncio.run(main())

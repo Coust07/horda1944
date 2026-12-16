@@ -23,7 +23,7 @@ async def main():
         await pg.goto('http://localhost:8766/index.html?prueba');await pg.wait_for_timeout(800);await ev("localStorage.removeItem('nmd1944_campana')");await pg.click('#mBeta');await pg.wait_for_timeout(400);await ev(ARMA);await ev(MAS)
 
         sec='[Perilla]'
-        r=await ev("""(async()=>{const o=[CAMP.T.mapas,M2.every(n=>CAMP.Z_EXTRA[n]&&CAMP.ZC[n]&&CAMP.ZC[n].x.length===2&&String(CAMP.Z_EXTRA[n].img).startsWith('data:image/svg'))];
+        r=await ev("""(async()=>{const o=[CAMP.T.mapas,M2.every(n=>CAMP.Z_EXTRA[n]&&CAMP.ZC[n]&&CAMP.ZC[n].x.length===2&&/^(data:image\\/svg|z-|movil\\/z-)/.test(String(CAMP.Z_EXTRA[n].img)))];
           const v={};for(let i=0;i<300;i++)for(const c of [1,3,6])CAMP.nombresOlas('combate',c).flat().forEach(n=>v[n]=1);o.push(M2.filter(n=>v[n]).length);
           await arma(null,"""+F+""",{tipo:'jefe'});const z=zs().find(z=>z.jefe);o.push(z.n);z.hp=1;await pega(1,z);o.push(CAMP.P.fin,!!CAMP.P.loop);return o})()""")
         chk(r==[1,True,0,'Mammon, el Hurtador','mapa1',False],'con ?prueba hay un solo mapa: los 5 enemigos existen pero no salen, y al caer Mammon la prueba termina como siempre '+str(r))
