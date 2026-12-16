@@ -9,6 +9,8 @@ PRE="""window.idx=id=>CAMP.C.mesa.indexOf(un(id));window.arr=async(g,cl,form)=>{
 E={
  'a':"async()=>{await arr([['La Barricada','Caminante','Francotirador infectado'],['La Marea','El Obús']],{1:'tirador'});zs().forEach(z=>{if(z.n==='Francotirador infectado'){z.ocu=1;z.fondo=1}});await ronda(0);CAMP.turbo=false;CAMP.C.mando=3;CAMP.pintar();return 1}",
  'b':"async()=>{await arr([['La Procesión','El Devuelto'],['El Susurrador','La Sirena']],{1:'tirador'});CAMP.C.proc.pos=1;await ronda(0);const z=zn('El Devuelto');z.lev=1;CAMP.turbo=false;CAMP.C.mando=3;CAMP.C.sel={t:'z',i:0};CAMP.pintar();return 1}",
+ 'd':"async()=>{await arr([['El Impenitente','El Sastre'],['El Tamborilero','El Huésped']],{1:'tirador'});await ronda(.5);CAMP.turbo=false;CAMP.C.mando=3;CAMP.pintar();return 1}",
+ 'e':"async()=>{await arr([['El Notario','La Comadrona'],['El Coro','Caminante']],{1:'tirador'});await ronda(.5);CAMP.turbo=false;CAMP.C.mando=3;CAMP.pintar();return 1}",
  'c':"async()=>{await arr([['El Carnicero'],['El Pánico']],{1:'tirador'});S=id=>CAMP.P.plantel.find(s=>s.id===id);S(3).her=2;S(3).hpMax=6;S(3).hp=5;CAMP.turbo=false;CAMP.C.mando=3;CAMP.pintar();return 1}",
 }
 async def main():
@@ -17,7 +19,7 @@ async def main():
         ctx=await b.new_context(viewport=v,device_scale_factor=2 if TAM=='movil' else 1);await ctx.add_init_script("try{localStorage.setItem('horda1944_idioma','es')}catch(e){}")
         pg=await ctx.new_page();errs=[];pg.on('pageerror',lambda e:errs.append(str(e)[:300]))
         await pg.goto('http://localhost:8766/index.html?prueba');await pg.wait_for_timeout(900);await pg.evaluate("localStorage.removeItem('nmd1944_campana')");await pg.click('#mBeta');await pg.wait_for_timeout(400)
-        await pg.evaluate(ARMA);await pg.evaluate(PRE);await pg.evaluate("Object.assign(CAMP.T,{tipos:1,bestia3:1,fondo:1});0")
+        await pg.evaluate(ARMA);await pg.evaluate(PRE);await pg.evaluate("Object.assign(CAMP.T,{tipos:1,bestia3:1,fondo:1,demMenor:1});0")
         r=await pg.evaluate('('+E[ESC]+')()');await pg.wait_for_timeout(1400)
         os.makedirs('/tmp/ver',exist_ok=True);f=f'/tmp/ver/enem-{ESC}-{TAM}.jpg';await pg.screenshot(path=f,type='jpeg',quality=82);print(f,r,errs[:2]);await b.close()
 asyncio.run(main())
