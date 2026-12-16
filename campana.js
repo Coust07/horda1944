@@ -1273,7 +1273,7 @@ function joIni(n){const k=n.jo||'sacristan';C.jo=k;P.stats.guaridas=(P.stats.gua
 function joInforme(){const z=C.capo;if(!z)return '';return `<p><b>${esc(joNom(C.jo))}</b> · ${D('vida','health')} ${z.max} · ${D('pega','hits')} ${z.atq}. ${D(...ZC[JO[C.jo].z].x)}</p>`}
 function joLadoTx(){return C.jo==='payaso'?D('TRAS EL TELÓN','BEHIND THE CURTAIN'):D('EN EL CAMPANARIO','IN THE BELFRY')}
 function joLado(){const z=C&&C.lado;if(!z||!(z.hp>0))return '';
- return `<div class="grp lado"><span class="gl">${D('A UN LADO','ASIDE')}<i> ▸ ${D('INTOCABLE','UNTOUCHABLE')}</i></span><div class="ft z eli jlado" data-a="jlado" data-id="${z.id}" style="background-image:url(${z.img})"><b>${esc(nomZ(z))}</b><i class="cin t">${joLadoTx()}</i><span class="bd atq">${atqZ(z)}</span><span class="bd vid ${z.hp<z.max?'her':''}">${z.hp}</span></div></div>`}
+ return `<div class="grp lado"><span class="gl">${D('A UN LADO','ASIDE')}<i> ▸ ${D('INTOCABLE','UNTOUCHABLE')}</i></span><div class="ft z eli jlado" data-a="jlado" data-id="${z.id}" style="background-image:url(${z.img})${zBp(z)}"><b>${esc(nomZ(z))}</b><i class="cin t">${joLadoTx()}</i><span class="bd atq">${atqZ(z)}</span><span class="bd vid ${z.hp<z.max?'her':''}">${z.hp}</span></div></div>`}
 function joInfo(){if(!C||!C.jo||!C.capo)return;modal={t:esc(joNom(C.jo)),img:C.capo.img,x:D(...ZC[JO[C.jo].z].x)};pintar()}
 function joTag(z){if(!C||!C.jo||!z.capo)return '';const k=C.jo;
  if(k==='gemelos'){const d=(C.gemM||[]).find(x=>x.hp<=0);return d?`<i class="cin t">${D('LO LEVANTA EN','RAISES HIM IN')} ${Math.max(1,d.cayoR+2-C.ronda)}</i>`:''}
@@ -2339,16 +2339,16 @@ Object.assign(PIC_D,{
  sirena:'<path d="M96 300h108M118 300l14-122h36l14 122"/><path d="M120 178h60v-30q-30-26-60 0z"/><path d="M82 128q-22 26 0 52M218 128q22 26 0 52M60 108q-38 46 0 92M240 108q38 46 0 92"/>',
  panico:'<circle cx="150" cy="160" r="52"/><circle cx="130" cy="150" r="9"/><circle cx="170" cy="150" r="9"/><ellipse cx="150" cy="186" rx="12" ry="16"/><path d="M82 248l-34 50M218 248l34 50M150 228v82M110 300l-22-26M190 300l22-26"/>'});
 Object.assign(Z_EXTRA,{
- 'Francotirador infectado':{n:'Francotirador infectado',en:'Infected sniper',vida:6,atq:3,img:sinArte('franco')},
- 'El Obús':{n:'El Obús',en:'The Howitzer',vida:10,atq:0,img:sinArte('obus')},
- 'La Barricada':{n:'La Barricada',en:'The Barricade',vida:14,atq:0,img:sinArte('barricada')},
- 'El Devuelto':{n:'El Devuelto',en:'The Returned',vida:8,atq:2,img:sinArte('devuelto')},
- 'La Marea':{n:'La Marea',en:'The Tide',vida:16,atq:4,img:sinArte('marea')},
- 'Penitente':{n:'Penitente',en:'Penitent',vida:5,atq:2,img:sinArte('penitente')},
- 'El Carnicero':{n:'El Carnicero',en:'The Butcher',vida:20,atq:4,elite:1,img:sinArte('carnicero')},
- 'El Susurrador':{n:'El Susurrador',en:'The Whisperer',vida:9,atq:0,img:sinArte('susurrador')},
- 'La Sirena':{n:'La Sirena',en:'The Siren',vida:8,atq:0,img:sinArte('sirena')},
- 'El Pánico':{n:'El Pánico',en:'The Panic',vida:25,atq:6,elite:1,img:sinArte('panico')}});
+ 'Francotirador infectado':{n:'Francotirador infectado',en:'Infected sniper',vida:6,atq:3,img:artArch('z-francotirador')},
+ 'El Obús':{n:'El Obús',en:'The Howitzer',vida:10,atq:0,img:artArch('z-obus')},
+ 'La Barricada':{n:'La Barricada',en:'The Barricade',vida:14,atq:0,img:artArch('z-barricada')},
+ 'El Devuelto':{n:'El Devuelto',en:'The Returned',vida:8,atq:2,img:artArch('z-devuelto')},
+ 'La Marea':{n:'La Marea',en:'The Tide',vida:16,atq:4,img:artArch('z-marea')},
+ 'Penitente':{n:'Penitente',en:'Penitent',vida:5,atq:2,img:artArch('z-penitente')},
+ 'El Carnicero':{n:'El Carnicero',en:'The Butcher',vida:20,atq:4,elite:1,img:artArch('z-carnicero')},
+ 'El Susurrador':{n:'El Susurrador',en:'The Whisperer',vida:9,atq:0,img:artArch('z-susurrador')},
+ 'La Sirena':{n:'La Sirena',en:'The Siren',vida:8,atq:0,img:artArch('z-sirena')},
+ 'El Pánico':{n:'El Pánico',en:'The Panic',vida:25,atq:6,elite:1,img:artArch('z-panico')}});
 Z_EXTRA['La Procesión']=Z_EXTRA['Penitente'];   // en el pozo sale como «La Procesión»; en la mesa son Penitentes
 Object.assign(ZC,{
  'Francotirador infectado':{franco:1,dist:1,x:['<b>Oculto, al fondo:</b> cada ronda le dispara a un soldado de atrás y <b>no se le puede apuntar</b> hasta que alguien lo ubique: un Rastreador en la mesa, una bengala, o él solo a su 4.ª ronda.','<b>Hidden, in the rear:</b> each round it shoots a rear soldier and <b>cannot be targeted</b> until someone spots it: a Tracker on the table, a flare, or by itself on its 4th round.']},
@@ -2481,13 +2481,13 @@ Object.assign(PIC_D,{
  tamborilero:'<ellipse cx="150" cy="190" rx="70" ry="24"/><path d="M80 190v70q70 40 140 0v-70"/><path d="M96 142l48 38M204 142l-48 38"/>',
  huesped:'<path d="M70 200q80-76 160 0q-80 76-160 0z"/><circle cx="150" cy="200" r="30"/><circle cx="150" cy="200" r="9"/>'});
 Object.assign(Z_EXTRA,{
- 'El Impenitente':{n:'El Impenitente',en:'The Impenitent',vida:8,atq:3,elite:1,img:sinArte('impenitente')},
- 'El Notario':{n:'El Notario',en:'The Notary',vida:20,atq:2,elite:1,img:sinArte('notario')},
- 'La Comadrona':{n:'La Comadrona',en:'The Midwife',vida:18,atq:2,elite:1,img:sinArte('comadrona')},
- 'El Coro':{n:'El Coro',en:'The Choir',vida:18,atq:2,elite:1,img:sinArte('coro')},
- 'El Sastre':{n:'El Sastre',en:'The Tailor',vida:20,atq:3,elite:1,img:sinArte('sastre')},
- 'El Tamborilero':{n:'El Tamborilero',en:'The Drummer',vida:3,atq:0,elite:1,img:sinArte('tamborilero')},
- 'El Huésped':{n:'El Huésped',en:'The Guest',vida:1,atq:0,elite:1,img:sinArte('huesped')},
+ 'El Impenitente':{n:'El Impenitente',en:'The Impenitent',vida:8,atq:3,elite:1,img:artArch('z-impenitente')},
+ 'El Notario':{n:'El Notario',en:'The Notary',vida:20,atq:2,elite:1,img:artArch('z-notario')},
+ 'La Comadrona':{n:'La Comadrona',en:'The Midwife',vida:18,atq:2,elite:1,img:artArch('z-comadrona')},
+ 'El Coro':{n:'El Coro',en:'The Choir',vida:18,atq:2,elite:1,img:artArch('z-coro')},
+ 'El Sastre':{n:'El Sastre',en:'The Tailor',vida:20,atq:3,elite:1,img:artArch('z-sastre')},
+ 'El Tamborilero':{n:'El Tamborilero',en:'The Drummer',vida:3,atq:0,elite:1,img:artArch('z-tamborilero')},
+ 'El Huésped':{n:'El Huésped',en:'The Guest',vida:1,atq:0,elite:1,img:artArch('z-huesped')},
  'Remendado chico':{n:'Remendado chico',en:'Small Patchwork',vida:8,atq:2,img:'z-remendado.jpg'}});
 Object.assign(ZC,{
  'El Impenitente':{impen:1,x:['<b>Demonio menor.</b> Sin bendecir, <b>todo golpe le hace la mitad</b> y al caer <b>se levanta entero</b>, hasta 3 veces. Si tu <b>Capellán le dispara lo bendice 2 rondas</b>: recibe el daño completo y, si cae así, no se levanta.','<b>Minor demon.</b> Unblessed, <b>every hit deals half</b> and when it falls <b>it rises at full health</b>, up to 3 times. If your <b>Chaplain shoots it, it is blessed for 2 rounds</b>: it takes full damage and, if it falls then, it stays down.']},
@@ -2507,6 +2507,7 @@ Object.assign(CONV_N,{
  'El Sastre':{si:['antitanque','trinchero'],x:['blindaje 3: lo que perfora pasa y el filo le corta las costuras','armor 3: piercing goes through and blades cut its seams']},
  'El Tamborilero':{si:['mortero','tirador','guia','parapetero'],x:['está lejos y marca un puesto cada ronda','it is far away and marks a post each round']},
  'El Huésped':{si:['capellan','bar'],x:['se mete en un soldado: el Capellán lo saca, el BAR lo frena','it gets into a soldier: the Chaplain drives it out, the BAR holds him']}});
+const Z_BP={'El Tamborilero':'27% 45%','El Huésped':'40% 40%','El Notario':'64% 40%','La Comadrona':'60% 38%','El Susurrador':'42% 40%','El Devuelto':'42% 45%','La Sirena':'44% 40%'},zBp=z=>Z_BP[z&&z.n]?';background-position:'+Z_BP[z.n]:'';
 const dmLejos=z=>!!z&&z.hp>0&&!!kz0(z).lejos;
 const dmBend=z=>!!z&&(z.bend||0)>=C.ronda;
 const dmPose=()=>C&&C.hues?enPie().find(u=>u.s.id===C.hues.id):null;
@@ -2839,7 +2840,7 @@ function pqPon(){let g=vz.querySelector('#cPq');const s=C&&fase==='pelea'&&!turb
  if(!g){g=document.createElement('div');g.id='cPq';vz.insertBefore(g,vz.firstChild)}
  g.innerHTML=h;g.style.left=H0.izq+'px';g.style.bottom=(innerHeight-H0.base+H0.u*.5)+'px';g.style.maxWidth=H0.ancho+'px';g.classList.add('on')}
 const ame=a=>a&&(a.n||a.q)?`<span class="ame ${a.n&&!a.d&&!a.q?'blo':''}">−${a.n?a.d+(a.q?'+':''):'?'}</span>`:'';
-function fichaZ(z,va){va=va===true;return `<div class="ft z ${z.jefe?'jefe':''} ${z.elite?'eli':''} ${z.prov>0?'prov':''} ${z.quema>0?'arde':''} ${va?'cuela':''} ${z.tierra||z.ocu?'tierra':''} ${alFondo(z)?'fon':''}" data-a="z" data-id="${z.id}" style="background-image:url(${z.img})"><b>${esc(nomZ(z))}</b>${z.doble?'<i class="mk">×2</i>':z.marca?'<i class="mk">+3</i>':''}${z.jefe&&robados()?`<i class="cin r">${D('NOMBRES','NAMES')} ${robados()}</i>`:''}${z.prov>0?`<i class="cin r">${D('BENGALA','FLARE')}</i>`:va?`<i class="cin t">${D('VA POR TI','ON YOU')}</i>`:tagZ(z)}${z.quema>0?`<i class="cin f">${D('ARDE','BURNS')} ${z.quema}</i>`:''}${tagTipoZ(z)}<span class="bd atq ${z.supr||(z.prov>0&&z.humo)?'baja':''}">${atqZ(z)}</span><span class="bd vid ${z.hp<z.max?'her':''}">${Math.max(0,z.hp)}</span></div>`}
+function fichaZ(z,va){va=va===true;return `<div class="ft z ${z.jefe?'jefe':''} ${z.elite?'eli':''} ${z.prov>0?'prov':''} ${z.quema>0?'arde':''} ${va?'cuela':''} ${z.tierra||z.ocu?'tierra':''} ${alFondo(z)?'fon':''}" data-a="z" data-id="${z.id}" style="background-image:url(${z.img})${zBp(z)}"><b>${esc(nomZ(z))}</b>${z.doble?'<i class="mk">×2</i>':z.marca?'<i class="mk">+3</i>':''}${z.jefe&&robados()?`<i class="cin r">${D('NOMBRES','NAMES')} ${robados()}</i>`:''}${z.prov>0?`<i class="cin r">${D('BENGALA','FLARE')}</i>`:va?`<i class="cin t">${D('VA POR TI','ON YOU')}</i>`:tagZ(z)}${z.quema>0?`<i class="cin f">${D('ARDE','BURNS')} ${z.quema}</i>`:''}${tagTipoZ(z)}<span class="bd atq ${z.supr||(z.prov>0&&z.humo)?'baja':''}">${atqZ(z)}</span><span class="bd vid ${z.hp<z.max?'her':''}">${Math.max(0,z.hp)}</span></div>`}
 function cartaHTML(k,i,n){const c=CARTAS[k],sel=C.sel&&C.sel.t==='c'&&C.sel.i===i,no=(c.m&&C.mando<prCostoVer(c))||(c.mun&&C.muni<c.mun),nth=C.mano.slice(0,i).filter(x=>x===k).length,off=i-(n-1)/2;
  return `<div class="ct t-${c.t} ${sel?'sel':''} ${no?'no':''} ${n>5?'muchas':''}" data-a="c" data-i="${i}" data-id="k-${k}-${nth}" style="--r:${(off*3.2).toFixed(1)}deg;--y:${(off*off*.2).toFixed(2)}em;z-index:${sel?30:10+i}">${cartaBase(objCarta(k),c.img)}${c.t==='orden'?`<i class="cm">${c.m}</i>`:''}</div>`}
 function barraTop(extra){const atr=P.dia-T.meta*mapaN();
@@ -3109,7 +3110,7 @@ function cajaResc(){const r=C.resc;if(!r)return `<div class="cResc"><i style="ba
  const hay=P.van.filter(id=>vivosP().some(s=>s.id===id)).length<T.salidaMax;
  return `<div class="cResc"><i style="background-image:url(e-prisionero.jpg)"></i><div><h3>${D('RESCATE','RESCUE')}</h3><p>${D('«Hay uno de los nuestros ahí, sargento.»','“One of ours is in there, Sarge.”')} ${D('Gana la pelea y','Win the fight and')} <b>${esc(r.nom)}</b>, ${D(...CL[r.cl].n)}, ${hay?D('<b>marcha contigo</b> desde ese momento.','<b>marches with you</b> from that moment.'):D('se une al pelotón. Tu salida va completa: <b>tú eliges si toma el lugar de alguien</b> o te espera en la puerta.','joins the platoon. Your sortie is full: <b>you choose whether he takes someone\'s place</b> or waits at the door.')}</p></div></div>`}
 function pInforme(){const z1=C.grupos.flat(),det=z1.filter(z=>C.inf.includes(z.id));
- const fz=det.map(z=>P.visto[z.n]||z.jefe||z.elite?`<div class="ft z ${z.jefe?'jefe':''}" data-a="zi" data-id2="${z.id}" style="background-image:url(${z.img})"><b>${esc(nomZ(z))}</b><span class="bd atq">${z.atq}</span><span class="bd vid">${z.hp}</span></div>`:`<div class="ft z sil"><span>???</span></div>`).join('');
+ const fz=det.map(z=>P.visto[z.n]||z.jefe||z.elite?`<div class="ft z ${z.jefe?'jefe':''}" data-a="zi" data-id2="${z.id}" style="background-image:url(${z.img})${zBp(z)}"><b>${esc(nomZ(z))}</b><span class="bd atq">${z.atq}</span><span class="bd vid">${z.hp}</span></div>`:`<div class="ft z sil"><span>???</span></div>`).join('');
  const sabe=det.filter(z=>P.visto[z.n]&&P.reac[z.n]&&z.x).map(z=>`<p><b>${esc(nomZ(z))}:</b> ${D(...z.x)}</p>`).filter((v,i,a)=>a.indexOf(v)===i).join('');
  const fila=[3,0,1,2,4].map(p=>{const id=Object.keys(C.form).find(k=>C.form[k]===p),so=id?P.plantel.find(x=>x.id===+id):null;
    return `<div class="pto ${p>2?'ptR':''} ${ojoTx(p)?'ojo':''}" data-ojo="${ojoTx(p)}" data-p="${p}" data-l="${p>2?D('ATRÁS','REAR'):''}">${so?fichaSold(so,C.swap===so.id?'sel':'',{a:'frm',num:C.orden.indexOf(so.id)+1,pos:p}):`<div class="hue" data-a="pto" data-p="${p}"><span>${p>2?D('ATRÁS','REAR'):D('FRENTE','FRONT')}</span></div>`}</div>`}).join('');
