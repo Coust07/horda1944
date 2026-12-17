@@ -1792,6 +1792,10 @@ css.textContent=`
 #camp::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,10,6,.8),rgba(6,8,5,.58) 45%,rgba(6,8,5,.84));pointer-events:none}
 #camp.pelea::before{background:radial-gradient(ellipse 70% 62% at 50% 44%,rgba(255,226,160,.10),rgba(8,8,5,.5) 62%,rgba(4,4,3,.9))}
 #camp.on{display:flex}.cTop,.cCuerpo,.cPie,.cInf,.cTab{position:relative}
+#camp.lig.tz .ft,#camp.lig.tz.tbOn .cZ .ft.z,#camp.lig.tz.tbOn .cS .pto .ft{box-shadow:0 0 0 .12em #0d0a07,0 0 0 .32em #5c553a!important}
+#camp.lig.tz .ft.u::before{animation:none;opacity:0}
+#camp.lig.tz .cZ .ft.z.fon{filter:none}
+#camp.lig.tz .ft b,#camp.lig.tz .ft em{text-shadow:none}
 .ft.u.puede,.ft.u.grv{animation:none}
 .ft.u.puede::before,.ft.u.grv::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;will-change:opacity;animation:cGlow 1.5s ease-in-out infinite}
 .ft.u.puede::before{box-shadow:0 0 0 .12em #0d0a07,0 0 0 .32em #b9ff8f,0 0 0 .44em #0d0a07,0 0 1.9em rgba(150,255,110,.95)}
@@ -3325,7 +3329,7 @@ function pintar(){if(!raiz.classList.contains('on')||!P)return;
  if(P.paga&&fase==='bunker'&&!zoom&&!modal)h+=pPaga();
  if(CU&&fase==='bunker'&&!zoom&&!modal&&!P.paga)h+=pCuartel();
  if(zoom)h+=`<div class="cModal" data-a="okz">${zoom.carta?`<div class="zFila"><div class="zc">${zoom.carta}</div><div class="zTxt">${zoom.x}</div></div>`:`<div class="caja">${zoom.x||zoom}</div>`}</div>`;
- raiz.classList.toggle('pelea',fase==='pelea');raiz.innerHTML=h;raiz.scrollTop=0;medir();tbMonta();if(FXM)regresa();if(expV&&expV.i>=0)xpArma();if(fase==='pelea'){manoReata();manoPon();pvPinta()}else{MH.d=null;MH.q=null;MH.hov=-1}pqPon();mapaPon();
+ raiz.classList.toggle('pelea',fase==='pelea');raiz.classList.toggle('tz',!!(LIG&&fase==='pelea'&&C&&C.turnoZ));raiz.innerHTML=h;raiz.scrollTop=0;medir();tbMonta();if(FXM)regresa();if(expV&&expV.i>=0)xpArma();if(fase==='pelea'){manoReata();manoPon();pvPinta()}else{MH.d=null;MH.q=null;MH.hov=-1}pqPon();mapaPon();
  if(!turbo&&fase==='pelea'){let n=0;
   raiz.querySelectorAll('[data-id]').forEach(e=>{const p=prev.get(e.dataset.id);
    if(p){prev.delete(e.dataset.id);const r=e.getBoundingClientRect(),dx=p.r.left+p.r.width/2-r.left-r.width/2,dy=p.r.top+p.r.height/2-r.top-r.height/2;
