@@ -1820,7 +1820,7 @@ css.textContent=`
  background:radial-gradient(circle,#070504 0 34%,var(--r) 36.5%,var(--r2) 41%,rgba(0,0,0,0) 68%);filter:drop-shadow(0 0 .6em var(--r2))}
 #camp .cEcl.img{border-radius:0;background:center/contain no-repeat;filter:drop-shadow(0 0 1.2em var(--r2))}
 #camp .cEcl.e1{--tx:-40%;--h:22%;--y:20%;--r:#efe2b4;--r2:rgba(236,222,170,.32)}#camp .cEcl.e2{--tx:-25%;--h:32%;--y:24%;--r:#f2c66c;--r2:rgba(240,190,96,.4)}#camp .cEcl.e3{--tx:0%;--h:46%;--y:29%;--r:#f29a3c;--r2:rgba(240,140,52,.48)}
-#camp .cEcl.e4{--tx:25%;--h:64%;--y:35%;--r:#ea642a;--r2:rgba(232,92,38,.56)}#camp .cEcl.e5{--tx:50%;--h:88%;--y:44%;--r:#dc361c;--r2:rgba(220,52,28,.66)}
+#camp .cEcl.e4{--tx:12%;--h:64%;--y:35%;--r:#ea642a;--r2:rgba(232,92,38,.56)}#camp .cEcl.e5{--tx:28%;--h:88%;--y:44%;--r:#dc361c;--r2:rgba(220,52,28,.66)}
 #camp .cMapW:has(.cEcl) .nd[data-n="jefe"]{z-index:4}
 #camp.lig .cEcl{filter:none}
 
@@ -3033,10 +3033,10 @@ function exRotulo(){const d=MAPA.dice;if(!d||!T.niebla||modal)return '';if(!d.t0
  return `<div class="cExD" style="animation-delay:-${tr}ms"><b>${esc(d.q||P.expl.nom).toUpperCase()}</b>${D('«'+esc(d.es)+'»','“'+esc(d.en)+'”')}</div>`}
 
 // 17-dic · el eclipse al fondo del camino: lejos en el mapa 1, encima en el 5; el papel se tiñe de naranja rojo. Usa ecl-N.png si ya existe; si no, lo dibuja el CSS
-const EKL={};
+const EKL={},eklArch=n=>(RET_MOVIL?'movil/':'')+'ecl-'+n+'.png';
 function eclHtml(){if(!T.eclMapa||!multi()||!P||!P.mapa)return '';const n=Math.max(1,Math.min(5,mapaN()));
- if(EKL[n]==null&&!turbo){EKL[n]=0;try{const im=new Image();im.onload=()=>{EKL[n]=1;if(fase==='mapa'&&!ocupado)pintar()};im.src='ecl-'+n+'.png'}catch(e){}}
- return `<div class="cTinte e${n}"></div><div class="cEcl e${n}${EKL[n]?' img':''}"${EKL[n]?` style="background-image:url(ecl-${n}.png)"`:''}></div>`}
+ if(EKL[n]==null&&!turbo){EKL[n]=0;try{const im=new Image();im.onload=()=>{EKL[n]=1;if(fase==='mapa'&&!ocupado)pintar()};im.src=eklArch(n)}catch(e){}}
+ return `<div class="cTinte e${n}"></div><div class="cEcl e${n}${EKL[n]?' img':''}"${EKL[n]?` style="background-image:url(${eklArch(n)})"`:''}></div>`}
 function pMapa(){if(!MAPA.carta)musMapa();{const d=demDef();NODO.jefe=[d.n.split(',')[0].toUpperCase(),d.en.split(',')[0].toUpperCase(),d.img]}const M=P.mapa,al=alcanzables(),noche=P.hoy>=diaMax()+P.marcha,ahora=Date.now();nieblaIni();if(MAPA.S&&MAPA.S.isConnected&&!MAPA.anim)MAPA.sx=MAPA.S.scrollLeft;   // hasta dónde lo dejó recorrido el jugador
  const lin=M.E.map(e=>{const A=nodo(e[0]),B=nodo(e[1]),c=mCurva(mxy(A),mxy(B),e[0]+e[1]),h=P.limpios.includes(e[1])&&(e[0]==='ini'||P.limpios.includes(e[0]));return `<path class="${h?'hecho':''} ${e[2]===1?'atajo':e[2]===2?'secreto':''}" d="M${c[0]} C${c[1]} ${c[2]} ${c[3]}"/>`}).join('');
  const nds=M.N.map(nd=>{const p=mxy(nd),a=al.find(x=>x.n===nd),t=NODO[nd.t],ot=MAPA.otea&&alOtear(nd),at=a&&a.atajo?`<i>${D('ATAJO','SHORTCUT')}</i>`:'',pos=`data-n="${nd.id}" style="left:${p[0]}%;top:${p[1]}%`;
