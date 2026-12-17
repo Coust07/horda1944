@@ -127,7 +127,7 @@ async def main():
         chk(r['n']==12 and r['err']==0 and r['oc']>0,'12 campañas del bot tomando ramales y guaridas: ninguna se atora ni truena '+json.dumps(r))
 
         sec='[Música]'
-        r=await ev("fetch('index.html').then(x=>x.text()).then(t=>[t.includes(\"mapa:'mus/m-mapa.mp3','mapa-noche':'mus/m-mapa-noche.mp3'\"),t.includes(\"mapa:.5,'mapa-noche':.47\")])")
+        r=await ev("fetch('index.html').then(x=>x.text()).then(t=>[t.includes(\"mapa:'mus/m-mapa.mp3','mapa-noche':'mus/m-mapa-noche.mp3'\"),/MUS_VOL=\{mapa:\.5,/.test(t)&&t.includes(\"'mapa-noche':.47\")])")
         chk(r==[True,True],'las dos pistas del mapa están registradas con su volumen '+str(r))
         r=await ev("Promise.all(['mus/m-mapa.mp3','mus/m-mapa-noche.mp3'].map(u=>fetch(u,{method:'HEAD'}).then(x=>x.ok)))")
         chk(r==[True,True],'los dos archivos están en la carpeta mus/ '+str(r))
