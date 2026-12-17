@@ -16,7 +16,7 @@ let turbo=false;const espera=ms=>turbo?Promise.resolve():new Promise(r=>setTimeo
 
 // ---------- perillas de balance (las pruebas las mueven por CAMP.T) ----------
 const T={fx:1,jefeTope:3,jefeDos:1,jefeNom:1,mando:3,mano:5,entra1:2,ola2:4,grupo:3,beng:3,bengCd:2,quema:2,quemaR:2,cub:2,perc:3,sigilo:7,nocheAtq:1,nocheHp:.25,
- rac:10,racGana:2,racRecluta:3,paradasDia:3,marcha:3,marchaMas:2,hambre:2,cura:8,curaSold:3,infIni:3,infMax:10,dias:30,meta:6,reserva:20,pToca:.3,verRango:2,salidaMax:5,zBase:6,frena:2,vetRas:2,vetPas:3,vetApo:5,amuMax:3,puesto:1,pasiva:1,expPaga:1,grave:1,graveR:2,graveMax:3,graveNom:1,voces:1,limpio:1,racha:2,sangra:1,sangraR:2,acidoR:2,porque:1,bestia:1,dinamV:2,dinamZ:3,niebla:1,asoma:.8,nieblaMapa:0,exHabla:1,explMujer:.5,lenteRac:3,explResc:.25,explLlega:.08,ocultos:location.search.includes('prueba')?0:1,ocMin:2,ocMax:3,ocVe:[.3,.45,.6,.75,.9,1],ocLente:.05,pesoRefugio:[0,10,26,30,22,12],joTope:5,joPiso:2,joRota:1,botOc:0,enem1:location.search.includes('prueba')?0:1,madreTope:5,rangos:location.search.includes('prueba')?0:1,ascPel:{E:2,D:2,C:3,B:4},caracter:location.search.includes('prueba')?0:1,carBien:.45,carDoble:.30,mapas:location.search.includes('prueba')?1:5,mapaHp:[1,1.25,1.5,1.8,2.1],tbJefe:location.search.includes('prueba')?0:1,tbVaria:location.search.includes('prueba')?0:1,casTinta:location.search.includes('prueba')?0:1,mapaPropio:location.search.includes('prueba')?0:1,mapaPropioP:.55,eclMapa:location.search.includes('prueba')?0:1,azaCada:2,legCada:2,legMax:3,entCada:2,entMax:3,mapaAtq:[0,0,1,1,2],mapaZ:[0,1,1,2,2],herCada:2,herDano:6,herHorda:3,pagaMenos:5,pagaSuelta:10,
+ rac:10,racGana:2,racRecluta:3,paradasDia:3,marcha:3,marchaMas:2,hambre:2,cura:8,curaSold:3,infIni:3,infMax:10,dias:30,meta:6,reserva:20,pToca:.3,verRango:2,salidaMax:5,zBase:6,frena:2,vetRas:2,vetPas:3,vetApo:5,amuMax:3,puesto:1,pasiva:1,expPaga:1,grave:1,graveR:2,graveMax:3,graveNom:1,voces:1,limpio:1,racha:2,sangra:1,sangraR:2,acidoR:2,porque:1,bestia:1,dinamV:2,dinamZ:3,niebla:1,asoma:.8,nieblaMapa:0,exHabla:1,explMujer:.5,lenteRac:3,explResc:.25,explLlega:.08,ocultos:location.search.includes('prueba')?0:1,ocMin:2,ocMax:3,ocVe:[.3,.45,.6,.75,.9,1],ocLente:.05,pesoRefugio:[0,10,26,30,22,12],joTope:5,joPiso:2,joRota:1,botOc:0,enem1:location.search.includes('prueba')?0:1,madreTope:5,rangos:location.search.includes('prueba')?0:1,ascPel:{E:2,D:2,C:3,B:4},caracter:location.search.includes('prueba')?0:1,carBien:.45,carDoble:.30,mapas:location.search.includes('prueba')?1:5,mapaHp:[1,1.25,1.5,1.8,2.1],tbJefe:location.search.includes('prueba')?0:1,viejos:location.search.includes('prueba')?0:1,tbVaria:location.search.includes('prueba')?0:1,casTinta:location.search.includes('prueba')?0:1,mapaPropio:location.search.includes('prueba')?0:1,mapaPropioP:.55,eclMapa:location.search.includes('prueba')?0:1,azaCada:2,legCada:2,legMax:3,entCada:2,entMax:3,mapaAtq:[0,0,1,1,2],mapaZ:[0,1,1,2,2],herCada:2,herDano:6,herHorda:3,pagaMenos:5,pagaSuelta:10,
  // etapa 1 (16-dic): gustos de combate, reserva de 1, bengala verde, «conviene llevar» y elegir a tus 5. Con ?prueba todo viene apagado
  gusto:location.search.includes('prueba')?0:1,gustoDano:1,gustoVida:2,gustoRaro:.08,botGusto:1,resv:location.search.includes('prueba')?0:1,rel:location.search.includes('prueba')?0:1,relBeng:{E:1,D:1,C:2,B:2,A:3,S:3},botRel:1,conv:location.search.includes('prueba')?0:1,elige5:location.search.includes('prueba')?0:1,
  // contratos, camas, reloj y obstáculos (16-dic). Con ?prueba vienen apagados
@@ -811,7 +811,7 @@ function mirarNodo(id,callado){const nd=nodo(id);if(!nd||conoce(nd)||P.fin)retur
 const nomN=x=>Z_EXTRA[x]&&Z_EXTRA[x].en?D(x,Z_EXTRA[x].en):TR(x);
 // lo que los binoculares dejan leer de una casilla de pelea que ya ves
 function detNodo(nd){if(!T.niebla||P.limpios.includes(nd.id)||!(nd.t==='combate'||nd.t==='rescate'))return '';const b=P.binos||2;if(b<3)return '';preNodo(nd);
- const todos=nd.z.flat(),num=todos.reduce((t,x)=>t+(ZC[x]&&ZC[x].cad?2:1),0);let tx=`${num} ${D('zombis','zombies')}`;
+ const todos=nd.z.flat(),num=todos.reduce((t,x)=>t+(ZC[x]&&(ZC[x].cad||ZC[x].cami)?2:1),0);let tx=`${num} ${D('zombis','zombies')}`;
  if(b>=4){const fu=x=>{const c=ZOMBIS.find(z=>z.n===x)||Z_EXTRA[x]||{};return (c.vida||0)+(c.atq||0)*2},u=[...new Set(todos)].sort((p,q)=>fu(q)-fu(p)).slice(0,b>=5?2:1);
   tx+=' · '+u.map(x=>P.visto[x]?esc(nomN(x)):D('algo nuevo','something new')).join(', ')}
  return tx}
@@ -925,7 +925,7 @@ const AFIJOS={acor:{v:2,n:['Acorazado','Armored'],x:['Las balas le hacen 2 menos
  dist:{v:1,n:['Tirador','Ranged'],x:['Le pega a cualquiera de las dos filas.','Hits either row.']}};
 function eliteAfijo(nom,noche,k){const z=zom(nom,noche);k=k||elige(Object.keys(AFIJOS).filter(a=>!(ZC[nom]||{})[a]));const A=AFIJOS[k];z.elite=1;z.af={[k]:A.v};z.afk=k;z.max=z.hp=Math.round(z.max*1.6)+4;z.atq+=1;
  z.nom=D(nom+' '+A.n[0],A.n[1]+' '+tr(nom));z.x=[(z.x?z.x[0]+' ':'')+'<b>'+A.n[0]+':</b> '+A.x[0],(z.x?z.x[1]+' ':'')+'<b>'+A.n[1]+':</b> '+A.x[1]];return z}
-function llegan(gs){for(const g of gs)for(const z of g.slice()){llegaM1(z,g);llegaB3(z,g);if(z.hp>0&&kz(z).aulla&&!z.aullo){z.aullo=1;if(C.silencio===C.ronda-1)continue;const c=zom('Caminante',C.noche);c.hp=c.max=5;g.push(c);P.reac[z.n]=1;if(FXK())sfxS('z-aullido');aviso(D('¡El Aullador llama a un Caminante!','The Howler calls a Walker!'))}}}
+function llegan(gs){for(const g of gs)for(const z of g.slice()){llegaM1(z,g);llegaB3(z,g);if(z.hp>0&&kz(z).adi&&!z.adiYa){z.adiYa=1;P.reac[z.n]=1;if(C.silencio!==C.ronda-1){g.push(zom('Perro infectado',C.noche));if(FXK())sfxS('z-perro-ladra')}g.forEach(x=>{if(x!==z&&x.hp>0&&!x.adiB){x.adiB=z.id;x.max+=2;x.hp+=2}});aviso(D('¡El Adiestrador suelta a su Perro! Su agrupación pega +1 y tiene +2 de salud mientras él viva.','The Handler lets loose his Dog! His cluster deals +1 and has +2 health while he lives.'))}if(z.hp>0&&kz(z).aulla&&!z.aullo){z.aullo=1;if(C.silencio===C.ronda-1)continue;const c=zom('Caminante',C.noche);c.hp=c.max=5;g.push(c);P.reac[z.n]=1;if(FXK())sfxS('z-aullido');aviso(D('¡El Aullador llama a un Caminante!','The Howler calls a Walker!'))}}}
 // ---------- sinergias con nombre: por estado, por pareja en puestos vecinos y por puesto ----------
 const SIN={avivar:[['Avivar','Stoke'],['Explosión sobre un zombi que arde: +2 de daño y arde una ronda más.','Explosion on a burning zombie: +2 damage and it burns one more round.']],
  fijo:[['Blanco fijo','Pinned target'],['Bala de un tiro contra un suprimido: +2 de daño.','Single bullet against a suppressed zombie: +2 damage.']],
@@ -1034,6 +1034,25 @@ const POZO_M={
  2:[['Soldado infectado','Gaseado','Caminante','Perro infectado','Carroñero','Ladrón de botas'],
   ['Soldado infectado','Comando infectado','Gaseado','Corredor','Emboscador','Mula de carga','Carroñero','Pagador','Cortacables','Ladrón de botas'],
   ['Comando infectado','La Interferencia','Corredor','Emboscador','Oficial infectado','Carroñero','Pagador','Cortacables','Usurero']]};
+// ---------- ZOMBIS DEL JUEGO BASE QUE FALTABAN (0.53, 17-dic): su habilidad original llevada al tablero. Perilla T.viejos ----------
+Object.assign(ZC,{
+ 'Zapador infectado':{zapa:3,x:['<b>Carga explosiva:</b> al morir explota: <b>3</b> a ti y a los demás de su agrupación.','<b>Demolition charge:</b> when it dies it explodes: <b>3</b> to you and to the rest of its cluster.']},
+ 'Saqueador infectado':{saq:10,x:['<b>Saqueo:</b> cada vez que ataca te roba <b>10</b> de munición. Si lo matas, la recuperas toda.','<b>Looter:</b> every time it attacks it steals <b>10</b> ammo. Kill it and you get it all back.']},
+ 'Desmembrado':{manos:1,x:['<b>Manos reptantes:</b> mientras viva, tus manos traen <b>1 carta menos</b> (máx. 2 entre todos). Si lo matas, sus manos se van.','<b>Crawling hands:</b> while it lives, your hands hold <b>1 card less</b> (max. 2 in all). Kill it and its hands go away.']},
+ 'Sargento infectado':{blin:1,x:['<b>Blindaje 1:</b> cada golpe que recibe hace 1 menos. Perforar lo ignora.','<b>Armor 1:</b> every hit it takes deals 1 less. Piercing ignores it.']},
+ 'Experimento fugado':{regen:1,x:['<b>Regenera:</b> si pasa una ronda sin recibir daño, vuelve a su salud completa.','<b>Regenerates:</b> if a round goes by without it taking damage, it returns to full health.']},
+ 'Adiestrador':{adi:1,oficial:1,x:['<b>Al llegar suelta un Perro.</b> Mientras viva, los demás de su agrupación pegan <b>+1</b> y tienen <b>+2</b> de salud.','<b>On arrival it lets loose a Dog.</b> While it lives, the rest of its cluster deal <b>+1</b> and have <b>+2</b> health.']},
+ 'Camillero infectado':{cami:4,x:['<b>Sale con su pareja.</b> Si al final de la ronda solo cayó uno, el otro lo <b>levanta</b> con 4 de salud. Mátalos en la misma ronda.','<b>Comes with its partner.</b> If only one has fallen by the end of the round, the other <b>lifts it back up</b> with 4 health. Kill both in the same round.']},
+ 'Alambrado':{puas:2,x:['<b>Púas:</b> cada golpe <b>de filo</b> que le das le devuelve <b>2</b> a quien pegó.','<b>Barbs:</b> every <b>blade</b> hit you land on it deals <b>2</b> back to whoever struck.']},
+ 'Centinela':{blin:2,vigia:1,x:['<b>Blindaje 2.</b> <b>Vigía:</b> mientras viva, tus soldados no ganan los bonos de flanco, apoyo, avivar, blanco fijo ni todos juntos.','<b>Armor 2.</b> <b>Lookout:</b> while it lives, your soldiers get no Flank, Support, Stoke, Pinned target or Bunched up bonuses.']}});
+if(T.viejos)[[1,1,['Saqueador infectado','Zapador infectado','Médico infectado']],[1,2,['Bruto','Desmembrado','Tanquista infectado','Zapador infectado']],
+ [2,0,['Saqueador infectado','Zapador infectado','Médico infectado']],[2,1,['Artillero blindado','Adiestrador','Camillero infectado','Desmembrado','Alambrado','Bruto']],
+ [2,2,['Paracaidista infectado','Sargento infectado','Centinela','Experimento fugado','Alambrado','Adiestrador']]].forEach(([m,t,L])=>POZO_M[m][t].push(...L));
+const vigia=()=>!!C&&vivos().some(z=>kz(z).vigia),desmN=()=>C?Math.min(2,vivos().filter(z=>kz(z).manos).length):0;
+// daño directo al líder o a un soldado (lo que no pasa por el ataque normal de un zombi)
+function heroDa(d){if(!C||P.fin)return true;const a=Math.min(C.heroCob||0,d);C.heroCob-=a;d-=a;if(d<=0)return false;P.salud-=d;P.stats.heridas=(P.stats.heridas||0)+d;pintar();if(!turbo)splat('heroe','−'+d,'txt');if(P.salud<=0){P.salud=0;acabar('caiste');return true}return false}
+function solDa(v,d){if(!v||!v.s||v.s.hp<=0||d<=0)return;v.s.hp-=d;if(v.s.hp<=0){if(puedeGrave(v))tumba(v);else{cta('cc',v.pancho?'pancho':v.cl);caer(v)}}pintar();if(!turbo)splat('u'+v.s.id,'−'+d,'txt')}
+async function puasDa(z,n){const q=C.quien;P.reac[z.n]=1;if(q==='heroe'){aviso(D(`Las púas del Alambrado te devuelven ${n}.`,`The Barbed One's wire deals ${n} back to you.`));heroDa(n);return}if(!q||!q.s||q.s.hp<=0)return;aviso(D(`Las púas del Alambrado le devuelven ${n} a ${corto(q.s.nom)}.`,`The Barbed One's wire deals ${n} back to ${corto(q.s.nom)}.`));solDa(q,n);if(!turbo)await espera(260)}
 const _pz={};[3,4,5].forEach(n=>{if(!POZO_M[n])POZO_M[n]=[0,1,2].map(t=>[...new Set(POZO_M[1][t].concat(POZO_M[2][t]))])});
 function mapaPozo(t){const n=Math.min(mapaN(),T.mapas),key=n+'|'+t+'|'+T.mapas+'|'+(T.bestia3?1:0);if(_pz[key])return _pz[key];
  const own=(POZO_M[n]||POZO_M[1])[t].concat(T.bestia3?(POZO_B3[n]||POZO_B3[1])[t]:[]),pv=n>1&&POZO_M[n-1]?POZO_M[n-1][t]:null,nx=n<T.mapas&&POZO_M[n+1]?POZO_M[n+1][t]:null,o=[];
@@ -1368,7 +1387,7 @@ function musMapa(){if(turbo||!P||!P.fuera)return;const n=P.hoy>=diaMax()+P.march
 function zom(n,noche){const c0=typeof n==='string'?(ZOMBIS.find(z=>z.n===n)||Z_EXTRA[n]):n,c=ZMOD[c0.n]?Object.assign({},c0,ZMOD[c0.n]):c0,m=Math.round(c.vida*(noche&&!c.jefe?1+T.nocheHp:1)*(c.jefe?1:mK(T.mapaHp)));
  return {id:'z'+(++zid),n:c.n,nom:c.en?D(c.n,c.en):null,img:c.img||ARTE[c.n],hp:m,max:m,atq:c.atq+(noche&&c.atq?T.nocheAtq:0)+(c.atq&&!c.jefe?mK(T.mapaAtq):0),prov:0,quema:0,supr:0,anom:c.anom||0,jefe:c.jefe||0,elite:c.elite||0,x:kz(c).x||(Array.isArray(c.x)?c.x:null)}}
 const grupos=(a,noche)=>{const g=[];a=a.slice();while(a.length)g.push(a.splice(0,a.length===4?2:T.grupo).map(n=>zom(n,noche)));
- g.forEach(gr=>{for(let i=0;i<gr.length;i++){const z=gr[i];if(kz(z).cad&&!z.cad){const t=zom(z.n,noche);z.cad=t;t.cad=z;gr.splice(i+1,0,t);i++}}});return g};
+ g.forEach(gr=>{for(let i=0;i<gr.length;i++){const z=gr[i];if(kz(z).cad&&!z.cad){const t=zom(z.n,noche);z.cad=t;t.cad=z;gr.splice(i+1,0,t);i++}else if(kz(z).cami&&!z.par){const t=zom(z.n,noche);z.par=t;t.par=z;gr.splice(i+1,0,t);i++}}});return g};
 // qué zombis trae una pelea normal, por nombre: se tira al ver la casilla con los binoculares (queda guardado en ella) o, si nunca se vio, al llegar
 function nombresOlas(tipo,col){const tier=col<=2?0:col<=4?1:2,toma=k=>Array.from({length:k},()=>elige(Math.random()<.3&&tier?pozo(tier-1):pozo(tier))),tot=(tipo==='emb'?T.zBase-1:T.zBase)+col+(ecl(1)?1:0)+mK(T.mapaZ),k1=Math.ceil(tot*.6);return [toma(k1),toma(tot-k1)]}
 function genOlas(tipo,col,noche,nd){const tier=col<=2?0:col<=4?1:2,toma=k=>Array.from({length:k},()=>elige(Math.random()<.3&&tier?pozo(tier-1):pozo(tier)));
@@ -1442,7 +1461,7 @@ async function nuevaRonda(){C.ronda++;C.mando=Math.max(1,T.mando-jamea()-(C.cort
  if((C.mort||[]).length){await morCae();if(await reviso())return}
  if(C.ola<C.olas.length&&(!vivos().length||C.ronda>=T.ola2*C.ola+(amu('reloj')?1:0))){C.ola++;C.grupos=C.grupos.filter(g=>g.some(z=>z.hp>0)).concat(C.olas[C.ola-1]);aviso(D('¡Llega la segunda oleada!','The second wave is here!'));pintar();await banner(D('SEGUNDA OLEADA','SECOND WAVE'),'rojo')}
  C.desc.push(...C.mano);C.mano=[];   // mano nueva cada ronda: así nunca se atora con cartas que no puedes jugar
- const tope=Math.max(1,T.mano-(C.menos||0)+(C.ronda===1&&prLinea()?1:0));C.menos=0;while(C.mano.length<tope){if(!C.mazo.length){if(!C.desc.length)break;C.mazo=baraja(C.desc);C.desc=[]}C.mano.push(C.mazo.pop())}
+ const tope=Math.max(1,T.mano-(C.menos||0)-desmN()+(C.ronda===1&&prLinea()?1:0));C.menos=0;while(C.mano.length<tope){if(!C.mazo.length){if(!C.desc.length)break;C.mazo=baraja(C.desc);C.desc=[]}C.mano.push(C.mazo.pop())}
  if(esH('medico')&&C.ronda>1){const q=enPie().filter(u=>u.s.hp<u.s.hpMax).sort((a,b)=>a.s.hp/a.s.hpMax-b.s.hp/b.s.hpMax)[0];if(q){q.s.hp++;const qi='u'+q.s.id;if(!turbo)setTimeout(()=>splat(qi,'+1','cura'),500)}}
  if(window.CAMP&&window.CAMP.alRonda)window.CAMP.alRonda();llegan(C.grupos);if(C.ronda===1&&FXK())sfxS(C.tipo==='jefe'?'z-'+(demDef().anom||'hurtador')+'-aparece':C.jo?JO[C.jo].sfx:'grunido');if(C.ronda===1&&amu('baraja'))robar(2);
  for(let i=0,k=C.ronda===1?T.entra1:1;i<k&&C.cola.length;i++)await entra(C.cola.shift());
@@ -1480,6 +1499,7 @@ function danoNuevo(z,d,tipo,perf,area,ver){const k=kz(z),R=nm=>{if(!ver)P.reac[n
  if(tipo==='bala'&&!perf&&!k.puerta&&d>0){const pt=(grupoDe(z)||[]).reduce((m,x)=>x!==z&&x.hp>0&&kz(x).puerta?Math.max(m,kz(x).puerta):m,0);if(pt){d=Math.max(0,d-pt);R('El Portero')}}
  if(z.cad&&z.cad.hp>0&&d>1&&!((area&&(grupoDe(z)||[]).includes(z.cad))||(PAR&&PAR.includes(z.cad)))){d=Math.ceil(d/2);R(z.n)}
  if(k.telon&&d>1&&vivos().some(x=>x.n==='Payasito')){d=Math.ceil(d/2);R(z.n)}
+ if(k.blin&&!perf&&d>0){d=Math.max(0,d-k.blin);R(z.n)}
  if(k.tope&&!perf&&d>k.tope){d=k.tope;R(z.n)}
  return d}
 const hayLuz=()=>!!C&&vivos().some(z=>kz(z).luz),luzAtras=(u,tipo)=>tipo==='bala'&&u.pos>=3&&hayLuz()?1:0;
@@ -1501,14 +1521,15 @@ async function detona(z,obj){z.detono=1;P.reac[z.n]=1;const e=!turbo&&elId(z.id)
  aviso(D('¡El Dinamitero explotó en tu línea! Suprímelo o mátalo antes de que le toque.','The Dynamiter blew up on your line! Suppress it or kill it before its turn.'));pintar();if(!turbo)await espera(420)}
 const tagZ=z=>{const k=kz(z),j=joTag(z);if(j)return j;{const b=dmTag(z)||b3Tag(z);if(b)return b}if(z.tierra)return `<i class="cin g">${D('BAJO TIERRA','UNDERGROUND')}</i>`;if(k.ciego)return `<i class="cin ${z.oyo===C.ronda?'t':'g'}">${z.oyo===C.ronda?D('TE OYÓ','HEARD YOU'):D('NO TE OYE','CANNOT HEAR')}</i>`;return z.cad&&z.cad.hp>0?`<i class="cin g">${D('CADENA','CHAIN')}</i>`:k.dinam?`<i class="cin ${z.supr>0?'g':'t'}">${z.supr>0?D('APAGADO','SNUFFED'):D('EXPLOTA','BLOWS UP')}</i>`:''};
 async function golpe(z,d,tipo,perf){if(z.hp<=0||z.tierra)return;if(z.ocu||trasBarr(z)){if(!turbo)splat(z.id,z.ocu===2?D('SIN CUERPO','NO BODY'):z.ocu?D('OCULTO','HIDDEN'):D('CUBIERTO','COVERED'),'txt');return}if(C.alc===0&&alFondo(z)){if(!turbo)splat(z.id,D('NO LLEGA','OUT OF REACH'),'txt');return}const k=kz(z),gL=grupoDe(z);if(tipo==='bala'||tipo==='expl')(gL||[]).forEach(x=>{x.oyo=C.ronda});if(z.marca&&C.quien){d+=3;z.marca=0}if(tipo==='expl'&&amu('anilla'))d+=1;if(tipo==='expl'&&C.quien&&esH('demoliciones'))d+=1;if(T.expPaga&&C.quien&&P.ident&&P.ident[z.n])d+=1;
- if(C.quien){if(tipo==='expl'&&z.quema>0){d+=2;z.quema++;sinergia('avivar',z.id)}if(tipo==='bala'&&!C.area&&z.supr){d+=2;sinergia('fijo',z.id)}if(C.area&&z.prov>0){d+=1;sinergia('juntos',z.id)}}
+ if(C.quien&&!vigia()){if(tipo==='expl'&&z.quema>0){d+=2;z.quema++;sinergia('avivar',z.id)}if(tipo==='bala'&&!C.area&&z.supr){d+=2;sinergia('fijo',z.id)}if(C.area&&z.prov>0){d+=1;sinergia('juntos',z.id)}}
  if(z.doble&&C.quien)d*=2;if(k.acor&&tipo==='bala'&&!perf){d=Math.max(0,d-k.acor);P.reac[z.n]=1}d=danoNuevo(z,d,tipo,perf,!!C.area);
  if(z.jefe&&robados()){d=Math.max(0,d-robados());if(!C.nomVisto){C.nomVisto=1;aviso(D(`Mammon se cubre con los nombres que te robó: cada golpe le hace ${robados()} menos. Di sus nombres.`,`Mammon shields himself with the names he stole: every hit deals ${robados()} less. Say their names.`))}}
  if(esLeg(z)&&legN()){d=Math.ceil(d/2);if(!C.legVisto){C.legVisto=1;aviso(D('Legión se cubre con sus Reflejos: tus golpes le hacen la mitad. Rómpelos primero.','Legion hides behind his Reflections: your hits deal half. Break them first.'))}}
  if(z.jefe&&T.jefeTope){const tope=Math.ceil(z.max/T.jefeTope);if(d>tope){d=tope;if(!C.topeVisto){C.topeVisto=1;aviso(D(`${demCorto()} aguanta: ningún golpe le quita más de ${tope}.`,`${demCorto()} holds: no single hit takes more than ${tope} from him.`))}}}
- const e0=!turbo&&elId(z.id),c0=e0?centro(e0):null;if(quienK())cta('dn',quienK(),Math.max(0,Math.min(d,z.hp)));z.hp-=d;const mata=z.hp<=0;if(mata)cta('zm',z.n);if(mata&&C.quien&&C.quien.s)C.quien.mato=(C.quien.mato||0)+1;if(!FXK())son(sGolpe);
+ const e0=!turbo&&elId(z.id),c0=e0?centro(e0):null;if(quienK())cta('dn',quienK(),Math.max(0,Math.min(d,z.hp)));z.hp-=d;if(d>0)z.golR=C.ronda;const mata=z.hp<=0;if(mata)cta('zm',z.n);if(mata&&C.quien&&C.quien.s)C.quien.mato=(C.quien.mato||0)+1;if(!FXK())son(sGolpe);
  if(!mata){pintar();destello(z.id,tipo==='fuego'?'#ffb060':'#fff')}
  const F=impacto(z,d,tipo,c0,mata);await espera(FXK()?F.stop+(mata?80:C.area?120:190):(mata?110:240));
+ if(k.puas&&tipo==='filo'&&d>0&&C.quien&&!C.turnoZ)await puasDa(z,k.puas);if(P.fin)return;
  if(mata){await muere(z,tipo,F.ang,c0);await prLimpia(z,tipo,gL)}}
 async function muere(z,tipo,ang,c0){const k=kz(z),g=grupoDe(z);if(ang==null)ang=-1.5708;fuegoSalta(z,g);
  if(k.pagador){C.muni+=T.pagaSuelta;P.reac[z.n]=1;aviso(D(`El Pagador suelta la caja: +${T.pagaSuelta} de munición.`,`The Paymaster drops the cash box: +${T.pagaSuelta} ammo.`));if(!turbo)splat('muni','+'+T.pagaSuelta,'bloq')}
@@ -1516,6 +1537,12 @@ async function muere(z,tipo,ang,c0){const k=kz(z),g=grupoDe(z);if(ang==null)ang=
  if(await muereDM(z,k,tipo,g))return;
  muereB3(z,k,tipo,g);expMuere(z,tipo);if(k.dinam&&!z.detono)await revienta(z,g,c0);if(amu('casquillo')&&Math.random()<.25){C.muni+=10;if(!turbo)setTimeout(()=>splat('muni','+10','bloq'),200)}
  if(k.vol&&tipo==='expl'&&g&&!(C.quien&&tieneP(C.quien,'cuidado'))){const a=zom('Caminante',C.noche),b=zom('Caminante',C.noche);a.hp=a.max=b.hp=b.max=5;g.push(a,b);P.reac[z.n]=1;aviso(D('¡El Portador revienta y salen 2 Caminantes!','The Carrier bursts and 2 Walkers crawl out!'))}
+ if(z.botin){C.muni+=z.botin;P.reac[z.n]=1;aviso(D(`Recuperas ${z.botin} de munición del Saqueador.`,`You get ${z.botin} ammo back from the Looter.`));if(!turbo)splat('muni','+'+z.botin,'bloq');z.botin=0}
+ if(k.adi)vivos().forEach(x=>{if(x.adiB===z.id){x.adiB=0;x.max=Math.max(1,x.max-2);x.hp=Math.min(x.hp,x.max)}});
+ if(k.cami&&z.par&&z.par.hp>0)(C.camiM=C.camiM||[]).push(z);
+ if(k.zapa&&!z.detono){z.detono=1;P.reac[z.n]=1;const vs=(g||[]).filter(x=>x!==z&&x.hp>0);aviso(D(`¡El Zapador explota! ${k.zapa} a ti${vs.length?' y a su agrupación':''}.`,`The Sapper explodes! ${k.zapa} to you${vs.length?' and to its cluster':''}.`));
+  if(c0&&FXK()){estrella(c0[0],c0[1],8*medir(),{n:11,ms:420});pantalla('#ffb060',.28,220)}if(!turbo)tiembla(1.4);
+  const a0=C.area;C.area=1;for(const x of vs)await golpe(x,k.zapa,'expl');C.area=a0;if(heroDa(k.zapa))return}
  if(k.suero&&Math.random()<k.suero){C.suero++;P.reac[z.n]=1;expId(z.n);P.inf=Math.max(0,P.inf-1);aviso(D('La Enfermera traía suero: tu infección baja 1.','The Nurse carried serum: your infection drops 1.'))}
  C.rac+=(z.jefe?4:z.elite?2:0)+(kz(z).mula?3:0);
  if(z.jefe){if(FXK()){vozZ('muere',z);fantasma(z,tipo,ang,1);pantalla('#fff',.5,280);if(c0)estrella(c0[0],c0[1],9*medir(),{n:12,ms:440})}C.grupos=[];C.ola=C.olas.length;aviso(D(`${demCorto()} cae. Los demás huyen.`,`${demCorto()} falls. The rest flee.`));C.anun=null;tiembla(2.2);pintar();heLuego('gana',1,900,7000);await banner(D(`${demCorto().toUpperCase()} CAE`,`${demCorto().toUpperCase()} FALLS`));return}
@@ -1529,7 +1556,7 @@ async function muere(z,tipo,ang,c0){const k=kz(z),g=grupoDe(z);if(ang==null)ang=
  limpia();pintar();await espera(200)}
 function cobra(u){if(C.ronda<=nvP(u,'madrugador'))return;if(!u.pancho&&u.s.ras==='suertudo'&&Math.random()<.25){const id='u'+u.s.id;if(!turbo)setTimeout(()=>splat(id,D('SUERTE','LUCKY'),'txt'),60);return}C.mando--}
 function bonoU(u,z,tp,ver){if(u.pancho)return 0;const s=u.s;let b=0;
- if(T.puesto){const gj=C.grupos.filter(g=>g.some(x=>x.hp>0)).findIndex(g=>g.includes(z));if((u.pos===0||u.pos===2)&&gj>=0&&Math.min(gj,2)===PCOL[u.pos]){b+=1;if(!ver)sinergia('flanco')}if(u.pos>=3&&tp==='bala'&&enPie().some(x=>x.pos===(u.pos===3?0:2))){b+=1;if(!ver)sinergia('apoyo')}}
+ if(T.puesto&&!vigia()){const gj=C.grupos.filter(g=>g.some(x=>x.hp>0)).findIndex(g=>g.includes(z));if((u.pos===0||u.pos===2)&&gj>=0&&Math.min(gj,2)===PCOL[u.pos]){b+=1;if(!ver)sinergia('flanco')}if(u.pos>=3&&tp==='bala'&&enPie().some(x=>x.pos===(u.pos===3?0:2))){b+=1;if(!ver)sinergia('apoyo')}}
  if(C.bono3){b+=2;if(!ver){C.bono3=0;C.bonoUso=1}}
  if(tp==='bala'&&esH('francotirador')&&!C.balaR){b+=2;if(!ver)C.balaR=1}
  if(s.ras==='sangre'&&(grupoDe(z)||[]).filter(x=>x.hp>0).length>=3)b+=2;
@@ -1541,7 +1568,7 @@ function bonoU(u,z,tp,ver){if(u.pancho)return 0;const s=u.s;let b=0;
 const danoA=(u,z,base,tp,ver)=>Math.max(0,dano(u,base,tp)+bonoU(u,z,tp,ver)+carZ(u,z)+prZ(u,z,0)+(C.dmod||0))*(tiene(u,'cazalideres')&&(z.elite||z.jefe)?2:1);
 // lo que de verdad le va a quitar un golpe tuyo: las mismas cuentas de golpe(), en el mismo orden y sin tocar nada (area = arma de agrupación)
 function prevGolpe(z,d,tipo,perf,area){const k=kz(z);if(z.marca)d+=3;if(tipo==='expl'&&amu('anilla'))d+=1;if(tipo==='expl'&&esH('demoliciones'))d+=1;if(T.expPaga&&P.ident&&P.ident[z.n])d+=1;
- if(tipo==='expl'&&z.quema>0)d+=2;if(tipo==='bala'&&!area&&z.supr)d+=2;if(area&&z.prov>0)d+=1;
+ if(!vigia()){if(tipo==='expl'&&z.quema>0)d+=2;if(tipo==='bala'&&!area&&z.supr)d+=2;if(area&&z.prov>0)d+=1}
  if(z.doble)d*=2;if(k.acor&&tipo==='bala'&&!perf)d=Math.max(0,d-k.acor);d=danoNuevo(z,d,tipo,perf,!!area,1);if(z.jefe&&robados())d=Math.max(0,d-robados());if(esLeg(z)&&legN())d=Math.ceil(d/2);if(z.jefe&&T.jefeTope)d=Math.min(d,Math.ceil(z.max/T.jefeTope));return d}
 // lo que la ficha del soldado dice que pega ahora mismo. d = con lo que trae encima sin importar a quién le tire (trazadoras,
 // el +2 de Sánchez, la primera bala de Becker, «respira», el apoyo del de enfrente); b = su arma y su rango, a secas
@@ -1751,7 +1778,7 @@ async function finRonda(){C.sel=null;C.msg='';C.dice=null;C.turnoZ=true;pintar()
   const id=obj?'u'+obj.s.id:'heroe';if(obj){{const c1=carCrudo(obj,d);if(c1){d+=c1;carVe(obj.s,obj)}}if(k.perf)P.reac[z.n]=1;else d=Math.max(0,d-blindDe(obj)-parap(obj,z));{const d2=carFinal(obj,d);if(d2!==d){d=d2;carVe(obj.s,obj)}}if(obj.casco&&d>=4){d=2;obj.casco=0;obj.cascoU=1;aviso(D(`El casco de ${corto(obj.s.nom)} para el golpe.`,`${corto(obj.s.nom)}'s helmet stops the blow.`))}if(parap(obj,z))sinergia('parapeto','u'+obj.s.id)}else{const a=Math.min(C.heroCob,d);C.heroCob-=a;d-=a}
   if(obj&&obj.mina&&!obj.pancho){obj.mina=0;aviso(D(`¡La mina de ${corto(obj.s.nom)}!`,`${corto(obj.s.nom)}'s mine!`));await fxMina(z);await golpe(z,5,'expl');if(z.hp<=0)continue}
   if(obj&&C.alam&&C.alam[obj.pos]&&!(C.alamT||{})[obj.pos]){(C.alamT=C.alamT||{})[obj.pos]=1;await golpe(z,3,'filo');if(z.hp<=0)continue}
-  z.actuo=1;C.zAhora=z.n;if(azaEsc(z))azaSale(z);const ga=dirDe(z.id,id);vozZ('ataca',z);await embiste(z.id,id);if(k.carga){z.descansa=1;P.reac[z.n]=1}if(k.embos&&!hayTel()){C.menos=(C.menos||0)+1;P.reac[z.n]=1}if(obj&&obj.bayo&&!obj.pancho)await golpe(z,1,'filo');const e0=!turbo&&elId(id),c0=e0?centro(e0):null;if(!FXK())son(sGolpe);
+  z.actuo=1;C.zAhora=z.n;if(azaEsc(z))azaSale(z);const ga=dirDe(z.id,id);vozZ('ataca',z);await embiste(z.id,id);if(k.carga){z.descansa=1;P.reac[z.n]=1}if(k.embos&&!hayTel()){C.menos=(C.menos||0)+1;P.reac[z.n]=1}if(k.saq){const q=Math.min(C.muni,k.saq);if(q>0){C.muni-=q;z.botin=(z.botin||0)+q;P.reac[z.n]=1;aviso(D(`El Saqueador te roba ${q} de munición.`,`The Looter steals ${q} ammo.`));if(!turbo)splat('muni','−'+q,'bloq')}}if(obj&&obj.bayo&&!obj.pancho)await golpe(z,1,'filo');const e0=!turbo&&elId(id),c0=e0?centro(e0):null;if(!FXK())son(sGolpe);
   if(obj&&obj.s.hp-d<=0&&tieneC(obj,'terco')&&!obj.terco){obj.terco=1;d=obj.s.hp-1;carVe(obj.s,obj);aviso(D(`${corto(obj.s.nom)} es terco: aguanta con 1.`,`${corto(obj.s.nom)} is stubborn: he holds at 1.`))}
   if(obj){if(obj.s.hp-d<=0){const m=enPie().find(x=>tiene(x,'morfina')&&!x.morf);if(m){m.morf=1;d=obj.s.hp-1;aviso(D(`${corto(m.s.nom)} le pone morfina a ${corto(obj.s.nom)}: aguanta con 1.`,`${corto(m.s.nom)} gives ${corto(obj.s.nom)} morphine: he holds at 1.`))}else if(amu('rosario')&&!C.rosario){C.rosario=1;d=obj.s.hp-1;aviso(D(`El rosario aguanta a ${corto(obj.s.nom)} con 1.`,`The rosary holds ${corto(obj.s.nom)} at 1.`))}}
    cta('zd',z.n,d);obj.s.hp-=d;if(d>0){obj.pegoZ=z.id;obj.pegoR=C.ronda}m2Golpe(z,k,obj,d);heridaB3(z,k,obj,d);const gr=obj.s.hp<=0&&puedeGrave(obj),cae=obj.s.hp<=0&&!gr;if(cae){cta('zk',z.n);cta('cc',obj.pancho?'pancho':obj.cl)}
@@ -1760,6 +1787,9 @@ async function finRonda(){C.sel=null;C.msg='';C.dice=null;C.turnoZ=true;pintar()
   else{if(C.fotoZ===z.id){d=0;C.fotoZ=null;aviso(D('La foto doblada te cubre de ese golpe.','The folded photo shields you from that hit.'))}cta('zh',z.n,d);P.salud-=d;if(d>0&&P.salud>0&&P.salud<=Math.ceil(P.saludMax/3)&&!C.malDicho){C.malDicho=1;heLuego('mal',1,500)}P.stats.heridas=(P.stats.heridas||0)+d;pintar();await fxHerida(id,c0,ga,d,false,true);if(P.salud<=0){P.salud=0;return acabar('caiste')}}
   if(obj&&k.dist&&z.hp>0&&obj.s.hp>0&&!tendido(obj)&&!obj.ctiro&&tieneP(obj,'contratiro')){obj.ctiro=1;aviso(D(`${corto(obj.s.nom)} le devuelve el tiro.`,`${corto(obj.s.nom)} shoots back.`));await golpe(z,danoA(obj,z,CL[obj.cl].d,CL[obj.cl].tipo),CL[obj.cl].tipo);if(z.hp<=0)continue}
   if(k.dinam&&z.hp>0){if(z.desact){z.detono=1;z.hp=0;expMuere(z,'filo');limpia();aviso(D(`${corto(obj.s.nom)} desactiva al Dinamitero.`,`${corto(obj.s.nom)} defuses the Dynamiter.`));pintar()}else await detona(z,obj)}}
+ for(const z of vivos())if(kz(z).regen&&z.hp<z.max&&z.golR!==C.ronda){z.hp=z.max;P.reac[z.n]=1;pintar();if(!turbo)splat(z.id,D('REGENERA','REGENERATES'),'txt');aviso(D('El Experimento se regenera: nadie le pegó esta ronda.','The Experiment regenerates: nobody hit it this round.'))}
+ for(const z of (C.camiM||[]))if(z.hp<=0&&z.par&&z.par.hp>0){const g=grupoDe(z.par);if(!g)continue;z.hp=Math.min(z.max,kz(z).cami);z.quema=0;z.supr=0;z.sang=0;z.marca=0;g.push(z);P.reac[z.n]=1;pintar();if(!turbo)splat(z.id,D('LEVANTADO','LIFTED'),'txt');aviso(D('El Camillero levanta a su pareja con 4 de salud.','The Stretcher-bearer lifts its partner back up with 4 health.'))}
+ C.camiM=[];
  for(const z of vivos())if(kz(z).medico){const h=(grupoDe(z)||[]).filter(x=>x.hp>0&&x.hp<x.max).sort((a,b)=>a.hp/a.max-b.hp/b.max)[0];if(h){h.hp=Math.min(h.max,h.hp+kz(z).medico);P.reac[z.n]=1;if(!turbo)splat(h.id,'+'+kz(z).medico,'cura')}}
  if(await reviso())return;
  for(const u of C.mesa.filter(tendido)){if(u.graveDe===C.ronda)continue;u.grave--;if(u.grave<=0){const e=!turbo&&elId('u'+u.s.id),c0=e?centro(e):null;caer(u,true);pintar();if(c0){splat(c0,D('MURIÓ','DIED'),'txt');await espera(900)}}}
