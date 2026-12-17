@@ -56,8 +56,20 @@ async def main():
         await ev(A("[['Caminante','Caminante','Caminante','Caminante','Caminante'],['Corredor']]"));await pg.wait_for_timeout(600);c=await ev("cajas()")
         g=[z[3:7] for z in c['z'][:5]]
         chk(c['on'] and len(set((x,y) for x,y,w,h in g))==5 and all(x>=0 and x+w<=W and y>=0 and y+h<=H for x,y,w,h in g),'5 en una agrupación de 3 tarimas: los que sobran se escalonan, ninguno encima exacto de otro ni fuera '+str(g))
-        await ev(A("[['Caminante'],['Corredor'],['Caminante'],['Corredor']]"));await pg.wait_for_timeout(600);c=await ev("cajas()")
-        chk(not c['on'] and all(z[7]!='fixed' for z in c['z']),'con 4 agrupaciones (el tablero trae 3) la pelea vuelve a la vista de antes')
+        # 17-dic: con la 2.ª oleada llegan 4, 5 o más agrupaciones y antes la pelea volvía a la vista vieja. Ahora se reparten en carriles.
+        PARTE="[['Caminante'],['Perro infectado'],['Caminante'],['Perro infectado','Gaseado'],['Monaguillo','Perro infectado']]"
+        await ev("(async()=>{await arma(%s,%s,{cl:{1:'tirador'}});CAMP.turbo=false;const v=CAMP.C.grupos.flat(),P=%s;CAMP.C.grupos=P.map(L=>L.map(n=>v.splice(v.findIndex(z=>z.n===n),1)[0]));const g=CAMP.vivos().find(z=>z.n==='Gaseado');g.fondo=1;g.alto=1;CAMP.vivos().find(z=>z.n==='Monaguillo').fondo=1;CAMP.vivos().forEach(z=>z.ocu=0);CAMP.pintar();return 1})()"%(PARTE,F,PARTE));await pg.wait_for_timeout(600);c=await ev("cajas()")
+        chk(c['on'] and len(c['z'])==7 and all(z[7]=='fixed' for z in c['z']),'con 5 agrupaciones el tablero sigue puesto y las 7 cartas van sobre él')
+        chk(all(x>=0 and y>=0 and x+w<=W and y+h<=H for x,y,w,h in [z[3:7] for z in c['z']]),'ninguna se sale de la pantalla')
+        fr=[z for z in c['z'] if not z[1] and not z[2]]
+        chk(not encima(fr),'las del frente no se enciman '+str(encima(fr)))
+        r=await ev("(()=>{const g=[...document.querySelectorAll('#camp .cZ .grp')];return g.map(e=>{const r=CAMP.grpRect(e),zs=[...e.querySelectorAll('.ft.z')].map(z=>z.getBoundingClientRect());return zs.every(b=>b.left>=r.left-1&&b.right<=r.right+1&&b.top>=r.top-1&&b.bottom<=r.bottom+1)&&r.width>20})})()")
+        chk(r==[True]*5,'la caja de cada agrupación (para apuntar granadas y ataques de área) abarca sus cartas sueltas '+str(r))
+        r=await ev("(()=>{const g=[...document.querySelectorAll('#camp .cZ .grp .gl')].map(e=>e.getBoundingClientRect());return g.map(b=>Math.round(b.x+b.width/2))})()")
+        chk(r==sorted(r) and len(set(r))==5,'los letreros de las 5 agrupaciones van en orden de izquierda a derecha '+str(r))
+        await ev(A("[['Caminante'],['Corredor'],['Caminante'],['Corredor'],['Caminante'],['Corredor'],['Caminante'],['Corredor'],['Caminante'],['Corredor']]"));await pg.wait_for_timeout(300)
+        await ev("(()=>{const v=CAMP.C.grupos.flat();CAMP.C.grupos=v.map(z=>[z]);CAMP.pintar();return 1})()");await pg.wait_for_timeout(500);c=await ev("cajas()")
+        chk(not c['on'] and all(z[7]!='fixed' for z in c['z']),'con 10 agrupaciones (más que tarimas del frente) la pelea vuelve a la vista de antes')
         await ev(A(G3));await pg.wait_for_timeout(500)
         r=await ev("(()=>{CAMP.turbo=true;const a=CAMP.tbVa();CAMP.turbo=false;CAMP.T.tablero=0;CAMP.pintar();const b=document.querySelector('#camp').classList.contains('tbOn');CAMP.T.tablero=1;CAMP.pintar();return [a,b,document.querySelector('#camp').classList.contains('tbOn')]})()")
         chk(r==[False,False,True],'el robot no usa tablero; al apagar la perilla se quita y al prenderla vuelve '+str(r))
