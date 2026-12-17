@@ -27,7 +27,7 @@ async def main():
         await ev(ARMA);await ev('window.juega=window.carta;0');await ev(UT);await ev(MAS)
         A=lambda g,extra='':"listo([],{g:%s,form:%s,sinBeng:1,turbo:1%s})"%(g,F,extra)
         # ---------------- los datos ----------------
-        sec='[Datos]';r=await ev("(()=>{const N=%s,Z=CAMP.Z_EXTRA,K=CAMP.ZC;return [N.every(n=>Z[n]&&Z[n].en&&Z[n].vida>0&&/^data:image\\/svg\\+xml,/.test(Z[n].img)&&!/[()'\"]/.test(Z[n].img)&&K[n]&&K[n].x.length===2),CAMP.EXP.length,N.every(n=>CAMP.EXP_N[n]&&CAMP.EXP_N[n].sin&&CAMP.EXP_N[n].nt.length===3&&CAMP.REGLA[n]),CAMP.POZO_N.map(x=>x.length),CAMP.T.bestia]})()"%NUEVOS)
+        sec='[Datos]';r=await ev("(()=>{const N=%s,Z=CAMP.Z_EXTRA,K=CAMP.ZC;return [N.every(n=>Z[n]&&Z[n].en&&Z[n].vida>0&&(/^data:image\\/svg\\+xml,/.test(Z[n].img)&&!/[()'\"]/.test(Z[n].img)||/\\.(png|jpg)$/.test(Z[n].img))&&K[n]&&K[n].x.length===2),CAMP.EXP.length,N.every(n=>CAMP.EXP_N[n]&&CAMP.EXP_N[n].sin&&CAMP.EXP_N[n].nt.length===3&&CAMP.REGLA[n]),CAMP.POZO_N.map(x=>x.length),CAMP.T.bestia]})()"%NUEVOS)
         chk(r==[True,22,True,[2,5,6],1],'los 8 tienen nombre en dos idiomas, ficha provisional que no rompe el CSS, reacción escrita, expediente y regla para identificarlos '+str(r))
         r=await ev("(()=>{const N=new Set(%s),cuenta=()=>{let n=0;for(let i=0;i<80;i++)for(const c of [1,3,5])CAMP.genOlas('combate',c,false).flat(2).forEach(z=>{if(N.has(z.n))n++});return n};CAMP.T.bestia=1;const a=cuenta();CAMP.T.bestia=0;const b=cuenta();CAMP.T.bestia=1;return [a>100,b]})()"%NUEVOS)
         chk(r==[True,0],'salen en las oleadas normales, y con la perilla T.bestia en 0 no sale ninguno '+str(r))

@@ -25,8 +25,8 @@ async def main():
         await pg.goto('http://localhost:8766/index.html?prueba');await pg.wait_for_timeout(800);await ev("localStorage.removeItem('nmd1944_campana')");await pg.click('#mBeta');await pg.wait_for_timeout(400);await ev(ARMA);await ev(MAS)
 
         sec='[Registro]'
-        r=await ev("(()=>{const T1=CAMP.CARTAS_T1,C=CAMP.CARTAS;return [T1.length,T1.every(k=>C[k]&&C[k].n&&C[k].x&&C[k].img),T1.every(k=>CAMP.PREMIOS.includes(k)),C['thompson+cal'].d,C['bazuca+lig'].mun,C['silencio+agil'].rob,Object.keys(C).filter(k=>!k.includes('+')).length]})()")
-        chk(r==[9,True,True,4,0,1,33],'las 9 de la tanda 1 están dadas de alta con nombre, texto y arte, salen de premio y tienen sus variantes «+»; con la tanda 2 ya son 33 cartas '+str(r))
+        r=await ev("(()=>{const T1=CAMP.CARTAS_T1,C=CAMP.CARTAS;return [T1.length,T1.every(k=>C[k]&&C[k].n&&C[k].x&&C[k].img),T1.every(k=>CAMP.PREMIOS.includes(k)),C['thompson+cal'].d,C['bazuca+lig'].mun,C['silencio+agil'].rob,Object.keys(C).filter(k=>!k.includes('+')&&!k.includes('@')).length]})()")
+        chk(r==[9,True,True,4,0,1,52],'las 9 de la tanda 1 están dadas de alta con nombre, texto y arte, salen de premio y tienen sus variantes «+»; con las armas del 17-dic ya son 52 cartas (sin contar mejoras ni rarezas) '+str(r))
         r=await ev("Promise.all(CAMP.CARTAS_T1.map(k=>fetch(CAMP.CARTAS[k].img,{method:'HEAD'}).then(x=>x.ok)))")
         chk(all(r),'el arte de las 9 existe en la carpeta')
         r=await ev("(()=>{CAMP.T.ocultos=1;CAMP.turbo=true;CAMP.nueva();const v={};for(let i=0;i<200;i++){CAMP.SEC_FN.alijo();CAMP.modal.cartas.forEach(k=>v[k]=1)}CAMP.modal=null;CAMP.T.ocultos=0;return CAMP.CARTAS_T1.filter(k=>v[k]).length})()")

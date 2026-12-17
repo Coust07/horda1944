@@ -97,7 +97,7 @@ async def main():
         # ---------- jefes derrotados, también como apunte ----------
         r=await ev(f"""(()=>{{const P=NUE({STAFF});CAMP.salir();const M=P.mapa,j=M.N.find(n=>n.t==='jefe'),g=M.N.find(n=>n.c===5);g.t='guarida';g.jo='sacristan';const a=[CAMP.jefeDib(j),CAMP.jefeDib(g)];P.limpios.push(j.id,g.id);
           const b=[CAMP.jefeDib(j),CAMP.jefeDib(g)];CAMP.T.jefeDib=1;const c=[CAMP.jefeDib(j),CAMP.jefeDib(g),CAMP.jefeDib(M.N.find(n=>n.c===1))];CAMP.pintar();const h=document.querySelector('#camp').innerHTML;CAMP.T.jefeDib=0;
-          return [a,b,c,(h.match(/nd caido/g)||[]).length,Object.keys(CAMP.JEFE_DIB).length]}})()""")
+          return [a,b,c,(h.match(/class="nd [^"]*caido/g)||[]).length,Object.keys(CAMP.JEFE_DIB).length]}})()""")
         chk(r[0]==['',''] and r[1]==['',''] and r[2]==['z-hurtador-dib.png','j-sacristan-dib.png',''] and r[3]==2 and r[4]==7,'el demonio y el jefe oculto derrotados quedan dibujados en el mapa (los vivos y las casillas comunes no) '+str(r[2:]))
         import os
         chk(all(os.path.exists('/home/claude/mazo/'+k.replace('.jpg','-dib.png')) for k in ['z-hurtador.jpg','z-anomalia.jpg','j-sacristan.jpg','j-trapero.jpg','j-gemelos.jpg','j-zancudo.jpg','z-payaso.jpg']) and all(os.path.exists(f'/home/claude/mazo/e-ob-{t}{x}-dib.png') for t in ('tierra','rocas','ramas') for x in ('','-abierta')),'están los 13 apuntes (7 jefes, 6 obstáculos)')
