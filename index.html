@@ -163,6 +163,16 @@ body.dAlt .c.ene .dorso{background-image:url(dorso.jpg);box-shadow:none}
 #dorsos i{display:block;width:92px;aspect-ratio:5/7;border-radius:8%/5.714%;background:#222 center/100% 100%;box-shadow:0 4px 12px rgba(0,0,0,.6),inset 0 0 0 2px #0f0b08;outline:2px solid transparent;outline-offset:3px;transition:transform .15s,outline-color .15s}
 #dorsos button:hover i{transform:translateY(-3px)}
 @media(max-height:500px){#opciones{gap:8px;padding-top:max(10px,env(safe-area-inset-top))}#opciones h3{font-size:18px;margin:0}#opciones h4{margin:2px 0 0}#opciones .btnG{min-height:38px}#opciones .idiomas .bIdioma{min-height:34px}#dorsos{grid-template-columns:repeat(8,minmax(0,78px));gap:9px}#dorsos i{width:78px}}
+#marcoTabs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;width:min(100%,760px)}
+#marcoTabs button{all:unset;cursor:pointer;padding:5px 10px;border:1px solid #4a4034;font:400 10px 'Allerta Stencil',Oswald;letter-spacing:.15em;color:#9a8e7a}
+#marcoTabs button.on{border-color:#8CFF6E;color:#EDE3CF}
+#marcos{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:10px;width:min(100%,760px)}
+#marcos button{all:unset;cursor:pointer;position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;font:400 9px 'Allerta Stencil',Oswald;letter-spacing:.1em;color:#7d7363;text-align:center}
+#marcos i{display:block;width:100%;aspect-ratio:5/7;border-radius:6px;background:#222 center/100% 100%;box-shadow:0 3px 10px rgba(0,0,0,.6);outline:2px solid transparent;transition:transform .15s}
+#marcos button.on{color:#EDE3CF}#marcos button.on i{outline-color:#8CFF6E;transform:translateY(-3px)}
+#marcos button.lock i{filter:grayscale(1) brightness(.3)}#marcos button.lock::after{content:'🔒';position:absolute;top:28%;left:50%;transform:translateX(-50%);font-size:20px}
+#marcos button.nuevo::before{content:'NUEVO';position:absolute;top:-6px;right:-4px;z-index:2;background:#8CFF6E;color:#10140c;font:700 8px Oswald,sans-serif;padding:1px 4px;border-radius:3px}
+#marcoTip{margin:0;min-height:1.3em;font:400 12px Oswald,sans-serif;letter-spacing:.06em;color:#c9b88f;text-align:center}
 #dorsos button.on{color:#EDE3CF}#dorsos button.on i{outline-color:#8CFF6E;transform:translateY(-3px)}
 /* tanda 4: lanzamiento aéreo (cartas boca abajo), final de la partida */
 #aereo{position:fixed;inset:0;z-index:3300;background:rgba(6,5,4,.88);display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:14px}
@@ -969,6 +979,10 @@ body.dAlt .c.ene .dorso{background-image:url(dorso.jpg);box-shadow:none}
  <div class="idiomas menu"><button class="bIdioma" data-l="en">ENGLISH</button><button class="bIdioma" data-l="es">ESPAÑOL</button></div>
  <h4 data-en="CUSTOMIZE YOUR DECK · CARD BACK">PERSONALIZA TU MAZO · REVERSO</h4>
  <div id="dorsos"></div>
+ <h4 data-en="CARD FRAME">MARCO DE LAS CARTAS</h4>
+ <div id="marcoTabs"></div>
+ <div id="marcos"></div>
+ <p id="marcoTip"></p>
  <button class="btnG rojo" id="opcVolver" data-en="BACK">VOLVER</button>
 </div>
 <div id="heroes" class="pant">
@@ -1064,7 +1078,7 @@ function frente(c){
  const costo=(c.t==='mun'||c.t==='arma')?`${BALA}<span style="font:400 ${c.v.length>2?27:32}px/1 ${st};color:#8CFF6E;text-shadow:0 0 10px rgba(120,255,90,.75)">${c.v}</span>`:ICO[c.t==='fort'?'fort':'orden'];
  const nN=tr(c.n),nm=nN.length>16?22:nN.length>12?25:28;
  return `<div class="in">
- <div style="position:absolute;inset:0;background:#5a2018 url(marco.jpg) center/100% 100%;filter:${K.f}"></div>
+ <div style="position:absolute;inset:0;${marcoBg(catDe(c),K.f)}"></div>
  <div style="${P}inset:0;border-radius:40px;box-shadow:inset 0 0 0 5px ${f}${leg?',inset 0 0 26px rgba(230,188,63,.55)':''}"></div>
  <div style="${P}left:112px;top:38px;width:334px;height:54px;background:rgba(14,11,9,.92);border:2px solid #000;border-radius:3px;box-shadow:0 3px 8px rgba(0,0,0,.55),inset 0 0 0 1px ${K.a};display:flex;align-items:center;padding:4px 16px 0;font:400 ${nm}px ${st};letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;color:#EDE3CF">${esc(nN)}</div>
  <div style="${P}left:30px;top:24px;width:84px;height:84px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#2a2420,#0d0a08 70%);border:4px solid ${leg?'#E6BC3F':K.a};box-shadow:0 4px 10px rgba(0,0,0,.6),inset 0 0 0 2px #000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px">${costo}</div>
@@ -4757,13 +4771,56 @@ $('mSeguir').onclick=async()=>{const d=hayPartida();if(!d)return pintarSeguir();
 $('mSon').onclick=()=>{sonido=!sonido;pintarSon();sonarMus(musQuiere);ambCamp(pantallaAct);pintarRadio()};
 // ---------- Opciones: reverso del mazo (se guarda en el navegador) ----------
 const DORSOS=[['clasico','Clásico','Classic'],['farol','Farol','Lantern'],['mascara','Máscara de gas','Gas mask'],['alas','Alas','Wings'],['luna','Luna roja','Red moon'],['calavera','Sargento','Sergeant'],['estrella','Estrella','Star'],['mexico','México','Mexico']];
+
+// ---------- MARCOS DE CARTA (17-dic). Raúl: «una sección de personalización para que los jugadores escojan», «poder personalizar qué marco con armas y cuál con curaciones», «que se desbloqueen algunos».
+// Los logros salen de la colección de la campaña (nmd1944_coleccion): mapas terminados, jefes ocultos, demonios, amuletos, expedientes, sinergias, pasivas y bajas.
+const MCAT=[['todas','TODAS','ALL'],['arma','ARMAS','WEAPONS'],['mun','MUNICIÓN','AMMO'],['orden','APOYO','SUPPORT'],['cura','CURACIÓN','HEALING'],['sum','SUMINISTROS','SUPPLIES']];
+const MK=()=>{try{return JSON.parse(localStorage.getItem('nmd1944_coleccion')||'{}')||{}}catch(e){return {}}},MN=o=>Object.keys(o||{}).length,MSUM=o=>Object.values(o||{}).reduce((a,b)=>a+(+b||0),0);
+const MARCOS=[
+ ['metal','Metal','Metal'],['cuero','Cuero','Leather'],['lona','Lona','Canvas'],['papel-viejo','Papel viejo','Old paper'],['caja','Caja de madera','Wooden crate'],['naipe','Naipe antiguo','Vintage card'],
+ ['kraft','Papel kraft','Kraft paper',k=>MN(k.sin)>=3,['Descubre 3 sinergias.','Discover 3 synergies.']],
+ ['plano','Plano técnico','Blueprint',k=>(k.ganadas||0)>=1,['Termina un mapa de la campaña.','Finish a campaign map.']],
+ ['arpillera','Arpillera','Burlap',k=>MN(k.ident)>=5,['Identifica 5 expedientes.','Identify 5 files.']],
+ ['carton','Cartón','Cardboard',k=>MSUM(k.muertos)>=100,['Mata 100 zombis.','Kill 100 zombies.']],
+ ['madera-roja','Madera rojiza','Red wood',k=>(k.ganadas||0)>=2,['Termina 2 mapas.','Finish 2 maps.']],
+ ['camuflaje','Camuflaje','Camouflage',k=>(k.jo||0)>=1,['Vence a un jefe oculto.','Defeat a hidden boss.']],
+ ['pizarra','Pizarra','Chalkboard',k=>MN(k.amu)>=5,['Encuentra 5 amuletos.','Find 5 amulets.']],
+ ['periodico','Periódico','Newspaper',k=>MN(k.visto)>=25,['Conoce 25 enemigos distintos.','Meet 25 different enemies.']],
+ ['acolchado','Lona acolchada','Quilted canvas',k=>MN(k.pas)>=8,['Aprende 8 pasivas.','Learn 8 passives.']],
+ ['papel-negro','Papel negro','Black paper',k=>(k.ganadas||0)>=3,['Termina 3 mapas.','Finish 3 maps.']],
+ ['album','Álbum de fotos','Photo album',k=>(k.dmN||0)>=2,['Vence a 2 demonios en sus guaridas.','Defeat 2 demons in their lairs.']],
+ ['quemado','Papel quemado','Burnt paper',k=>MSUM(k.muertos)>=300,['Mata 300 zombis.','Kill 300 zombies.']],
+ ['fieltro','Fieltro','Felt',k=>MN(k.sin)>=8,['Descubre 8 sinergias.','Discover 8 synergies.']],
+ ['libreta','Libreta','Notebook',k=>MN(k.ident)>=15,['Identifica 15 expedientes.','Identify 15 files.']],
+ ['manta','Manta','Cotton cloth',k=>MN(k.amu)>=10,['Encuentra 10 amuletos.','Find 10 amulets.']],
+ ['hule','Hule negro','Black rubber',k=>(k.ganadas||0)>=4,['Termina 4 mapas.','Finish 4 maps.']],
+ ['lona-cuero','Lona y cuero','Canvas and leather',k=>(k.jo||0)>=3,['Vence a 3 jefes ocultos.','Defeat 3 hidden bosses.']],
+ ['lana','Lana verde','Green wool',k=>MSUM(k.muertos)>=600,['Mata 600 zombis.','Kill 600 zombies.']],
+ ['papel-morado','Papel morado','Purple paper',k=>(k.dmN||0)>=5,['Vence a 5 demonios en sus guaridas.','Defeat 5 demons in their lairs.']],
+ ['dorado','Dorado','Gold',k=>!!k.ent,['Vence a la Entidad.','Defeat the Entity.']]];
+const MOV=(()=>{try{return Math.min(screen.width,screen.height)<600||location.search.includes('movil')}catch(e){return false}})();
+const marcoLibre=id=>{const m=MARCOS.find(x=>x[0]===id);return !!m&&(!m[3]||m[3](MK()))},marcoUrl=id=>MOV?'movil/marco-'+id+'.jpg':'marcos/'+id+'.png';
+let marcoSel={};try{marcoSel=JSON.parse(localStorage.getItem('nmd1944_marcos')||'{}')||{}}catch(e){}
+let marcoTab='todas';
+const marcoDe=cat=>{const id=marcoSel[cat];return id&&id!=='metal'&&marcoLibre(id)?id:'metal'};
+function marcoBg(cat,f){const id=cat==='negra'?'metal':marcoDe(cat);return id==='metal'?`background:#5a2018 url(marco.jpg) center/100% 100%;filter:${f}`:`background:#1e1812 url(${marcoUrl(id)}) center/100% 100%;filter:none`}
+function pintarMarcos(){const tabs=$('marcoTabs'),g=$('marcos');if(!tabs||!g)return;let vistos={};try{vistos=JSON.parse(localStorage.getItem('nmd1944_marcos_vistos')||'{}')||{}}catch(e){}
+ tabs.innerHTML=MCAT.map(([k,es,en])=>`<button data-mt="${k}" class="${k===marcoTab?'on':''}">${dual(es,en)}</button>`).join('');
+ const act=marcoTab==='todas'?(MCAT.slice(1).every(([k])=>marcoDe(k)===marcoDe('arma'))?marcoDe('arma'):null):marcoDe(marcoTab);
+ g.innerHTML=MARCOS.map(([id,es,en,req])=>{const lib=marcoLibre(id),nuevo=lib&&req&&!vistos[id];return `<button data-m="${id}" class="${id===act?'on':''} ${lib?'':'lock'} ${nuevo?'nuevo':''}"><i style="background-image:url(${id==='metal'?'marco.jpg':'movil/marco-'+id+'.jpg'})"></i>${dual(es,en)}</button>`}).join('');
+ MARCOS.forEach(m=>{if(m[3]&&marcoLibre(m[0]))vistos[m[0]]=1});try{localStorage.setItem('nmd1944_marcos_vistos',JSON.stringify(vistos))}catch(e){}}
+function ponerMarco(id){const ks=marcoTab==='todas'?MCAT.slice(1).map(x=>x[0]):[marcoTab];ks.forEach(k=>{marcoSel[k]=id});try{localStorage.setItem('nmd1944_marcos',JSON.stringify(marcoSel))}catch(e){}pintarMarcos()}
 let dorsoSel='clasico';try{const d=localStorage.getItem('horda1944_dorso');if(DORSOS.some(x=>x[0]===d))dorsoSel=d}catch(e){}
 function ponerDorso(id){dorsoSel=id;const alt=id!=='clasico';document.body.classList.toggle('dAlt',alt);
  if(alt)document.body.style.setProperty('--dorso',`url(dorsos/d-${id}.jpg)`);else document.body.style.removeProperty('--dorso');
  try{localStorage.setItem('horda1944_dorso',id)}catch(e){}pintarDorsos()}
 function pintarDorsos(){$('dorsos').innerHTML=DORSOS.map(([id,es,en])=>`<button data-d="${id}" class="${id===dorsoSel?'on':''}"><i style="background-image:url(dorsos/m-${id}.jpg)"></i>${dual(es,en)}</button>`).join('')}
+$('marcoTabs').onclick=e=>{const b=e.target.closest('button[data-mt]');if(b){marcoTab=b.dataset.mt;$('marcoTip').textContent='';pintarMarcos()}};
+$('marcos').onclick=e=>{const b=e.target.closest('button[data-m]');if(!b)return;const m=MARCOS.find(x=>x[0]===b.dataset.m),tip=$('marcoTip');
+ if(!marcoLibre(m[0])){tip.textContent=(LANG==='es'?'Bloqueado: ':'Locked: ')+(LANG==='es'?m[4][0]:m[4][1]);return}
+ tip.textContent='';sVuelta();ponerMarco(m[0])};
 $('dorsos').onclick=e=>{const b=e.target.closest('button[data-d]');if(b&&b.dataset.d!==dorsoSel){sVuelta();ponerDorso(b.dataset.d)}};
-$('mOpc').onclick=()=>{pintarDorsos();$('opciones').classList.add('on')};
+$('mOpc').onclick=()=>{pintarDorsos();pintarMarcos();$('opciones').classList.add('on')};
 $('opcVolver').onclick=()=>$('opciones').classList.remove('on');
 ponerDorso(dorsoSel);window._p&&(window._p.ponerDorso=ponerDorso);
 $('hOk').onclick=async()=>{if(elegido<0)return;const m=await elegirModo();if(!m)return;iniciarPartida(HEROES[elegido],m);pantalla('cuartel')};
@@ -5254,7 +5311,7 @@ medir();mazo=SET.slice();for(let i=mazo.length-1;i>0;i--){const j=Math.random()*
 pintarMazo();
 horda=barajaHorda();pintarHorda();
 // lo que la BETA (campana.js; antes beta.js) puede leer del juego base: solo lectura, no cambia nada de aquí
-window.HORDA={FILO,RAR,VENTA,C_MUN10,C_MUN20,C_CUCHILLO,C_COLT,C_REAB,ARMA_HEROE,ZOMBIS,HEROES,OBJ,SON_ARMA,ARTE,DEMONIOS,lineaDem,frente,frenteEne,esc,sfx,sonZ,sonarMus,sDesliz,sGolpe,sVuelta,voz,vozTramo,precargaVoz,VE_ANOM,vozLibre:()=>!(vozActual&&!vozActual.paused&&!vozActual.ended)};
+window.HORDA={MARCOS,marcoLibre,marcoDe,marcoSel:()=>marcoSel,FILO,RAR,VENTA,C_MUN10,C_MUN20,C_CUCHILLO,C_COLT,C_REAB,ARMA_HEROE,ZOMBIS,HEROES,OBJ,SON_ARMA,ARTE,DEMONIOS,lineaDem,frente,frenteEne,esc,sfx,sonZ,sonarMus,sDesliz,sGolpe,sVuelta,voz,vozTramo,precargaVoz,VE_ANOM,vozLibre:()=>!(vozActual&&!vozActual.paused&&!vozActual.ended)};
 }
 </script>
 <script src="campana.js"></script>

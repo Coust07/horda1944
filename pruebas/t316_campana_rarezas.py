@@ -21,7 +21,7 @@ async def main():
         r=await ev("[!!CAMP.CARTAS['boys@epi'],!!CAMP.CARTAS['katana@rar'],CAMP.CARTAS['springfield@epi'].quema]")
         chk(r==[False,False,1],'las legendarias no tienen rarezas; la épica de un arma que ya perfora sale incendiaria '+str(r))
         r=await ev("[CAMP.objCarta('colt').r,CAMP.objCarta('colt@poc').r,CAMP.objCarta('colt@rar').r,CAMP.objCarta('colt@epi').r,CAMP.objCarta('katana').r,CAMP.objCarta('colt+cal').r]")
-        chk(r==['com','rpc','rra','rep','leg','rar'],'marcos: gris, verde, azul, morado y dorado '+str(r))
+        chk(r==['com','rpc','rra','rep','rlg','rar'],'marcos: gris, verde, azul, morado y dorado (sin borde brillante) '+str(r))
         r=await ev("[CAMP.CARTAS['colt@epi+cal'].base,CAMP.CARTAS['colt@epi+cal'].d,CAMP.CARTAS['thompson@rar+lig'].base]")
         chk(r==['colt',8,'thompson'],'las mejoras (+) también van sobre una rara o épica '+str(r))
         sec='[Dónde salen]'
