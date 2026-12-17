@@ -959,7 +959,7 @@ const PIC_D={
  interferencia:'<path d="M150 306V158M118 306h64M150 158l-28 148M150 158l28 148"/><path d="M108 128q42-42 84 0M86 102q64-64 128 0"/><path d="M40 226l22-16 22 16 22-16M194 226l22-16 22 16 22-16" stroke="#ff8a6a"/>'};
 const sinArte=k=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400"><defs><radialGradient id="g" cx=".5" cy=".42" r=".85"><stop offset="0" stop-color="#4c4634"/><stop offset="1" stop-color="#13100b"/></radialGradient></defs><rect width="300" height="400" fill="url(#g)"/><g fill="none" stroke="#d8cba6" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity=".92">${PIC_D[k]}</g><text x="150" y="352" text-anchor="middle" font-family="Oswald,Arial,sans-serif" font-size="21" letter-spacing="6" fill="#8a7a56">SIN ARTE</text></svg>`).replace(/[()']/g,c=>'%'+c.charCodeAt(0).toString(16));
 Object.assign(Z_EXTRA,{
- 'Ratas de trinchera':{n:'Ratas de trinchera',en:'Trench rats',vida:4,atq:2,img:sinArte('ratas')},
+ 'Ratas de trinchera':{n:'Ratas de trinchera',en:'Trench rats',vida:4,atq:2,img:artArch('z-ratas')},
  'El Portero':{n:'El Portero',en:'The Doorman',vida:10,atq:2,img:sinArte('portero')},
  'Encadenados':{n:'Encadenados',en:'The Chained',vida:6,atq:2,img:sinArte('encadenados')},
  'Dinamitero':{n:'Dinamitero',en:'Dynamiter',vida:5,atq:5,img:sinArte('dinamitero')},
