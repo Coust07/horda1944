@@ -700,6 +700,7 @@ function genMapa(nn){const N=[],E=[],cols=[[{id:'ini',c:0,r:0,k:1,t:'ini'}]];let
  const jefe={id:'jefe',c:7,r:0,k:1,t:'jefe'};N.push(jefe);cols[7]=[jefe];
  const libres=baraja(N.filter(n=>n.c>1&&n.c<7)),pon=(t,f)=>{const n=libres.find(n=>n.t==='combate'&&f(n)&&cols[n.c].some(m=>m!==n&&m.t==='combate'));if(n)n.t=t};
  pon('elite',n=>n.c===4||n.c===5);pon('socorro',n=>n.c>=3&&n.c<=5);pon('sumin',n=>n.c<=3);pon('sumin',n=>n.c>=4);pon('rescate',n=>n.c>=2&&n.c<=4);pon('evento',n=>true);
+ {const usadas={};dmGuaridas(nn||1).forEach(d=>{const vale=n=>n.t==='combate'&&n.c>=3&&!usadas[n.c],n=libres.find(n=>vale(n)&&cols[n.c].some(m=>m!==n&&m.t==='combate'))||libres.find(n=>vale(n)&&cols[n.c].length>1);if(n){n.t='guarida';n.dm=d;usadas[n.c]=1}})}
  for(let c=0;c<7;c++){const A=cols[c],B=cols[c+1],hay=(a,b)=>E.some(e=>e[0]===a.id&&e[1]===b.id);
   A.forEach((a,i)=>E.push([a.id,B[Math.round(i*(B.length-1)/Math.max(1,A.length-1))].id]));
   B.forEach((b,j)=>{if(!E.some(e=>e[1]===b.id))E.push([A[Math.round(j*(A.length-1)/Math.max(1,B.length-1))].id,b.id])});
@@ -1314,7 +1315,7 @@ Object.assign(NODO,{guarida:['GUARIDA','LAIR','e-trampa.jpg'],alijo:['ALIJO','CA
 ['guarida','alijo','reliquia','refugio'].forEach(t=>{try{const im=new Image();im.onload=()=>{NODO[t][2]='e-'+t+'.jpg'};im.src='e-'+t+'.jpg'}catch(e){}});
 function genSecretos(M,cols){const S=[];if(!T.ocultos)return S;
  const k=T.ocMin+rnd(T.ocMax-T.ocMin+1),lair=rnd(k),tipos=baraja(['alijo','reliquia','refugio']),cand=baraja(M.N.filter(n=>n.t!=='jefe'&&n.t!=='ini'&&n.c>=1&&n.c<=5)),lados={},usa={};
- const DMG=dmGuaridas(M.n);for(let i=0;i<k+DMG.length;i++){const dmN=i>=k?DMG[i-k]:null,esL=i===lair||!!dmN,a=cand.find(n=>!usa[n.id]&&(!esL||n.c>=2)&&!(lados[n.c+'a']&&lados[n.c+'b']));if(!a)continue;usa[a.id]=1;
+ const DMG=[];for(let i=0;i<k+DMG.length;i++){const dmN=i>=k?DMG[i-k]:null,esL=i===lair||!!dmN,a=cand.find(n=>!usa[n.id]&&(!esL||n.c>=2)&&!(lados[n.c+'a']&&lados[n.c+'b']));if(!a)continue;usa[a.id]=1;
   const ya=(a.r+1)/(a.k+1),lado=lados[a.c+'a']?'b':lados[a.c+'b']?'a':ya<.5||(ya===.5&&Math.random()<.5)?'a':'b';lados[a.c+lado]=1;
   const n={id:'s'+(i+1),c:a.c+.5,r:lado==='a'?1:12,k:14,t:esL?'guarida':tipos[i%tipos.length],sec:1};if(dmN)n.dm=dmN;else if(esL)n.jo=joCual(M.n);
   S.push({a:a.id,b:elige(cols[a.c+1]).id,n,v:0})}
