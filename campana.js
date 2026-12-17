@@ -1792,6 +1792,15 @@ css.textContent=`
 #camp::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,10,6,.8),rgba(6,8,5,.58) 45%,rgba(6,8,5,.84));pointer-events:none}
 #camp.pelea::before{background:radial-gradient(ellipse 70% 62% at 50% 44%,rgba(255,226,160,.10),rgba(8,8,5,.5) 62%,rgba(4,4,3,.9))}
 #camp.on{display:flex}.cTop,.cCuerpo,.cPie,.cInf,.cTab{position:relative}
+.ft.u.puede,.ft.u.grv{animation:none}
+.ft.u.puede::before,.ft.u.grv::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;will-change:opacity;animation:cGlow 1.5s ease-in-out infinite}
+.ft.u.puede::before{box-shadow:0 0 0 .12em #0d0a07,0 0 0 .32em #b9ff8f,0 0 0 .44em #0d0a07,0 0 1.9em rgba(150,255,110,.95)}
+.ft.u.grv::before{box-shadow:0 0 0 .12em #0d0a07,0 0 0 .32em #ff5a3a,0 0 0 .44em #0d0a07,0 0 1.3em rgba(255,70,40,.9)}
+@keyframes cGlow{50%{opacity:1}}
+.apZ .ft.z,.apU .ft.u:not(.sel),.arrU .cS .ft.u,.arrH .ft.h,.cTab.mv .pto .hue,.cTab.mv .pto .ft:not(.sel),.apH .ft.h{animation:cApO 1.1s ease-in-out infinite!important;will-change:opacity}
+@keyframes cApO{50%{opacity:.72}}
+#camp.tbOn .cZ .ft.z,#camp.tbOn .cS .pto{will-change:transform}
+
 .cModal .img.sil{height:10.5em;filter:grayscale(1) contrast(2.1) brightness(.34) sepia(.35);box-shadow:inset 0 0 3.2em 1.2em #000}
 .cLuz{position:absolute;inset:0;pointer-events:none;z-index:4;transition:opacity 1.2s}
 .cLuz.man{background:linear-gradient(180deg,rgba(196,216,232,.30),rgba(255,238,200,.10) 55%,rgba(0,0,0,0));mix-blend-mode:soft-light}
@@ -1969,7 +1978,7 @@ css.textContent=`
 #camp .cMapW::before,#camp .cMapW::after{content:'';position:absolute;top:-9%;bottom:-9%;aspect-ratio:1700/1262;background:url(papel.webp) center/100% 100% no-repeat;-webkit-mask-image:linear-gradient(90deg,#000 48%,transparent 90%);mask-image:linear-gradient(90deg,#000 48%,transparent 90%);pointer-events:none}
 #camp .cMapW::before{left:0}#camp .cMapW::after{right:0;transform:scaleX(-1)}
 #camp .cMapa svg{z-index:1}#camp .cMapa path{fill:none;stroke:#4a3a1e;stroke-width:2.4;stroke-dasharray:7 6;vector-effect:non-scaling-stroke;opacity:.78}
-#camp .prX{opacity:.55}#camp.lig .nd.alc,#camp.lig .nd.ote{animation:none!important;box-shadow:0 0 0 3px rgba(140,255,110,.8),0 0 1em rgba(140,255,110,.55)}#camp.lig .nd .sen{animation:none!important;box-shadow:0 0 1.2em rgba(255,210,58,.95),inset 0 0 .8em rgba(255,210,58,.55)}#camp.lig .ft.puede,#camp.lig .ft.u.grv,#camp.lig .ft.u .bd.atq.buf::before,#camp.lig .apZ .ft.z,#camp.lig .apU .ft.u:not(.sel),#camp.lig .arrU .cS .ft.u,#camp.lig .arrH .ft.h,#camp.lig .cTab.mv .pto .hue,#camp.lig .cTab.mv .pto .ft:not(.sel),#camp.lig .apH .ft.h,#camp.lig .bFin.listo{animation-timing-function:steps(3,end)!important}#camp .ft.z.tierra{filter:brightness(.42) saturate(.5)}#camp .cMapa path.secreto{stroke:#c9a227;stroke-dasharray:3 5;opacity:.95}#camp .nd.sec{border-color:#c9a227;box-shadow:0 0 0 .14em rgba(201,162,39,.45),0 .3em .9em rgba(0,0,0,.7)}#camp .nd.sec b{color:#f2d27a}#camp button.chico.oro{border-color:#c9a227;color:#f2d27a}
+#camp .prX{opacity:.55}#camp.lig .nd.alc,#camp.lig .nd.ote{animation:none!important;box-shadow:0 0 0 3px rgba(140,255,110,.8),0 0 1em rgba(140,255,110,.55)}#camp.lig .nd .sen{animation:none!important;box-shadow:0 0 1.2em rgba(255,210,58,.95),inset 0 0 .8em rgba(255,210,58,.55)}#camp.lig .ft.u .bd.atq.buf::before{animation-timing-function:steps(3,end)!important}#camp .ft.z.tierra{filter:brightness(.42) saturate(.5)}#camp .cMapa path.secreto{stroke:#c9a227;stroke-dasharray:3 5;opacity:.95}#camp .nd.sec{border-color:#c9a227;box-shadow:0 0 0 .14em rgba(201,162,39,.45),0 .3em .9em rgba(0,0,0,.7)}#camp .nd.sec b{color:#f2d27a}#camp button.chico.oro{border-color:#c9a227;color:#f2d27a}
 #camp .grp.lado .gl{color:#f2d27a}#camp .ft.jlado{filter:grayscale(.45) brightness(.8);outline:.14em dashed #c9a227;outline-offset:.14em;cursor:help;transform:translateY(-.3em) scale(.94)}
 #camp .cMapa path.hecho{stroke:#3d2c14;stroke-dasharray:2 8;opacity:.4}#camp .cMapa path.atajo{stroke:#a8261a}
 #camp .cMapa.carta .cNiebla{display:none}#camp .cMapa.carta .nd{pointer-events:none} #camp .pto.ojo{box-shadow:0 0 0 .16em #ffd27a,0 0 1.4em rgba(255,210,122,.75);border-radius:.5em}#camp .pto.ojo::after{content:attr(data-ojo);position:absolute;left:50%;top:-1.3em;transform:translateX(-50%);font:400 .72em 'Allerta Stencil',Oswald,sans-serif;color:#1a1206;background:#ffd27a;padding:.05em .5em;white-space:nowrap;z-index:6;pointer-events:none} #camp .cRelieve{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:1;mix-blend-mode:multiply} #camp .cHuella,#camp .cNiebla{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}#camp .cHuella{z-index:1}#camp .cNiebla{z-index:3}
