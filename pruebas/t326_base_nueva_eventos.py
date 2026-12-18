@@ -23,7 +23,7 @@ async def main():
         r=await ev("(()=>{const s=new Set();for(let i=0;i<30;i++){CAMP.P.ev=null;CAMP.evento&&0;}return 1})()")
         r=await ev("(()=>{const s=new Set();for(let i=0;i<40;i++){CAMP.P.trato=0;CAMP.P.ev=null;CAMP.abrirEv?0:0;window.__e=1;CAMP.EV2;}return CAMP.T.ev30})()");chk('sin ?nueva T.ev30 está apagada',r==0,r)
         await abre('http://localhost:8766/index.html?prueba&nueva');await ev(PREP)
-        keys=await ev("Object.keys(CAMP.EV2)");chk('hay 22 eventos nuevos',len(keys)==22,keys)
+        keys=await ev("Object.keys(CAMP.EV2)");chk('hay 27 eventos nuevos (22 + 5 de demonio)',len(keys)==27,keys)
         # cada evento y cada opción
         malos=[];vistos=0
         for k in keys:

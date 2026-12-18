@@ -47,7 +47,7 @@ async def main():
         r=await ev("""(async()=>{const at=CAMP.enPie().find(u=>u.pos>=3);const z=CAMP.vivos()[0];z.n='Paracaidista infectado';const c=await CAMP.trampaZ(z,at,[at]);return {c,m:z.marca,tr:CAMP.C.tr.length}})()""");chk('Bengala de tropiezo: el infiltrado queda marcado y pierde el ataque',r['c'] and r['m']==1 and r['tr']==0,r)
         # nido
         await abre('http://localhost:8766/index.html?prueba&nueva');await pon('tr_nido')
-        r=await ev("""(async()=>{const C=CAMP.C;const g=C.grupos.find(g=>g.filter(z=>z.hp>0).length>=3);if(!g){const a=CAMP.vivos().slice(0,3);C.grupos=[a].concat(C.grupos.map(x=>x.filter(z=>!a.includes(z))).filter(x=>x.length))}const G=C.grupos.find(g=>g.filter(z=>z.hp>0).length>=3);G.forEach(z=>{z.hp=z.max=20;z.blin=0});await CAMP.trNido();return {hp:G.map(z=>z.hp),s:G.map(z=>z.supr||0),tr:C.tr.length}})()""")
+        r=await ev("""(async()=>{const C=CAMP.C;const G=[CAMP.zom('Caminante',false),CAMP.zom('Caminante',false),CAMP.zom('Caminante',false)];C.grupos.unshift(G);G.forEach(z=>{z.hp=z.max=20;z.blin=0});await CAMP.trNido();return {hp:G.map(z=>z.hp),s:G.map(z=>z.supr||0),tr:C.tr.length}})()""")
         chk('Nido: 2 de bala a la agrupación de 3 y quedan suprimidos',all(h in (17,18) for h in r['hp']) and all(s>=1 for s in r['s']) and r['tr']==0,r)
         # campo minado y zapador infectado con zombis nuevos
         await abre('http://localhost:8766/index.html?prueba&nueva');await pon('tr_minado')
