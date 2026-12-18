@@ -157,7 +157,8 @@ const TX={
  mano:{fusilero:{es:'Dame la mano, soldado. Nadie se queda atrás. Nadie.',en:'Give me your hand, soldier. Nobody gets left behind. Nobody.'},
        medico:{es:'Tranquilo, tranquilo… ya te tengo. Dame la mano, despacito.',en:'Easy, easy… I’ve got you. Give me your hand. Slowly.'},
        demoliciones:{es:'¡Ahí estás! ¡Creí que te había tragado la tierra! Ándale, agárrate.',en:'There you are! I thought the ground swallowed you whole! Come on, grab on.'},
-       francotirador:{es:'Respira. …Ahora dame la mano.',en:'Breathe. …Now give me your hand.'}},
+       francotirador:{es:'Respira. …Ahora dame la mano.',en:'Breathe. …Now give me your hand.'},
+       soldado:{es:'¡Aquí arriba! Dame la mano… no te vamos a dejar ahí abajo.',en:'Up here! Give me your hand… we\'re not leaving you down there.'}},
  donde:{es:'¿Dónde estamos? ¿Dónde está la playa? ¿Y los demás?',en:'Where are we? Where’s the beach? Where’s everybody else?'},
  nose:{es:'No lo sé. Llevo horas caminando. Este lugar no está en ningún mapa.',en:'I don’t know. I’ve been walking for hours. This place isn’t on any map.'},
  cielo:{es:'¿Y el cielo? ¿Qué le pasó al cielo?',en:'And the sky… what happened to the sky?'},
@@ -184,7 +185,7 @@ const TX={
  ui:{es:{toca:'TOCA PARA EMPEZAR',sig:'SIGUIENTE ›',saltar:'SALTAR',otra:'VER OTRA VEZ',dia:'DOMINGO',mes:'JUNIO 1944 · DÍA 1'},
      en:{toca:'TAP TO START',sig:'NEXT ›',saltar:'SKIP',otra:'WATCH AGAIN',dia:'SUNDAY',mes:'JUNE 1944 · DAY 1'}}
 };
-let L='es',H='demoliciones',C='fusilero';
+let L='es',H='demoliciones',C='fusilero',SOLD='Miller';
 const t=o=>o[L];
 // voz: n del guion (1..9); el fusilero tiene una más al principio («GET DOWN!»)
 const voz=(h,n)=>'audio/v-prol-'+h+'-'+(h==='fusilero'?n+1:n)+'.mp3';
@@ -226,7 +227,7 @@ function guion(){return [
 let AC=null,BUF={},amb=null;
 const ARCH=new Set();
 function listaAudio(){for(const h of Object.keys(HEROES))for(let n=1;n<=9;n++)ARCH.add(voz(h,n));
-  ['audio/v-prol-fusilero-1.mp3','audio/v-prol-intendente.mp3','audio/v-prol-telefono.mp3','audio/p-playa.mp3','audio/p-explosion.mp3','audio/p-infierno.mp3','audio/p-despertar.mp3','audio/p-pasos.mp3','audio/p-puerta.mp3','audio/p-colgar.mp3','audio/p-lampara.mp3','audio/telefono.mp3','audio/descolgar.mp3','audio/m-prologo.mp3','audio/p-zombis.mp3','audio/p-derriba.mp3'].forEach(a=>ARCH.add(a));for(const h of Object.keys(HEROES)){for(const x of 'rk')ARCH.add('audio/v-emb-'+x+'-'+h+'.mp3');for(const x of ['q1','c1','q2','c2'])ARCH.add('audio/v-desp-'+x+'-'+h+'.mp3');}}
+  ['audio/v-prol-fusilero-1.mp3','audio/v-prol-intendente.mp3','audio/v-prol-telefono.mp3','audio/p-playa.mp3','audio/p-explosion.mp3','audio/p-infierno.mp3','audio/p-despertar.mp3','audio/p-pasos.mp3','audio/p-puerta.mp3','audio/p-colgar.mp3','audio/p-lampara.mp3','audio/telefono.mp3','audio/descolgar.mp3','audio/m-prologo.mp3','audio/p-zombis.mp3','audio/p-derriba.mp3'].forEach(a=>ARCH.add(a));for(const h of Object.keys(HEROES)){for(const x of 'rk')ARCH.add('audio/v-emb-'+x+'-'+h+'.mp3');for(const x of ['q1','c1','q2','c2'])ARCH.add('audio/v-desp-'+x+'-'+h+'.mp3');}if(C==='soldado'){for(const n of [2,3,6,7])ARCH.add(voz('soldado',n));ARCH.add('audio/v-emb-k-soldado.mp3');ARCH.add('audio/v-desp-c1-soldado.mp3');ARCH.add('audio/v-desp-c2-soldado.mp3')}}
 let crudos={};
 async function bajar(){listaAudio();await Promise.all([...ARCH].map(async a=>{if(crudos[a])return;try{crudos[a]=await (await fetch(a)).arrayBuffer();}catch(e){}}));}
 async function decodificar(){for(const a in crudos){if(BUF[a])continue;try{BUF[a]=await AC.decodeAudioData(crudos[a].slice(0));}catch(e){}}}
@@ -366,7 +367,7 @@ function mostrarGlobo(G){const g=$('globo');{const v=g.querySelector('svg.rafaga
   let dur=null;if(G.voz){callarVoz();vozAct=sonar(G.voz,1);dur=vozAct&&vozAct.dur;
     if(G.estilo==='tel'){musVol(.55,1.8);}else if(!musCortada){musVol(musBase*.5,.3);}
     const yo=vozAct;
-    if(vozAct)vozAct.s.onended=()=>{if(vozAct!==yo)return;if(G.despues){musBaja();sonar(G.despues[0],G.despues[1]);programar(3000);}
+    if(!vozAct){if(!musCortada)musVol(musBase,.8);programar(Math.max(G.espera||0,1600+t(G.globo).length*45))}else vozAct.s.onended=()=>{if(vozAct!==yo)return;if(G.despues){musBaja();sonar(G.despues[0],G.despues[1]);programar(3000);}
       else{if(!musCortada)musVol(musBase,.8);programar(G.espera||1300);}};}
   else programar(G.estilo==='onomato'?2900:1600+t(G.globo).length*45);
   escribir(t(G.globo),dur);}
@@ -485,6 +486,8 @@ addEventListener('resize',()=>{medir();if(!$('vivo').classList.contains('on'))po
 // dentro del juego (?juego=1&h=&c=&l=): héroe y compañero de la partida, sin panel de prueba, y al acabar avisa al juego
 const QS=new URLSearchParams(location.search),JUEGO=QS.get('juego')==='1';
 if(HEROES[QS.get('h')])H=QS.get('h');if(HEROES[QS.get('c')]&&QS.get('c')!==H)C=QS.get('c');if(C===H)C=Object.keys(HEROES).find(k=>k!==H);
+// 17-dic · te rescata un soldado de tu pelotón (Miller), no otro héroe
+if(QS.get('c')==='soldado'){C='soldado';SOLD=QS.get('cn')||'Miller'}
 if(QS.get('l')==='en'||QS.get('l')==='es')L=QS.get('l');
 if(JUEGO){$('panel').style.display='none';document.documentElement.classList.add('enJuego');}
 let yaAvise=false;function alJuego(){if(yaAvise)return;yaAvise=true;marcarVisto();try{musVol(0,1.4)}catch(e){}
