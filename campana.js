@@ -3927,11 +3927,11 @@ function manoBaja(cs){const r0=cs[0].offsetParent.getBoundingClientRect(),top=r0
  const vis0=Math.max(1,innerHeight-top),vis=innerHeight-top-MH.baja;MH.esc=MH.baja?Math.max(.55,Math.min(1,vis/Math.min(vis0,hh*.62))):1}
 function manoPon(){const cs=manoEls(),n=cs.length;if(!n)return;manoBaja(cs);const h=MH.hov>=0&&MH.hov<n?MH.hov:-1;let S=1,ty=0,abre=0;
  if(h>=0){const e=cs[h],hh=e.offsetHeight,top=e.offsetParent.getBoundingClientRect().top+e.offsetTop;S=MH.tactil?Math.min(2.12,innerHeight*.7/hh):1.35;
-  ty=innerHeight-6-top-1.2*hh+.2*hh*S;abre=(S-1)*e.offsetWidth*.5+e.offsetWidth*.06}
+  ty=innerHeight-8-top-hh/2-S*hh/2;abre=(S-1)*e.offsetWidth*.5+e.offsetWidth*.06}
  cs.forEach((e,j)=>{if((MH.d&&MH.d.mov&&MH.d.el===e)||(MH.q&&MH.q.el===e))return;const d=j-h;e.style.transition=SUAVE;e.classList.toggle('alza',h>=0&&!d);
   const S0=MH.esc||1,dx=MH.dx?MH.dx[j]:S0<1?-(j-(n-1)/2)*e.offsetWidth*(1-S0)*.92:0;e.style.transformOrigin=MH.baja&&d?'50% 0':'';
   if(h<0){e.style.transform=MH.baja||MH.dx?`translate(${dx}px,calc(var(--y,0px) + ${MH.baja}px)) rotate(var(--r,0deg)) scale(${S0})`:'';e.style.zIndex=e.classList.contains('sel')||e.classList.contains('arma')?30:10+j}
-  else if(!d){e.style.transform=`translate(${MH.dx?MH.dx[j]:0}px,${ty}px) scale(${S})`;e.style.zIndex=60}
+  else if(!d){const cx=e.offsetParent.getBoundingClientRect().left+e.offsetLeft+e.offsetWidth/2+(MH.dx?MH.dx[j]:0),mw=e.offsetWidth*S/2+8,fx=Math.max(mw-cx,0)-Math.max(cx+mw-innerWidth,0);e.style.transform=`translate(${(MH.dx?MH.dx[j]:0)+fx}px,${ty}px) scale(${S})`;e.style.zIndex=60}
   else{e.style.transform=`translate(${dx+Math.sign(d)*abre/Math.abs(d)**.6}px,calc(var(--y,0px) + ${MH.baja}px)) rotate(var(--r,0deg)) scale(${S0})`;e.style.zIndex=10+j}})}
 function manoHov(i,tactil){if(i===MH.hov&&!!tactil===MH.tactil)return;MH.hov=i;MH.tactil=!!tactil;manoPon()}
 // la carta de la mano que queda bajo el dedo: la más cercana a lo ancho, mientras el dedo siga a la altura de la mano
