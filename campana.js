@@ -2313,6 +2313,26 @@ css.textContent=`
 #camp .bPl:disabled{opacity:.55;cursor:default}
 #camp .bPl.chi{font-size:1em;padding:.3em 1em .22em;margin-top:0}
 #camp .cIni2 .pie{align-self:stretch;display:flex;justify-content:flex-start;margin-top:.6em}
+/* 18-dic · acabados de Gemini para «¿Con quién sales?» */
+#camp .cPan{background:url(ui/expediente.webp) center/100% 100% no-repeat;border:0;box-shadow:none;border-radius:0;padding:2.1em 2.6em 2em;filter:drop-shadow(0 .4em .9em rgba(0,0,0,.75))}
+#camp .cPan .esq{display:none}
+#camp .cIC{background:none;border:solid 0 transparent;border-radius:0;box-shadow:none;border-image:url(ui/carta-marco.png) 46 46 212 46 / 4% 6% 19.4% 6% / 0 stretch;filter:drop-shadow(0 .25em .35em rgba(0,0,0,.55))}
+#camp .cIC .fo{left:5.6%;right:5.6%;top:3.6%;bottom:19%;border-radius:.25em;box-shadow:inset 0 0 .7em rgba(0,0,0,.55)}
+#camp .cIC .no{top:6.3%;left:16%;width:68%;height:14.5%;transform:none;padding:0;border:0;box-shadow:none;background:url(ui/carta-etiqueta.png) center/100% 100% no-repeat;display:flex;align-items:center;justify-content:center;font:600 .95em 'Source Sans 3',sans-serif;color:#2a241a}
+#camp .cIC .ro{bottom:5.5%;height:9%;display:flex;align-items:center;justify-content:center;color:#2b241a}
+#camp .abanico .cIC{aspect-ratio:.64;max-height:11.6em}
+#camp .abanico .cIC.oro,#camp .rej .cIC.sel{border-color:transparent;box-shadow:none;filter:drop-shadow(0 0 .14em #ffd77a) drop-shadow(0 0 .35em #d39b2c) drop-shadow(0 .25em .35em rgba(0,0,0,.5))}
+#camp .rej .cIC.ver:not(.sel){box-shadow:none;filter:drop-shadow(0 0 .14em #8a7a52) drop-shadow(0 .25em .35em rgba(0,0,0,.5))}
+#camp .rej .cIC{aspect-ratio:.74;border-image-width:3.6% 6% 24% 6%}
+#camp .rej .cIC .fo{bottom:24%;top:3.4%}
+#camp .rej .cIC .ro{bottom:6.5%;height:14%;font-size:.64em}
+#camp .cPan .rej{gap:.5em}
+#camp .abanico .cIC .ya{top:-1.9em;padding:.55em 1.4em .5em;background:url(ui/etiqueta.png) center/100% 100% no-repeat;border:0;transform:translateX(-50%);font:700 .85em Oswald,sans-serif;color:#3a2c14}
+#camp .bPl{border:solid 0 transparent;border-radius:0;box-shadow:none;background:none;border-image:url(ui/boton-rojo.png) 40 100 fill / .32em .8em / 0 stretch;padding:.42em 1.9em .36em;filter:drop-shadow(0 .25em .35em rgba(0,0,0,.6))}
+#camp .bPl::before,#camp .bPl::after{display:none}
+#camp .bPl.rojo{background:none;color:#f8ead2}
+#camp .bPl.osc{background:none;border-image-source:url(ui/boton-gris.png);color:#efe5cc}
+#camp .bPl:hover:not(:disabled){filter:brightness(1.12) drop-shadow(0 .25em .35em rgba(0,0,0,.6))}
 .cIni{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;gap:.6em;padding:0 1em .6em;overflow:auto;touch-action:pan-y}
 .cIni h2{margin:0;font:400 1.7em 'Allerta Stencil',Oswald,sans-serif;letter-spacing:.14em;color:#ffd58a}.cIni h2 small{font:400 .6em 'Barlow Condensed',Oswald,sans-serif;letter-spacing:.03em;color:#bfae86;margin-left:.6em}
 .cIni p{margin:0;font-size:1.2em;line-height:1.3}.cIni p.chi{font-size:1.05em;color:#cdbf9c}
