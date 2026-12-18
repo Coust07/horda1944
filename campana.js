@@ -2272,43 +2272,47 @@ css.textContent=`
 .cModal p.chi{font-size:1.08em;color:#cdbf9c}
 .cInf .iz{overflow-y:auto;touch-action:pan-y}.cInf .iz>.cFila{flex:none;overflow:visible}
 .cRelF{display:flex;gap:1.5em 1.1em;flex-wrap:wrap;justify-content:center;padding:.9em .3em 1em;font-size:.86em}
-/* 18-dic · «¿Con quién sales?» nueva (referencia de Gemini) */
-.cIni2{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;padding:.6em 1.4em .7em;overflow:auto;touch-action:pan-y;background:radial-gradient(ellipse 60% 40% at 50% 0,rgba(255,200,110,.18),transparent 70%)}
-.cIni2 h2{margin:0;font:400 2.3em 'Allerta Stencil',Oswald,sans-serif;letter-spacing:.06em;color:#efe4c8;text-shadow:0 .06em .25em #000}
-.cIni2 .sub{margin:.1em 0 0;font-size:1.05em;color:#ddd2b6;text-align:center}
-.cIni2 .mil{margin:.05em 0 0;font-size:1em;color:#e2b85a;text-align:center}
-.cIni2 .pans{display:flex;gap:1.8em;width:100%;flex:1;min-height:17em;margin-top:.8em}
-.cPan{flex:1;min-width:0;position:relative;display:flex;flex-direction:column;align-items:center;padding:1em 1.3em 1.2em;color:#2a241a;background:radial-gradient(ellipse at 50% 40%,#efe5c8 0%,#e3d5b0 60%,#cdbb8e 100%);border:.55em solid #4b3524;border-radius:.25em;box-shadow:0 .35em 1.2em rgba(0,0,0,.65),inset 0 0 3em rgba(90,55,15,.35)}
-.cPan .esq{position:absolute;width:2.1em;height:2.1em;background:linear-gradient(135deg,#e2c27a,#9a7632 55%,#6e521f);clip-path:polygon(0 0,100% 0,100% 32%,32% 32%,32% 100%,0 100%);filter:drop-shadow(0 .05em .05em rgba(0,0,0,.6))}
-.cPan .esq::after{content:'';position:absolute;left:.32em;top:.32em;width:.38em;height:.38em;border-radius:50%;background:radial-gradient(circle at 35% 35%,#f4dc9a,#5c4318)}
-.cPan .esq.a{left:-.55em;top:-.55em}.cPan .esq.b{right:-.55em;top:-.55em;transform:scaleX(-1)}.cPan .esq.c{left:-.55em;bottom:-.55em;transform:scaleY(-1)}.cPan .esq.d{right:-.55em;bottom:-.55em;transform:scale(-1,-1)}
-.cIni2 .cPan h3{margin:0;font:400 1.6em 'Allerta Stencil',Oswald,sans-serif;letter-spacing:.04em;color:#2b241a!important;opacity:1}
-.cIni2 .cPan .s{margin:.05em 0 0;font-size:1em;color:#4a3f2c;text-align:center}
-.cIC{position:relative;display:flex;flex-direction:column;align-items:stretch;background:#efe6cc;border:.2em solid #b6a273;border-radius:.4em;padding:.3em;box-shadow:0 .3em .7em rgba(0,0,0,.45);color:#2a241a}
-.cIC .fo{display:block;flex:1;min-height:0;background-size:cover;background-position:50% 22%;border-radius:.2em;box-shadow:inset 0 0 .6em rgba(0,0,0,.4)}
-.cIC .no{align-self:center;margin:-.1em 0 .2em;padding:.05em .5em;background:#f3ead2;border:1px solid #b6a273;font-size:.95em;box-shadow:0 .1em .2em rgba(0,0,0,.25);white-space:nowrap}
-.cIC .ro{text-align:center;margin-top:.2em;font:400 .9em 'Allerta Stencil',Oswald,sans-serif;letter-spacing:.03em;white-space:nowrap}
-.abanico{flex:1;min-height:0;display:flex;justify-content:center;align-items:stretch;padding:1.5em 1.2em .6em;width:100%;max-height:15em;box-sizing:border-box}
-.abanico .cIC{height:100%;max-height:10.4em;aspect-ratio:.72;align-self:center;margin:0 -.55em;transform:rotate(var(--r)) translateY(var(--y));transition:transform .15s}
-.abanico .cIC:hover{transform:rotate(var(--r)) translateY(calc(var(--y) - .6em));z-index:2}
-.abanico .cIC.oro{border-color:#d8b25a;box-shadow:0 0 0 .18em #c99a3a,0 .3em .8em rgba(0,0,0,.5);z-index:1}
-.abanico .cIC .ya{position:absolute;left:50%;top:-1.35em;transform:translateX(-50%) rotate(-3deg);padding:.15em .6em;background:#f3e3b0;border:1px solid #b08a3a;font:400 .82em 'Allerta Stencil',Oswald,sans-serif;white-space:nowrap;color:#3a2c14}
-.cPan .rej{flex:1;min-height:0;max-height:19em;width:100%;display:grid;grid-template-columns:repeat(4,auto);grid-template-rows:repeat(2,minmax(0,1fr));gap:.6em;justify-content:center;padding:.7em 0 .3em}
-.rej .cIC{height:100%;aspect-ratio:1.12;cursor:pointer;transition:transform .12s;padding:.22em}
-.rej .cIC:hover{transform:translateY(-.2em)}
-.rej .cIC .ro{font-size:.78em}
-.rej .cIC.sel{border-color:#d8b25a;box-shadow:0 0 0 .16em #c99a3a,0 .3em .7em rgba(0,0,0,.45)}
-.rej .cIC.fijo{cursor:default}
-.rej .cIC.ver:not(.sel){border-color:#8a7a52}
-.rej .cIC .ok{position:absolute;right:-.45em;top:-.45em;width:1.5em;height:1.5em;border-radius:50%;background:#3f7a2a;color:#fff;font-size:.95em;display:flex;align-items:center;justify-content:center;box-shadow:0 .1em .2em rgba(0,0,0,.5)}
-.cIni2 .pie .desc{flex:1;margin:0 0 0 1em;font-size:1.05em;line-height:1.25;color:#e2b85a;text-align:right;align-self:center}
-.cIni2 .pie .desc b{color:#f3d58e}
-.bPl{margin-top:.4em;padding:.4em 1.4em .3em;font:400 1.35em 'Allerta Stencil',Oswald,sans-serif;letter-spacing:.04em;border-radius:.2em;cursor:pointer;border:.14em solid #2a1d10;box-shadow:0 0 0 .14em #9a7a3a,0 .25em .5em rgba(0,0,0,.55);white-space:nowrap}
-.bPl.rojo{background:linear-gradient(#b13a30,#741f19);color:#f6e8d0}
-.bPl.osc{background:linear-gradient(#4a4a44,#262622);color:#eae0c6}
-.bPl:disabled{opacity:.55;cursor:default}
-.bPl.chi{font-size:1em;padding:.3em .9em .2em;margin-top:0}
-.cIni2 .pie{align-self:stretch;display:flex;justify-content:flex-start;margin-top:.6em}
+/* 18-dic · «¿Con quién sales?» como la referencia de Gemini: expedientes de papel en marco de madera con esquinas de latón,
+   cartas verticales con el retrato a todo lo alto, etiqueta de nombre arriba y la familia en letra gruesa abajo */
+#camp .cIni2{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;padding:.5em 1.4em .7em;overflow:auto;touch-action:pan-y;background:radial-gradient(ellipse 55% 38% at 50% 0,rgba(255,196,96,.28),transparent 72%)}
+#camp .cIni2 h2{margin:0;font:700 2.7em Oswald,'Barlow Condensed',sans-serif;letter-spacing:.02em;color:#efe4c8;text-shadow:0 .05em .2em #000,0 0 .6em rgba(0,0,0,.6)}
+#camp .cIni2 .sub{margin:0;font:400 1.15em 'Source Sans 3',sans-serif;color:#e4dac0;text-align:center;text-shadow:0 0 .4em #000}
+#camp .cIni2 .mil{margin:.05em 0 0;font:600 1.1em 'Source Sans 3',sans-serif;color:#e2b85a;text-align:center;text-shadow:0 0 .4em #000}
+#camp .cIni2 .pans{display:flex;gap:2em;width:100%;flex:1;min-height:17em;margin-top:.7em}
+#camp .cPan{flex:1;min-width:0;position:relative;display:flex;flex-direction:column;align-items:center;padding:1em 1.4em 1.1em;color:#2a241a;background:radial-gradient(ellipse at 50% 35%,#f1e6c9 0%,#e6d7b0 55%,#cfbb8b 100%);border:.65em solid #5a3d24;border-radius:.2em;box-shadow:0 0 0 .18em #2b1c10,0 .4em 1.4em rgba(0,0,0,.7),inset 0 0 3.2em rgba(110,70,20,.35)}
+#camp .cPan .esq{position:absolute;width:2.4em;height:2.4em;background:linear-gradient(135deg,#e8c983,#a07a34 50%,#6e521f);clip-path:polygon(0 0,100% 0,100% 30%,30% 30%,30% 100%,0 100%);filter:drop-shadow(0 .06em .06em rgba(0,0,0,.7))}
+#camp .cPan .esq::after{content:'';position:absolute;left:.3em;top:.3em;width:.42em;height:.42em;border-radius:50%;background:radial-gradient(circle at 35% 35%,#f6e2a8,#4e3a14)}
+#camp .cPan .esq.a{left:-.75em;top:-.75em}#camp .cPan .esq.b{right:-.75em;top:-.75em;transform:scaleX(-1)}#camp .cPan .esq.c{left:-.75em;bottom:-.75em;transform:scaleY(-1)}#camp .cPan .esq.d{right:-.75em;bottom:-.75em;transform:scale(-1,-1)}
+#camp .cIni2 .cPan h3{margin:0;font:700 1.7em Oswald,'Barlow Condensed',sans-serif;letter-spacing:.01em;color:#2b241a!important;line-height:1.1}
+#camp .cIni2 .cPan .s{margin:0;font:400 1em 'Source Sans 3',sans-serif;color:#3f3526;text-align:center}
+#camp .cIC{position:relative;display:block;background:#efe5c8;border:.16em solid #a8946a;border-radius:.35em;box-shadow:0 .3em .7em rgba(0,0,0,.5);color:#2a241a;overflow:visible}
+#camp .cIC .fo{position:absolute;left:.3em;right:.3em;top:.3em;bottom:1.9em;background-size:cover;background-position:50% 30%;border-radius:.15em;box-shadow:inset 0 0 .5em rgba(0,0,0,.45)}
+#camp .cIC .no{position:absolute;left:50%;top:.55em;transform:translateX(-50%);padding:.08em .6em .02em;background:#f4ead0;border:1px solid #a8946a;font:600 .95em 'Source Sans 3',sans-serif;white-space:nowrap;box-shadow:0 .1em .25em rgba(0,0,0,.35);z-index:1}
+#camp .cIC .ro{position:absolute;left:0;right:0;bottom:.25em;text-align:center;font:700 1em Oswald,'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.02em;white-space:nowrap}
+#camp .abanico{flex:1;min-height:0;display:flex;justify-content:center;align-items:stretch;padding:1.6em 1.4em .5em;width:100%;max-height:16em;box-sizing:border-box}
+#camp .abanico .cIC{height:100%;max-height:10.8em;aspect-ratio:.7;align-self:center;margin:0 -.28em;transform:rotate(var(--r)) translateY(var(--y));transition:transform .15s}
+#camp .abanico .cIC:hover{transform:rotate(var(--r)) translateY(calc(var(--y) - .6em));z-index:3}
+#camp .abanico .cIC.oro{border-color:#c99a3a;box-shadow:0 0 0 .2em #d6aa48,0 .3em .8em rgba(0,0,0,.55);z-index:2}
+#camp .abanico .cIC .ya{position:absolute;left:50%;top:-1.45em;transform:translateX(-50%) rotate(-3deg);padding:.12em .6em;background:#f3e3b0;border:1px solid #b08a3a;font:700 .8em Oswald,sans-serif;white-space:nowrap;color:#3a2c14;z-index:2}
+#camp .cPan .rej{flex:1;min-height:0;max-height:19em;width:100%;display:grid;grid-template-columns:repeat(4,auto);grid-template-rows:repeat(2,minmax(0,1fr));gap:.7em;justify-content:center;padding:.7em 0 .3em}
+#camp .rej .cIC{height:100%;aspect-ratio:.9;cursor:pointer;transition:transform .12s}
+#camp .rej .cIC .fo{bottom:1.75em}
+#camp .rej .cIC:hover{transform:translateY(-.2em)}
+#camp .rej .cIC .ro{font-size:.74em;bottom:.3em;letter-spacing:0;overflow:hidden;padding:0 .15em}
+#camp .rej .cIC.sel{border-color:#c99a3a;box-shadow:0 0 0 .2em #d6aa48,0 .3em .7em rgba(0,0,0,.45)}
+#camp .rej .cIC.fijo{cursor:default}
+#camp .rej .cIC.ver:not(.sel){box-shadow:0 0 0 .14em #7a6a44,0 .3em .7em rgba(0,0,0,.45)}
+#camp .rej .cIC .ok{position:absolute;right:-.5em;top:-.5em;width:1.55em;height:1.55em;border-radius:50%;background:#3f7a2a;color:#fff;font-size:.95em;display:flex;align-items:center;justify-content:center;box-shadow:0 .1em .2em rgba(0,0,0,.5);z-index:2}
+#camp .cIni2 .pie .desc{flex:1;margin:0 0 0 1em;font:400 1.05em 'Source Sans 3',sans-serif;line-height:1.25;color:#e2b85a;text-align:right;align-self:center;text-shadow:0 0 .4em #000}
+#camp .cIni2 .pie .desc b{color:#f3d58e}
+#camp .bPl{position:relative;margin-top:.45em;padding:.28em 1.4em .22em;font:700 1.3em Oswald,'Barlow Condensed',sans-serif;letter-spacing:.02em;border-radius:.18em;cursor:pointer;border:.12em solid #1d140b;box-shadow:0 0 0 .16em #8a6a2e,inset 0 .1em 0 rgba(255,255,255,.18),0 .3em .55em rgba(0,0,0,.6);white-space:nowrap;text-shadow:0 .06em .08em rgba(0,0,0,.6)}
+#camp .bPl::before,#camp .bPl::after{content:'';position:absolute;top:50%;width:.32em;height:.32em;margin-top:-.16em;border-radius:50%;background:radial-gradient(circle at 35% 35%,#e9d39a,#5a4316)}
+#camp .bPl::before{left:.35em}#camp .bPl::after{right:.35em}
+#camp .bPl.rojo{background:linear-gradient(#b63a2f,#7a2019);color:#f6e8d0}
+#camp .bPl.osc{background:linear-gradient(#55534c,#2a2925);color:#eae0c6}
+#camp .bPl:disabled{opacity:.55;cursor:default}
+#camp .bPl.chi{font-size:1em;padding:.3em 1em .22em;margin-top:0}
+#camp .cIni2 .pie{align-self:stretch;display:flex;justify-content:flex-start;margin-top:.6em}
 .cIni{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;gap:.6em;padding:0 1em .6em;overflow:auto;touch-action:pan-y}
 .cIni h2{margin:0;font:400 1.7em 'Allerta Stencil',Oswald,sans-serif;letter-spacing:.14em;color:#ffd58a}.cIni h2 small{font:400 .6em 'Barlow Condensed',Oswald,sans-serif;letter-spacing:.03em;color:#bfae86;margin-left:.6em}
 .cIni p{margin:0;font-size:1.2em;line-height:1.3}.cIni p.chi{font-size:1.05em;color:#cdbf9c}
