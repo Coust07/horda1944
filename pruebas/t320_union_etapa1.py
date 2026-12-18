@@ -71,9 +71,8 @@ async def main():
         await E("()=>{PRACT=null;document.body.classList.remove('pract');CAMP.T.elige5=1;_p.pantalla('menu');CAMP.unionNueva()}");await pg.wait_for_timeout(1200)
         r=await E("(()=>{const x=document.body.innerText;return [/Miller ya está contigo/.test(x),!!document.querySelector('[data-a=iniRec]')]})()")
         chk(r[0] and r[1],'tras el prólogo eliges pelotón y dice que Miller ya va contigo '+str(r))
-        await pg.click('[data-a=iniLibre]');await pg.wait_for_timeout(500)
         await pg.click('[data-a=iniCl][data-id2=senalero]');await pg.wait_for_timeout(300)
-        r=await E("(()=>{const m=document.querySelector('[data-a=iniCl][data-id2=senalero]');return [m.classList.contains('sel'),m.classList.contains('fijo'),m.innerText.includes('Thomas Miller')]})()")
+        r=await E("(()=>{const m=document.querySelector('[data-a=iniCl][data-id2=senalero]');return [m.classList.contains('sel'),m.classList.contains('fijo'),document.querySelector('.pie .desc').innerText.includes('Thomas Miller')]})()")
         chk(r==[True,True,True],'en ELEGIR A MIS 5 el señalero es Miller y no se puede quitar '+str(r))
         for c in ['tirador','granadero','ametrallador','camillero']:
             await pg.click(f'[data-a=iniCl][data-id2={c}]');await pg.wait_for_timeout(200)

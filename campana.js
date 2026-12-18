@@ -310,14 +310,16 @@ const INI_TX={tirador:['7 de bala a uno. Entra oculto.','7 bullet to one. Enters
  lanzallamas:['2 de fuego a la agrupación y la deja ardiendo. Solo al frente.','2 fire to a cluster and leaves it burning. Front only.'],escopetero:['6 de bala; puede repartir entre dos. Solo al frente.','6 bullet; can split between two. Front only.'],
  ametrallador:['2 de bala a la agrupación; los que hiere pegan menos.','2 bullet to a cluster; those he hits strike weaker.'],zapador:['Sacos: Blindaje 1 para él y el de al lado. Pala: 3. Solo al frente.','Sandbags: Armor 1 for him and his neighbor. Shovel: 3. Front only.'],
  camillero:['Cura 3 a un compañero o a ti. El pelotón sana más cada noche.','Heals 3 on a comrade or you. The platoon heals more each night.'],senalero:['Bengala roja: jala hasta 3 zombis hacia él. Blindaje 2.','Red flare: pulls up to 3 zombies to him. Armor 2.']};
-function pInicio(){const I=P.inicio,mini=cl=>`<div class="ft u" style="background-image:url(${CL[cl].img})"></div>`,noms=L=>L.map(c=>D(...CL[c].n)).join(' · ');
- const top=`<div class="cTop"><span class="tit"><b>${P&&P.union?D('LA PUERTA','THE DOOR'):'BETA'}</b></span><span class="cch">${D('TU PELOTÓN','YOUR PLATOON')}</span><span style="flex:1"></span><button class="chico" data-a="cerrar">${D('MENÚ','MENU')}</button></div>`;
- if(!I.libre)return top+`<div class="cIni"><h2>${D('¿CON QUIÉN SALES?','WHO GOES OUT WITH YOU?')}</h2><p>${D('Estos cinco se quedan contigo toda la campaña, a menos que caigan.','These five stay with you for the whole campaign, unless they fall.')}</p>${P.union?`<p class="cIniMil">${D('Miller ya está contigo: él te sacó del cráter. Faltan cuatro.','Miller is already with you: he pulled you out of the crater. Four more.')}</p>`:''}
-  <div class="cIniOps"><div class="cIniOp"><h3>${D('PELOTÓN RECOMENDADO','RECOMMENDED PLATOON')}</h3><p>${D('Si todavía no conoces las familias.','If you do not know the families yet.')}</p><div class="cIniF">${INICIAL.map(a=>mini(a[1])).join('')}</div><p class="chi">${noms(INICIAL.map(a=>a[1]))}</p><span style="flex:1"></span><button class="rojo" data-a="iniRec">${D('SALIR CON ESTOS','GO WITH THESE')}</button></div>
-  <div class="cIniOp"><h3>${D('ELEGIR A MIS 5','PICK MY 5')}</h3><p>${D('Si ya jugaste y sabes lo que quieres. Uno por familia, entre los 8 tipos básicos.','If you have played and know what you want. One per family, from the 8 basic types.')}</p><div class="cIniF ocho">${INI_FAM.map(mini).join('')}</div><span style="flex:1"></span><button data-a="iniLibre">${D('ELEGIR','PICK')}</button></div></div></div>`;
- return top+`<div class="cIni"><h2>${D('ELIGE A TUS 5','PICK YOUR 5')} <small>${D('uno por familia','one per family')} · ${D('llevas','picked')} ${I.sel.length}/5</small></h2>
-  <div class="cIniG">${INI_FAM.map(cl=>`<div class="cIniC ${I.sel.includes(cl)?'sel':''}${P.union&&cl==='senalero'?' fijo':''}" data-a="iniCl" data-id2="${cl}">${mini(cl)}<p><b>${D(...CL[cl].n)}</b><br>${P.union&&cl==='senalero'?D('Thomas Miller. Te sacó del cráter; ya va contigo.','Thomas Miller. He pulled you out of the crater; he is already with you.'):D(...INI_TX[cl])}</p></div>`).join('')}</div></div>
-  <div class="cPie"><button class="chico" data-a="iniAtras">${D('VOLVER','BACK')}</button><span style="flex:1"></span><button class="rojo" data-a="iniOk" ${I.sel.length===5?'':'disabled'}>${D('EMPEZAR','START')}</button></div>`}
+function pInicio(){const I=P.inicio,un=!!P.union,corto=n=>n.startsWith('El ')?n.slice(3):n.split(' ').pop(),esq='<i class="esq a"></i><i class="esq b"></i><i class="esq c"></i><i class="esq d"></i>';
+ const n=INICIAL.length,abanico=INICIAL.map((a,k)=>{const cl=a[1],oro=un&&cl==='senalero',r=((k-(n-1)/2)*4.5).toFixed(1),y=(Math.abs(k-(n-1)/2)*.45).toFixed(2);
+  return `<div class="cS ${oro?'oro':''}" style="--r:${r}deg;--y:${y}em">${oro?`<b class="ya">${D('YA VA CONTIGO','ALREADY WITH YOU')}</b>`:''}<span class="no">${esc(corto(a[0]))}</span><i class="fo" style="background-image:url(${CL[cl].img})"></i><span class="ro">${D(...CL[cl].n)}</span></div>`}).join('');
+ const rej=INI_FAM.map(cl=>{const sel=I.sel.includes(cl),fijo=un&&cl==='senalero';
+  return `<div class="cS ch ${sel?'sel':''} ${fijo?'fijo':''} ${I.ver===cl?'ver':''}" data-a="iniCl" data-id2="${cl}"><i class="fo" style="background-image:url(${CL[cl].img})"></i><span class="ro">${D(...CL[cl].n)}</span>${sel?'<b class="ok">✓</b>':''}</div>`}).join('');
+ const v=I.ver&&CL[I.ver],desc=v?`<b>${D(...v.n)}${un&&I.ver==='senalero'?' · Thomas Miller':''}:</b> ${un&&I.ver==='senalero'?D('te sacó del cráter; ya va contigo.','he pulled you out of the crater; he is already with you.'):D(...INI_TX[I.ver])}`:D('Toca una carta para elegirla y ver qué hace.','Tap a card to pick it and see what it does.');
+ return `<div class="cIni2"><h2>${D('¿CON QUIÉN SALES?','WHO GOES OUT WITH YOU?')}</h2><p class="sub">${D('Estos cinco se quedan contigo toda la campaña, a menos que caigan.','These five stay with you for the whole campaign, unless they fall.')}</p>${un?`<p class="mil">${D('Miller ya está contigo: él te sacó del cráter.','Miller is already with you: he pulled you out of the crater.')}</p>`:''}
+  <div class="pans"><div class="cPan">${esq}<h3>${D('PELOTÓN RECOMENDADO','RECOMMENDED PLATOON')}</h3><p class="s">${D('Si todavía no conoces las familias','If you do not know the families yet')}</p><div class="abanico">${abanico}</div><button class="bPl rojo" data-a="iniRec">${D('SALIR CON ESTOS','GO WITH THESE')}</button></div>
+  <div class="cPan">${esq}<h3>${D('ELEGIR A MIS 5','PICK MY 5')}</h3><p class="s">${D('Uno por familia, entre los 8 tipos básicos','One per family, from the 8 basic types')}</p><div class="rej">${rej}</div><button class="bPl osc" data-a="iniOk" ${I.sel.length===5?'':'disabled'}>${I.sel.length===5?D('SALIR CON MIS 5','GO WITH MY 5'):D(`ELEGIDOS ${I.sel.length}/5`,`PICKED ${I.sel.length}/5`)}</button></div></div>
+  <div class="pie"><button class="bPl osc chi" data-a="cerrar">${D('MENÚ','MENU')}</button><p class="desc">${desc}</p></div></div>`}
 const AYUDA1=()=>!(T.gusto||T.resv||T.rel||T.conv)?'':D(`<p><b>Puesto preferido:</b> cada soldado tiene un puesto donde rinde más; la figura de cinco cuadros de su ficha lo marca en amarillo. En cualquier puesto sirve igual. En el suyo, los que atacan hacen ${T.gustoDano} más de daño, y Zapadores, Camilleros y Señaleros tienen ${T.gustoVida} más de vida mientras no se muevan de ahí.</p><p><b>Reserva:</b> además de los ${T.salidaMax} que salen puedes llevar a uno de reserva. No pelea, pero en el informe lo cambias por cualquiera, y si llegas con menos de ${T.salidaMax} entra solo.</p><p><b>Bengala verde:</b> con un Señalero en la salida pides relevo al búnker, en el mapa o en el informe: mandas a uno de regreso y llega otro. Cuántas tienes por salida depende del rango del Señalero.</p><p><b>Conviene llevar:</b> el informe dice qué familias responden mejor a los enemigos cuya reacción ya conoces. ✓ ya lo llevas, R va de reserva, B está en el búnker.</p>`,
  `<p><b>Favorite post:</b> every soldier has a post where he does better; the five-square figure on his token marks it in yellow. He works the same anywhere. At his own, attackers deal ${T.gustoDano} more damage, and Sappers, Stretcher bearers and Signalmen have ${T.gustoVida} more health for as long as they hold it.</p><p><b>Reserve:</b> besides the ${T.salidaMax} who go out you may bring one in reserve. He does not fight, but in the report you can swap him for anyone, and if you arrive with fewer than ${T.salidaMax} he steps in by himself.</p><p><b>Green flare:</b> with a Signalman on the outing you call the bunker for relief, on the map or in the report: you send one back and another arrives. How many per outing depends on the Signalman's rank.</p><p><b>Worth bringing:</b> the report tells you which families answer best to the enemies whose reaction you already know. ✓ you have one, R is your reserve, B is in the bunker.</p>`);
 // ---------- CONTRATOS, CAMAS, RELOJ Y OBSTÁCULOS (16-dic, doc «Familias al máximo») ----------
@@ -2268,6 +2270,43 @@ css.textContent=`
 .cModal p.chi{font-size:1.08em;color:#cdbf9c}
 .cInf .iz{overflow-y:auto;touch-action:pan-y}.cInf .iz>.cFila{flex:none;overflow:visible}
 .cRelF{display:flex;gap:1.5em 1.1em;flex-wrap:wrap;justify-content:center;padding:.9em .3em 1em;font-size:.86em}
+/* 18-dic · «¿Con quién sales?» nueva (referencia de Gemini) */
+.cIni2{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;padding:.6em 1.4em .7em;overflow:auto;touch-action:pan-y;background:radial-gradient(ellipse 60% 40% at 50% 0,rgba(255,200,110,.18),transparent 70%)}
+.cIni2 h2{margin:0;font:400 2.3em 'Allerta Stencil',Oswald,sans-serif;letter-spacing:.06em;color:#efe4c8;text-shadow:0 .06em .25em #000}
+.cIni2 .sub{margin:.1em 0 0;font-size:1.05em;color:#ddd2b6;text-align:center}
+.cIni2 .mil{margin:.05em 0 0;font-size:1em;color:#e2b85a;text-align:center}
+.cIni2 .pans{display:flex;gap:1.8em;width:100%;flex:1;min-height:17em;margin-top:.8em}
+.cPan{flex:1;min-width:0;position:relative;display:flex;flex-direction:column;align-items:center;padding:1em 1.3em 1.2em;color:#2a241a;background:radial-gradient(ellipse at 50% 40%,#efe5c8 0%,#e3d5b0 60%,#cdbb8e 100%);border:.55em solid #4b3524;border-radius:.25em;box-shadow:0 .35em 1.2em rgba(0,0,0,.65),inset 0 0 3em rgba(90,55,15,.35)}
+.cPan .esq{position:absolute;width:2.1em;height:2.1em;background:linear-gradient(135deg,#e2c27a,#9a7632 55%,#6e521f);clip-path:polygon(0 0,100% 0,100% 32%,32% 32%,32% 100%,0 100%);filter:drop-shadow(0 .05em .05em rgba(0,0,0,.6))}
+.cPan .esq::after{content:'';position:absolute;left:.32em;top:.32em;width:.38em;height:.38em;border-radius:50%;background:radial-gradient(circle at 35% 35%,#f4dc9a,#5c4318)}
+.cPan .esq.a{left:-.55em;top:-.55em}.cPan .esq.b{right:-.55em;top:-.55em;transform:scaleX(-1)}.cPan .esq.c{left:-.55em;bottom:-.55em;transform:scaleY(-1)}.cPan .esq.d{right:-.55em;bottom:-.55em;transform:scale(-1,-1)}
+.cIni2 .cPan h3{margin:0;font:400 1.6em 'Allerta Stencil',Oswald,sans-serif;letter-spacing:.04em;color:#2b241a!important;opacity:1}
+.cIni2 .cPan .s{margin:.05em 0 0;font-size:1em;color:#4a3f2c;text-align:center}
+.cS{position:relative;display:flex;flex-direction:column;align-items:stretch;background:#efe6cc;border:.2em solid #b6a273;border-radius:.4em;padding:.3em;box-shadow:0 .3em .7em rgba(0,0,0,.45);color:#2a241a}
+.cS .fo{display:block;flex:1;min-height:0;background-size:cover;background-position:50% 22%;border-radius:.2em;box-shadow:inset 0 0 .6em rgba(0,0,0,.4)}
+.cS .no{align-self:center;margin:-.1em 0 .2em;padding:.05em .5em;background:#f3ead2;border:1px solid #b6a273;font-size:.95em;box-shadow:0 .1em .2em rgba(0,0,0,.25);white-space:nowrap}
+.cS .ro{text-align:center;margin-top:.2em;font:400 .9em 'Allerta Stencil',Oswald,sans-serif;letter-spacing:.03em;white-space:nowrap}
+.abanico{flex:1;min-height:0;display:flex;justify-content:center;align-items:stretch;padding:1.5em 1.2em .6em;width:100%;max-height:15em;box-sizing:border-box}
+.abanico .cS{height:100%;max-height:10.4em;aspect-ratio:.72;align-self:center;margin:0 -.55em;transform:rotate(var(--r)) translateY(var(--y));transition:transform .15s}
+.abanico .cS:hover{transform:rotate(var(--r)) translateY(calc(var(--y) - .6em));z-index:2}
+.abanico .cS.oro{border-color:#d8b25a;box-shadow:0 0 0 .18em #c99a3a,0 .3em .8em rgba(0,0,0,.5);z-index:1}
+.abanico .cS .ya{position:absolute;left:50%;top:-1.35em;transform:translateX(-50%) rotate(-3deg);padding:.15em .6em;background:#f3e3b0;border:1px solid #b08a3a;font:400 .82em 'Allerta Stencil',Oswald,sans-serif;white-space:nowrap;color:#3a2c14}
+.cPan .rej{flex:1;min-height:0;max-height:19em;width:100%;display:grid;grid-template-columns:repeat(4,auto);grid-template-rows:repeat(2,minmax(0,1fr));gap:.6em;justify-content:center;padding:.7em 0 .3em}
+.rej .cS{height:100%;aspect-ratio:1.12;cursor:pointer;transition:transform .12s;padding:.22em}
+.rej .cS:hover{transform:translateY(-.2em)}
+.rej .cS .ro{font-size:.78em}
+.rej .cS.sel{border-color:#d8b25a;box-shadow:0 0 0 .16em #c99a3a,0 .3em .7em rgba(0,0,0,.45)}
+.rej .cS.fijo{cursor:default}
+.rej .cS.ver:not(.sel){border-color:#8a7a52}
+.rej .cS .ok{position:absolute;right:-.45em;top:-.45em;width:1.5em;height:1.5em;border-radius:50%;background:#3f7a2a;color:#fff;font-size:.95em;display:flex;align-items:center;justify-content:center;box-shadow:0 .1em .2em rgba(0,0,0,.5)}
+.cIni2 .pie .desc{flex:1;margin:0 0 0 1em;font-size:1.05em;line-height:1.25;color:#e2b85a;text-align:right;align-self:center}
+.cIni2 .pie .desc b{color:#f3d58e}
+.bPl{margin-top:.4em;padding:.4em 1.4em .3em;font:400 1.35em 'Allerta Stencil',Oswald,sans-serif;letter-spacing:.04em;border-radius:.2em;cursor:pointer;border:.14em solid #2a1d10;box-shadow:0 0 0 .14em #9a7a3a,0 .25em .5em rgba(0,0,0,.55);white-space:nowrap}
+.bPl.rojo{background:linear-gradient(#b13a30,#741f19);color:#f6e8d0}
+.bPl.osc{background:linear-gradient(#4a4a44,#262622);color:#eae0c6}
+.bPl:disabled{opacity:.55;cursor:default}
+.bPl.chi{font-size:1em;padding:.3em .9em .2em;margin-top:0}
+.cIni2 .pie{align-self:stretch;display:flex;justify-content:flex-start;margin-top:.6em}
 .cIni{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;gap:.6em;padding:0 1em .6em;overflow:auto;touch-action:pan-y}
 .cIni h2{margin:0;font:400 1.7em 'Allerta Stencil',Oswald,sans-serif;letter-spacing:.14em;color:#ffd58a}.cIni h2 small{font:400 .6em 'Barlow Condensed',Oswald,sans-serif;letter-spacing:.03em;color:#bfae86;margin-left:.6em}
 .cIni p{margin:0;font-size:1.2em;line-height:1.3}.cIni p.chi{font-size:1.05em;color:#cdbf9c}
@@ -3678,7 +3717,7 @@ const AC={
  resv(){if(!C||fase!=='informe'||!resS())return;if(C.swap!=null)return resCambia(C.swap);C.resSel=C.resSel?0:1;son(sVuelta);pintar()},relv(){relAbre()},relQ(t,i){relElige(i)},relP(t,i){relElige(i)},
  conv(t){const x=convZoom(t.dataset.id2);if(x){zoom=x;son(sVuelta);pintar()}},
  iniRec(){if(!P.inicio)return;iniciaCon(INICIAL);son(sVuelta);pintar()},iniLibre(){if(!P.inicio)return;P.inicio.libre=1;son(sVuelta);pintar()},iniAtras(){if(!P.inicio)return;P.inicio.libre=0;pintar()},
- iniCl(t){const I=P.inicio;if(!I)return;const c=t.dataset.id2;if(P.union&&c==='senalero')return;const k=I.sel.indexOf(c);if(k>=0)I.sel.splice(k,1);else if(I.sel.length<5)I.sel.push(c);else return;son(sVuelta);pintar()},
+ iniCl(t){const I=P.inicio;if(!I)return;const c=t.dataset.id2;I.ver=c;if(P.union&&c==='senalero'){son(sVuelta);return pintar()}const k=I.sel.indexOf(c);if(k>=0)I.sel.splice(k,1);else if(I.sel.length<5)I.sel.push(c);son(sVuelta);pintar()},
  iniOk(){const I=P.inicio;if(!I||I.sel.length!==5)return;const ap=baraja(APELLIDOS.slice());iniciaCon(INI_FAM.filter(c=>I.sel.includes(c)).map(c=>[INI_NOM[c]||ap.pop(),c,'D']));son(sVuelta);pintar()},
  fin(){if(fase==='pelea')accion(finRonda)},
  retira(){if(fase!=='pelea'||ocupado)return;modal={no:1,t:D('¿RETIRADA?','RETREAT?'),x:D('Vuelves al búnker y el día termina. Esta parada queda sin limpiar.','You return to the bunker and the day ends. This stop stays uncleared.')+` <button class="chico rojo" data-a="retira2">${D('SÍ, RETIRADA','YES, RETREAT')}</button>`};pintar()},
