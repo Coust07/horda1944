@@ -3912,22 +3912,33 @@ addEventListener('pointerup',sueltaFl);addEventListener('pointercancel',()=>suel
 // y se suelta sobre un soldado, sobre ti o sobre la mesa. Un toque sigue eligiéndola, como antes. ----------
 const MH={hov:-1,d:null,tactil:false,baja:0},SUAVE='transform .26s cubic-bezier(.2,.9,.25,1),filter .14s';
 const manoEls=()=>[...raiz.querySelectorAll('.cMano .ct')];
-function manoBaja(cs){const r0=cs[0].offsetParent.getBoundingClientRect(),top=r0.top+cs[0].offsetTop,hh=cs[0].offsetHeight;let mb=0;
- raiz.querySelectorAll('.cS .pto').forEach(e=>{const r=e.getBoundingClientRect();if(r.width&&r.bottom>mb)mb=r.bottom});
- MH.baja=Math.round(Math.max(0,Math.min(hh*.62,mb-top+8)));raiz.classList.toggle('manoBaja',MH.baja>0)}
+function manoBaja(cs){const r0=cs[0].offsetParent.getBoundingClientRect(),top=r0.top+cs[0].offsetTop,hh=cs[0].offsetHeight,w=cs[0].offsetWidth,n=cs.length;
+ const cx=cs.map(e=>r0.left+e.offsetLeft+w/2),L0=cx[0]-w/2,R0=cx[n-1]+w/2;MH.dx=null;MH.esc=1;
+ const pt=[...raiz.querySelectorAll('.cS .pto,.cS .ft')].map(e=>e.getBoundingClientRect()).filter(r=>r.width&&r.bottom>top+4);
+ if(!pt.some(r=>r.right>L0&&r.left<R0)){MH.baja=0;raiz.classList.remove('manoBaja');return}
+ // el hueco libre más ancho en la franja de la mano, entre tu carta (izquierda), la de Mando y Munición (derecha) y los soldados de atrás
+ const hz=raiz.querySelector('.cBajo .cH'),rc=raiz.querySelector('.cBajo .cRec'),lim=[hz?hz.getBoundingClientRect().right+6:0,rc?rc.getBoundingClientRect().left-6:innerWidth];
+ const ob=pt.map(r=>[r.left-18,r.right+18]).sort((a,b)=>a[0]-b[0]);let g=[0,0],x=lim[0];
+ for(const o of ob.concat([[lim[1],lim[1]]])){const a=x,b=Math.min(o[0],lim[1]);if(b-a>g[1]-g[0])g=[a,b];x=Math.max(x,o[1])}
+ const G=g[1]-g[0];
+ if(G>=w*1.75){const st=n>1?Math.min(w*.95,(G-w)/(n-1)):0,tot=w+st*(n-1),x0=(g[0]+g[1])/2-tot/2+w/2;MH.dx=cx.map((c,j)=>x0+j*st-c);MH.baja=0;raiz.classList.add('manoBaja');return}
+ let mb=0;pt.forEach(r=>{if(r.bottom>mb)mb=r.bottom});
+ MH.baja=Math.round(Math.max(0,Math.min(hh*.62,mb-top+8)));raiz.classList.toggle('manoBaja',MH.baja>0);
+ const vis0=Math.max(1,innerHeight-top),vis=innerHeight-top-MH.baja;MH.esc=MH.baja?Math.max(.55,Math.min(1,vis/Math.min(vis0,hh*.62))):1}
 function manoPon(){const cs=manoEls(),n=cs.length;if(!n)return;manoBaja(cs);const h=MH.hov>=0&&MH.hov<n?MH.hov:-1;let S=1,ty=0,abre=0;
  if(h>=0){const e=cs[h],hh=e.offsetHeight,top=e.offsetParent.getBoundingClientRect().top+e.offsetTop;S=MH.tactil?Math.min(1.9,innerHeight*.7/hh):1.3;
   ty=innerHeight-6-top-1.2*hh+.2*hh*S;abre=(S-1)*e.offsetWidth*.5+e.offsetWidth*.06}
  cs.forEach((e,j)=>{if((MH.d&&MH.d.mov&&MH.d.el===e)||(MH.q&&MH.q.el===e))return;const d=j-h;e.style.transition=SUAVE;e.classList.toggle('alza',h>=0&&!d);
-  if(h<0){e.style.transform=MH.baja?`translateY(calc(var(--y,0px) + ${MH.baja}px)) rotate(var(--r,0deg))`:'';e.style.zIndex=e.classList.contains('sel')||e.classList.contains('arma')?30:10+j}
-  else if(!d){e.style.transform=`translateY(${ty}px) scale(${S})`;e.style.zIndex=60}
-  else{e.style.transform=`translate(${Math.sign(d)*abre/Math.abs(d)**.6}px,calc(var(--y,0px) + ${MH.baja}px)) rotate(var(--r,0deg))`;e.style.zIndex=10+j}})}
+  const S0=MH.esc||1,dx=MH.dx?MH.dx[j]:S0<1?-(j-(n-1)/2)*e.offsetWidth*(1-S0)*.92:0;e.style.transformOrigin=MH.baja&&d?'50% 0':'';
+  if(h<0){e.style.transform=MH.baja||MH.dx?`translate(${dx}px,calc(var(--y,0px) + ${MH.baja}px)) rotate(var(--r,0deg)) scale(${S0})`:'';e.style.zIndex=e.classList.contains('sel')||e.classList.contains('arma')?30:10+j}
+  else if(!d){e.style.transform=`translate(${MH.dx?MH.dx[j]:0}px,${ty}px) scale(${S})`;e.style.zIndex=60}
+  else{e.style.transform=`translate(${dx+Math.sign(d)*abre/Math.abs(d)**.6}px,calc(var(--y,0px) + ${MH.baja}px)) rotate(var(--r,0deg)) scale(${S0})`;e.style.zIndex=10+j}})}
 function manoHov(i,tactil){if(i===MH.hov&&!!tactil===MH.tactil)return;MH.hov=i;MH.tactil=!!tactil;manoPon()}
 // la carta de la mano que queda bajo el dedo: la más cercana a lo ancho, mientras el dedo siga a la altura de la mano
 function manoBajo(x,y){const cs=manoEls();if(!cs.length)return -1;const op=cs[0].offsetParent.getBoundingClientRect(),top=op.top+cs[0].offsetTop;
  if(MH.hov>=0&&cs[MH.hov]){const r=cs[MH.hov].getBoundingClientRect();if(x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom)return MH.hov}
  if(y<top+MH.baja-4||y>top+cs[0].offsetHeight+6)return -1;
- let m=-1,dm=1e9;cs.forEach((e,i)=>{const d=Math.abs(op.left+e.offsetLeft+e.offsetWidth/2-x);if(d<dm){dm=d;m=i}});return dm<cs[0].offsetWidth*.75?m:-1}
+ let m=-1,dm=1e9;cs.forEach((e,i)=>{const d=Math.abs(op.left+e.offsetLeft+e.offsetWidth/2+(MH.dx?MH.dx[i]||0:0)-x);if(d<dm){dm=d;m=i}});return dm<cs[0].offsetWidth*(MH.dx?.5:.75)?m:-1}
 function manoLleva(d,x,y,fijo){const el=d.el,op=el.offsetParent.getBoundingClientRect(),hh=el.offsetHeight,Ox=op.left+el.offsetLeft+el.offsetWidth/2,Oy=op.top+el.offsetTop+1.2*hh;
  const a=fijo?0:Math.max(-12,Math.min(12,(x-d.x0)*.04)),s=fijo?.62:1.12,sube=fijo?.95:.3,ar=a*Math.PI/180;el.style.opacity=fijo?.9:'';   // el giro y la escala salen del pie de la carta: se compensa para que el centro siga al dedo
  el.style.transform=`translate(${x-Ox-.7*hh*s*Math.sin(ar)}px,${y-hh*s*sube-Oy+.7*hh*s*Math.cos(ar)}px) rotate(${a}deg) scale(${s})`}
