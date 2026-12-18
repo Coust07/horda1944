@@ -312,9 +312,9 @@ const INI_TX={tirador:['7 de bala a uno. Entra oculto.','7 bullet to one. Enters
  camillero:['Cura 3 a un compañero o a ti. El pelotón sana más cada noche.','Heals 3 on a comrade or you. The platoon heals more each night.'],senalero:['Bengala roja: jala hasta 3 zombis hacia él. Blindaje 2.','Red flare: pulls up to 3 zombies to him. Armor 2.']};
 function pInicio(){const I=P.inicio,un=!!P.union,corto=n=>n.startsWith('El ')?n.slice(3):n.split(' ').pop(),esq='<i class="esq a"></i><i class="esq b"></i><i class="esq c"></i><i class="esq d"></i>';
  const n=INICIAL.length,abanico=INICIAL.map((a,k)=>{const cl=a[1],oro=un&&cl==='senalero',r=((k-(n-1)/2)*4.5).toFixed(1),y=(Math.abs(k-(n-1)/2)*.45).toFixed(2);
-  return `<div class="cS ${oro?'oro':''}" style="--r:${r}deg;--y:${y}em">${oro?`<b class="ya">${D('YA VA CONTIGO','ALREADY WITH YOU')}</b>`:''}<span class="no">${esc(corto(a[0]))}</span><i class="fo" style="background-image:url(${CL[cl].img})"></i><span class="ro">${D(...CL[cl].n)}</span></div>`}).join('');
+  return `<div class="cIC ${oro?'oro':''}" style="--r:${r}deg;--y:${y}em">${oro?`<b class="ya">${D('YA VA CONTIGO','ALREADY WITH YOU')}</b>`:''}<span class="no">${esc(corto(a[0]))}</span><i class="fo" style="background-image:url(${CL[cl].img})"></i><span class="ro">${D(...CL[cl].n)}</span></div>`}).join('');
  const rej=INI_FAM.map(cl=>{const sel=I.sel.includes(cl),fijo=un&&cl==='senalero';
-  return `<div class="cS ch ${sel?'sel':''} ${fijo?'fijo':''} ${I.ver===cl?'ver':''}" data-a="iniCl" data-id2="${cl}"><i class="fo" style="background-image:url(${CL[cl].img})"></i><span class="ro">${D(...CL[cl].n)}</span>${sel?'<b class="ok">✓</b>':''}</div>`}).join('');
+  return `<div class="cIC ch ${sel?'sel':''} ${fijo?'fijo':''} ${I.ver===cl?'ver':''}" data-a="iniCl" data-id2="${cl}"><i class="fo" style="background-image:url(${CL[cl].img})"></i><span class="ro">${D(...CL[cl].n)}</span>${sel?'<b class="ok">✓</b>':''}</div>`}).join('');
  const v=I.ver&&CL[I.ver],desc=v?`<b>${D(...v.n)}${un&&I.ver==='senalero'?' · Thomas Miller':''}:</b> ${un&&I.ver==='senalero'?D('te sacó del cráter; ya va contigo.','he pulled you out of the crater; he is already with you.'):D(...INI_TX[I.ver])}`:D('Toca una carta para elegirla y ver qué hace.','Tap a card to pick it and see what it does.');
  return `<div class="cIni2"><h2>${D('¿CON QUIÉN SALES?','WHO GOES OUT WITH YOU?')}</h2><p class="sub">${D('Estos cinco se quedan contigo toda la campaña, a menos que caigan.','These five stay with you for the whole campaign, unless they fall.')}</p>${un?`<p class="mil">${D('Miller ya está contigo: él te sacó del cráter.','Miller is already with you: he pulled you out of the crater.')}</p>`:''}
   <div class="pans"><div class="cPan">${esq}<h3>${D('PELOTÓN RECOMENDADO','RECOMMENDED PLATOON')}</h3><p class="s">${D('Si todavía no conoces las familias','If you do not know the families yet')}</p><div class="abanico">${abanico}</div><button class="bPl rojo" data-a="iniRec">${D('SALIR CON ESTOS','GO WITH THESE')}</button></div>
@@ -2234,6 +2234,8 @@ css.textContent=`
 .cInf .iz{flex:.78}.cInf .de{flex:1.22}.cInf h3 small{font:400 .72em 'Barlow Condensed',Oswald,sans-serif;letter-spacing:.02em;color:#bfae86;margin-left:.5em;text-transform:none}
 #cFlecha.mueve polygon:not(.filo){fill:#7fd0ff!important;stroke:#0b2a40!important}#cFlecha.mueve .anillo circle{stroke:#7fd0ff!important}
 .cS .clbl{font:400 .8em 'Allerta Stencil',Oswald,sans-serif;letter-spacing:.1em;color:#d9c9a3;writing-mode:vertical-rl;transform:rotate(180deg)}
+#camp.tbOn.manoBaja .cBar{top:.9%;padding:0 1em 0 15em}.manoBaja .cBar .msg{max-height:3.5em}
+.manoBaja .cBajo,.manoBaja .cMano,.manoBaja .cBar{pointer-events:none}.manoBaja .cBajo .cH,.manoBaja .cBajo .cRec,.manoBaja .cMano .ct,.manoBaja .cBar button{pointer-events:auto}
 .cBar{position:relative;display:flex;align-items:center;justify-content:center;gap:.6em;height:3em;padding:0 9.5em;flex:none;z-index:40}
 .cBar .msg{font-size:1.15em;line-height:1.15;text-align:center;text-shadow:0 0 .4em #000,0 0 .3em #000;max-height:2.4em;overflow:hidden}.cBar .msg.dice{color:#ffb38a;font-style:italic}.cBar .msg.rojo{color:#ffb09a}.cBar .msg b{color:#ffd58a}
 .cBar button{white-space:nowrap;flex:none}
@@ -2282,23 +2284,23 @@ css.textContent=`
 .cPan .esq.a{left:-.55em;top:-.55em}.cPan .esq.b{right:-.55em;top:-.55em;transform:scaleX(-1)}.cPan .esq.c{left:-.55em;bottom:-.55em;transform:scaleY(-1)}.cPan .esq.d{right:-.55em;bottom:-.55em;transform:scale(-1,-1)}
 .cIni2 .cPan h3{margin:0;font:400 1.6em 'Allerta Stencil',Oswald,sans-serif;letter-spacing:.04em;color:#2b241a!important;opacity:1}
 .cIni2 .cPan .s{margin:.05em 0 0;font-size:1em;color:#4a3f2c;text-align:center}
-.cS{position:relative;display:flex;flex-direction:column;align-items:stretch;background:#efe6cc;border:.2em solid #b6a273;border-radius:.4em;padding:.3em;box-shadow:0 .3em .7em rgba(0,0,0,.45);color:#2a241a}
-.cS .fo{display:block;flex:1;min-height:0;background-size:cover;background-position:50% 22%;border-radius:.2em;box-shadow:inset 0 0 .6em rgba(0,0,0,.4)}
-.cS .no{align-self:center;margin:-.1em 0 .2em;padding:.05em .5em;background:#f3ead2;border:1px solid #b6a273;font-size:.95em;box-shadow:0 .1em .2em rgba(0,0,0,.25);white-space:nowrap}
-.cS .ro{text-align:center;margin-top:.2em;font:400 .9em 'Allerta Stencil',Oswald,sans-serif;letter-spacing:.03em;white-space:nowrap}
+.cIC{position:relative;display:flex;flex-direction:column;align-items:stretch;background:#efe6cc;border:.2em solid #b6a273;border-radius:.4em;padding:.3em;box-shadow:0 .3em .7em rgba(0,0,0,.45);color:#2a241a}
+.cIC .fo{display:block;flex:1;min-height:0;background-size:cover;background-position:50% 22%;border-radius:.2em;box-shadow:inset 0 0 .6em rgba(0,0,0,.4)}
+.cIC .no{align-self:center;margin:-.1em 0 .2em;padding:.05em .5em;background:#f3ead2;border:1px solid #b6a273;font-size:.95em;box-shadow:0 .1em .2em rgba(0,0,0,.25);white-space:nowrap}
+.cIC .ro{text-align:center;margin-top:.2em;font:400 .9em 'Allerta Stencil',Oswald,sans-serif;letter-spacing:.03em;white-space:nowrap}
 .abanico{flex:1;min-height:0;display:flex;justify-content:center;align-items:stretch;padding:1.5em 1.2em .6em;width:100%;max-height:15em;box-sizing:border-box}
-.abanico .cS{height:100%;max-height:10.4em;aspect-ratio:.72;align-self:center;margin:0 -.55em;transform:rotate(var(--r)) translateY(var(--y));transition:transform .15s}
-.abanico .cS:hover{transform:rotate(var(--r)) translateY(calc(var(--y) - .6em));z-index:2}
-.abanico .cS.oro{border-color:#d8b25a;box-shadow:0 0 0 .18em #c99a3a,0 .3em .8em rgba(0,0,0,.5);z-index:1}
-.abanico .cS .ya{position:absolute;left:50%;top:-1.35em;transform:translateX(-50%) rotate(-3deg);padding:.15em .6em;background:#f3e3b0;border:1px solid #b08a3a;font:400 .82em 'Allerta Stencil',Oswald,sans-serif;white-space:nowrap;color:#3a2c14}
+.abanico .cIC{height:100%;max-height:10.4em;aspect-ratio:.72;align-self:center;margin:0 -.55em;transform:rotate(var(--r)) translateY(var(--y));transition:transform .15s}
+.abanico .cIC:hover{transform:rotate(var(--r)) translateY(calc(var(--y) - .6em));z-index:2}
+.abanico .cIC.oro{border-color:#d8b25a;box-shadow:0 0 0 .18em #c99a3a,0 .3em .8em rgba(0,0,0,.5);z-index:1}
+.abanico .cIC .ya{position:absolute;left:50%;top:-1.35em;transform:translateX(-50%) rotate(-3deg);padding:.15em .6em;background:#f3e3b0;border:1px solid #b08a3a;font:400 .82em 'Allerta Stencil',Oswald,sans-serif;white-space:nowrap;color:#3a2c14}
 .cPan .rej{flex:1;min-height:0;max-height:19em;width:100%;display:grid;grid-template-columns:repeat(4,auto);grid-template-rows:repeat(2,minmax(0,1fr));gap:.6em;justify-content:center;padding:.7em 0 .3em}
-.rej .cS{height:100%;aspect-ratio:1.12;cursor:pointer;transition:transform .12s;padding:.22em}
-.rej .cS:hover{transform:translateY(-.2em)}
-.rej .cS .ro{font-size:.78em}
-.rej .cS.sel{border-color:#d8b25a;box-shadow:0 0 0 .16em #c99a3a,0 .3em .7em rgba(0,0,0,.45)}
-.rej .cS.fijo{cursor:default}
-.rej .cS.ver:not(.sel){border-color:#8a7a52}
-.rej .cS .ok{position:absolute;right:-.45em;top:-.45em;width:1.5em;height:1.5em;border-radius:50%;background:#3f7a2a;color:#fff;font-size:.95em;display:flex;align-items:center;justify-content:center;box-shadow:0 .1em .2em rgba(0,0,0,.5)}
+.rej .cIC{height:100%;aspect-ratio:1.12;cursor:pointer;transition:transform .12s;padding:.22em}
+.rej .cIC:hover{transform:translateY(-.2em)}
+.rej .cIC .ro{font-size:.78em}
+.rej .cIC.sel{border-color:#d8b25a;box-shadow:0 0 0 .16em #c99a3a,0 .3em .7em rgba(0,0,0,.45)}
+.rej .cIC.fijo{cursor:default}
+.rej .cIC.ver:not(.sel){border-color:#8a7a52}
+.rej .cIC .ok{position:absolute;right:-.45em;top:-.45em;width:1.5em;height:1.5em;border-radius:50%;background:#3f7a2a;color:#fff;font-size:.95em;display:flex;align-items:center;justify-content:center;box-shadow:0 .1em .2em rgba(0,0,0,.5)}
 .cIni2 .pie .desc{flex:1;margin:0 0 0 1em;font-size:1.05em;line-height:1.25;color:#e2b85a;text-align:right;align-self:center}
 .cIni2 .pie .desc b{color:#f3d58e}
 .bPl{margin-top:.4em;padding:.4em 1.4em .3em;font:400 1.35em 'Allerta Stencil',Oswald,sans-serif;letter-spacing:.04em;border-radius:.2em;cursor:pointer;border:.14em solid #2a1d10;box-shadow:0 0 0 .14em #9a7a3a,0 .25em .5em rgba(0,0,0,.55);white-space:nowrap}
@@ -3868,20 +3870,23 @@ addEventListener('pointerup',sueltaFl);addEventListener('pointercancel',()=>suel
 // ---------- la mano, con la fluidez del juego base (14-dic): la carta bajo el dedo o el mouse se levanta grande y las vecinas
 // se abren; deslizar de lado cambia de carta; hacia arriba la saca: flecha si apunta a un zombi, y si no la carta sigue al dedo
 // y se suelta sobre un soldado, sobre ti o sobre la mesa. Un toque sigue eligiéndola, como antes. ----------
-const MH={hov:-1,d:null,tactil:false},SUAVE='transform .26s cubic-bezier(.2,.9,.25,1),filter .14s';
+const MH={hov:-1,d:null,tactil:false,baja:0},SUAVE='transform .26s cubic-bezier(.2,.9,.25,1),filter .14s';
 const manoEls=()=>[...raiz.querySelectorAll('.cMano .ct')];
-function manoPon(){const cs=manoEls(),n=cs.length;if(!n)return;const h=MH.hov>=0&&MH.hov<n?MH.hov:-1;let S=1,ty=0,abre=0;
+function manoBaja(cs){const r0=cs[0].offsetParent.getBoundingClientRect(),top=r0.top+cs[0].offsetTop,hh=cs[0].offsetHeight;let mb=0;
+ raiz.querySelectorAll('.cS .pto').forEach(e=>{const r=e.getBoundingClientRect();if(r.width&&r.bottom>mb)mb=r.bottom});
+ MH.baja=Math.round(Math.max(0,Math.min(hh*.62,mb-top+8)));raiz.classList.toggle('manoBaja',MH.baja>0)}
+function manoPon(){const cs=manoEls(),n=cs.length;if(!n)return;manoBaja(cs);const h=MH.hov>=0&&MH.hov<n?MH.hov:-1;let S=1,ty=0,abre=0;
  if(h>=0){const e=cs[h],hh=e.offsetHeight,top=e.offsetParent.getBoundingClientRect().top+e.offsetTop;S=MH.tactil?Math.min(1.9,innerHeight*.7/hh):1.3;
   ty=innerHeight-6-top-1.2*hh+.2*hh*S;abre=(S-1)*e.offsetWidth*.5+e.offsetWidth*.06}
  cs.forEach((e,j)=>{if((MH.d&&MH.d.mov&&MH.d.el===e)||(MH.q&&MH.q.el===e))return;const d=j-h;e.style.transition=SUAVE;e.classList.toggle('alza',h>=0&&!d);
-  if(h<0){e.style.transform='';e.style.zIndex=e.classList.contains('sel')||e.classList.contains('arma')?30:10+j}
+  if(h<0){e.style.transform=MH.baja?`translateY(calc(var(--y,0px) + ${MH.baja}px)) rotate(var(--r,0deg))`:'';e.style.zIndex=e.classList.contains('sel')||e.classList.contains('arma')?30:10+j}
   else if(!d){e.style.transform=`translateY(${ty}px) scale(${S})`;e.style.zIndex=60}
-  else{e.style.transform=`translate(${Math.sign(d)*abre/Math.abs(d)**.6}px,var(--y,0)) rotate(var(--r,0deg))`;e.style.zIndex=10+j}})}
+  else{e.style.transform=`translate(${Math.sign(d)*abre/Math.abs(d)**.6}px,calc(var(--y,0px) + ${MH.baja}px)) rotate(var(--r,0deg))`;e.style.zIndex=10+j}})}
 function manoHov(i,tactil){if(i===MH.hov&&!!tactil===MH.tactil)return;MH.hov=i;MH.tactil=!!tactil;manoPon()}
 // la carta de la mano que queda bajo el dedo: la más cercana a lo ancho, mientras el dedo siga a la altura de la mano
 function manoBajo(x,y){const cs=manoEls();if(!cs.length)return -1;const op=cs[0].offsetParent.getBoundingClientRect(),top=op.top+cs[0].offsetTop;
  if(MH.hov>=0&&cs[MH.hov]){const r=cs[MH.hov].getBoundingClientRect();if(x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom)return MH.hov}
- if(y<top-4||y>top+cs[0].offsetHeight+6)return -1;
+ if(y<top+MH.baja-4||y>top+cs[0].offsetHeight+6)return -1;
  let m=-1,dm=1e9;cs.forEach((e,i)=>{const d=Math.abs(op.left+e.offsetLeft+e.offsetWidth/2-x);if(d<dm){dm=d;m=i}});return dm<cs[0].offsetWidth*.75?m:-1}
 function manoLleva(d,x,y,fijo){const el=d.el,op=el.offsetParent.getBoundingClientRect(),hh=el.offsetHeight,Ox=op.left+el.offsetLeft+el.offsetWidth/2,Oy=op.top+el.offsetTop+1.2*hh;
  const a=fijo?0:Math.max(-12,Math.min(12,(x-d.x0)*.04)),s=fijo?.62:1.12,sube=fijo?.95:.3,ar=a*Math.PI/180;el.style.opacity=fijo?.9:'';   // el giro y la escala salen del pie de la carta: se compensa para que el centro siga al dedo
