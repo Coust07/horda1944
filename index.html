@@ -20,6 +20,9 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:16px/1.4 'Source Sans 3',sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 #entEsc .quien.v{color:#f3d9a4;text-shadow:0 0 14px rgba(255,214,150,.55)}#entEsc .dice.v{color:#fff4e0;text-shadow:0 0 18px rgba(255,220,170,.45)}
+
+/* 17-dic · unión, etapa 3: en el búnker unido no se ven el reinicio, la hoja ni los amuletos del juego viejo (la campaña tiene los suyos) */
+body.uni #cReini,body.uni #cHoja,body.uni #amuletos,body.uni #amuTip{display:none!important}
 </style>
 </head>
 <body>
@@ -4100,12 +4103,20 @@ const HEROES=[
 // carpetas pintadas en heroes.jpg (2576×1449): hojas en x y y
 const HOJAS=[[340,690],[858,1208],[1378,1728],[1892,2242]],HOJA_Y=[480,970];
 let heroe=null,elegido=-1,folEls=[];
+// 17-dic · unión, etapa 3: UN SOLO BÚNKER. En modo unión el cuartel lee día, raciones, salud e infección de la campaña (campana.js);
+// BATALLA pasa a ser LA PUERTA (tu pelotón, el cuartel de la beta y SALIR al mapa) y TIENDA abre al Intendente de la campaña.
+let UNI=null;const uniOn=()=>ETAPA1&&!!window.CAMP&&!!CAMP.estado;
+function cuaSync(){UNI=null;if(!uniOn())return false;const e=CAMP.hayCamp()&&CAMP.estado();document.body.classList.add('uni');if(!e)return false;UNI=e;if(!heroe)heroe=HEROES.find(x=>x.id===e.heroe)||HEROES[0];dia=e.dia;sum=e.rac;vida=e.salud;infec=Math.min(INF_MAX,e.inf);return true}
+function uniBotones(){if(!uniOn())return;const b=$('irBatalla'),t=$('irTienda');
+ b.querySelector('span').innerHTML=dual('LA PUERTA','THE DOOR');b.querySelector('small').innerHTML=dual('Tu pelotón, el cuartel y la salida','Your platoon, the barracks and the way out');
+ t.querySelector('span').innerHTML=dual('INTENDENTE','QUARTERMASTER');t.querySelector('small').innerHTML=dual('Armas, cartas y raciones','Weapons, cards and rations')}
 function pantalla(id){
  // telón negro corto entre pantallas
+ if(id==='cuartel'&&uniOn()){cuaSync();uniBotones()}
  const t=$('telon');t.classList.add('on');
  return new Promise(r=>setTimeout(()=>{
   ['menu','heroes','cuartel','tienda','fogata','juego'].forEach(p=>$(p).classList.toggle('on',p===id));
-  if(id)pantallaAct=id;pintarEscBtn();if(id==='cuartel')guardarPartida();if(id==='menu')pintarSeguir();
+  if(id)pantallaAct=id;pintarEscBtn();if(id==='cuartel'&&!uniOn())guardarPartida();if(id==='menu')pintarSeguir();
   const sigueIntro=musAct&&musAct.n==='intro'&&!musAct.fuera&&(id==='menu'||id==='heroes');
   if(id&&!sigueIntro)sonarMus(id==='heroes'?'menu':id==='fogata'?(heroe&&J.camp&&J.camp.noche?null:'cuartel'):id==='juego'?'cuartel':id);
   if(id==='heroes')medirHeroes(true);
@@ -4158,7 +4169,7 @@ function abrirExp(i){
   const m=await elegirModo();if(!m)return;
   iniciarPartida(HEROES[i],m);await prologoJuego();
   // 17-dic · unión, etapa 2: tras el prólogo eliges tu pelotón y la campaña sigue en el búnker de la beta
-  if(ETAPA1&&window.CAMP&&CAMP.unionNueva){await pantalla('menu');CAMP.unionNueva();return}
+  if(ETAPA1&&window.CAMP&&CAMP.unionNueva){await pantalla('cuartel');CAMP.unionNueva();return}
   await pantalla('cuartel');
  };
 }
@@ -4171,8 +4182,9 @@ function elegir(i){
 }
 function pintarChips(){
  if(!heroe)return;
- document.querySelectorAll('.chip:not(.infec)').forEach(c=>{c.querySelector('i').style.backgroundImage=`url(${heroe.img})`;c.querySelector('b').textContent=tr(heroe.rol);c.querySelector('small').innerHTML=dual('SALUD ','HEALTH ')+vida+'/'+vidaMax()+(T.temp>0?' <span style="color:#8CFF6E">+'+T.temp+'</span>':'')+' · <span style="color:#E6C46A">'+dual('MEDALLAS ','MEDALS ')+medDe(heroe)+'</span>'});
+ document.querySelectorAll('.chip:not(.infec)').forEach(c=>{c.querySelector('i').style.backgroundImage=`url(${heroe.img})`;c.querySelector('b').textContent=tr(heroe.rol);c.querySelector('small').innerHTML=dual('SALUD ','HEALTH ')+(UNI?UNI.salud+'/'+UNI.saludMax:vida+'/'+vidaMax())+(T.temp>0?' <span style="color:#8CFF6E">+'+T.temp+'</span>':'')+' · <span style="color:#E6C46A">'+dual('MEDALLAS ','MEDALS ')+medDe(heroe)+'</span>'});
  document.querySelectorAll('.nSumC').forEach(e=>e.textContent=sum);
+ if(UNI)document.querySelectorAll('#cuartel .sum .lg').forEach(e=>e.innerHTML=dual('RACIONES','RATIONS'));
 }
 function medirCuartel(){
  pintarEstado();
@@ -4773,7 +4785,7 @@ function pintarFlechas(){LUGARES.forEach((id,i)=>$(id).querySelectorAll('.flecha
 pintarFlechas();
 addEventListener('keydown',e=>{if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&LUGARES.includes(pantallaAct)&&document.querySelectorAll('.pant.on').length===1&&$(pantallaAct).classList.contains('on')&&!$('telon').classList.contains('on'))irLugar(e.key==='ArrowLeft'?-1:1)});
 $('mJugar').onclick=()=>pantalla('heroes');
-$('mSeguir').onclick=async()=>{if(ETAPA1){if(window.CAMP&&CAMP.hayCamp&&CAMP.hayCamp())CAMP.abrir();else pintarSeguir();return}const d=hayPartida();if(!d)return pintarSeguir();cargarPartida(d);estado='cuartel';
+$('mSeguir').onclick=async()=>{if(ETAPA1){if(window.CAMP&&CAMP.hayCamp&&CAMP.hayCamp()){await pantalla('cuartel');const e=CAMP.estado&&CAMP.estado();if(!e||e.fase!=='bunker')CAMP.abrir()}else pintarSeguir();return}const d=hayPartida();if(!d)return pintarSeguir();cargarPartida(d);estado='cuartel';
  if(d.pelea){try{await pantalla(null);pintarEstado();window._sinGuardar=true;await accion(()=>retomarPelea(d.pelea));window._sinGuardar=false;guardarPelea();return}
   catch(er){console.error(er);window._sinGuardar=false;enes.forEach(e=>{e.k.e.remove();if(e.barra)e.barra.remove()});enes=[];ene=null;quitarSoldados();cargarPartida(d);estado='cuartel'}}
  await pantalla('cuartel')};
@@ -4933,10 +4945,10 @@ async function reiniciarPartida(){
 $('cReini').onclick=pedirReinicio;
 $('reinicio').addEventListener('click',e=>{if(e.target.id==='reinicio')$('reinicio').classList.remove('on')});
 
-$('cHoja').onclick=()=>abrirHoja();$('cLib').onclick=()=>abrirLibreta();$('chipC').onclick=()=>abrirHoja();
+$('cHoja').onclick=()=>abrirHoja();$('cLib').onclick=()=>abrirLibreta();$('chipC').onclick=()=>{if(uniOn()){CAMP.abrir();return}abrirHoja()};
 $('servicio').addEventListener('click',e=>{if(e.target.id==='servicio')$('servicio').classList.remove('on')});
-$('irBatalla').onclick=async()=>{if(camp().noche)campAmanece();await pantalla(null);pintarEstado();accion(prepararDia)};
-$('irTienda').onclick=()=>{if(eclCerrada()){const b=$('irTienda');b.classList.remove('no');void b.offsetWidth;b.classList.add('no');ruido(.15,300,200,.3);const q=J.ecl.dia+ECL_DURA-dia;
+$('irBatalla').onclick=async()=>{if(uniOn()){CAMP.abrir();return}if(camp().noche)campAmanece();await pantalla(null);pintarEstado();accion(prepararDia)};
+$('irTienda').onclick=()=>{if(uniOn()){CAMP.abrirEn('tienda');return}if(eclCerrada()){const b=$('irTienda');b.classList.remove('no');void b.offsetWidth;b.classList.add('no');ruido(.15,300,200,.3);const q=J.ecl.dia+ECL_DURA-dia;
   avisoEn('cuaAviso',dual(`CERRADO · El Intendente bajó la cortina por el Eclipse. Abre en ${q} ${q>1?'días':'día'}.`,`CLOSED · The Quartermaster pulled the shutter for the Eclipse. He opens in ${q} day${q>1?'s':''}.`),3600);return}
  pantalla('tienda').then(()=>{abrirTienda()})};
 function avisoEn(id,t,ms=2000){const av=$(id);av.textContent=t;av.style.opacity=1;clearTimeout(av._t);av._t=setTimeout(()=>av.style.opacity=0,ms)}
@@ -5322,7 +5334,7 @@ medir();mazo=SET.slice();for(let i=mazo.length-1;i>0;i--){const j=Math.random()*
 pintarMazo();
 horda=barajaHorda();pintarHorda();
 // lo que la BETA (campana.js; antes beta.js) puede leer del juego base: solo lectura, no cambia nada de aquí
-window.HORDA={union:ETAPA1,alCerrar:()=>pintarSeguir(),MARCOS,marcoLibre,marcoDe,marcoSel:()=>marcoSel,FILO,RAR,VENTA,C_MUN10,C_MUN20,C_CUCHILLO,C_COLT,C_REAB,ARMA_HEROE,ZOMBIS,HEROES,OBJ,SON_ARMA,ARTE,DEMONIOS,lineaDem,frente,frenteEne,esc,sfx,sonZ,sonarMus,sDesliz,sGolpe,sVuelta,voz,vozTramo,precargaVoz,VE_ANOM,vozLibre:()=>!(vozActual&&!vozActual.paused&&!vozActual.ended)};
+window.HORDA={union:ETAPA1,alCerrar:()=>{pintarSeguir();if(pantallaAct==='cuartel'&&uniOn()&&$('cuartel').classList.contains('on')){cuaSync();uniBotones();medirCuartel()}},MARCOS,marcoLibre,marcoDe,marcoSel:()=>marcoSel,FILO,RAR,VENTA,C_MUN10,C_MUN20,C_CUCHILLO,C_COLT,C_REAB,ARMA_HEROE,ZOMBIS,HEROES,OBJ,SON_ARMA,ARTE,DEMONIOS,lineaDem,frente,frenteEne,esc,sfx,sonZ,sonarMus,sDesliz,sGolpe,sVuelta,voz,vozTramo,precargaVoz,VE_ANOM,vozLibre:()=>!(vozActual&&!vozActual.paused&&!vozActual.ended)};
 }
 </script>
 <script src="campana.js"></script>
