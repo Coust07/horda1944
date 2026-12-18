@@ -87,7 +87,7 @@ async def main():
         # MIRAR con clic: revela sin moverte; tocar la casilla sí te mueve
         pos0=await ev("[CAMP.P.pos,CAMP.P.rac]");await pg.click('#camp .nd.alc >> nth=1');await pg.wait_for_timeout(300)
         r=await ev("(()=>{const q=s=>[...document.querySelectorAll('#camp '+s)],b=q('.nd.sel .pop button');return [CAMP.P.pos,CAMP.P.rac,q('.nd.sel').length,b.map(x=>x.textContent),b.map(x=>Math.round(x.getBoundingClientRect().height))]})()")
-        chk(r[:2]==pos0 and r[2]==1 and r[3]==['MIRAR','IR A CIEGAS'],'tocar una «???» no te mueve: abre el globo con MIRAR e IR A CIEGAS '+str(r))
+        chk(r[:2]==pos0 and r[2]==1 and r[3]==['MIRAR · 1','IR A CIEGAS'],'tocar una «???» no te mueve: abre el globo con MIRAR e IR A CIEGAS '+str(r))
         await pg.click('#camp .nd.alc >> nth=0');await pg.wait_for_timeout(250);r=await ev("[...document.querySelectorAll('#camp .nd.sel')].map(e=>e.dataset.n).join()+'|'+document.querySelectorAll('#camp .pop').length+'|'+CAMP.P.pos");chk(r.endswith('|1|ini'),'tocar la otra casilla pasa el globo a esa, sin moverte '+r)
         await pg.click('#camp .nd.alc >> nth=1');await pg.wait_for_timeout(250);await pg.click('#camp .pop [data-a="mirar"]');await pg.wait_for_timeout(500)
         r=await ev("(()=>{const q=s=>[...document.querySelectorAll('#camp '+s)];return [CAMP.P.pos,CAMP.P.rac,CAMP.P.miradas,q('.pop').length+q('[data-a=\"elige\"]').length,q('.nd.alc:not(.nv)').length,q('.nd.nuevo').length,q('.cExB')[0].textContent.includes('MIRADAS')]})()")
@@ -175,7 +175,7 @@ async def main():
         sec='[Inglés]';r=await ev("""(async()=>{localStorage.setItem('horda1944_idioma','en');return 1})()""");pg2=await ctx.new_page();pg2.on('pageerror',lambda e:errs.append(str(e)[:300]));await pg2.add_init_script("try{localStorage.setItem('horda1944_idioma','en')}catch(e){}")
         await pg2.goto('http://localhost:8766/index.html?prueba');await pg2.wait_for_timeout(800);await pg2.evaluate("localStorage.setItem('horda1944_idioma','en')");await pg2.reload();await pg2.wait_for_timeout(800);await pg2.click('#mBeta');await pg2.wait_for_timeout(400);await pg2.evaluate(NUEVA)
         r=await pg2.evaluate("(async()=>{nueva(0,{rg:'E',binos:4});CAMP.pintar();await new Promise(r=>setTimeout(r,400));const t=document.querySelector('#camp .cExB').textContent;document.querySelector('#camp .nd.alc').click();await new Promise(r=>setTimeout(r,250));const m=[...document.querySelectorAll('#camp .pop button')].map(b=>b.textContent).join('/');const n=sig()[0];n.t='combate';CAMP.mirarNodo(n.id,1);return [t,m,CAMP.detNodo(n)]})()")
-        chk('SCOUT' in r[0] and 'rank E' in r[0] and 'LONG LOOK' in r[0] and 'LOOKS 1' in r[0] and r[1]=='LOOK/GO IN BLIND' and 'zombies' in r[2],'en inglés: '+r[0]+' | '+r[1]+' | '+r[2])
+        chk('SCOUT' in r[0] and 'rank E' in r[0] and 'LONG LOOK' in r[0] and 'LOOKS 1' in r[0] and r[1]=='LOOK · 1/GO IN BLIND' and 'zombies' in r[2],'en inglés: '+r[0]+' | '+r[1]+' | '+r[2])
         r=await pg2.evaluate("(async()=>{CAMP.modal=null;nueva(0,{rg:'E'});await new Promise(r=>setTimeout(r,250));const e=document.querySelector('#camp .cExD');return [e?e.textContent:'',[...CAMP.EX_DICE.sale,...CAMP.EX_DICE.elige].some(l=>e&&e.textContent.includes(l[1]))]})()");chk(r[0].startswith('HOLLIS“') and r[1],'el Explorador también habla en inglés | '+r[0]);await pg2.close()
         await ctx.close()
         # ---------------- celular: se desliza con el dedo ----------------
