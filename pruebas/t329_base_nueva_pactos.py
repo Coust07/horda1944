@@ -69,7 +69,7 @@ async def main():
         r=await ev("(()=>{const P=CAMP.P,c=CAMP.EV2.toque.o[2].req();const s=P.plantel.find(q=>q.cl==='senalero');return {c,hay:!!s}})()");chk('El toque: contestar con la bengala pide un Señalero',r['c']==r['hay'],r)
         r=await ev("(()=>{const f=%s;f('toque',2);const of=CAMP.P.pacOf;CAMP.P.pacOf=null;return of&&of.p})()"%E);chk('El toque: la bengala ofrece Ceniza en cartas de área',r=='ceniza' or r is None,r)
         r=await ev("(()=>{const f=%s;f('detras',0);return {t:CAMP.C&&CAMP.C.tipo,f:CAMP.C&&CAMP.C.evFuerte}})()"%E);chk('El que camina detrás: la emboscada es pelea de élite con carta fuerte',r=={'t':'elite','f':1},r)
-        r=await ev("CAMP.PAC_GUA['El Notario']");chk('la guarida del Notario ofrece Prestada',r=='prestada',r)
+        r=await ev("CAMP.PAC_GUA");chk('cada guarida ofrece su pacto: Notario Prestada, Comadrona Eco, Sastre Hambrienta',r=={'El Notario':'prestada','La Comadrona':'eco','El Sastre':'hambrienta'},r)
         chk('sin errores de JS',not errs,errs)
         # ---- el bot ----
         await pg.goto('http://localhost:8766/index.html?prueba&nueva');await pg.wait_for_timeout(1400);await ev(ABRE);await pg.wait_for_timeout(200)

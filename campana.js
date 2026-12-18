@@ -1337,7 +1337,7 @@ Object.assign(EV2,{
    {t:['Taparse los oídos','Cover your ears'],d:['Nada.','Nothing.'],f:()=>['El toque sigue un rato. Luego se calla de golpe.','The call goes on for a while. Then it stops all at once.']},
    {t:['Contestar con la bengala','Answer with the flare'],req:()=>!!evFam('senalero'),d:['Necesita un Señalero. Pacto «Ceniza» en 1 de 3 cartas de área.','Needs a Signalman. "Ash" pact on 1 of 3 area cards.'],f:()=>'pacto:ceniza'}]}});
 if(NV)EVS.trato.o.push([['Escuchar su precio','Hear his price'],['Un pacto con un demonio en 1 de 3 cartas tuyas. El precio se lee antes de aceptar.','A pact with a demon on 1 of 3 of your cards. The price is read before you accept.']]);
-const PAC_GUA={'El Notario':'prestada'};
+const PAC_GUA={'El Notario':'prestada','La Comadrona':'eco','El Sastre':'hambrienta'};
 
 function evento(k){if(!k&&T.ev30)return evento2();k=k||(!P.trato&&Math.random()<.34?'trato':Math.random()<.5?'mochila':'alambre');if(k==='trato')P.trato=1;P.ev=k;const E=EVS[k];
  modal={t:D(...E.t),img:E.img,sinOk:1,x:D(...E.x)+`</p><div class="bot3">${E.o.map((o,i)=>`<button class="opB" data-a="ev" data-i="${i}"><b style="padding-top:.55em">${D(...o[0])}</b><span>${D(...o[1])}</span></button>`).join('')}</div><p>`}}
