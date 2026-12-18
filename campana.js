@@ -2244,6 +2244,7 @@ css.textContent=`
 .cBajo{position:relative;flex:none;height:calc(10em + min(var(--sob,0)*1em,2.5em));margin-top:auto;display:flex;align-items:flex-start;justify-content:space-between;padding:0 1em}
 .cH{flex:none;width:9em;display:flex;justify-content:center;align-self:flex-end;padding-bottom:.6em}
 .cMano{flex:1;display:flex;justify-content:center;align-items:flex-end;align-self:stretch;padding-top:0;min-width:0;font-size:.85em}
+#camp .cMano .ct{--k:calc(var(--u,10)*.0168*.85)}
 .ct{position:relative;flex:none;width:8.4em;height:11.76em;margin:0 -.25em;--k:calc(var(--u,10)*.0168);border-radius:8%/5.714%;overflow:hidden;cursor:pointer;box-shadow:0 .5em 1em rgba(0,0,0,.75);transform:translateY(var(--y,0)) rotate(var(--r,0deg));transform-origin:50% 120%;transition:transform .26s cubic-bezier(.2,.9,.25,1),filter .14s}
 .ct.muchas{margin:0 -.9em}
 .ct.sel{transform:translateY(-2.9em) scale(1.2);box-shadow:0 0 0 .2em #ffd23a,0 0 1.6em rgba(255,210,58,.85),0 1em 1.4em rgba(0,0,0,.8)}
