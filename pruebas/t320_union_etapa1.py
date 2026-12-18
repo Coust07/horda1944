@@ -64,5 +64,8 @@ async def main():
         await E("()=>{window._rapido=1;window._sinVoz=1;_p.practica()}");await pg.wait_for_timeout(6000)
         r=await E("(()=>{const t=document.getElementById('tutoP');return [!!_p.PRACT,t&&t.querySelector('b')&&t.querySelector('b').textContent]})()")
         chk(r[0] and r[1]=='MILLER','la pelea de práctica la guía Miller '+str(r))
+        await E("()=>{window._sinVoz=0;_p.practica()}");await pg.wait_for_timeout(6000)
+        r=await E("performance.getEntriesByType('resource').some(x=>x.name.includes('comp-guia-soldado.mp3'))")
+        chk(r,'Miller habla en la práctica (carga voz/comp-guia-soldado.mp3)')
         print(f'{ok} OK, {mal} MAL');print('ERRORES JS:',errs[:3]);await b.close();sys.exit(1 if mal or errs else 0)
 asyncio.run(main())
