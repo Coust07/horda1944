@@ -23,6 +23,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
 
 /* 17-dic · unión, etapa 3: en el búnker unido no se ven el reinicio, la hoja ni los amuletos del juego viejo (la campaña tiene los suyos) */
 body.uni #cReini,body.uni #cHoja,body.uni #amuletos,body.uni #amuTip{display:none!important}
+#uniSalas{display:none}
+body.uni #uniSalas{display:flex;position:absolute;left:50%;bottom:2.5%;transform:translateX(-50%);gap:.6em;z-index:6;flex-wrap:wrap;justify-content:center;width:max-content;max-width:96%}
+body.uni #uniSalas .btnG{font-size:13px;padding:.7em 1.1em}
 </style>
 </head>
 <body>
@@ -1003,6 +1006,7 @@ body.dAlt .c.ene .dorso{background-image:url(dorso.jpg);box-shadow:none}
  <div id="linea"></div>
  <div class="arriba"><div class="chip" id="chipC"><i></i><div><b>—</b><small data-en="HEALTH —">SALUD —</small></div></div><div class="sum"><span class="lg" data-en="SUPPLIES">SUMINISTROS</span><span class="co" data-en="SUP">SUM</span> <b class="nSumC">60</b></div><div class="sum calMini" onclick="calVer()" role="button"><i class="calIco"></i><span class="calTx"><b class="calN">18</b><small class="calM">JUN</small></span><b class="nDia" hidden>1</b></div><div class="chip infec"></div><span style="flex:1"></span><button class="btnG" id="cLib" data-en="LOGBOOK">LIBRETA</button><button class="btnG" id="cHoja" data-en="SERVICE RECORD">HOJA DE SERVICIO</button><button class="btnG" id="cReini" data-en="RESTART">REINICIAR</button><button class="btnG" id="cMenu" data-en="MENU">MENÚ</button></div>
  <button class="ir" id="irBatalla" style="--g:-4deg"><i class="tex"></i><svg viewBox="0 0 40 40" fill="none" stroke="#EDE3CF" stroke-width="2.4" stroke-linecap="round"><circle cx="20" cy="20" r="13"/><circle cx="20" cy="20" r="4" fill="#EDE3CF"/><path d="M20 2v8M20 30v8M2 20h8M30 20h8"/></svg><span data-en="BATTLE">BATALLA</span><small data-en="Go out and fight the horde">Sal a combatir a la horda</small></button>
+ <div id="uniSalas"><button class="btnG" data-sala="radio">RADIO Y MENSAJERO</button><button class="btnG" data-sala="mis">MISIONES</button><button class="btnG" data-sala="enf">ENFERMERÍA</button><button class="btnG" data-sala="hom">HOMENAJE</button></div>
  <button class="ir" id="irTienda" style="--g:3deg"><i class="tex"></i><svg viewBox="0 0 40 40" fill="none" stroke="#EDE3CF" stroke-width="2.4" stroke-linejoin="round"><path d="M5 15h30v19H5z"/><path d="M3 9h34v6H3z"/><path d="M17 21h6"/></svg><span data-en="SHOP">TIENDA</span><small data-en="Weapons, ammo and supplies">Armas, munición y suministros</small></button>
 </div>
 <div id="fogata" class="pant camp"><div class="regalos"><button class="btnG" data-r="cig"></button><button class="btnG" data-r="vino"></button></div><div class="campCapa"></div><div class="campBar"></div><p class="fogTit"></p><p class="campPie"></p><button class="btnG rojo sentarse"></button><button class="btnG dormir"></button>
@@ -4108,7 +4112,9 @@ let heroe=null,elegido=-1,folEls=[];
 let UNI=null;const uniOn=()=>ETAPA1&&!!window.CAMP&&!!CAMP.estado;
 function cuaSync(){UNI=null;if(!uniOn())return false;const e=CAMP.hayCamp()&&CAMP.estado();document.body.classList.add('uni');if(!e)return false;UNI=e;if(!heroe)heroe=HEROES.find(x=>x.id===e.heroe)||HEROES[0];dia=e.dia;sum=e.rac;vida=e.salud;infec=Math.min(INF_MAX,e.inf);return true}
 function uniBotones(){if(!uniOn())return;const b=$('irBatalla'),t=$('irTienda');
- b.querySelector('span').innerHTML=dual('LA PUERTA','THE DOOR');b.querySelector('small').innerHTML=dual('Tu pelotón, el cuartel y la salida','Your platoon, the barracks and the way out');
+ const SN={radio:['RADIO Y MENSAJERO','RADIO AND RUNNER'],mis:['MISIONES','MISSIONS'],enf:['ENFERMERÍA','INFIRMARY'],hom:['HOMENAJE','MEMORIAL']};
+ document.querySelectorAll('#uniSalas [data-sala]').forEach(e=>{const k=e.dataset.sala;e.innerHTML=dual(...SN[k]);e.style.display=k==='hom'&&!CAMP.hayHom()?'none':'';e.onclick=()=>CAMP.abrirSala(k)});
+ b.querySelector('span').innerHTML=dual('LA PUERTA','THE DOOR');b.querySelector('small').innerHTML=dual('Tu pelotón y la salida','Your platoon and the way out');
  t.querySelector('span').innerHTML=dual('INTENDENTE','QUARTERMASTER');t.querySelector('small').innerHTML=dual('Armas, cartas y raciones','Weapons, cards and rations')}
 function pantalla(id){
  // telón negro corto entre pantallas
@@ -4948,7 +4954,7 @@ $('reinicio').addEventListener('click',e=>{if(e.target.id==='reinicio')$('reinic
 $('cHoja').onclick=()=>abrirHoja();$('cLib').onclick=()=>abrirLibreta();$('chipC').onclick=()=>{if(uniOn()){CAMP.abrir();return}abrirHoja()};
 $('servicio').addEventListener('click',e=>{if(e.target.id==='servicio')$('servicio').classList.remove('on')});
 $('irBatalla').onclick=async()=>{if(uniOn()){CAMP.abrir();return}if(camp().noche)campAmanece();await pantalla(null);pintarEstado();accion(prepararDia)};
-$('irTienda').onclick=()=>{if(uniOn()){CAMP.abrirEn('tienda');return}if(eclCerrada()){const b=$('irTienda');b.classList.remove('no');void b.offsetWidth;b.classList.add('no');ruido(.15,300,200,.3);const q=J.ecl.dia+ECL_DURA-dia;
+$('irTienda').onclick=()=>{if(uniOn()){CAMP.abrirSala('tienda');return}if(eclCerrada()){const b=$('irTienda');b.classList.remove('no');void b.offsetWidth;b.classList.add('no');ruido(.15,300,200,.3);const q=J.ecl.dia+ECL_DURA-dia;
   avisoEn('cuaAviso',dual(`CERRADO · El Intendente bajó la cortina por el Eclipse. Abre en ${q} ${q>1?'días':'día'}.`,`CLOSED · The Quartermaster pulled the shutter for the Eclipse. He opens in ${q} day${q>1?'s':''}.`),3600);return}
  pantalla('tienda').then(()=>{abrirTienda()})};
 function avisoEn(id,t,ms=2000){const av=$(id);av.textContent=t;av.style.opacity=1;clearTimeout(av._t);av._t=setTimeout(()=>av.style.opacity=0,ms)}

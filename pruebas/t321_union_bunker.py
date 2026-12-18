@@ -42,6 +42,16 @@ async def main():
         await pg.click('#irTienda');await pg.wait_for_timeout(900)
         r=await E("!!document.querySelector('[data-a=tCompra]')")
         chk(r,'INTENDENTE abre la tienda de la campaña')
+        sec='[Salas]'
+        await E("(()=>{const c=document.querySelector('[data-a=tX]');c&&c.click()})()");await pg.wait_for_timeout(800)
+        r=await E("[document.getElementById('camp').classList.contains('on'),document.getElementById('cuartel').classList.contains('on')]")
+        chk(r==[False,True],'al cerrar la tienda del Intendente regresas al búnker '+str(r))
+        for k in ['radio','mis','enf']:
+            await pg.click(f'#uniSalas [data-sala={k}]');await pg.wait_for_timeout(900)
+            r=await E("[document.getElementById('camp').classList.contains('on'),!!document.querySelector('[data-a=cuX]')]")
+            await E("document.querySelector('[data-a=cuX]').click()");await pg.wait_for_timeout(800)
+            r2=await E("[document.getElementById('camp').classList.contains('on'),document.getElementById('cuartel').classList.contains('on')]")
+            chk(r==[True,True] and r2==[False,True],f'el botón {k} del búnker abre su sala y al cerrarla regresas al búnker '+str(r+r2))
         sec='[Menú]'
         await E("(()=>{const c=document.querySelector('[data-a=tX]')||document.querySelector('[data-a=cerrar]');c&&c.click()})()");await pg.wait_for_timeout(500)
         await E("(()=>{const c=document.querySelector('[data-a=cerrar]');c&&c.click()})()");await pg.wait_for_timeout(800)
