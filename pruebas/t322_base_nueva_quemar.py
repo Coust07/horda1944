@@ -1,4 +1,5 @@
 # BASE NUEVA, quemar cartas (etapa 66): baraja de 12 sin munición, valor de parque, quemar por botón, por el contador y arrastrando,
+# (la orden menor del héroe se apaga aquí con T.menor=0: tiene su propia prueba, t325)
 # guardar 2 al acabar la ronda, tope de 30 de munición; y sin ?nueva todo sigue igual
 import asyncio,sys
 from playwright.async_api import async_playwright
@@ -9,7 +10,7 @@ def chk(n,c,x=''):
 async def pelea(pg,ev):
     await ev("localStorage.removeItem('nmd1944_campana')");await ev("document.getElementById('intro')&&document.getElementById('intro').classList.remove('on')")
     await ev('CAMP.abrir()');await pg.wait_for_timeout(400)
-    await ev("""(async()=>{CAMP.turbo=false;CAMP.nueva();const P=CAMP.P;P.mapa=CAMP.genMapa(1);P.pos='ini';const n=P.mapa.N.find(x=>x.t==='combate');await CAMP.prepararPelea(n,'combate',false);await CAMP.empezar()})()""")
+    await ev("""(async()=>{CAMP.T.menor=0;CAMP.turbo=false;CAMP.nueva();const P=CAMP.P;P.mapa=CAMP.genMapa(1);P.pos='ini';const n=P.mapa.N.find(x=>x.t==='combate');await CAMP.prepararPelea(n,'combate',false);await CAMP.empezar()})()""")
     await pg.wait_for_timeout(2500)
 async def main():
     async with async_playwright() as p:
