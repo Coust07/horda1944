@@ -1,4 +1,4 @@
-# 17-dic · unión, etapa 1: solo Sánchez se puede elegir (los otros 3 bloqueados), ya no hay compañero héroe en el búnker
+# 17-dic · unión, etapas 1 y 2: solo Sánchez se puede elegir (los otros 3 bloqueados), ya no hay compañero héroe en el búnker
 # y en el prólogo te rescata Miller, un soldado de tu pelotón. El juego viejo (?prueba) se conserva para las pruebas viejas.
 import asyncio,sys
 from playwright.async_api import async_playwright
@@ -67,5 +67,26 @@ async def main():
         await E("()=>{window._sinVoz=0;_p.practica()}");await pg.wait_for_timeout(6000)
         r=await E("performance.getEntriesByType('resource').some(x=>x.name.includes('comp-guia-soldado.mp3'))")
         chk(r,'Miller habla en la práctica (carga voz/comp-guia-soldado.mp3)')
+        sec='[Pelotón]'
+        await E("()=>{PRACT=null;document.body.classList.remove('pract');CAMP.T.elige5=1;_p.pantalla('menu');CAMP.unionNueva()}");await pg.wait_for_timeout(1200)
+        r=await E("(()=>{const x=document.body.innerText;return [/Miller ya está contigo/.test(x),!!document.querySelector('[data-a=iniRec]')]})()")
+        chk(r[0] and r[1],'tras el prólogo eliges pelotón y dice que Miller ya va contigo '+str(r))
+        await pg.click('[data-a=iniLibre]');await pg.wait_for_timeout(500)
+        await pg.click('[data-a=iniCl][data-id2=senalero]');await pg.wait_for_timeout(300)
+        r=await E("(()=>{const m=document.querySelector('[data-a=iniCl][data-id2=senalero]');return [m.classList.contains('sel'),m.classList.contains('fijo'),m.innerText.includes('Thomas Miller')]})()")
+        chk(r==[True,True,True],'en ELEGIR A MIS 5 el señalero es Miller y no se puede quitar '+str(r))
+        for c in ['tirador','granadero','ametrallador','camillero']:
+            await pg.click(f'[data-a=iniCl][data-id2={c}]');await pg.wait_for_timeout(200)
+        await pg.click('[data-a=iniOk]');await pg.wait_for_timeout(1200)
+        r=await E("(()=>{const P=CAMP.P||null;return null})()")
+        r=await E("(()=>{const c=CAMP.hayCamp();const t=document.body.innerText;return [c&&c.dia,/Miller te trajo hasta aquí/.test(t)||/Miller got you/.test(t)]})()")
+        chk(r[0]==1,'se guardó la campaña nueva (día 1) '+str(r))
+        sec='[Menú]'
+        await pg.click('[data-a=cerrar]');await pg.wait_for_timeout(800)
+        r=await E("(()=>{const b=document.getElementById('mSeguir'),m=document.getElementById('mBeta');return [b.style.display!=='none',b.innerText.replace(/\\s+/g,' '),m.style.display]})()")
+        chk(r[0] and 'DÍA 1' in r[1] and r[2]=='none','el menú ofrece CONTINUAR tu campaña y ya no muestra BETA GAME '+str(r))
+        await pg.click('#mSeguir');await pg.wait_for_timeout(1200)
+        r=await E("(()=>{const t=document.body.innerText;return /Thomas Miller|Miller/.test(t)})()")
+        chk(r,'CONTINUAR abre tu búnker con Miller')
         print(f'{ok} OK, {mal} MAL');print('ERRORES JS:',errs[:3]);await b.close();sys.exit(1 if mal or errs else 0)
 asyncio.run(main())

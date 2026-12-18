@@ -4156,7 +4156,10 @@ function abrirExp(i){
   s2.animate([{opacity:0,transform:'rotate(-14deg) scale(2.6)'},{opacity:.9,transform:'rotate(-14deg) scale(1)'}],{duration:260,easing:'cubic-bezier(.3,1.6,.5,1)',fill:'forwards'});
   await new Promise(r=>setTimeout(r,750));$('exped').classList.remove('on');
   const m=await elegirModo();if(!m)return;
-  iniciarPartida(HEROES[i],m);await prologoJuego();await pantalla('cuartel');
+  iniciarPartida(HEROES[i],m);await prologoJuego();
+  // 17-dic · unión, etapa 2: tras el prólogo eliges tu pelotón y la campaña sigue en el búnker de la beta
+  if(ETAPA1&&window.CAMP&&CAMP.unionNueva){await pantalla('menu');CAMP.unionNueva();return}
+  await pantalla('cuartel');
  };
 }
 $('exped').addEventListener('click',e=>{if(e.target.id==='exped')$('exped').classList.remove('on')});
@@ -4770,7 +4773,7 @@ function pintarFlechas(){LUGARES.forEach((id,i)=>$(id).querySelectorAll('.flecha
 pintarFlechas();
 addEventListener('keydown',e=>{if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&LUGARES.includes(pantallaAct)&&document.querySelectorAll('.pant.on').length===1&&$(pantallaAct).classList.contains('on')&&!$('telon').classList.contains('on'))irLugar(e.key==='ArrowLeft'?-1:1)});
 $('mJugar').onclick=()=>pantalla('heroes');
-$('mSeguir').onclick=async()=>{const d=hayPartida();if(!d)return pintarSeguir();cargarPartida(d);estado='cuartel';
+$('mSeguir').onclick=async()=>{if(ETAPA1){if(window.CAMP&&CAMP.hayCamp&&CAMP.hayCamp())CAMP.abrir();else pintarSeguir();return}const d=hayPartida();if(!d)return pintarSeguir();cargarPartida(d);estado='cuartel';
  if(d.pelea){try{await pantalla(null);pintarEstado();window._sinGuardar=true;await accion(()=>retomarPelea(d.pelea));window._sinGuardar=false;guardarPelea();return}
   catch(er){console.error(er);window._sinGuardar=false;enes.forEach(e=>{e.k.e.remove();if(e.barra)e.barra.remove()});enes=[];ene=null;quitarSoldados();cargarPartida(d);estado='cuartel'}}
  await pantalla('cuartel')};
@@ -4866,7 +4869,9 @@ function datosPartida(){
 function guardarFinDia(){const e=estado;estado='cuartel';try{guardarPartida()}finally{estado=e}}
 function borrarPartida(){try{localStorage.removeItem(CLAVE_P)}catch(e){}pintarSeguir()}
 function hayPartida(){try{const d=JSON.parse(localStorage.getItem(CLAVE_P)||'null');return d&&d.v===1&&HEROES.some(h=>h.id===d.h)&&Array.isArray(d.mazo)&&Array.isArray(d.horda)?d:null}catch(e){return null}}
-function pintarSeguir(){const b=$('mSeguir'),d=hayPartida();if(!b)return;b.style.display=d?'':'none';
+function pintarSeguir(){const b=$('mSeguir');if(b&&ETAPA1){const c=window.CAMP&&CAMP.hayCamp&&CAMP.hayCamp(),bb=$('mBeta');if(bb)bb.style.display='none';b.style.display=c?'':'none';
+  if(c){const h=HEROES.find(x=>x.id===c.heroe)||HEROES[0];b.innerHTML=dual('CONTINUAR','CONTINUE')+`<span style="display:block;font-size:10px;letter-spacing:.14em;opacity:.85;margin-top:3px">${esc(tr(h.nom))} · ${dual('DÍA','DAY')} ${c.dia}</span>`}return}
+ const d=hayPartida();if(!b)return;b.style.display=d?'':'none';
  if(d){const h=HEROES.find(x=>x.id===d.h);b.innerHTML=dual('CONTINUAR','CONTINUE')+`<span style="display:block;font-size:10px;letter-spacing:.14em;opacity:.85;margin-top:3px">${esc(tr(h.rol))} · ${dual('DÍA','DAY')} ${d.dia}${d.pelea?' · '+dual('EN COMBATE','IN COMBAT'):''}</span>`}}
 function cargarPartida(d){
  const h=HEROES.find(x=>x.id===d.h);window._sinGuardar=true;
@@ -5317,7 +5322,7 @@ medir();mazo=SET.slice();for(let i=mazo.length-1;i>0;i--){const j=Math.random()*
 pintarMazo();
 horda=barajaHorda();pintarHorda();
 // lo que la BETA (campana.js; antes beta.js) puede leer del juego base: solo lectura, no cambia nada de aquí
-window.HORDA={MARCOS,marcoLibre,marcoDe,marcoSel:()=>marcoSel,FILO,RAR,VENTA,C_MUN10,C_MUN20,C_CUCHILLO,C_COLT,C_REAB,ARMA_HEROE,ZOMBIS,HEROES,OBJ,SON_ARMA,ARTE,DEMONIOS,lineaDem,frente,frenteEne,esc,sfx,sonZ,sonarMus,sDesliz,sGolpe,sVuelta,voz,vozTramo,precargaVoz,VE_ANOM,vozLibre:()=>!(vozActual&&!vozActual.paused&&!vozActual.ended)};
+window.HORDA={union:ETAPA1,alCerrar:()=>pintarSeguir(),MARCOS,marcoLibre,marcoDe,marcoSel:()=>marcoSel,FILO,RAR,VENTA,C_MUN10,C_MUN20,C_CUCHILLO,C_COLT,C_REAB,ARMA_HEROE,ZOMBIS,HEROES,OBJ,SON_ARMA,ARTE,DEMONIOS,lineaDem,frente,frenteEne,esc,sfx,sonZ,sonarMus,sDesliz,sGolpe,sVuelta,voz,vozTramo,precargaVoz,VE_ANOM,vozLibre:()=>!(vozActual&&!vozActual.paused&&!vozActual.ended)};
 }
 </script>
 <script src="campana.js"></script>
