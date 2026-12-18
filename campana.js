@@ -29,6 +29,9 @@ const NV=/[?&]nueva/.test(location.search)?1:0;Object.assign(T,{parque:NV,guarda
 Object.assign(T,{libre:NV,zLibre:2,olaLibre:1,jefeLibre:1.4});
 // botin3 = tras la pelea ves 3 cartas y te llevas 1 (o ninguna), y en un rescate eliges 1 de 3; con la base nueva las rarezas de armas van apagadas (decisión de Raúl, 18-dic)
 Object.assign(T,{botin3:NV,menor:NV,ev30:NV,trampas:NV?2:0,doctrinas:NV?1:0,pactos:NV?1:0});if(NV)T.rareza=0;
+// SIN ADMINISTRACIÓN (18-dic): la base nueva se prueba con el combate limpio. Se apagan contratos (paga, camas, tope por familia), reloj, obstáculos, cuartel (radio, mensajero, enfermería, misiones), fatiga, carácter y puesto preferido con su química.
+// El día conserva sus 4 paradas (las que daba el reloj) para no mover el ritmo de la campaña. Con ?nueva&admin todo vuelve a prenderse.
+const SIN_ADMIN=NV&&!/[?&]admin/.test(location.search)?1:0;if(SIN_ADMIN){Object.assign(T,{contrato:0,reloj:0,obst:0,cuartel:0,fatiga:0,caracter:0,gusto:0,quim:0});if(!location.search.includes('prueba'))T.paradasDia=T.relojParadas}
 // en qué mapa vas (1..5) y si la campaña ya encadena mapas (T.mapas>1; con ?prueba es 1 y todo queda como antes)
 const mapaN=()=>(P&&P.mapa&&P.mapa.n)||1,multi=()=>T.mapas>1,mK=a=>multi()?(a[mapaN()-1]!=null?a[mapaN()-1]:a[a.length-1]):a[0];
 

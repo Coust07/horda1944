@@ -23,6 +23,8 @@ async def main():
         chk('sin ?nueva la baraja sigue de 16 con 7 de munición',r['n']==16 and r['mun']==7 and r['T']==0,r);chk('sin ?nueva las cartas no enseñan parque',r['pq']==0,r)
         # --- con ?nueva
         await pg.goto('http://localhost:8766/index.html?prueba&nueva');await pg.wait_for_timeout(1500);await pelea(pg,ev)
+        # desde la etapa 9 hay cartas que al quemarlas hacen algo (Café roba 1): aquí se prueba solo el quemado, así que se apagan
+        await ev("Object.keys(CAMP.QUEMA_X).forEach(k=>delete CAMP.QUEMA_X[k])")
         r=await ev("({n:CAMP.P.mazo.length,mun:CAMP.P.mazo.filter(k=>CAMP.CARTAS[k].t==='mun').length,pq:[...document.querySelectorAll('.cMano .pq')].map(e=>e.textContent),mano:CAMP.C.mano.slice(),muni:CAMP.C.muni,T:CAMP.T.parque,prem:CAMP.PREMIOS.includes('mun20')})")
         chk('con ?nueva la baraja es de 12 y sin munición',r['n']==12 and r['mun']==0 and r['T']==1,r);chk('la mano es de 5 y cada carta enseña su parque',len(r['mano'])==5 and len(r['pq'])==5,r)
         chk('Munición x20 ya no sale de premio',not r['prem'],r)
