@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#000000">
+<title>No Man's Door 1944 · prototipo de los cuatro héroes</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Allerta+Stencil&family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+/* PROTOTIPO «cuatro héroes» (18-dic-2026): bloque 1 del mapa 1, Sánchez + Miller. Va aparte del juego: no toca index.html ni campana.js.
+   Prueba tres cosas: mapa que se camina libre, órdenes que se resuelven al final del turno y mazo por colores. */
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{height:100%;background:#0b0a08;overflow:hidden;font-family:'Source Sans 3',sans-serif;color:#eadfc8}
+#app{position:fixed;inset:0;font-size:calc(min(100vh,50vw)/39);overflow:hidden}
+@supports(height:100dvh){#app{font-size:calc(min(100dvh,50vw)/39)}}
+.st{font-family:'Allerta Stencil',Oswald,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+button{font:inherit;color:inherit;cursor:pointer;border:none;background:none}
+.btn{font-family:'Allerta Stencil',Oswald,sans-serif;letter-spacing:.12em;text-transform:uppercase;font-size:1.25em;padding:.55em 1.1em;border-radius:.4em;background:linear-gradient(#e9c85c,#b08a22);color:#1c1408;box-shadow:0 .2em .5em rgba(0,0,0,.6),inset 0 0 0 .1em #5d4409}
+.btn.gris{background:rgba(20,17,13,.88);color:#eadfc8;box-shadow:inset 0 0 0 .1em #6b5f48}
+.btn:disabled{filter:grayscale(1) brightness(.6)}
+.pant{position:absolute;inset:0;display:none}.pant.on{display:block}
+/* ---------- barra de arriba ---------- */
+#hud{position:absolute;left:0;right:0;top:0;height:3.2em;display:flex;align-items:center;gap:.6em;padding:0 .8em;background:linear-gradient(rgba(10,8,6,.96),rgba(10,8,6,.82));z-index:30;border-bottom:.1em solid #3a3122}
+#hud span{font-family:'Allerta Stencil',Oswald,sans-serif;letter-spacing:.08em;font-size:1.05em;padding:.3em .6em;border:.08em solid #4a3f2c;border-radius:.3em;white-space:nowrap;background:rgba(0,0,0,.35)}
+#hud b{color:#f3d27a;font-weight:400}#hud .sp{flex:1;border:none;background:none}
+#hud button{font-family:'Allerta Stencil',Oswald,sans-serif;letter-spacing:.08em;font-size:1.05em;padding:.3em .7em;border:.08em solid #6b5f48;border-radius:.3em;background:rgba(0,0,0,.45)}
+/* ---------- mapa ---------- */
+#mapa{background:#14110d}
+#carta{position:absolute;left:1em;right:1em;top:3.8em;bottom:.8em;background:url(../papel.webp) center/100% 100% no-repeat;overflow:hidden;border-radius:.4em}
+#carta canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#huellas{z-index:2}#niebla{z-index:6}
+.pz{position:absolute;transform:translate(-50%,-50%);background-repeat:no-repeat;z-index:1;opacity:.92;pointer-events:none}
+.pt{position:absolute;transform:translate(-50%,-50%);z-index:4;pointer-events:none;display:flex;flex-direction:column;align-items:center}
+.pt i{display:block;background:center/contain no-repeat;filter:drop-shadow(0 .2em .25em rgba(0,0,0,.45))}
+.pt em{font:normal 400 .95em 'Allerta Stencil',Oswald,sans-serif;letter-spacing:.1em;color:#2a2014;background:rgba(233,220,190,.86);padding:.05em .45em;border-radius:.2em;margin-top:-.3em;white-space:nowrap}
+.pt.hecho i{filter:grayscale(1) opacity(.45)}.pt.hecho em{opacity:.6}
+.pt.oculto{display:none}
+.pt.nuevo i{animation:brota .6s ease-out}
+@keyframes brota{0%{transform:scale(.2);opacity:0}70%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}
+#ficha{position:absolute;z-index:8;transform:translate(-50%,-70%);pointer-events:none;display:flex}
+#ficha i{width:2.7em;height:2.7em;border-radius:50%;background:center/cover;border:.14em solid #f3e6c4;box-shadow:0 .2em .4em rgba(0,0,0,.7);display:block}
+#ficha i+i{margin-left:-.9em;width:2.2em;height:2.2em;margin-top:.5em}
+#aviso{position:absolute;left:50%;bottom:1.6em;transform:translateX(-50%);z-index:20;max-width:70%;padding:.45em 1em;background:rgba(12,10,8,.9);border:.08em solid #6b5f48;border-radius:.4em;font-size:1.25em;text-align:center;opacity:0;transition:opacity .25s;pointer-events:none}
+#aviso.on{opacity:1}
+/* ---------- ventanas ---------- */
+#modal{position:absolute;inset:0;z-index:60;background:rgba(0,0,0,.72);display:none;align-items:center;justify-content:center}
+#modal.on{display:flex}
+#modal .caja{width:min(46em,92%);max-height:92%;overflow:auto;background:#17130e;border:.12em solid #8a6f2c;border-radius:.5em;padding:1.3em 1.6em;box-shadow:0 1em 3em #000}
+#modal h2{font:400 1.9em 'Allerta Stencil',Oswald,sans-serif;letter-spacing:.14em;color:#f3d27a;margin-bottom:.4em;text-transform:uppercase}
+#modal p{font-size:1.3em;line-height:1.35;margin-bottom:.55em}#modal p b{color:#f3d27a}
+#modal .ops{display:flex;gap:.8em;justify-content:center;flex-wrap:wrap;margin-top:.9em}
+#modal .tres{display:flex;gap:.8em;justify-content:center;margin:.6em 0}
+#modal ul{font-size:1.25em;line-height:1.4;margin:0 0 .6em 1.2em}
+#modal textarea{width:100%;height:7em;font:400 1em/1.3 monospace;background:#0d0b08;color:#cfc3a6;border:.08em solid #4a3f2c;border-radius:.3em;padding:.5em;user-select:text;-webkit-user-select:text}
+/* ---------- pelea ---------- */
+#pelea{background:#0d0b08 center/cover no-repeat}
+#pelea::before{content:'';position:absolute;inset:0;background:rgba(8,7,5,.55)}
+#filaZ{position:absolute;left:0;right:0;top:3.6em;height:14em;display:flex;justify-content:center;align-items:flex-end;gap:1.6em;z-index:3}
+.z{position:relative;width:10.4em;border-radius:.5em;background:#1b1512;box-shadow:0 0 0 .14em #a3382c,0 .4em 1em rgba(0,0,0,.7);transition:transform .2s,filter .3s,opacity .3s}
+.z .n{font:400 1.05em 'Allerta Stencil',Oswald,sans-serif;letter-spacing:.06em;text-align:center;padding:.2em 0 .1em;color:#f1e4c8;white-space:nowrap;overflow:hidden}
+.z .a{height:7.2em;background:center/cover;border-radius:0 0 .4em .4em}
+.z .hp,.z .at{position:absolute;bottom:-.7em;width:2.5em;height:2.5em;border-radius:50%;display:flex;align-items:center;justify-content:center;font:400 1.35em 'Allerta Stencil',Oswald,sans-serif;color:#fff;background:radial-gradient(circle at 35% 30%,#e0584a,#7c1a12);box-shadow:0 0 0 .1em #1a0806}
+.z .hp{right:-.5em}.z .at{left:-.5em;background:radial-gradient(circle at 35% 30%,#8a8277,#3c362e)}
+.z .sen{position:absolute;left:50%;top:-2.2em;transform:translateX(-50%);white-space:nowrap;font:400 .98em 'Allerta Stencil',Oswald,sans-serif;letter-spacing:.06em;padding:.2em .6em;border-radius:.3em;background:#2a0f0b;color:#ffb9a8;border:.08em solid #a3382c}
+.z .sen.tierra{background:#2a1d0c;color:#f0c98a;border-color:#a8792c}.z .sen.cubre{background:#0e1c2a;color:#a9d4ff;border-color:#3f78a8}
+.z .sen.llama{background:#2a260a;color:#f6e37a;border-color:#a89a2c}.z .sen.oc{background:#1c1c1c;color:#bbb;border-color:#666;font-size:1.3em;padding:.05em .7em}
+.z .est{position:absolute;left:.3em;top:1.9em;display:flex;flex-direction:column;gap:.2em}
+.z .est b{font:400 .85em 'Allerta Stencil',Oswald,sans-serif;padding:.1em .4em;border-radius:.2em;background:rgba(0,0,0,.75);color:#ffd36a}
+.z.bajo .a{filter:brightness(.35) sepia(.6)}.z.bajo::after{content:'BAJO TIERRA';position:absolute;left:0;right:0;top:45%;text-align:center;font:400 1.1em 'Allerta Stencil',Oswald,sans-serif;letter-spacing:.1em;color:#f0c98a}
+.z.muerto{opacity:0;transform:scale(.7) rotate(6deg);pointer-events:none}
+.z.apunta{box-shadow:0 0 0 .2em #f3d27a,0 0 1.4em #f3d27a;cursor:pointer}
+.z.golpe{animation:tiembla .28s}
+@keyframes tiembla{25%{transform:translateX(-.35em)}75%{transform:translateX(.35em)}}
+#barra{position:absolute;left:0;right:0;top:19.4em;height:3.2em;display:flex;align-items:center;gap:1em;padding:0 1em;z-index:4}
+#ronda{font:400 1.2em 'Allerta Stencil',Oswald,sans-serif;letter-spacing:.1em;padding:.35em .8em;border:.08em solid #8a6f2c;border-radius:.3em;background:rgba(0,0,0,.6);white-space:nowrap}
+#msg{flex:1;font-size:1.35em;text-align:center;text-shadow:0 .1em .3em #000;line-height:1.15}
+#fin{white-space:nowrap}
+#abajo{position:absolute;left:0;right:0;bottom:0;height:16em;z-index:5}
+#heroes{position:absolute;left:.8em;bottom:.6em;display:flex;gap:.8em;align-items:flex-end}
+.h{position:relative;width:8.6em;border-radius:.5em;background:#16130f;box-shadow:0 0 0 .14em #7d6a3a,0 .4em 1em rgba(0,0,0,.7);cursor:pointer;transition:transform .15s}
+.h .n{font:400 1em 'Allerta Stencil',Oswald,sans-serif;letter-spacing:.06em;text-align:center;padding:.15em 0;white-space:nowrap}
+.h .n small{color:#b9ad90;font-size:.8em}
+.h .a{height:7em;background:center 20%/cover;border-radius:0 0 .4em .4em}
+.h .hp{position:absolute;right:-.5em;bottom:-.5em;width:2.5em;height:2.5em;border-radius:50%;display:flex;align-items:center;justify-content:center;font:400 1.35em 'Allerta Stencil',Oswald,sans-serif;background:radial-gradient(circle at 35% 30%,#e0584a,#7c1a12);box-shadow:0 0 0 .1em #1a0806}
+.h .bl{position:absolute;right:-.5em;top:-.5em;min-width:2.1em;height:2.1em;border-radius:.4em .4em 1em 1em;display:none;align-items:center;justify-content:center;font:400 1.2em 'Allerta Stencil',Oswald,sans-serif;background:#2c5f8a;box-shadow:0 0 0 .1em #0c1a26}
+.h.conBl .bl{display:flex}
+.h .ord{position:absolute;left:-.2em;right:-.2em;bottom:calc(100% + .35em);text-align:center;font:400 .8em/1.12 'Allerta Stencil',Oswald,sans-serif;letter-spacing:.02em;padding:.25em .2em;border-radius:.3em;background:rgba(12,10,8,.94);border:.08em solid #8a6f2c;color:#f3d27a;display:none}
+.h .ord b{display:block;font-weight:400;color:#eadfc8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.h.conOrd .ord{display:block}
+.h.sel{transform:translateY(-.6em);box-shadow:0 0 0 .2em #8cff6e,0 0 1.2em rgba(140,255,110,.7)}
+.h.apunta{box-shadow:0 0 0 .2em #f3d27a,0 0 1.2em #f3d27a}
+.h.sinN .a{filter:grayscale(1) brightness(.45)}.h.sinN .n{color:#888}
+.h.golpe{animation:tiembla .28s}
+#acc{position:absolute;left:.8em;bottom:13.2em;display:none;gap:.5em;z-index:9;flex-wrap:wrap;max-width:30em}
+#acc.on{display:flex}
+#acc button{font:400 1em 'Allerta Stencil',Oswald,sans-serif;letter-spacing:.06em;padding:.4em .7em;border-radius:.35em;background:rgba(14,12,9,.95);box-shadow:inset 0 0 0 .1em #8cff6e;color:#d8ffcb;text-align:left;line-height:1.1}
+#acc button small{display:block;font:400 .82em 'Source Sans 3',sans-serif;letter-spacing:0;color:#b9ad90;text-transform:none}
+#acc button.q{box-shadow:inset 0 0 0 .1em #a3382c;color:#ffb9a8}
+#mano{position:absolute;left:19.5em;right:11.5em;bottom:.7em;height:13em;display:flex;justify-content:center;align-items:flex-end;gap:.5em}
+.c{position:relative;width:9.2em;height:12.2em;border-radius:.5em;padding:.3em;display:flex;flex-direction:column;cursor:pointer;transition:transform .15s,filter .2s;box-shadow:0 .3em .8em rgba(0,0,0,.7);flex:none}
+.c.B{background:linear-gradient(#efe6cf,#cdbf9c);color:#1d1711}.c.G{background:linear-gradient(#8f959b,#5a6067);color:#f2f2f2}
+.c .n{font:400 .74em/1.08 'Allerta Stencil',Oswald,sans-serif;letter-spacing:.02em;text-transform:uppercase;overflow:hidden;padding:0 0 .15em 2.1em;height:2.35em;display:flex;align-items:center}
+.c .a{height:4.7em;background:center/cover;border-radius:.2em;box-shadow:inset 0 0 0 .08em rgba(0,0,0,.6)}
+.c .x{flex:1;font-size:.86em;line-height:1.14;padding:.25em .15em 0;overflow:hidden}
+.c .x b{font-weight:700}
+.c .de{position:absolute;left:.3em;top:.25em;width:1.5em;height:1.5em;border-radius:50%;font:400 .8em/1.5em 'Allerta Stencil',Oswald,sans-serif;text-align:center;background:#16130f;color:#f3e6c4}
+.c.G .de{background:#e8e8e8;color:#222}
+.c .mu{position:absolute;right:.25em;top:1.75em;font:400 .85em 'Allerta Stencil',Oswald,sans-serif;padding:.05em .35em;border-radius:.25em;background:#10220c;color:#8cff6e;box-shadow:0 0 0 .08em #2c5a20}
+.c .pq{position:absolute;left:-.3em;bottom:-.3em;font:400 .85em 'Allerta Stencil',Oswald,sans-serif;padding:.05em .4em;border-radius:.25em;background:linear-gradient(#f6de93,#b48427);color:#1a1206;box-shadow:0 0 0 .08em #130c05}
+.c .med{position:absolute;right:-.3em;bottom:-.3em;font:400 .8em 'Allerta Stencil',Oswald,sans-serif;padding:.05em .4em;border-radius:.25em;background:#3a2a52;color:#e3d2ff;display:none}
+.c.mitad .med{display:block}
+.c.no{filter:brightness(.5) saturate(.5)}
+.c.usada{transform:translateY(-1.6em);box-shadow:0 0 0 .18em #8cff6e,0 .3em .8em rgba(0,0,0,.7)}
+.c.usada::after{content:attr(data-q);position:absolute;left:0;right:0;top:-1.5em;text-align:center;font:400 .85em 'Allerta Stencil',Oswald,sans-serif;color:#8cff6e;text-shadow:0 .1em .2em #000}
+#mano.muchas .c{margin-left:-2.6em}#mano.muchas .c:first-child{margin-left:0}
+#mano.quema .c:not(.usada){box-shadow:0 0 0 .18em #ff8a2a,0 0 1em rgba(255,138,42,.7)}
+#lado{position:absolute;right:.8em;bottom:.6em;width:10em;display:flex;flex-direction:column;gap:.5em}
+#muni{padding:.4em;text-align:center;border:.08em solid #2c5a20;border-radius:.4em;background:rgba(6,14,5,.85)}
+#muni small{display:block;font:400 .85em 'Allerta Stencil',Oswald,sans-serif;letter-spacing:.14em;color:#9fd48f}
+#muni b{font:400 2.1em/1 'Allerta Stencil',Oswald,sans-serif;color:#8cff6e}
+#bQuema{font:400 1.05em 'Allerta Stencil',Oswald,sans-serif;letter-spacing:.1em;padding:.5em 0;border-radius:.4em;background:rgba(30,16,4,.9);box-shadow:inset 0 0 0 .1em #ff8a2a;color:#ffc48a}
+#bQuema.on{background:#ff8a2a;color:#1a0c00}
+#pila{font:400 .9em 'Allerta Stencil',Oswald,sans-serif;letter-spacing:.06em;text-align:center;color:#b9ad90}
+.flota{position:absolute;z-index:40;font:400 2em 'Allerta Stencil',Oswald,sans-serif;color:#fff;text-shadow:0 .1em .2em #000,0 0 .5em #000;pointer-events:none;animation:sube 1s ease-out forwards;white-space:nowrap}
+.flota.dano{color:#ff6a4a}.flota.cura{color:#8cff6e}.flota.bloq{color:#a9d4ff}.flota.txt{font-size:1.25em;color:#f3d27a}
+@keyframes sube{0%{transform:translate(-50%,0);opacity:0}15%{opacity:1}100%{transform:translate(-50%,-3.2em);opacity:0}}
+.globo{position:absolute;z-index:41;max-width:17em;padding:.4em .7em;border-radius:.6em;background:#f1e6cc;color:#1d1711;font:600 1.15em/1.15 'Source Sans 3',sans-serif;box-shadow:0 .2em .6em rgba(0,0,0,.6);pointer-events:none;animation:globo 2.4s ease-out forwards}
+@keyframes globo{0%{opacity:0;transform:translateY(.4em)}10%{opacity:1;transform:none}85%{opacity:1}100%{opacity:0}}
+#gira{position:fixed;inset:0;z-index:99;background:#0b0a08;display:none;align-items:center;justify-content:center;text-align:center;font:400 22px 'Allerta Stencil',Oswald,sans-serif;letter-spacing:.1em;padding:2em;color:#f3d27a}
+@media(orientation:portrait){#gira{display:flex}}
+</style>
+</head>
+<body>
+<div id="app">
+ <div id="hud"></div>
+ <div class="pant" id="mapa"><div id="carta"><canvas id="huellas"></canvas><div id="piezas"></div><canvas id="niebla"></canvas><div id="ficha"><i style="background-image:url(../h-fusilero.jpg)"></i><i style="background-image:url(../s-radio.jpg)"></i></div><div id="aviso"></div></div></div>
+ <div class="pant" id="pelea">
+  <div id="filaZ"></div>
+  <div id="barra"><span id="ronda"></span><span id="msg"></span><button class="btn" id="fin">Fin de turno</button></div>
+  <div id="abajo"><div id="acc"></div><div id="heroes"></div><div id="mano"></div>
+   <div id="lado"><div id="muni"><small>Munición</small><b>0</b></div><button id="bQuema">Quemar carta</button><div id="pila"></div></div></div>
+ </div>
+ <div id="modal"><div class="caja"></div></div>
+</div>
+<div id="gira">Gira el teléfono<br>para jugar de lado</div>
+<script>
+'use strict';
+// ====================== utilidades ======================
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const rnd=n=>Math.floor(Math.random()*n),elige=a=>a[rnd(a.length)],baraja=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const MOVIL=(()=>{try{return Math.min(screen.width,screen.height)<600||/movil/.test(location.search)}catch(e){return false}})();
+const P={turbo:false,mudo:/mudo/.test(location.search)};           // perillas del prototipo
+const espera=ms=>P.turbo?Promise.resolve():new Promise(r=>setTimeout(r,ms));
+const em=()=>parseFloat(getComputedStyle($('#app')).fontSize)||10;
+// sonido: efectos sueltos y tramos de los archivos de voz que ya existen
+const SON={};
+function son(n,v){if(P.mudo||P.turbo)return;try{const a=SON[n]||(SON[n]=new Audio('../sfx/'+n+'.mp3'));const b=a.cloneNode();b.volume=v==null?.55:v;b.play().catch(()=>{})}catch(e){}}
+let vozA=null;
+function voz(arch,a,b){if(P.mudo||P.turbo)return;try{if(vozA)vozA.pause();const x=new Audio('../voz/'+arch);vozA=x;x.volume=.9;x.currentTime=a;x.play().catch(()=>{});setTimeout(()=>{if(vozA===x)x.pause()},(b-a)*1000+80)}catch(e){}}
+// ====================== datos ======================
+// Cartas. col: B = blanca (Sánchez) · G = gris (cualquiera). f = fuerza: 1, o .5 cuando Miller juega una carta que no es gris.
+const M=(n,f)=>Math.max(1,Math.ceil(n*f));
+const CARTAS={
+ cubierto:{n:'¡A cubierto!',col:'B',t:'orden',pq:30,img:'c-granada-humo.jpg',x:f=>`Los dos héroes: <b>Blindaje ${M(2,f)}</b> esta ronda.`},
+ sacos:{n:'Sacos de arena',col:'B',t:'orden',pq:30,img:'c-sacos.jpg',x:f=>`El que la juega: <b>Blindaje ${M(3,f)}</b> esta ronda.`},
+ discrecion:{n:'Fuego a discreción',col:'B',t:'orden',pq:10,obj:'z',img:'c-mg42.jpg',x:f=>`Un zombi: cada ataque que reciba <b>después</b> esta ronda hace <b>+${M(2,f)}</b>.`},
+ cobertura:{n:'Fuego de cobertura',col:'B',t:'orden',pq:20,obj:'z',img:'c-browning.jpg',x:f=>`Un zombi: pega <b>${M(2,f)} menos</b> esta ronda y no puede llamar a otros.`},
+ cuchillo:{n:'Cuchillo de trinchera',col:'B',t:'arma',pq:30,obj:'z',mun:0,img:'c-cuchillo.jpg',x:f=>`<b>${M(3,f)} de filo</b> a un zombi. No gasta munición.`},
+ aliento:{n:'Segundo aliento',col:'B',t:'orden',pq:20,obj:'h',img:'c-bencedrina.jpg',x:f=>`Un héroe <b>repite su ataque</b> al final del turno de los héroes.`},
+ colt:{n:'Colt M1911',col:'G',t:'arma',pq:20,obj:'z',mun:10,img:'c-colt.jpg',x:f=>`<b>${M(3,f)} de bala</b> a un zombi y robas 1 carta más la ronda siguiente.`},
+ cafe:{n:'Café',col:'G',t:'orden',pq:20,img:'c-reabastecimiento.jpg',x:f=>`La ronda siguiente robas <b>${M(2,f)} cartas más</b>.`},
+ vendas:{n:'Vendas',col:'G',t:'cura',pq:20,obj:'h',gasta:1,img:'c-botiquin.jpg',x:f=>`Cura <b>${M(3,f)}</b> a un héroe. Se gasta para siempre.`},
+ trazadora:{n:'Munición trazadora',col:'G',t:'orden',pq:20,obj:'h',img:'c-caja-municion.jpg',x:f=>`Un héroe: sus ataques hacen <b>+1</b> toda la pelea.`},
+ granada:{n:'Granada suelta',col:'G',t:'arma',pq:10,mun:0,gasta:1,img:'c-granada.jpg',x:f=>`<b>${M(3,f)} de explosión</b> a todos los zombis. Se gasta para siempre.`},
+ escopeta:{n:'Escopeta de trinchera',col:'G',t:'arma',pq:10,obj:'z',mun:10,img:'c-escopeta.jpg',x:f=>`<b>${M(6,f)} de bala</b> a un zombi.`},
+ springfield:{n:'Springfield con mira',col:'G',t:'arma',pq:10,obj:'z',mun:20,img:'c-springfield.jpg',x:f=>`<b>${M(5,f)} de bala</b> a un zombi. Ignora blindaje y cobertura.`},
+ molotov:{n:'Bomba molotov',col:'G',t:'arma',pq:20,mun:0,gasta:1,img:'c-molotov.jpg',x:f=>`<b>${M(2,f)} de fuego</b> a todos los zombis y arden 2 rondas. Se gasta para siempre.`}};
+const MAZO_INI=['cubierto','cubierto','sacos','discrecion','cobertura','cuchillo','colt','cafe','vendas','trazadora'];
+const PREMIOS=['aliento','springfield','molotov','escopeta','cuchillo','discrecion','vendas','colt','cobertura'];
+// Héroes. Miller es el explorador: hace de todo a medias y juega cartas blancas a la mitad de fuerza.
+const HEROES={
+ S:{n:'Sánchez',rol:'Líder',img:'h-fusilero.jpg',hp:12,fila:'frente',base:{n:'Garand',d:4,tipo:'bala',mun:10,son:'arma-garand'}},
+ M:{n:'Miller',rol:'Explorador',img:'s-radio.jpg',hp:8,fila:'atrás',base:{n:'Pistola',d:2,tipo:'bala',mun:0,son:'arma-colt'}}};
+// Zombis. ia = ciclo de intenciones; cada ronda enseñan su señal (a veces como «?»).
+//  atk: pega a S o M · tierra: se entierra (los tiros fallan) y sale por atrás pegándole a Miller · cubre: Blindaje 3 esta ronda
+//  llama: si sigue vivo y sin suprimir, llega un Rezagado · carga: prepara · fuerte: golpe grande a Sánchez
+const ZOMBIS={
+ caminante:{n:'Caminante',img:'../z-caminante.jpg',hp:12,atq:3,ia:['atkS']},
+ rezagado:{n:'Rezagado',img:'../z-rezagado.jpg',hp:5,atq:2,ia:['atkS']},
+ cavador:{n:'Cavador',img:MOVIL?'../movil/z-cavador.jpg':'../z-cavador.png',hp:11,atq:3,ia:['atkS','tierra'],oc:.4},
+ aullador:{n:'Aullador',img:'../z-aullador.jpg',hp:9,atq:2,ia:['llama','atkS','atkS'],oc:.4},
+ artillero:{n:'Artillero blindado',img:'../z-artillero.jpg',hp:13,atq:3,blin:1,ia:['atkS','cubre','atkS'],oc:.4},
+ perro:{n:'Perro infectado',img:'../z-perro.jpg',hp:7,atq:2,ia:['atkM'],oc:.7},
+ sargento:{n:'El Sargento',img:'../z-sargento.jpg',hp:26,atq:4,ia:['atkS','llama','carga','fuerte','cubre'],oc:.25,jefe:1}};
+const ENCUENTROS=[['caminante'],['cavador','rezagado'],['aullador','caminante'],['artillero','perro']],GUARDIAN=['sargento','rezagado'];
+const FRASES={muerto:{S:['¡Maldita sea, era mío!','¡Ya estaba muerto! Bala tirada.','Tarde. Ya había caído.'],M:['¡Ese ya cayó!','Ay… llegué tarde otra vez.','¿A quién le tiré? Ya no estaba.']},
+ tierra:{S:['¡Se metió bajo tierra!','¡Sal de ahí, cobarde!'],M:['¡Ya no está! ¡Se enterró!','Le tiré a puro lodo…']}};
+// piezas dibujadas del mapa 1 (las mismas del juego): rectángulos del atlas mapa-m1.png (2700×680)
+const ATL={w:2700,h:680,r:[[6,6,355,286],[367,6,376,229],[749,6,311,263],[1066,6,318,326],[1390,6,391,340],[1787,6,270,373],[2063,6,329,280],[6,385,329,289],[341,385,331,251],[678,385,333,261],[1017,385,335,263],[1358,385,336,242]]};
+// ====================== estado ======================
+const E={dia:1,paradas:0,hp:{S:12,M:8},mazo:MAZO_INI.slice(),deHoy:[],muni:20,ganadas:0,peleas:0,perdidas:0,
+ pos:{x:.06,y:.55},vistos:[],puntos:[],piezas:[],andando:false,
+ st:{rondas:[],perdidos:0,quemadas:0,jugadas:{},t0:Date.now(),instr:{base:0,hab:0,carta:0}}};
+let C=null;       // la pelea en curso
+// ====================== barra ======================
+function hud(){const h=$('#hud');const hechas=E.puntos.filter(p=>p.t==='pelea'&&p.hecho).length,bul=E.puntos.filter(p=>p.t==='bulto'&&p.hecho).length;
+ h.innerHTML=`<span>Día <b>${E.dia}</b></span><span>Paradas <b>${E.paradas}/4</b></span><span>Sánchez <b>${C?Math.max(0,C.h.S.hp):E.hp.S}/12</b></span><span>Miller <b>${C?Math.max(0,C.h.M.hp):E.hp.M}/8</b></span><span>Peleas <b>${hechas}/4</b></span><span>Bultos <b>${bul}/2</b></span><span class="sp"></span><button data-a="mazo">Mazo ${E.mazo.length}</button><button data-a="ayuda">¿Cómo se juega?</button>`}
+// ====================== ventanas ======================
+let modalFn=null;
+function modal(html,fn){$('#modal .caja').innerHTML=html;$('#modal').classList.add('on');modalFn=fn||null}
+function cierra(){$('#modal').classList.remove('on');modalFn=null}
+$('#modal').addEventListener('click',ev=>{const b=ev.target.closest('[data-m]');if(!b)return;const f=modalFn,k=b.dataset.m;if(k==='x'){cierra();return}if(f)f(k,b)});
+function aviso(t,ms){const a=$('#aviso');a.innerHTML=t;a.classList.add('on');clearTimeout(aviso.t);aviso.t=setTimeout(()=>a.classList.remove('on'),ms||2600)}
+const cartaHTML=(k,i,extra)=>{const c=CARTAS[k];return `<div class="c ${c.col} ${extra||''}" data-i="${i}" data-k="${k}"><i class="de">${c.col==='B'?'S':'·'}</i><div class="n">${c.n}</div><div class="a" style="background-image:url(../${c.img})"></div><div class="x">${c.x(1)}</div>${c.mun?`<i class="mu">${c.mun}</i>`:''}<i class="pq">+${c.pq}</i><i class="med">½ con Miller</i></div>`};
+function ayuda(){modal(`<h2>Cómo se juega</h2><ul>
+<li><b>Mapa:</b> toca cualquier lugar y el escuadrón camina. Caminar no gasta nada; entrar a una pelea gasta una parada.</li>
+<li><b>Tu turno:</b> cada héroe recibe <b>una</b> instrucción: su ataque, su habilidad o una carta. Toca al héroe y luego un zombi, un botón o una carta.</li>
+<li><b>Colores:</b> las cartas blancas son de Sánchez; las grises las juega cualquiera. Miller juega las blancas a la mitad de fuerza.</li>
+<li><b>Fin de turno:</b> primero reaccionan los zombis, luego actúan tus héroes <b>en el orden en que diste las órdenes</b>, y al final pegan los zombis vivos.</li>
+<li><b>Señales:</b> cada zombi enseña arriba lo que hará. Si dice «?», Miller puede otear para verla.</li>
+<li><b>Munición:</b> el Garand gasta 10. Quema las cartas que no uses para cargar.</li>
+<li><b>Caer es olvidar:</b> si Miller cae, Sánchez puede decirle su nombre. Si cae Sánchez, se pierde la pelea.</li></ul>
+<div class="ops"><button class="btn" data-m="x">Entendido</button></div>`)}
+function verMazo(){const cuenta={};E.mazo.forEach(k=>cuenta[k]=(cuenta[k]||0)+1);modal(`<h2>Tu mazo · ${E.mazo.length} cartas</h2><div class="tres" style="flex-wrap:wrap">${Object.keys(cuenta).map(k=>`<div style="text-align:center">${cartaHTML(k,0)}<div class="st" style="margin-top:.5em">×${cuenta[k]}</div></div>`).join('')}</div><div class="ops"><button class="btn" data-m="x">Cerrar</button></div>`)}
+$('#hud').addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(!b)return;if(b.dataset.a==='ayuda')ayuda();else verMazo()});
+// ====================== MAPA ======================
+const carta=$('#carta'),cvH=$('#huellas'),cvN=$('#niebla');let nieblaImg=null,nieblaBase=null;
+const asp=()=>{const r=carta.getBoundingClientRect();return r.height>10?r.width/r.height:2.1};
+function lejos(x,y,L,d){const a=asp();return L.every(p=>Math.hypot((p.x-x)*a,p.y-y)>d)}
+function armaMapa(){
+ const pts=[{t:'ini',x:.06,y:.55,img:'cas-ini',n:'Búnker',w:6.5,vis:1},{t:'guardian',x:.935,y:.47,img:'cas-guarida',n:'El paso',w:7,vis:1}];
+ // 4 peleas en franjas de izquierda a derecha, a distinta altura
+ [.24,.42,.6,.77].forEach((bx,i)=>{let x,y,q=0;do{x=bx+(Math.random()-.5)*.07;y=.2+Math.random()*.6}while(!lejos(x,y,pts,.2)&&q++<40);pts.push({t:'pelea',x,y,img:i===3?'cas-elite':'cas-combate',n:'Pelea',w:6})});
+ // la pared agrietada: se ve desde el principio y todavía no se puede abrir
+ {const arriba=Math.random()<.5;pts.push({t:'pared',x:.45+Math.random()*.2,y:arriba?.11:.9,img:'pared',n:'Pared agrietada',w:7,vis:1})}
+ // 2 bultos escondidos, lejos del camino directo
+ for(let b=0;b<2;b++){let x,y,q=0;do{x=.14+Math.random()*.72;y=Math.random()<.5?.1+Math.random()*.1:.82+Math.random()*.1}while(!lejos(x,y,pts,.2)&&q++<60);pts.push({t:'bulto',x,y,img:'cas-alijo',n:'Bulto',w:5,oculto:1,k:b})}
+ E.puntos=pts;
+ // decoración: piezas dibujadas del mapa, donde no estorben
+ E.piezas=[];const ocup=pts.slice();for(let i=0;i<9;i++){let x,y,q=0;do{x=.05+Math.random()*.9;y=.08+Math.random()*.84}while(!lejos(x,y,ocup,.17)&&q++<60);if(q>=60)continue;const p={x,y,r:rnd(ATL.r.length),w:6+Math.random()*2.5};E.piezas.push(p);ocup.push(p)}
+ E.vistos=[];pts.filter(p=>p.vis).forEach(p=>E.vistos.push({x:p.x,y:p.y,r:p.t==='ini'?1.25:.8}));
+ pintaMapa()}
+const imgPt=p=>p.img==='pared'?'../e-ob-rocas-dib.png':(MOVIL?'../movil/':'../')+p.img+'.png';
+function pintaMapa(){const d=$('#piezas'),atl=MOVIL?'../movil/mapa-m1.png':'../mapa-m1.png';let h='';
+ E.piezas.forEach(p=>{const r=ATL.r[p.r],w=p.w,hh=w*r[3]/r[2];h+=`<div class="pz" style="left:${p.x*100}%;top:${p.y*100}%;width:${w}em;height:${hh}em;background-image:url(${atl});background-size:${ATL.w/r[2]*100}% ${ATL.h/r[3]*100}%;background-position:${r[0]/(ATL.w-r[2])*100}% ${r[1]/(ATL.h-r[3])*100}%"></div>`});
+ E.puntos.forEach((p,i)=>{const et=p.t==='pelea'?(p.hecho?'Despejado':'Pelea'):p.t==='bulto'?(p.hecho?'Vacío':'Bulto'):p.t==='guardian'?(p.hecho?'Paso libre':'El paso'):p.n;
+  h+=`<div class="pt ${p.oculto?'oculto':''} ${p.hecho?'hecho':''} ${p.nuevo?'nuevo':''}" data-p="${i}" style="left:${p.x*100}%;top:${p.y*100}%"><i style="width:${p.w}em;height:${p.w*.75}em;background-image:url(${imgPt(p)})"></i><em>${et}</em></div>`;p.nuevo=0});
+ d.innerHTML=h;ficha();hud()}
+function ficha(){const f=$('#ficha');f.style.left=E.pos.x*100+'%';f.style.top=E.pos.y*100+'%'}
+function tamCanvas(){const r=carta.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);[cvH,cvN].forEach(c=>{c.width=Math.max(2,Math.round(r.width*dpr));c.height=Math.max(2,Math.round(r.height*dpr))});nieblaBase=null;E.huellas&&redibujaHuellas();niebla()}
+function baseNiebla(){const c=document.createElement('canvas');c.width=cvN.width;c.height=cvN.height;const g=c.getContext('2d');g.fillStyle='#7d837c';g.fillRect(0,0,c.width,c.height);
+ // nubes: las del juego si ya cargaron; si no, manchas suaves
+ const n=150,w=c.width/9;let s=7;const al=()=>{s=(s*16807)%2147483647;return s/2147483647};
+ for(let i=0;i<n;i++){const x=al()*c.width,y=al()*c.height,ww=w*(.8+al()*.9);
+  if(nieblaImg){const cw=nieblaImg.width/3,ch=nieblaImg.height/2,k=Math.floor(al()*6);g.globalAlpha=.9;g.drawImage(nieblaImg,(k%3)*cw,Math.floor(k/3)*ch,cw,ch,x-ww/2,y-ww*.39,ww,ww*.78)}
+  else{const gr=g.createRadialGradient(x,y,0,x,y,ww/2);gr.addColorStop(0,'rgba(176,182,172,.55)');gr.addColorStop(1,'rgba(176,182,172,0)');g.fillStyle=gr;g.fillRect(x-ww/2,y-ww/2,ww,ww)}}
+ g.globalAlpha=1;return c}
+function niebla(){if(!cvN.width)return;if(!nieblaBase)nieblaBase=baseNiebla();const g=cvN.getContext('2d'),W=cvN.width,H=cvN.height;g.globalCompositeOperation='source-over';g.clearRect(0,0,W,H);g.drawImage(nieblaBase,0,0);
+ g.globalCompositeOperation='destination-out';const R=H*.3;E.vistos.forEach(v=>{const x=v.x*W,y=v.y*H,r=R*(v.r||1),gr=g.createRadialGradient(x,y,r*.35,x,y,r);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,7);g.fill()});
+ g.globalCompositeOperation='source-over'}
+E.huellas=[];
+function huella(x,y,ang,izq){E.huellas.push([x,y,ang,izq]);pintaHuella(x,y,ang,izq)}
+function pintaHuella(x,y,ang,izq){const g=cvH.getContext('2d'),W=cvH.width,H=cvH.height,u=H/60;g.save();g.translate(x*W,y*H);g.rotate(ang);g.fillStyle='rgba(60,44,28,.5)';g.beginPath();g.ellipse(0,(izq?-1:1)*u*.7,u*.9,u*.42,0,0,7);g.fill();g.restore()}
+function redibujaHuellas(){const g=cvH.getContext('2d');g.clearRect(0,0,cvH.width,cvH.height);E.huellas.forEach(h=>pintaHuella(...h))}
+// conocido = ya salió de la niebla (o se ve desde el principio)
+const conocido=p=>{const a=asp();return !p.oculto&&E.vistos.some(v=>Math.hypot((v.x-p.x)*a,v.y-p.y)<.3*(v.r||1)*.8)};
+async function caminar(x,y,alLlegar){if(E.andando||$('#modal').classList.contains('on'))return;E.andando=true;const r=carta.getBoundingClientRect(),x0=E.pos.x,y0=E.pos.y,dx=(x-x0)*r.width,dy=(y-y0)*r.height,dist=Math.hypot(dx,dy),vel=20*em(),dur=dist/vel*1000,ang=Math.atan2(dy,dx);
+ const paso=1.3*em();let hechos=0,t0=performance.now(),izq=false;
+ await new Promise(fin=>{const f=t=>{const k=P.turbo?1:Math.min(1,(t-t0)/Math.max(1,dur));E.pos.x=x0+(x-x0)*k;E.pos.y=y0+(y-y0)*k;ficha();
+   while(hechos*paso<dist*k){const q=hechos*paso/Math.max(1,dist);huella(x0+(x-x0)*q,y0+(y-y0)*q,ang,izq=!izq);hechos++;if(hechos%3===0){ver(x0+(x-x0)*q,y0+(y-y0)*q)}}
+   if(k<1)requestAnimationFrame(f);else fin()};P.turbo?f(t0+dur+1):requestAnimationFrame(f)});
+ ver(x,y);E.andando=false;if(alLlegar)return alLlegar();
+ {const r2=carta.getBoundingClientRect();let m=null,dm=1e9;E.puntos.forEach(p=>{if(p.oculto||p.t==='ini')return;const d=Math.hypot((p.x-E.pos.x)*r2.width,(p.y-E.pos.y)*r2.height);if(d<3.2*em()&&d<dm){dm=d;m=p}});if(m&&!(m.hecho&&m.t!=='guardian'))llegar(m)}}
+function ver(x,y){E.vistos.push({x,y,r:1});niebla();let cambio=false;E.puntos.forEach(p=>{if(p.t==='bulto'&&p.oculto&&Math.hypot((p.x-x)*asp(),p.y-y)<.2){p.oculto=0;p.nuevo=1;cambio=true;son('sacar',.5);aviso('¡Hay un bulto escondido aquí cerca!')}});if(cambio)pintaMapa()}
+carta.addEventListener('click',ev=>{if(E.andando)return;const r=carta.getBoundingClientRect(),x=(ev.clientX-r.left)/r.width,y=(ev.clientY-r.top)/r.height;
+ // ¿tocó un punto conocido?
+ let mejor=null,dm=1e9;E.puntos.forEach(p=>{if(!conocido(p))return;const d=Math.hypot((p.x-x)*r.width,(p.y-y)*r.height);if(d<4.2*em()&&d<dm){dm=d;mejor=p}});
+ if(mejor)caminar(mejor.x,Math.min(.95,mejor.y+.03),()=>llegar(mejor));else caminar(Math.max(.02,Math.min(.98,x)),Math.max(.04,Math.min(.96,y)))});
+function llegar(p){const hechas=E.puntos.filter(q=>q.t==='pelea'&&q.hecho).length;
+ if(p.t==='ini')return aviso('La puerta del búnker. Aquí despiertan cada mañana.');
+ if(p.t==='pared')return modal(`<h2>Pared agrietada</h2><p>La piedra está rajada de arriba abajo. Del otro lado se oye algo, como agua. Con las manos no se abre.</p><p><b>Hace falta alguien que sepa de explosivos.</b> Habrá que regresar.</p><div class="ops"><button class="btn" data-m="x">Seguir</button></div>`);
+ if(p.t==='bulto'){if(p.hecho)return aviso('Ya no queda nada en el bulto.');return abreBulto(p)}
+ if(p.t==='pelea'){if(p.hecho)return aviso('Aquí ya no queda nadie.');
+  return modal(`<h2>Pelea</h2><p>Algo se mueve entre los restos. Entrar gasta <b>una parada</b> (llevas ${E.paradas} de 4 hoy).</p><div class="ops"><button class="btn" data-m="si">Entrar</button><button class="btn gris" data-m="x">Todavía no</button></div>`,()=>{cierra();pelea(ENCUENTROS[Math.min(hechas,ENCUENTROS.length-1)],p)})}
+ if(p.t==='guardian'){if(p.hecho)return fin();
+  if(hechas<3)return modal(`<h2>El paso</h2><p>Una entrada apuntalada con madera. Adentro, dos ojos esperan sin moverse.</p><p>El guardián no sale mientras haya ruido afuera. <b>Despeja al menos 3 peleas</b> (llevas ${hechas}).</p><div class="ops"><button class="btn" data-m="x">Regresar</button></div>`);
+  return modal(`<h2>El Sargento</h2><p>Sale despacio, con la pala al hombro, como si todavía tuviera a quién darle órdenes. Detrás de él, el paso al siguiente bloque.</p><div class="ops"><button class="btn" data-m="si">Pelear</button><button class="btn gris" data-m="x">Todavía no</button></div>`,()=>{cierra();pelea(GUARDIAN,p)})}}
+function abreBulto(p){p.hecho=1;son('paquete',.6);
+ if(p.k===0){const k=elige(['escopeta','granada']);E.mazo.push(k);E.deHoy.push(k);modal(`<h2>Bulto</h2><p>Una lona camuflada, bien amarrada. Adentro hay esto:</p><div class="tres">${cartaHTML(k,0)}</div><p>Entra a tu mazo.</p><div class="ops"><button class="btn" data-m="x">Llevármela</button></div>`)}
+ else{E.hp.S=Math.min(12,E.hp.S+3);E.hp.M=Math.min(8,E.hp.M+3);E.muni=Math.min(30,E.muni+10);modal(`<h2>Bulto</h2><p>Vendas limpias y un peine de cartuchos envueltos en hule.</p><p><b>Sánchez y Miller se curan 3</b> y cargas <b>+10 de munición</b>.</p><div class="ops"><button class="btn" data-m="x">Seguir</button></div>`)}
+ pintaMapa()}
+// ====================== PELEA ======================
+let zid=0;
+function nuevoZ(k){const d=ZOMBIS[k];return {id:'z'+(++zid),k,n:d.n,img:d.img,hp:d.hp,max:d.hp,atq:d.atq,blin:d.blin||0,ia:d.ia,paso:0,oc:d.oc||0,jefe:d.jefe||0,cub:0,supr:0,disc:0,quema:0,bajo:false,int:null,ve:true}}
+const vivos=()=>C.zs.filter(z=>z.hp>0),enPie=()=>['S','M'].filter(h=>!C.h[h].sinN);
+function pelea(ks,punto){E.peleas++;E.paradas++;C={punto,zs:ks.map(nuevoZ),h:{S:{id:'S',hp:E.hp.S,bl:0,traz:0,sinN:false},M:{id:'M',hp:E.hp.M,bl:0,traz:0,sinN:false}},
+  mazo:baraja(E.mazo),desc:[],mano:[],gastadas:[],ord:[],sel:null,modo:null,pend:null,ronda:0,roboMas:0,nombrado:false,oteo:false,quema:false,resolviendo:false,fin:null,tuto:E.peleas===1,jefe:ks===GUARDIAN};
+ $('#pelea').style.backgroundImage='url(../movil/tab-trinchera.jpg)';pantalla('pelea');nuevaRonda()}
+function intencion(z){const t=z.ia[z.paso%z.ia.length];z.int=t;z.ve=C.tuto||!(Math.random()<z.oc)}
+function nuevaRonda(){C.ronda++;C.ord=[];C.sel=null;C.modo=null;C.pend=null;C.oteo=false;C.quema=false;
+ ['S','M'].forEach(h=>{C.h[h].bl=0});C.zs.forEach(z=>{z.cub=0;z.supr=0;z.disc=0;z.bajo=false});vivos().forEach(intencion);
+ if(E.muni>30)E.muni=30;
+ const tope=5+C.roboMas;C.roboMas=0;while(C.mano.length<tope){if(!C.mazo.length){if(!C.desc.length)break;C.mazo=baraja(C.desc);C.desc=[]}C.mano.push(C.mazo.pop())}
+ C.t0=Date.now();C.sel=enPie()[0]||null;son('repartir',.5);
+ decir(C.tuto&&C.ronda===1?'Toca a un zombi para que <b>Sánchez</b> le dispare. Luego dale su orden a <b>Miller</b> y termina el turno.':'Da una orden a cada héroe y termina el turno.');pinta()}
+function decir(t){C.msg=t;const m=$('#msg');if(m)m.innerHTML=t}
+const SEN={atkS:z=>['','Ataca a Sánchez: '+danoZ(z)],atkM:z=>['','Va por Miller: '+danoZ(z)],tierra:z=>['tierra','Se entierra · sale tras Miller: '+(z.atq+1)],cubre:z=>['cubre','Se cubre: Blindaje 3'],llama:z=>['llama','Llama a otro'],carga:z=>['llama','Prepara un golpe'],fuerte:z=>['','¡Golpe fuerte a Sánchez: 6!']};
+const danoZ=z=>Math.max(0,z.atq-z.supr);
+// ---------- pintar ----------
+function pinta(){if(!C)return;hud();
+ $('#filaZ').innerHTML=C.zs.map(z=>{const s=z.hp>0&&z.int?(z.ve||C.oteo?SEN[z.int](z):['oc','?']):null,apunta=C.pend&&C.pend.obj==='z'&&z.hp>0;
+  return `<div class="z ${z.hp<=0?'muerto':''} ${z.bajo?'bajo':''} ${apunta?'apunta':''}" data-z="${z.id}">${s?`<span class="sen ${s[0]}">${s[1]}</span>`:''}<div class="n">${z.n}</div><div class="a" style="background-image:url(${z.img})"></div>
+   <span class="est">${z.blin?`<b>Blindaje ${z.blin}</b>`:''}${z.cub?`<b>Cubierto</b>`:''}${z.supr?`<b>Suprimido</b>`:''}${z.disc?`<b>+${z.disc} al recibir</b>`:''}${z.quema?`<b>Arde ${z.quema}</b>`:''}</span><i class="at">${z.atq}</i><i class="hp">${Math.max(0,z.hp)}</i></div>`}).join('');
+ $('#heroes').innerHTML=['S','M'].map(k=>{const H=HEROES[k],h=C.h[k],o=C.ord.findIndex(q=>q.h===k),apunta=C.pend&&C.pend.obj==='h'&&!(h.sinN&&C.pend.t!=='nombre');
+  return `<div class="h ${C.sel===k&&!C.pend?'sel':''} ${h.bl?'conBl':''} ${o>=0?'conOrd':''} ${h.sinN?'sinN':''} ${apunta?'apunta':''}" data-h="${k}"><span class="ord">${o>=0?(o+1)+'º · '+C.ord[o].txt.replace(/ → (.*)$/,'<b>→ $1</b>'):''}</span><div class="n">${h.sinN?'¿…?':H.n} <small>${H.fila}</small></div><div class="a" style="background-image:url(../${H.img})"></div><i class="bl">${h.bl}</i><i class="hp">${Math.max(0,h.hp)}</i></div>`}).join('');
+ const sel=C.sel,usadas=C.ord.filter(o=>o.ci!=null).map(o=>o.ci);
+ $('#mano').className=(C.quema?'quema ':'')+(C.mano.length>5?'muchas':'');
+ $('#mano').innerHTML=C.mano.map((k,i)=>{const c=CARTAS[k],u=C.ord.find(o=>o.ci===i),mitad=sel==='M'&&c.col!=='G',no=!C.quema&&!u&&(!sel||C.ord.some(o=>o.h===sel));
+  return cartaHTML(k,i,(u?'usada ':'')+(mitad&&!u?'mitad ':'')+(no?'no':'')).replace('<div class="c ',`<div data-q="${u?HEROES[u.h].n:''}" class="c `).replace(/<div class="x">.*?<\/div>/,`<div class="x">${c.x(u?u.f:mitad?.5:1)}</div>`)}).join('');
+ $('#muni b').textContent=libre();$('#bQuema').classList.toggle('on',C.quema);$('#bQuema').textContent=C.quema?'Listo':'Quemar carta';
+ $('#pila').textContent=`Mazo ${C.mazo.length} · Descarte ${C.desc.length}`;
+ $('#ronda').textContent='Ronda '+C.ronda;$('#msg').innerHTML=C.msg||'';
+ $('#fin').disabled=C.resolviendo;acciones()}
+const libre=()=>E.muni-C.ord.reduce((a,o)=>a+(o.mun||0),0);
+function acciones(){const a=$('#acc'),k=C.sel;if(!k||C.pend||C.resolviendo||C.quema||C.fin){a.classList.remove('on');a.innerHTML='';return}
+ const H=HEROES[k],ya=C.ord.find(o=>o.h===k);let h='';
+ if(ya)h=`<button class="q" data-acc="quita">Cambiar la orden de ${H.n}<small>${ya.txt}</small></button>`;
+ else{h+=`<button data-acc="base">${H.base.n}: ${H.base.d+C.h[k].traz} de bala<small>${H.base.mun?'Gasta '+H.base.mun+' de munición. ':''}Toca a un zombi.</small></button>`;
+  if(k==='S'){h+=`<button data-acc="cubrete">¡Cúbrete!<small>Blindaje 2 a un héroe esta ronda.</small></button>`;if(C.h.M.sinN&&!C.nombrado)h+=`<button data-acc="nombre">Decir su nombre<small>Miller regresa con 2 de vida. Una vez por pelea.</small></button>`}
+  else{h+=`<button data-acc="remiendo">Remiendo<small>Cura 2 a un héroe.</small></button>`;if(!C.oteo&&vivos().some(z=>!z.ve))h+=`<button data-acc="otear">Otear<small>Revela las señales «?» ahora. Gasta su turno.</small></button>`}}
+ a.innerHTML=h;a.classList.add('on')}
+// ---------- dar órdenes ----------
+function ordena(o){const H=HEROES[o.h];C.ord.push(o);C.pend=null;C.modo=null;E.st.instr[o.cl]++;son('voltear',.4);
+ const sig=enPie().find(h=>!C.ord.some(q=>q.h===h));C.sel=sig||null;
+ decir(sig?`Ahora <b>${HEROES[sig].n}</b>.`:'Listo. Quema lo que no uses y toca <b>Fin de turno</b>.');pinta()}
+function quita(h){const i=C.ord.findIndex(o=>o.h===h);if(i>=0){const o=C.ord[i];if(o.inm)return decir('Esa orden ya se cumplió: no se puede cambiar.');E.st.instr[o.cl]--;C.ord.splice(i,1)}C.sel=h;C.pend=null;pinta()}
+function pide(p){C.pend=p;decir(p.obj==='z'?'Toca a un zombi.':'Toca a un héroe.');pinta()}
+function accion(a){const k=C.sel;if(!k||C.resolviendo)return;const H=HEROES[k];
+ if(a==='quita')return quita(k);
+ if(a==='base')return pide({t:'base',h:k,obj:'z'});
+ if(a==='cubrete')return pide({t:'cubrete',h:k,obj:'h'});
+ if(a==='remiendo')return pide({t:'remiendo',h:k,obj:'h'});
+ if(a==='nombre')return ordena({h:k,cl:'hab',t:'nombre',txt:'Decir su nombre'});
+ if(a==='otear'){C.oteo=true;son('sacar',.5);globo(k,'Déjame ver… ahí. Ya los vi.');return ordena({h:k,cl:'hab',t:'otear',txt:'Oteó las señales',inm:1})}}
+function tocaZ(id){if(C.resolviendo||C.quema)return;const z=C.zs.find(q=>q.id===id);if(!z||z.hp<=0)return;
+ if(C.pend&&C.pend.obj==='z')return cierraPend(z);
+ const k=C.sel;if(!k)return decir('Todos tienen su orden. Toca <b>Fin de turno</b> o toca a un héroe para cambiarla.');if(C.ord.some(o=>o.h===k))return;
+ C.pend={t:'base',h:k,obj:'z'};cierraPend(z)}
+function tocaH(k){if(C.resolviendo||C.quema)return;if(C.pend&&C.pend.obj==='h'){if(C.h[k].sinN)return decir('Olvidó quién es: primero hay que decirle su nombre.');return cierraPend(null,k)}
+ if(C.h[k].sinN)return decir(`${k==='M'?'Miller':'Sánchez'} olvidó quién es. ${k==='M'&&!C.nombrado?'Sánchez puede decirle su nombre.':''}`);
+ C.pend=null;C.sel=k;pinta()}
+function cierraPend(z,hk){const p=C.pend,H=HEROES[p.h];
+ if(p.t==='base'){const mun=H.base.mun;if(libre()<mun)return falta(mun);return ordena({h:p.h,cl:'base',t:'base',z:z.id,mun,txt:`${H.base.n} → ${z.n}`})}
+ if(p.t==='cubrete')return ordena({h:p.h,cl:'hab',t:'cubrete',o:hk,txt:`¡Cúbrete! → ${HEROES[hk].n}`});
+ if(p.t==='remiendo')return ordena({h:p.h,cl:'hab',t:'remiendo',o:hk,txt:`Remiendo → ${HEROES[hk].n}`});
+ if(p.t==='carta'){const c=CARTAS[p.k];return ordena({h:p.h,cl:'carta',t:'carta',k:p.k,ci:p.ci,f:p.f,z:z?z.id:null,o:hk||null,mun:c.mun||0,txt:`${c.n}${z?' → '+z.n:hk?' → '+HEROES[hk].n:''}`})}}
+function falta(n){decir(`Falta munición: pide ${n} y tienes ${libre()}. <b>Quema una carta.</b>`);C.pend=null;pinta();const m=$('#muni');m.animate([{transform:'scale(1.15)'},{transform:'scale(1)'}],{duration:300})}
+function tocaCarta(i){if(C.resolviendo)return;const k=C.mano[i],c=CARTAS[k];if(!c)return;
+ if(C.quema){if(C.ord.some(o=>o.ci===i))return;E.muni=Math.min(60,E.muni+c.pq);E.st.quemadas++;C.desc.push(k);C.mano.splice(i,1);C.ord.forEach(o=>{if(o.ci!=null&&o.ci>i)o.ci--});son('voltear',.5);flota($('#muni'),'+'+c.pq,'cura');return pinta()}
+ const ya=C.ord.find(o=>o.ci===i);if(ya)return quita(ya.h);
+ const h=C.sel;if(!h)return decir('Toca primero al héroe que la va a jugar.');if(C.ord.some(o=>o.h===h))return decir(`${HEROES[h].n} ya tiene su orden. Tócalo para cambiarla.`);
+ const f=(h==='M'&&c.col!=='G')?.5:1;if(libre()<(c.mun||0))return falta(c.mun);
+ const p={t:'carta',h,k,ci:i,f,obj:c.obj||null};if(c.obj){C.pend=p;return pide(p)}C.pend=p;cierraPend(null,null)}
+$('#filaZ').addEventListener('click',ev=>{const z=ev.target.closest('.z');if(z)tocaZ(z.dataset.z)});
+$('#heroes').addEventListener('click',ev=>{const h=ev.target.closest('.h');if(h)tocaH(h.dataset.h)});
+$('#mano').addEventListener('click',ev=>{const c=ev.target.closest('.c');if(c)tocaCarta(+c.dataset.i)});
+$('#acc').addEventListener('click',ev=>{const b=ev.target.closest('[data-acc]');if(b)accion(b.dataset.acc)});
+$('#bQuema').addEventListener('click',()=>{if(C.resolviendo)return;C.quema=!C.quema;C.pend=null;decir(C.quema?'Toca las cartas que quieras quemar: cada una carga la munición que marca.':'Da una orden a cada héroe y termina el turno.');pinta()});
+$('#fin').addEventListener('click',()=>finTurno());
+// ---------- efectos en pantalla ----------
+const elDe=id=>document.querySelector(`[data-z="${id}"],[data-h="${id}"]`);
+function flota(el,t,cl){if(P.turbo||!el)return;const r=el.getBoundingClientRect(),a=$('#app').getBoundingClientRect(),f=document.createElement('div');f.className='flota '+(cl||'');f.textContent=t;f.style.left=(r.left+r.width/2-a.left)+'px';f.style.top=(r.top+r.height*.3-a.top)+'px';$('#app').appendChild(f);setTimeout(()=>f.remove(),1050)}
+function globo(h,t){if(P.turbo)return;const el=elDe(h);if(!el)return;const r=el.getBoundingClientRect(),a=$('#app').getBoundingClientRect(),g=document.createElement('div');g.className='globo';g.textContent=t;g.style.left=(r.left-a.left+r.width*.6)+'px';g.style.top=(r.top-a.top-3.4*em())+'px';$('#app').appendChild(g);setTimeout(()=>g.remove(),2450)}
+function sacude(id){if(P.turbo)return;const el=elDe(id);if(el){el.classList.remove('golpe');void el.offsetWidth;el.classList.add('golpe')}}
+// ---------- resolver el turno ----------
+async function danoA(z,d,tipo,quien,perf){ // daño a un zombi
+ d+=(quien?C.h[quien].traz:0)+(z.disc||0);if(!perf){if(tipo==='bala')d-=z.blin;d-=z.cub}d=Math.max(0,d);z.hp-=d;pintaZ(z);sacude(z.id);flota(elDe(z.id),d?'−'+d:'0',d?'dano':'bloq');son('golpe',.5);
+ if(z.hp<=0){son('z-muere-'+(1+rnd(3)),.5);await espera(350)}return d}
+function pintaZ(z){const el=elDe(z.id);if(!el)return;el.querySelector('.hp').textContent=Math.max(0,z.hp);if(z.hp<=0)el.classList.add('muerto')}
+function pintaH(k){const el=elDe(k),h=C.h[k];if(!el)return;el.querySelector('.hp').textContent=Math.max(0,h.hp);el.querySelector('.bl').textContent=h.bl;el.classList.toggle('conBl',h.bl>0);el.classList.toggle('sinN',h.sinN);if(h.sinN)el.querySelector('.n').firstChild.textContent='¿…? '}
+function curaH(k,n){const h=C.h[k],max=HEROES[k].hp;if(h.sinN)return 0;const v=Math.min(n,max-h.hp);h.hp+=v;pintaH(k);flota(elDe(k),'+'+v,'cura');return v}
+function blindaH(k,n){const h=C.h[k];if(h.sinN)return;h.bl+=n;pintaH(k);flota(elDe(k),'+'+n,'bloq')}
+async function golpeH(k,d,z){ // daño a un héroe; el que cae olvida su nombre
+ const h=C.h[k],a=Math.min(h.bl,d);d-=a;h.hp-=d;sacude(k);pintaH(k);flota(elDe(k),d?'−'+d:'Bloqueado',d?'dano':'bloq');son('z-ataque-'+(1+rnd(3)),.5);
+ if(h.hp<=0&&!h.sinN){h.hp=0;h.sinN=true;pintaH(k);son('caer',.7);await espera(350);flota(elDe(k),'Olvidó su nombre','txt');if(k==='M')globo('S','¡Miller! ¡MILLER!')}}
+function perdido(o,porque){const k=o.h;E.st.perdidos++;C.perdR=(C.perdR||0)+1;flota(elDe(k),'Tiro perdido','txt');globo(k,elige(FRASES[porque][k]))}
+async function ejecuta(o,repite){const k=o.h,h=C.h[k],H=HEROES[k];if(h.sinN)return;const z=o.z?C.zs.find(q=>q.id===o.z):null,f=o.f||1;
+ const elH=elDe(k);if(elH&&!P.turbo){elH.animate([{transform:'translateY(-1em)'},{transform:'none'}],{duration:260})}
+ const tiro=async(d,tipo,perf,mun,sn)=>{ // un ataque a un solo blanco: puede perderse
+  if(!z||z.hp<=0){perdido(o,'muerto');await espera(700);return false}if(z.bajo){perdido(o,'tierra');await espera(700);return false}
+  if(mun)E.muni-=mun;son(sn||'arma-colt',.6);await espera(220);await danoA(z,d,tipo,k,perf);return true};
+ if(o.t==='base'){await tiro(H.base.d,H.base.tipo,false,repite?0:o.mun,H.base.son)}
+ else if(o.t==='cubrete'){blindaH(o.o,2);if(!repite)voz('menor-fusilero.mp3',...(Math.random()<.5?[.03,1.84]:[2.24,4.46]));globo(k,'¡La cabeza abajo, muchacho!')}
+ else if(o.t==='remiendo'){const v=curaH(o.o,2);globo(k,v?'Aguanta, ya casi. Con esto sales.':'Estás entero. Guardo la venda.')}
+ else if(o.t==='nombre'){const m=C.h.M;if(m.sinN){m.sinN=false;m.hp=2;C.nombrado=true;voz('camp-fusilero.mp3',31.01,35.67);globo('S','¡Ese es su nombre! ¡Aquí nadie es Pancho!');await espera(500);const el=elDe('M');if(el){el.classList.remove('sinN');el.querySelector('.n').firstChild.textContent='Miller '}pintaH('M');flota(elDe('M'),'¡Miller!','cura')}}
+ else if(o.t==='carta'){const c=CARTAS[o.k];E.st.jugadas[o.k]=(E.st.jugadas[o.k]||0)+1;
+  if(o.k==='cubierto'){enPie().forEach(q=>blindaH(q,M(2,f)))}
+  else if(o.k==='sacos'){blindaH(k,M(3,f))}
+  else if(o.k==='discrecion'){if(z&&z.hp>0){z.disc=M(2,f);flota(elDe(z.id),'Marcado','txt')}}
+  else if(o.k==='cobertura'){if(z&&z.hp>0){z.supr=M(2,f);flota(elDe(z.id),'Suprimido','txt');son('arma-browning',.4)}}
+  else if(o.k==='cuchillo'){await tiro(M(3,f),'filo',false,0,'arma-cuchillo')}
+  else if(o.k==='aliento'){C.repite=o.o;flota(elDe(o.o),'Otra vez','txt')}
+  else if(o.k==='colt'){if(await tiro(M(3,f),'bala',false,o.mun,'arma-colt'))C.roboMas+=1}
+  else if(o.k==='cafe'){C.roboMas+=M(2,f);flota(elDe(k),'+'+M(2,f)+' cartas','txt')}
+  else if(o.k==='vendas'){curaH(o.o,M(3,f))}
+  else if(o.k==='trazadora'){C.h[o.o].traz+=1;flota(elDe(o.o),'+1 de daño','txt')}
+  else if(o.k==='granada'){son('arma-granada',.7);await espera(250);for(const q of vivos())if(!q.bajo)await danoA(q,M(3,f),'expl',k)}
+  else if(o.k==='escopeta'){await tiro(M(6,f),'bala',false,o.mun,'arma-escopeta')}
+  else if(o.k==='springfield'){await tiro(M(5,f),'bala',true,o.mun,'arma-springfield')}
+  else if(o.k==='molotov'){son('arma-molotov',.7);await espera(250);for(const q of vivos())if(!q.bajo){await danoA(q,M(2,f),'fuego',k);if(q.hp>0)q.quema=2}}}
+ await espera(520)}
+async function finTurno(){if(!C||C.resolviendo||C.fin)return;C.resolviendo=true;C.quema=false;C.pend=null;C.sel=null;C.perdR=0;C.repite=null;
+ E.st.rondas.push(Math.round((Date.now()-C.t0)/100)/10);pinta();
+ // 1) reacciones de los zombis
+ decir('Los zombis reaccionan…');let hubo=false;for(const z of vivos()){if(z.int==='tierra'){z.bajo=true;hubo=true}if(z.int==='cubre'){z.cub=3;hubo=true}z.ve=true}
+ pinta();if(hubo)await espera(750);
+ // 2) los héroes, en el orden en que se dieron las órdenes
+ decir('Tus héroes actúan en el orden que diste.');const ord=C.ord.slice();const usadas=ord.filter(o=>o.ci!=null).map(o=>({ci:o.ci,k:o.k}));
+ for(const o of ord){if(o.inm)continue;await ejecuta(o);o.mun=0;const m=$('#muni b');if(m)m.textContent=libre()}
+ if(C.repite){const o=ord.find(q=>q.h===C.repite&&(q.t==='base'||(q.t==='carta'&&CARTAS[q.k].t==='arma'&&CARTAS[q.k].obj)));if(o&&!C.h[o.h].sinN){decir('Segundo aliento: repite su ataque.');await ejecuta(Object.assign({},o,{mun:0}),true)}}
+ // el fuego
+ for(const z of vivos())if(z.quema>0){z.quema--;await danoA(z,2,'fuego',null,true);await espera(250)}
+ // las cartas jugadas salen de la mano
+ C.ord.forEach(o=>{o.ci=null;o.mun=0});usadas.sort((a,b)=>b.ci-a.ci).forEach(u=>{C.mano.splice(u.ci,1);if(CARTAS[u.k].gasta){const j=E.mazo.indexOf(u.k);if(j>=0)E.mazo.splice(j,1);C.gastadas.push(u.k)}else C.desc.push(u.k)});
+ if(!vivos().length){return acaba(true)}
+ // 3) pegan los zombis que siguen vivos
+ decir('Los zombis atacan.');pinta();await espera(450);
+ for(const z of C.zs.slice()){if(z.hp<=0)continue;const t=z.int;z.paso++;
+  const obj=o=>C.h[o].sinN?(o==='S'?'M':'S'):o;
+  if(t==='atkS'||t==='atkM'){const o=obj(t==='atkS'?'S':'M');if(C.h[o].sinN)continue;await golpeH(o,danoZ(z),z)}
+  else if(t==='tierra'){z.bajo=false;const o=obj('M');pinta();if(!C.h[o].sinN){flota(elDe(z.id),'¡Sale por atrás!','txt');await espera(300);await golpeH(o,Math.max(0,z.atq+1-z.supr),z)}}
+  else if(t==='fuerte'){const o=obj('S');flota(elDe(z.id),'¡Golpe fuerte!','txt');await espera(300);if(!C.h[o].sinN)await golpeH(o,Math.max(0,6-z.supr),z)}
+  else if(t==='llama'){if(z.supr){flota(elDe(z.id),'No puede llamar','txt')}else if(vivos().length<3){son('z-aullido',.5);const n=nuevoZ('rezagado');C.zs=C.zs.filter(q=>q.hp>0);C.zs.push(n);n.int=null;pinta();flota(elDe(n.id),'¡Llega otro!','txt')}}
+  else if(t==='carga'){flota(elDe(z.id),'Levanta la pala…','txt')}
+  await espera(520);if(C.h.S.sinN)break}
+ if(C.h.S.sinN||!enPie().length)return acaba(false);
+ // lo que no se jugó: se guardan hasta 2 cartas
+ while(C.mano.length>2)C.desc.push(C.mano.pop());
+ C.zs=C.zs.filter(z=>z.hp>0);C.resolviendo=false;nuevaRonda()}
+async function acaba(gano){C.fin=gano?'gana':'pierde';C.resolviendo=false;E.hp.S=Math.max(0,C.h.S.hp);E.hp.M=C.h.M.sinN?1:Math.max(1,C.h.M.hp);await espera(600);
+ if(gano){E.ganadas++;C.punto.hecho=1;decir('Despejado.');
+  if(C.jefe)return premio(true);
+  return premio(false)}
+ E.perdidas++;derrota()}
+function premio(jefe){const ops=baraja(PREMIOS).slice(0,3),m=C.h.M.sinN;
+ modal(`<h2>${jefe?'Cayó el Sargento':'Despejado'}</h2>${m?'<p>Miller vuelve en sí cuando todo se calla. No recuerda la pelea.</p>':''}<p><b>Carta nueva.</b> Llévate una, o ninguna:</p><div class="tres">${ops.map((k,i)=>`<div data-m="${k}" style="cursor:pointer">${cartaHTML(k,i)}</div>`).join('')}</div><div class="ops"><button class="btn gris" data-m="no">Ninguna</button></div>`,k=>{if(k!=='no'&&CARTAS[k]){E.mazo.push(k);E.deHoy.push(k)}cierra();C=null;sale(jefe)})}
+function sale(jefe){pantalla('mapa');pintaMapa();if(jefe)return fin();if(E.paradas>=4)return noche()}
+function noche(){E.dia++;E.paradas=0;E.hp={S:12,M:8};E.deHoy=[];modal(`<h2>Cae la noche</h2><p>Cuatro paradas y ya no se ve nada. Regresan al búnker a dormir.</p><p>Amanece el <b>día ${E.dia}</b>. Sánchez y Miller despiertan enteros.</p><div class="ops"><button class="btn" data-m="x">Salir otra vez</button></div>`);E.pos={x:.06,y:.55};pintaMapa()}
+function derrota(){const perd=E.deHoy.slice();perd.forEach(k=>{const j=E.mazo.lastIndexOf(k);if(j>=0)E.mazo.splice(j,1)});E.deHoy=[];E.dia++;E.paradas=0;E.hp={S:12,M:8};E.muni=20;C=null;E.pos={x:.06,y:.55};pantalla('mapa');pintaMapa();
+ modal(`<h2>Día ${E.dia}</h2><p>Despiertas en el búnker. Miller está sentado junto a la puerta, limpiando su radio.</p><p>Ninguno de los dos recuerda qué pasó ayer. <b>Se gastó un día.</b></p>${perd.length?`<p>Lo que recogiste ayer ya no está: <b>${perd.map(k=>CARTAS[k].n).join(', ')}</b>.</p>`:''}<div class="ops"><button class="btn" data-m="x">Salir otra vez</button></div>`)}
+// ====================== final y resumen ======================
+function resumen(){const r=E.st.rondas,pro=r.length?(r.reduce((a,b)=>a+b,0)/r.length).toFixed(1):'0',min=Math.round((Date.now()-E.st.t0)/60000),j=Object.entries(E.st.jugadas).sort((a,b)=>b[1]-a[1]).map(([k,v])=>CARTAS[k].n+' '+v).join(', ');
+ return `PROTOTIPO CUATRO HÉROES · bloque 1\nTiempo total: ${min} min · Días: ${E.dia} · Peleas: ${E.peleas} (ganadas ${E.ganadas}, perdidas ${E.perdidas})\nRondas: ${r.length} · Promedio por ronda: ${pro} s · La más larga: ${r.length?Math.max(...r):0} s\nTiros perdidos: ${E.st.perdidos}\nÓrdenes: ataque base ${E.st.instr.base}, habilidad ${E.st.instr.hab}, carta ${E.st.instr.carta}\nCartas quemadas: ${E.st.quemadas}\nCartas jugadas: ${j||'ninguna'}\nBultos encontrados: ${E.puntos.filter(p=>p.t==='bulto'&&p.hecho).length} de 2\nMazo final: ${E.mazo.length} cartas`}
+function fin(){modal(`<h2>Bloque 1 terminado</h2><p>El paso queda libre. Del otro lado, por la radio de Miller, se cuela una voz que los dos conocen.</p><p>Hasta aquí llega el prototipo. Dime tres cosas: <b>cuánto te duró una ronda</b>, si <b>fallar un tiro se sintió justo</b> y si <b>quisiste jugar otra vez</b>.</p><p>Este resumen lo midió el juego. Cópialo y pégamelo:</p><textarea readonly>${resumen()}</textarea><div class="ops"><button class="btn" data-m="copia">Copiar resumen</button><button class="btn gris" data-m="otra">Jugar otra vez</button></div>`,k=>{if(k==='copia'){const t=$('#modal textarea');t.select();try{navigator.clipboard.writeText(t.value)}catch(e){try{document.execCommand('copy')}catch(e2){}}aviso('Resumen copiado.')}else location.reload()})}
+// ====================== arranque ======================
+function pantalla(n){$$('.pant').forEach(p=>p.classList.toggle('on',p.id===n));if(n==='mapa'){requestAnimationFrame(()=>{if(!cvN.width||cvN.width<10)tamCanvas();else niebla()})}}
+function inicio(){armaMapa();pantalla('mapa');tamCanvas();
+ modal(`<h2>Prototipo · los cuatro héroes</h2><p>Miller te sacó del cráter. Son dos, con un mazo de 10 cartas, y falta mucho para la puerta.</p><p>Esto es el <b>primer bloque del mapa 1</b>: camina libre, despeja las peleas y vence al guardián del paso. Hay <b>2 bultos escondidos</b> y una pared que todavía no puedes abrir.</p><p>Es una prueba: el arte y los números son prestados.</p><div class="ops"><button class="btn" data-m="si">Empezar</button><button class="btn gris" data-m="como">¿Cómo se juega?</button></div>`,k=>{if(k==='como')ayuda();else cierra()})}
+window.addEventListener('resize',()=>{tamCanvas();if(C)pinta()});
+{const im=new Image();im.onload=()=>{nieblaImg=im;nieblaBase=null;niebla()};im.src='../n-niebla-1.png'}
+window.PROTO={E,P,get C(){return C},CARTAS,ZOMBIS,HEROES,caminar,llegar,pelea,finTurno,tocaZ,tocaH,tocaCarta,accion,cierra,resumen,ENCUENTROS,GUARDIAN,vivos:()=>vivos(),libre:()=>libre(),armaMapa,conocido};
+inicio();
+</script>
+</body>
+</html>
