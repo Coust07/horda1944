@@ -3924,9 +3924,11 @@ addEventListener('resize',()=>{medir();pintar()});
 const alIdioma=window.alCambiarIdioma;window.alCambiarIdioma=function(){if(alIdioma)alIdioma.apply(this,arguments);pintar()};
 // las imágenes de la campaña se quedan cargadas y decodificadas: así las fichas no parpadean al repintar la mesa
 let pre=null;function precarga(){if(pre)return;pre=document.createElement('div');pre.style.cssText='position:fixed;left:0;top:0;width:2px;height:2px;overflow:hidden;opacity:.01;pointer-events:none;z-index:-1';
- const urls=new Set([...Object.values(CL).map(c=>c.img),...((P&&P.plantel)||[]).map(fotoS),...Object.keys(ZC).map(n=>(ZOMBIS.find(z=>z.n===n)||{}).img||ARTE[n]),REMENDADO.img,BELIAL.img,...Object.values(CARTAS).map(c=>c.img),...Object.values(NODO).map(n=>n[2]),HEROES.find(x=>x.id==='fusilero').img,'e-trampa.jpg','papel.webp','marco.jpg']);
- urls.forEach(u=>{if(!u)return;const i=new Image();i.decoding='sync';i.src=u;i.style.cssText='width:2px;height:2px';pre.appendChild(i);if(i.decode)i.decode().catch(()=>{})});document.body.appendChild(pre)}
-function abrir(){precarga();medir();if(!P&&!cargar())nueva();gxLimpia();fase=P.inicio?'inicio':P.fin?'fin':P.loop?'entre':P.premio&&P.fuera?'premio':P.fuera?'mapa':'bunker';C=null;modal=null;zoom=null;raiz.classList.add('on');pintar()}
+ const urls=new Set([...((P&&P.plantel)||[]).map(fotoS),HEROES.find(x=>x.id==='fusilero').img,'papel.webp','marco.jpg',...Object.values(CL).map(c=>c.img),...Object.keys(ZC).map(n=>(ZOMBIS.find(z=>z.n===n)||{}).img||ARTE[n]),REMENDADO.img,BELIAL.img,...Object.values(CARTAS).map(c=>c.img),...Object.values(NODO).map(n=>n[2]),HEROES.find(x=>x.id==='fusilero').img,'e-trampa.jpg','papel.webp','marco.jpg']);
+ const cola=[...urls].filter(u=>u);document.body.appendChild(pre);
+ const sig=()=>{const u=cola.shift();if(!u)return;const i=new Image();let ya=0;const fin=()=>{if(ya)return;ya=1;setTimeout(sig,0)};i.onload=fin;i.onerror=fin;i.src=u;i.style.cssText='width:2px;height:2px';pre.appendChild(i)};
+ for(let k=0;k<3;k++)sig()}
+function abrir(){medir();if(!P&&!cargar())nueva();precarga();gxLimpia();fase=P.inicio?'inicio':P.fin?'fin':P.loop?'entre':P.premio&&P.fuera?'premio':P.fuera?'mapa':'bunker';C=null;modal=null;zoom=null;raiz.classList.add('on');pintar()}
 document.getElementById('mBeta').addEventListener('click',abrir);
 
 // ---------- para las pruebas: un bot juega la campaña de prueba completa, sin animaciones ----------

@@ -226,8 +226,9 @@ function guion(){return [
 // --------- audio (WebAudio, se desbloquea con el primer toque) ---------
 let AC=null,BUF={},amb=null;
 const ARCH=new Set();
-function listaAudio(){for(const h of Object.keys(HEROES))for(let n=1;n<=9;n++)ARCH.add(voz(h,n));
-  ['audio/v-prol-fusilero-1.mp3','audio/v-prol-intendente.mp3','audio/v-prol-telefono.mp3','audio/p-playa.mp3','audio/p-explosion.mp3','audio/p-infierno.mp3','audio/p-despertar.mp3','audio/p-pasos.mp3','audio/p-puerta.mp3','audio/p-colgar.mp3','audio/p-lampara.mp3','audio/telefono.mp3','audio/descolgar.mp3','audio/m-prologo.mp3','audio/p-zombis.mp3','audio/p-derriba.mp3'].forEach(a=>ARCH.add(a));for(const h of Object.keys(HEROES)){for(const x of 'rk')ARCH.add('audio/v-emb-'+x+'-'+h+'.mp3');for(const x of ['q1','c1','q2','c2'])ARCH.add('audio/v-desp-'+x+'-'+h+'.mp3');}if(C==='soldado'){for(const n of [2,3,6,7])ARCH.add(voz('soldado',n));ARCH.add('audio/v-emb-k-soldado.mp3');ARCH.add('audio/v-desp-c1-soldado.mp3');ARCH.add('audio/v-desp-c2-soldado.mp3')}}
+// 17-dic: solo se bajan las voces del héroe (H) y de quien lo rescata (C); antes se bajaban las de los 4 (4 MB de más antes de empezar)
+function listaAudio(){for(const n of [1,4,5,8,9])ARCH.add(voz(H,n));for(const n of [2,3,6,7])ARCH.add(voz(C,n));
+  ['audio/v-prol-fusilero-1.mp3','audio/v-prol-intendente.mp3','audio/v-prol-telefono.mp3','audio/p-playa.mp3','audio/p-explosion.mp3','audio/p-infierno.mp3','audio/p-despertar.mp3','audio/p-pasos.mp3','audio/p-puerta.mp3','audio/p-colgar.mp3','audio/p-lampara.mp3','audio/telefono.mp3','audio/descolgar.mp3','audio/m-prologo.mp3','audio/p-zombis.mp3','audio/p-derriba.mp3'].forEach(a=>ARCH.add(a));ARCH.add('audio/v-emb-r-'+H+'.mp3');ARCH.add('audio/v-emb-k-'+C+'.mp3');for(const x of ['q1','q2'])ARCH.add('audio/v-desp-'+x+'-'+H+'.mp3');for(const x of ['c1','c2'])ARCH.add('audio/v-desp-'+x+'-'+C+'.mp3');}
 let crudos={};
 async function bajar(){listaAudio();await Promise.all([...ARCH].map(async a=>{if(crudos[a])return;try{crudos[a]=await (await fetch(a)).arrayBuffer();}catch(e){}}));}
 async function decodificar(){for(const a in crudos){if(BUF[a])continue;try{BUF[a]=await AC.decodeAudioData(crudos[a].slice(0));}catch(e){}}}
@@ -494,9 +495,11 @@ let yaAvise=false;function alJuego(){if(yaAvise)return;yaAvise=true;marcarVisto(
  $('negro').getAnimations().forEach(a=>a.cancel());$('vivo').classList.add('on');$('negro').style.opacity=1;
  setTimeout(()=>{try{parent.postMessage({nmd:'prologo-fin'},'*')}catch(e){}},1500)}
 medir();textos();ponPag(tfPagina());requestAnimationFrame(cuadro);
-const IMGS={};function precargar(soloMont){const srcs=new Set(soloMont?[]:['menu.jpg']);for(const v in ESC){if(!!soloMont!==v.startsWith('m'))continue;for(const c of ESC[v])srcs.add(c.src);}
+// 17-dic: antes de empezar solo se esperan las 2 primeras viñetas; las demás (24 MB) se bajan mientras ya corre el cómic, y el montaje al final
+const PRIMERAS=['v1','v2'];
+const IMGS={};function precargar(soloMont){const srcs=new Set(soloMont?[]:['menu.jpg']);for(const v in ESC){if(soloMont==='resto'){if(v.startsWith('m')||PRIMERAS.includes(v))continue}else if(soloMont){if(!v.startsWith('m'))continue}else if(!PRIMERAS.includes(v))continue;for(const c of ESC[v])if(!IMGS[c.src])srcs.add(c.src);}
   return Promise.all([...srcs].map(src=>new Promise(r=>{const i=new Image();i.onload=()=>{(i.decode?i.decode():Promise.resolve()).then(r,r)};i.onerror=r;i.src=U(src);IMGS[src]=i;})));}
-cargarPaquete().then(()=>Promise.all([bajar(),precargar()])).then(()=>{$('cargando').style.display='none';precargar(true);});
+cargarPaquete().then(()=>Promise.all([bajar(),precargar()])).then(()=>{$('cargando').style.display='none';precargar('resto').then(()=>precargar(true));});
 </script>
 </body>
 </html>
