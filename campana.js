@@ -2243,7 +2243,7 @@ css.textContent=`
 .cBar button{white-space:nowrap;flex:none}
 .cBajo{position:relative;flex:none;height:calc(10em + min(var(--sob,0)*1em,2.5em));margin-top:auto;display:flex;align-items:flex-start;justify-content:space-between;padding:0 1em}
 .cH{flex:none;width:9em;display:flex;justify-content:center;align-self:flex-end;padding-bottom:.6em}
-.cMano{flex:1;display:flex;justify-content:center;align-items:flex-start;padding-top:.3em;min-width:0}
+.cMano{flex:1;display:flex;justify-content:center;align-items:flex-end;align-self:stretch;padding-top:0;min-width:0;font-size:.85em}
 .ct{position:relative;flex:none;width:8.4em;height:11.76em;margin:0 -.25em;--k:calc(var(--u,10)*.0168);border-radius:8%/5.714%;overflow:hidden;cursor:pointer;box-shadow:0 .5em 1em rgba(0,0,0,.75);transform:translateY(var(--y,0)) rotate(var(--r,0deg));transform-origin:50% 120%;transition:transform .26s cubic-bezier(.2,.9,.25,1),filter .14s}
 .ct.muchas{margin:0 -.9em}
 .ct.sel{transform:translateY(-2.9em) scale(1.2);box-shadow:0 0 0 .2em #ffd23a,0 0 1.6em rgba(255,210,58,.85),0 1em 1.4em rgba(0,0,0,.8)}
@@ -3926,7 +3926,7 @@ function manoBaja(cs){const r0=cs[0].offsetParent.getBoundingClientRect(),top=r0
  MH.baja=Math.round(Math.max(0,Math.min(hh*.62,mb-top+8)));raiz.classList.toggle('manoBaja',MH.baja>0);
  const vis0=Math.max(1,innerHeight-top),vis=innerHeight-top-MH.baja;MH.esc=MH.baja?Math.max(.55,Math.min(1,vis/Math.min(vis0,hh*.62))):1}
 function manoPon(){const cs=manoEls(),n=cs.length;if(!n)return;manoBaja(cs);const h=MH.hov>=0&&MH.hov<n?MH.hov:-1;let S=1,ty=0,abre=0;
- if(h>=0){const e=cs[h],hh=e.offsetHeight,top=e.offsetParent.getBoundingClientRect().top+e.offsetTop;S=MH.tactil?Math.min(1.9,innerHeight*.7/hh):1.3;
+ if(h>=0){const e=cs[h],hh=e.offsetHeight,top=e.offsetParent.getBoundingClientRect().top+e.offsetTop;S=MH.tactil?Math.min(2.12,innerHeight*.7/hh):1.35;
   ty=innerHeight-6-top-1.2*hh+.2*hh*S;abre=(S-1)*e.offsetWidth*.5+e.offsetWidth*.06}
  cs.forEach((e,j)=>{if((MH.d&&MH.d.mov&&MH.d.el===e)||(MH.q&&MH.q.el===e))return;const d=j-h;e.style.transition=SUAVE;e.classList.toggle('alza',h>=0&&!d);
   const S0=MH.esc||1,dx=MH.dx?MH.dx[j]:S0<1?-(j-(n-1)/2)*e.offsetWidth*(1-S0)*.92:0;e.style.transformOrigin=MH.baja&&d?'50% 0':'';
@@ -3936,7 +3936,7 @@ function manoPon(){const cs=manoEls(),n=cs.length;if(!n)return;manoBaja(cs);cons
 function manoHov(i,tactil){if(i===MH.hov&&!!tactil===MH.tactil)return;MH.hov=i;MH.tactil=!!tactil;manoPon()}
 // la carta de la mano que queda bajo el dedo: la más cercana a lo ancho, mientras el dedo siga a la altura de la mano
 function manoBajo(x,y){const cs=manoEls();if(!cs.length)return -1;const op=cs[0].offsetParent.getBoundingClientRect(),top=op.top+cs[0].offsetTop;
- if(MH.hov>=0&&cs[MH.hov]){const r=cs[MH.hov].getBoundingClientRect();if(x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom)return MH.hov}
+ if(MH.hov>=0&&cs[MH.hov]){const r=cs[MH.hov].getBoundingClientRect();if(x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom&&!(MH.tactil&&y>=top+MH.baja-4))return MH.hov}
  if(y<top+MH.baja-4||y>top+cs[0].offsetHeight+6)return -1;
  let m=-1,dm=1e9;cs.forEach((e,i)=>{const d=Math.abs(op.left+e.offsetLeft+e.offsetWidth/2+(MH.dx?MH.dx[i]||0:0)-x);if(d<dm){dm=d;m=i}});return dm<cs[0].offsetWidth*(MH.dx?.5:.75)?m:-1}
 function manoLleva(d,x,y,fijo){const el=d.el,op=el.offsetParent.getBoundingClientRect(),hh=el.offsetHeight,Ox=op.left+el.offsetLeft+el.offsetWidth/2,Oy=op.top+el.offsetTop+1.2*hh;
