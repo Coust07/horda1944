@@ -46,12 +46,15 @@ async def main():
         await E("(()=>{const c=document.querySelector('[data-a=tX]');c&&c.click()})()");await pg.wait_for_timeout(800)
         r=await E("[document.getElementById('camp').classList.contains('on'),document.getElementById('cuartel').classList.contains('on')]")
         chk(r==[False,True],'al cerrar la tienda del Intendente regresas al búnker '+str(r))
-        for k in ['radio','mis','enf']:
-            await pg.click(f'#uniSalas [data-sala={k}]');await pg.wait_for_timeout(900)
-            r=await E("[document.getElementById('camp').classList.contains('on'),!!document.querySelector('[data-a=cuX]')]")
-            await E("document.querySelector('[data-a=cuX]').click()");await pg.wait_for_timeout(800)
-            r2=await E("[document.getElementById('camp').classList.contains('on'),document.getElementById('cuartel').classList.contains('on')]")
-            chk(r==[True,True] and r2==[False,True],f'el botón {k} del búnker abre su sala y al cerrarla regresas al búnker '+str(r+r2))
+        # 18-dic: las salas son lugares del búnker con flechas, como la fogata y la mesa
+        vistos=[]
+        for i in range(6):
+            fl=await pg.query_selector('#camp.on .cFl.der') or await pg.query_selector('.pant.on .flecha.der')
+            await fl.click();await pg.wait_for_timeout(1300)
+            vistos.append(await E("[document.querySelector('.pant.on').id,document.getElementById('camp').classList.contains('on'),document.getElementById('camp').classList.contains('on')?((document.querySelector('.cSalaT h2')||{}).textContent||''):'']"))
+        chk([v[0] for v in vistos]==['fogata','juego','salaRadio','salaEnf','salaHom','cuartel'],'con las flechas: cuartel → fogata → mesa → radio → enfermería → homenaje → cuartel '+str([v[0] for v in vistos]))
+        chk(vistos[2][1:]==[True,'RADIO Y MENSAJERO'] and vistos[3][1:]==[True,'ENFERMERÍA'] and vistos[4][1:]==[True,'HOMENAJE'],'cada sala se ve con su fondo y su nombre '+str(vistos[2:5]))
+        chk(vistos[5][1]==False,'al volver al cuartel la sala se cierra')
         sec='[Menú]'
         await E("(()=>{const c=document.querySelector('[data-a=tX]')||document.querySelector('[data-a=cerrar]');c&&c.click()})()");await pg.wait_for_timeout(500)
         await E("(()=>{const c=document.querySelector('[data-a=cerrar]');c&&c.click()})()");await pg.wait_for_timeout(800)

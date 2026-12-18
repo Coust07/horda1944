@@ -23,9 +23,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
 
 /* 17-dic · unión, etapa 3: en el búnker unido no se ven el reinicio, la hoja ni los amuletos del juego viejo (la campaña tiene los suyos) */
 body.uni #cReini,body.uni #cHoja,body.uni #amuletos,body.uni #amuTip{display:none!important}
-#uniSalas{display:none}
-body.uni #uniSalas{display:flex;position:absolute;left:50%;bottom:2.5%;transform:translateX(-50%);gap:.6em;z-index:6;flex-wrap:wrap;justify-content:center;width:max-content;max-width:96%}
-body.uni #uniSalas .btnG{font-size:13px;padding:.7em 1.1em}
+/* 18-dic · las salas del cuartel como lugares del búnker: el fondo se ve durante el telón; encima la campaña pinta la sala */
+.pant.sala{background:#0c0f09 center/cover no-repeat}#salaRadio{background-image:url(fondo-radio.png)}#salaEnf{background-image:url(fondo-enfermeria.png)}#salaHom{background-image:url(fondo-homenaje.png)}
 </style>
 </head>
 <body>
@@ -1006,11 +1005,11 @@ body.dAlt .c.ene .dorso{background-image:url(dorso.jpg);box-shadow:none}
  <div id="linea"></div>
  <div class="arriba"><div class="chip" id="chipC"><i></i><div><b>—</b><small data-en="HEALTH —">SALUD —</small></div></div><div class="sum"><span class="lg" data-en="SUPPLIES">SUMINISTROS</span><span class="co" data-en="SUP">SUM</span> <b class="nSumC">60</b></div><div class="sum calMini" onclick="calVer()" role="button"><i class="calIco"></i><span class="calTx"><b class="calN">18</b><small class="calM">JUN</small></span><b class="nDia" hidden>1</b></div><div class="chip infec"></div><span style="flex:1"></span><button class="btnG" id="cLib" data-en="LOGBOOK">LIBRETA</button><button class="btnG" id="cHoja" data-en="SERVICE RECORD">HOJA DE SERVICIO</button><button class="btnG" id="cReini" data-en="RESTART">REINICIAR</button><button class="btnG" id="cMenu" data-en="MENU">MENÚ</button></div>
  <button class="ir" id="irBatalla" style="--g:-4deg"><i class="tex"></i><svg viewBox="0 0 40 40" fill="none" stroke="#EDE3CF" stroke-width="2.4" stroke-linecap="round"><circle cx="20" cy="20" r="13"/><circle cx="20" cy="20" r="4" fill="#EDE3CF"/><path d="M20 2v8M20 30v8M2 20h8M30 20h8"/></svg><span data-en="BATTLE">BATALLA</span><small data-en="Go out and fight the horde">Sal a combatir a la horda</small></button>
- <div id="uniSalas"><button class="btnG" data-sala="radio">RADIO Y MENSAJERO</button><button class="btnG" data-sala="mis">MISIONES</button><button class="btnG" data-sala="enf">ENFERMERÍA</button><button class="btnG" data-sala="hom">HOMENAJE</button></div>
  <button class="ir" id="irTienda" style="--g:3deg"><i class="tex"></i><svg viewBox="0 0 40 40" fill="none" stroke="#EDE3CF" stroke-width="2.4" stroke-linejoin="round"><path d="M5 15h30v19H5z"/><path d="M3 9h34v6H3z"/><path d="M17 21h6"/></svg><span data-en="SHOP">TIENDA</span><small data-en="Weapons, ammo and supplies">Armas, munición y suministros</small></button>
 </div>
 <div id="fogata" class="pant camp"><div class="regalos"><button class="btnG" data-r="cig"></button><button class="btnG" data-r="vino"></button></div><div class="campCapa"></div><div class="campBar"></div><p class="fogTit"></p><p class="campPie"></p><button class="btnG rojo sentarse"></button><button class="btnG dormir"></button>
  <div class="fogBajo"><div class="fogOps"></div><div class="fogDlg"><i></i><div><b class="quien"></b><span class="dice"></span></div><span class="sig">▸</span></div></div></div>
+<div id="salaRadio" class="pant sala"></div><div id="salaEnf" class="pant sala"></div><div id="salaHom" class="pant sala"></div>
 <div id="juego" class="pant camp"><div class="campCapa"></div><div class="campBar"></div><p class="campPie"></p><button class="btnG rojo sentarse"></button><button class="btnG dormir"></button>
  <div class="mesaJ"><div class="mjPano"><div class="mjFila riv"><div class="mjMano"></div></div><div class="mjCentro"><i class="mjMazo"></i><div class="mjDados"></div><p class="mjMsg"></p><span class="mjPozo"></span></div><div class="mjFila tu"><div class="mjMano"></div></div></div>
   <div class="mjGlobo"><b></b><span></span></div><div class="mjBajo"><p class="mjInfo"></p><div class="mjBots"></div></div></div>
@@ -4112,8 +4111,6 @@ let heroe=null,elegido=-1,folEls=[];
 let UNI=null;const uniOn=()=>ETAPA1&&!!window.CAMP&&!!CAMP.estado;
 function cuaSync(){UNI=null;if(!uniOn())return false;const e=CAMP.hayCamp()&&CAMP.estado();document.body.classList.add('uni');if(!e)return false;UNI=e;if(!heroe)heroe=HEROES.find(x=>x.id===e.heroe)||HEROES[0];dia=e.dia;sum=e.rac;vida=e.salud;infec=Math.min(INF_MAX,e.inf);return true}
 function uniBotones(){if(!uniOn())return;const b=$('irBatalla'),t=$('irTienda');
- const SN={radio:['RADIO Y MENSAJERO','RADIO AND RUNNER'],mis:['MISIONES','MISSIONS'],enf:['ENFERMERÍA','INFIRMARY'],hom:['HOMENAJE','MEMORIAL']};
- document.querySelectorAll('#uniSalas [data-sala]').forEach(e=>{const k=e.dataset.sala;e.innerHTML=dual(...SN[k]);e.style.display=k==='hom'&&!CAMP.hayHom()?'none':'';e.onclick=()=>CAMP.abrirSala(k)});
  b.querySelector('span').innerHTML=dual('LA PUERTA','THE DOOR');b.querySelector('small').innerHTML=dual('Tu pelotón y la salida','Your platoon and the way out');
  t.querySelector('span').innerHTML=dual('INTENDENTE','QUARTERMASTER');t.querySelector('small').innerHTML=dual('Armas, cartas y raciones','Weapons, cards and rations')}
 function pantalla(id){
@@ -4121,8 +4118,9 @@ function pantalla(id){
  if(id==='cuartel'&&uniOn()){cuaSync();uniBotones()}
  const t=$('telon');t.classList.add('on');
  return new Promise(r=>setTimeout(()=>{
-  ['menu','heroes','cuartel','tienda','fogata','juego'].forEach(p=>$(p).classList.toggle('on',p===id));
+  ['menu','heroes','cuartel','tienda','fogata','juego','salaRadio','salaEnf','salaHom'].forEach(p=>$(p).classList.toggle('on',p===id));
   if(id)pantallaAct=id;pintarEscBtn();if(id==='cuartel'&&!uniOn())guardarPartida();if(id==='menu')pintarSeguir();
+  if(uniOn()){const k=SALA_K[id];if(k)CAMP.abrirEscena(k);else if(CAMP.enSala&&CAMP.enSala())CAMP.salaCerrar()}
   const sigueIntro=musAct&&musAct.n==='intro'&&!musAct.fuera&&(id==='menu'||id==='heroes');
   if(id&&!sigueIntro)sonarMus(id==='heroes'?'menu':id==='fogata'?(heroe&&J.camp&&J.camp.noche?null:'cuartel'):id==='juego'?'cuartel':id);
   if(id==='heroes')medirHeroes(true);
@@ -4214,6 +4212,9 @@ function medirCuartel(){
 // ---------- Campamento: Cuartel → Fogata → Mesa de juego → Cuartel (flechas a los lados) ----------
 // De día la fogata está apagada y a veces quedó algo tirado de anoche; de noche está encendida y la gente se sienta alrededor.
 const LUGARES=['cuartel','fogata','juego'],LUGAR_N={cuartel:['CUARTEL','BARRACKS'],fogata:['FOGATA','CAMPFIRE'],juego:['MESA DE JUEGO','CARD TABLE']};
+// 18-dic · unión: las salas del cuartel de la campaña son lugares del búnker (Raúl: «como la fogata y la mesa, por eso tienen fondo»)
+const SALA_K={salaRadio:'radio',salaEnf:'enf',salaHom:'hom'};
+if(ETAPA1){LUGARES.push('salaRadio','salaEnf','salaHom');Object.assign(LUGAR_N,{salaRadio:['RADIO','RADIO'],salaEnf:['ENFERMERÍA','INFIRMARY'],salaHom:['HOMENAJE','MEMORIAL']})}
 // puntos sobre los fondos (2576×1449): asientos, suelo libre donde puede quedar algo tirado y el centro del fuego
 const CAMP_ASIENTOS={fogata:[[640,420],[1975,410],[650,1000],[1925,1050]],juego:[[1290,215],[452,720],[2128,745]]};
 const CAMP_SUELO=[[1150,1245],[2200,880],[365,735],[1085,285]],CAMP_FUEGO=[1290,720],HALLAZGO_PROB=.45;
@@ -5340,7 +5341,7 @@ medir();mazo=SET.slice();for(let i=mazo.length-1;i>0;i--){const j=Math.random()*
 pintarMazo();
 horda=barajaHorda();pintarHorda();
 // lo que la BETA (campana.js; antes beta.js) puede leer del juego base: solo lectura, no cambia nada de aquí
-window.HORDA={union:ETAPA1,alCerrar:()=>{pintarSeguir();if(pantallaAct==='cuartel'&&uniOn()&&$('cuartel').classList.contains('on')){cuaSync();uniBotones();medirCuartel()}},MARCOS,marcoLibre,marcoDe,marcoSel:()=>marcoSel,FILO,RAR,VENTA,C_MUN10,C_MUN20,C_CUCHILLO,C_COLT,C_REAB,ARMA_HEROE,ZOMBIS,HEROES,OBJ,SON_ARMA,ARTE,DEMONIOS,lineaDem,frente,frenteEne,esc,sfx,sonZ,sonarMus,sDesliz,sGolpe,sVuelta,voz,vozTramo,precargaVoz,VE_ANOM,vozLibre:()=>!(vozActual&&!vozActual.paused&&!vozActual.ended)};
+window.HORDA={union:ETAPA1,irLugar:d=>irLugar(d),lugarN:d=>{const i=LUGARES.indexOf(pantallaAct),n=LUGAR_N[LUGARES[(i+d+LUGARES.length)%LUGARES.length]]||['',''];return [n[0].replace('MESA DE JUEGO','MESA'),n[1].replace('CARD TABLE','TABLE')]},alCerrar:()=>{pintarSeguir();if(pantallaAct==='cuartel'&&uniOn()&&$('cuartel').classList.contains('on')){cuaSync();uniBotones();medirCuartel()}},MARCOS,marcoLibre,marcoDe,marcoSel:()=>marcoSel,FILO,RAR,VENTA,C_MUN10,C_MUN20,C_CUCHILLO,C_COLT,C_REAB,ARMA_HEROE,ZOMBIS,HEROES,OBJ,SON_ARMA,ARTE,DEMONIOS,lineaDem,frente,frenteEne,esc,sfx,sonZ,sonarMus,sDesliz,sGolpe,sVuelta,voz,vozTramo,precargaVoz,VE_ANOM,vozLibre:()=>!(vozActual&&!vozActual.paused&&!vozActual.ended)};
 }
 </script>
 <script src="campana.js"></script>
