@@ -11,7 +11,7 @@ let LANG='en';try{LANG=localStorage.getItem('horda1944_idioma')||'en'}catch(e){}
 const dual=(es,en)=>LANG==='es'?es:en;
 const EN={
  // ---- tipos y categorías de carta ----
- 'Munición':'Ammo','Arma':'Weapon','Orden':'Order','Fortificación':'Fortification','Curación':'Healing','Apoyo':'Support',
+ 'Munición':'Ammo','Arma':'Weapon','Orden':'Order','Fortificación':'Fortification','Curación':'Healing','Apoyo':'Support','Trampa':'Trap',
  'Cuerpo a cuerpo':'Melee','Pistola':'Pistol','Fusil':'Rifle','Fusil de precisión':'Sniper rifle','Subfusil':'SMG','Explosivo':'Explosive','permanente':'Permanent',
  'ILUSTRACIÓN 4:3':'ILLUSTRATION 4:3','ZOMBI':'ZOMBIE',
  // ---- nombres de cartas ----
