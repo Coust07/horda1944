@@ -1075,7 +1075,7 @@ const CAT={mun:{f:'brightness(.92)',a:'#8E2A1C',n:'Munición',c:'#C23A26'},
  arma:{f:'hue-rotate(105deg) saturate(.7) brightness(.82)',a:'#3f7a2a',n:'Arma',c:'#4e8a32'},
  cura:{f:'grayscale(1) brightness(1.75) contrast(.8)',a:'#cfc8b8',n:'Curación',c:'#EDE6D6'},
  orden:{f:'hue-rotate(200deg) saturate(.75) brightness(.85)',a:'#2c5f8a',n:'Apoyo',c:'#3a74a8'},
- trampa:{f:'hue-rotate(290deg) saturate(.8) brightness(.78)',a:'#8a2f6e',n:'Trampa',c:'#c25aa0'},
+ trampa:{f:'hue-rotate(326deg) saturate(1.4) brightness(1.75)',a:'#e0458c',n:'Trampa',c:'#ff78b4'},
  sum:{f:'sepia(.7) hue-rotate(-12deg) saturate(1.5) brightness(.9)',a:'#b07a1c',n:'Suministro',c:'#d49a2a'},
  negra:{f:'grayscale(1) brightness(.5) contrast(1.25)',a:'#c8502a',n:'Eclipse',c:'#c8502a'},
  zombi:{f:'hue-rotate(-62deg) saturate(.55) brightness(.62)',a:'#5bd43f',n:'Zombi',c:'#5bd43f'}};
@@ -1100,7 +1100,7 @@ function frente(c){
  ${c.d?`<div style="${P}left:64px;top:596px;width:76px;height:76px;display:flex;align-items:center;justify-content:center"><div style="${P}left:12px;top:12px;width:52px;height:52px;transform:rotate(45deg);background:#0d0a08;border:3px solid ${K.a};box-shadow:0 3px 8px rgba(0,0,0,.6)"></div><span style="position:relative;font:400 30px/1 ${st};color:${c.holo&&c.holo.k==='calibrada'?'#ffd36a':'#ff6a4a'};text-shadow:0 0 8px rgba(255,80,50,.6)">${c.d+(c.holo&&c.holo.k==='calibrada'?(OBJ[c.n]==='azar3'?1:2):0)}</span></div>`:''}
  ${c.cv?`<div style="${P}left:360px;top:596px;width:76px;height:76px;display:flex;align-items:center;justify-content:center"><div style="${P}left:8px;top:4px;width:60px;height:68px;background:#0d0a08;border:3px solid #6f8fb0;border-radius:8px 8px 30px 30px;box-shadow:0 3px 8px rgba(0,0,0,.6)"></div><span style="position:relative;font:400 30px/1 ${st};color:#a9d4ff">${c.cv}</span></div>`:''}
  ${c.ag?`<div style="${P}left:360px;top:596px;width:76px;height:76px;display:flex;align-items:center;justify-content:center"><div style="${P}left:4px;top:12px;width:68px;height:52px;background:#0d0a08;border:3px solid #b58a5a;border-radius:18px;box-shadow:0 3px 8px rgba(0,0,0,.6)"></div><span style="position:relative;font:400 30px/1 ${st};color:#f1d3a8">${c.ag}</span></div>`:''}
- <div style="${P}left:150px;top:638px;width:200px;height:24px;display:flex;align-items:center;justify-content:center;font:400 12px ${st};letter-spacing:.2em;color:rgba(10,8,7,.8)">${c.id}${c.holo?' · HOLO':''}</div>
+ <div style="${P}left:150px;top:638px;width:200px;height:24px;display:flex;align-items:center;justify-content:center;font:400 12px ${st};letter-spacing:.2em;color:rgba(10,8,7,.8)">${c.id||''}${c.holo?' · HOLO':''}</div>
  </div>${c.holo?'<div class="holo"></div>':''}<div class="brillo"></div>`;
 }
 const DORSO='<div class="dorso"></div>';
@@ -1664,7 +1664,7 @@ function frenteEne0(z){
  <div style="${P}left:50px;top:470px;width:400px;height:154px;background:linear-gradient(175deg,#d7d2b6,#b9b38f);border-radius:2px;box-shadow:0 4px 10px rgba(0,0,0,.55),inset 0 0 22px rgba(60,90,40,.35);transform:rotate(.6deg);padding:${z.jefe||z.payaso?'10px 20px 24px':'18px 26px 30px'};font:600 ${z.jefe||z.payaso?'17px/21px':'21px/27px'} 'Source Sans 3',sans-serif;color:#141a10;text-align:center;display:flex;align-items:center;justify-content:center"><span>${tr(z.x)}</span></div>
  <div style="${P}left:64px;top:596px;width:76px;height:76px;display:flex;align-items:center;justify-content:center"><div style="${P}left:12px;top:12px;width:52px;height:52px;transform:rotate(45deg);background:#0d0a08;border:3px solid #8E2A1C"></div><span style="position:relative;font:400 30px/1 ${st};color:#ff6a4a">${z.atq}</span>${z._ba?`<b style="${P}left:50px;top:-16px;padding:5px 10px 2px;background:#0d0a08;border:3px solid #8CFF6E;border-radius:16px;font:400 30px/1 ${st};color:#8CFF6E;white-space:nowrap;box-shadow:0 0 10px rgba(140,255,110,.6)">+${z._ba}</b>`:''}</div>
  <div style="${P}left:360px;top:596px;width:76px;height:76px;display:flex;align-items:center;justify-content:center"><div style="${P}left:6px;top:6px;width:64px;height:64px;border-radius:50%;background:#0d0a08;border:3px solid #5bd43f"></div><span style="position:relative;font:400 28px/1 ${st};color:#8CFF6E">${z.vida}</span>${z._bv?`<b style="${P}left:50px;top:-16px;padding:5px 10px 2px;background:#0d0a08;border:3px solid #8CFF6E;border-radius:16px;font:400 30px/1 ${st};color:#8CFF6E;white-space:nowrap;box-shadow:0 0 10px rgba(140,255,110,.6)">+${z._bv}</b>`:''}</div>
- <div style="${P}left:150px;top:638px;width:200px;height:24px;display:flex;align-items:center;justify-content:center;font:400 12px ${st};letter-spacing:.2em;color:rgba(5,8,4,.85)">${z.id}</div>
+ <div style="${P}left:150px;top:638px;width:200px;height:24px;display:flex;align-items:center;justify-content:center;font:400 12px ${st};letter-spacing:.2em;color:rgba(5,8,4,.85)">${z.id||''}</div>
  </div><div class="brillo"></div>`;
 }
 function frenteEvento(z){
@@ -1678,7 +1678,7 @@ function frenteEvento(z){
  <div style="${P}left:42px;top:426px;width:416px;height:38px;background:rgba(8,8,7,.94);border:2px solid #000;display:flex;align-items:center;justify-content:space-between;padding:3px 12px 0;font:400 15px ${st};letter-spacing:.16em;color:#EDE3CF">
   <span style="display:flex;align-items:center;gap:10px"><i style="width:14px;height:14px;background:${col};border:2px solid #EDE3CF;display:inline-block"></i>${dual('EVENTO','EVENT')}</span><span style="color:${col}">${z.malo?dual('PELIGRO','DANGER'):z.dec?dual('DECISIÓN','DECISION'):dual('SUERTE','LUCK')}</span></div>
  <div style="${P}left:50px;top:470px;width:400px;height:154px;background:linear-gradient(175deg,#e2d6bc,#cbbb98);border-radius:2px;box-shadow:0 4px 10px rgba(0,0,0,.55),inset 0 0 22px rgba(120,90,50,.35);transform:rotate(.6deg);padding:18px 26px 30px;font:600 21px/27px 'Source Sans 3',sans-serif;color:#1d1611;text-align:center;display:flex;align-items:center;justify-content:center"><span>${tr(z.x)}</span></div>
- <div style="${P}left:150px;top:638px;width:200px;height:24px;display:flex;align-items:center;justify-content:center;font:400 12px ${st};letter-spacing:.2em;color:rgba(10,8,7,.8)">${z.id}</div>
+ <div style="${P}left:150px;top:638px;width:200px;height:24px;display:flex;align-items:center;justify-content:center;font:400 12px ${st};letter-spacing:.2em;color:rgba(10,8,7,.8)">${z.id||''}</div>
  </div><div class="brillo"></div>`}
 function crearEne(z){
  const e=document.createElement('div');e.className='c ene';e._z=z;

@@ -26,7 +26,7 @@ async def main():
         # desde la etapa 9 hay cartas que al quemarlas hacen algo (Café roba 1): aquí se prueba solo el quemado, así que se apagan
         await ev("Object.keys(CAMP.QUEMA_X).forEach(k=>delete CAMP.QUEMA_X[k])")
         r=await ev("({n:CAMP.P.mazo.length,mun:CAMP.P.mazo.filter(k=>CAMP.CARTAS[k].t==='mun').length,pq:[...document.querySelectorAll('.cMano .pq')].map(e=>e.textContent),mano:CAMP.C.mano.slice(),muni:CAMP.C.muni,T:CAMP.T.parque,prem:CAMP.PREMIOS.includes('mun20')})")
-        chk('con ?nueva la baraja es de 12 y sin munición',r['n']==12 and r['mun']==0 and r['T']==1,r);chk('la mano es de 5 y cada carta enseña su parque',len(r['mano'])==5 and len(r['pq'])==5,r)
+        chk('con ?nueva la baraja es de 14 (12 + 2 trampas) y sin munición',r['n']==14 and r['mun']==0 and r['T']==1,r);chk('la mano es de 5 y cada carta enseña su parque',len(r['mano'])==5 and len(r['pq'])==5,r)
         chk('Munición x20 ya no sale de premio',not r['prem'],r)
         v=await ev("['cubierto','garand','todos','katana','cafe','cubierto+agil'].map(k=>CAMP.parqueDe(k))");chk('valores de parque 30/20/10',v==[30,20,10,10,20,30],v)
         # quemar con el botón de la barra
@@ -37,7 +37,7 @@ async def main():
         qm=await ev("!!document.querySelector('.cRec [data-id=\"muni\"].qm')");chk('el contador de munición se enciende como blanco',qm)
         await bt.click();await pg.wait_for_timeout(900)
         r2=await ev("({muni:CAMP.C.muni,mano:CAMP.C.mano.length,desc:CAMP.C.desc.slice(),mazo:CAMP.P.mazo.length})")
-        chk('quemar suma su parque y la carta va al descarte',r2['muni']==r['muni']+pq0 and r2['mano']==4 and k0 in r2['desc'] and r2['mazo']==12,r2)
+        chk('quemar suma su parque y la carta va al descarte',r2['muni']==r['muni']+pq0 and r2['mano']==4 and k0 in r2['desc'] and r2['mazo']==14,r2)
         # quemar tocando el contador
         await pg.click('.cMano .ct[data-i="0"]');await pg.wait_for_timeout(400);m1=await ev("CAMP.C.muni");k1=await ev("CAMP.C.mano[0]");p1=await ev(f"CAMP.parqueDe('{k1}')")
         await pg.click('.cRec [data-id="muni"]');await pg.wait_for_timeout(900)
