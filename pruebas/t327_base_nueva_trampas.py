@@ -17,7 +17,8 @@ async def main():
             await ev("localStorage.removeItem('nmd1944_campana');document.getElementById('intro')&&document.getElementById('intro').classList.remove('on');CAMP.abrir()");await pg.wait_for_timeout(300)
             await ev(PREP)
         async def pon(k):
-            return await ev("""(async(k)=>{const C=CAMP.C;C.mano.push(k);await CAMP.jugarCarta(C.mano.length-1);return (C.tr||[]).map(o=>o.k)})('%s')"""%k)
+            # las trampas de soldado se le ponen al primero de pie que no lleve una
+            return await ev("""(async(k)=>{const C=CAMP.C;C.mano.push(k);const c=CAMP.CARTAS[k],u=c.obj==='u'?CAMP.enPie().find(x=>!CAMP.trDe(x).length):null;await CAMP.jugarCarta(C.mano.length-1,u?{u}:undefined);return (C.tr||[]).map(o=>o.k)})('%s')"""%k)
         await abre('http://localhost:8766/index.html?prueba')
         r=await ev("({T:CAMP.T.trampas,c:!!CAMP.CARTAS.tr_emb,pr:CAMP.PREMIOS.some(k=>k.startsWith('tr_')),ui:!!document.querySelector('.cTr')})");chk('sin ?nueva no hay trampas',r['T']==0 and not r['c'] and not r['pr'] and not r['ui'],r)
         await abre('http://localhost:8766/index.html?prueba&nueva')
@@ -37,11 +38,13 @@ async def main():
         r=await ev("""(async()=>{const z=CAMP.vivos()[0];z.hp=z.max=20;z.blin=0;const c=await CAMP.trampaZ(z,null,[CAMP.enPie()[0]]);return {c,hp:z.hp,tr:CAMP.C.tr.length}})()""");chk('Emboscada: el que se cuela recibe 6 y no pega',r['c'] and r['hp']==14 and r['tr']==0,r)
         # cuerda: el primer ataque de la ronda se cancela y queda suprimido
         await abre('http://localhost:8766/index.html?prueba&nueva');await pon('tr_cuerda')
-        r=await ev("""(async()=>{const z=CAMP.vivos()[0],z2=CAMP.vivos()[1];const c=await CAMP.trampaZ(z,CAMP.enPie()[0],[CAMP.enPie()[0]]);return {c,s:z.supr,tr:CAMP.C.tr.length}})()""");chk('Cuerda de tropiezo: el primer ataque se cancela y queda suprimido',r['c'] and r['s']>=1 and r['tr']==0,r)
+        r=await ev("""(async()=>{const z=CAMP.vivos()[0],d=CAMP.enPie().find(x=>CAMP.trDe(x).length),otro=CAMP.enPie().find(x=>x!==d);const c0=otro?await CAMP.trampaZ(z,otro,[otro]):false,t0=CAMP.C.tr.length,s0=z.supr||0;const c=await CAMP.trampaZ(z,d,[d]);return {due:!!d,c0,t0,s0,c,s:z.supr,tr:CAMP.C.tr.length}})()""")
+        chk('Cuerda de tropiezo: si atacan a OTRO soldado no se dispara',r['due'] and (not r['c0']) and r['t0']==1 and r['s0']==0,r)
+        chk('Cuerda de tropiezo: cuando atacan a su soldado, el ataque se cancela y queda suprimido',r['c'] and r['s']>=1 and r['tr']==0,r)
         # fuego de reacción
         await abre('http://localhost:8766/index.html?prueba&nueva');await pon('tr_reac')
-        r=await ev("""(async()=>{const fr=CAMP.enPie().find(u=>u.pos<3),at=CAMP.enPie().find(u=>u.pos>=3&&CAMP.CL[u.cl].d>0);if(!fr||!at)return {skip:1};const z=CAMP.vivos()[0];z.hp=z.max=30;z.blin=0;const c=await CAMP.trampaZ(z,fr,[fr]);return {c,hp:z.hp,tr:CAMP.C.tr.length}})()""")
-        if not r.get('skip'): chk('Fuego de reacción: el de atrás le dispara antes del golpe',(not r['c']) and r['hp']<30 and r['tr']==0,r)
+        r=await ev("""(async()=>{const fr=CAMP.enPie().find(x=>CAMP.trDe(x).length),at=CAMP.enPie().find(u=>u!==fr&&CAMP.CL[u.cl].d>0);if(!fr||!at)return {skip:1};const z=CAMP.vivos()[0];z.hp=z.max=30;z.blin=0;const c=await CAMP.trampaZ(z,fr,[fr]);return {c,hp:z.hp,tr:CAMP.C.tr.length}})()""")
+        if not r.get('skip'): chk('Fuego de reacción: un compañero le dispara antes del golpe a su soldado',(not r['c']) and r['hp']<30 and r['tr']==0,r)
         # bengala de tropiezo con un infiltrado que cae atrás
         await abre('http://localhost:8766/index.html?prueba&nueva');await pon('tr_beng')
         r=await ev("""(async()=>{const at=CAMP.enPie().find(u=>u.pos>=3);const z=CAMP.vivos()[0];z.n='Paracaidista infectado';const c=await CAMP.trampaZ(z,at,[at]);return {c,m:z.marca,tr:CAMP.C.tr.length}})()""");chk('Bengala de tropiezo: el infiltrado queda marcado y pierde el ataque',r['c'] and r['m']==1 and r['tr']==0,r)
@@ -69,10 +72,29 @@ async def main():
         # última bala
         await abre('http://localhost:8766/index.html?prueba&nueva');await pon('tr_ultima')
         r=await ev("""(async()=>{const P=CAMP.P;P.salud=4;const z=CAMP.vivos()[0];z.hp=z.max=30;z.blin=0;await CAMP.trUltima(z);return {hp:z.hp,tr:CAMP.C.tr.length}})()""");chk('Última bala: tu arma dispara con daño doble',r['hp']<=22 and r['tr']==0,r)
+        # --- TRAMPAS DE SOLDADO (v0.99.3) ---
+        await abre('http://localhost:8766/index.html?prueba&nueva')
+        r=await ev("""(async()=>{const C=CAMP.C;C.mando=3;C.mano.push('tr_cuerda');await CAMP.jugarCarta(C.mano.length-1);const sin=(C.tr||[]).length,enMano=C.mano.includes('tr_cuerda');
+          const u=CAMP.enPie()[0];await CAMP.jugarCarta(C.mano.indexOf('tr_cuerda'),{u});const con=C.tr.length,due=C.tr[0].u===u.s.id;
+          C.mano.push('tr_reac');await CAMP.jugarCarta(C.mano.length-1,{u});const dos=C.tr.length,sigue=C.mano.includes('tr_reac');
+          CAMP.turbo=false;CAMP.pintar();const sello=document.querySelectorAll('#camp .ft.u .trS').length,slots=document.querySelectorAll('#camp .cTr i.on').length;CAMP.turbo=true;
+          return {sin,enMano,con,due,dos,sigue,sello,slots,ob:CAMP.CARTAS.tr_cuerda.obj,ter:CAMP.CARTAS.tr_minado.obj||null}})()""")
+        chk('Cuerda, Reacción y Trinchera piden soldado; Campo minado no',r['ob']=='u' and r['ter'] is None,r)
+        chk('sin soldado no se pone y la carta sigue en la mano',r['sin']==0 and r['enMano'],r)
+        chk('con soldado queda puesta en él y ocupa un espacio',r['con']==1 and r['due'] and r['slots']==1,r)
+        chk('un soldado solo lleva una trampa a la vez',r['dos']==1 and r['sigue'],r)
+        chk('el soldado enseña el sello rosa de la trampa',r['sello']==1,r)
+        r=await ev("""(async()=>{const C=CAMP.C,u=CAMP.enPie()[0],e=[];CAMP.tipoPorque(u,e);const txt=e.map(x=>x[1]).join(' | ');u.s.hp=0;u.grave=0;u.s.caido=1;CAMP.trLimpia();return {txt,tr:C.tr.length,d:C.desc.includes('tr_cuerda')}})()""")
+        chk('al tocar al soldado dice qué trampa lleva',('Cuerda de tropiezo' in r['txt']) or ('Tripwire' in r['txt']),r)
+        chk('si el soldado cae, su trampa regresa al descarte',r['tr']==0 and r['d'],r)
+        await abre('http://localhost:8766/index.html?prueba&nueva')
+        r=await ev("""(async()=>{const C=CAMP.C;C.mando=3;const a=CAMP.enPie().find(u=>u.pos===0)||CAMP.enPie()[0],b=CAMP.enPie().find(u=>u!==a);C.mano.push('tr_falsa');await CAMP.jugarCarta(C.mano.length-1,{u:a});
+          return {otro:CAMP.trHay('tr_falsa',b),suyo:CAMP.trHay('tr_falsa',a),usaOtro:CAMP.trUsa('tr_falsa',b),t1:C.tr.length,usa:CAMP.trUsa('tr_falsa',a),t2:C.tr.length}})()""")
+        chk('Trinchera falsa solo salva al soldado que la lleva',(not r['otro']) and r['suyo'] and (not r['usaOtro']) and r['t1']==1 and r['usa'] and r['t2']==0,r)
         # brújula rota
         await pg.goto('http://localhost:8766/index.html?prueba&nueva');await pg.wait_for_timeout(1500)
         await ev("localStorage.removeItem('nmd1944_campana');document.getElementById('intro')&&document.getElementById('intro').classList.remove('on');CAMP.abrir()");await pg.wait_for_timeout(300)
-        r=await ev("""(async()=>{CAMP.T.elige5=0;CAMP.turbo=true;CAMP.nueva();const P=CAMP.P;P.amu=['brujula'];P.mazo.push('tr_cuerda');P.mapa=CAMP.genMapa(1);P.pos='ini';const n=P.mapa.N.find(x=>x.t==='combate');await CAMP.prepararPelea(n,'combate',false);await CAMP.empezar();return (CAMP.C.tr||[]).map(o=>o.k)})()""");chk('la brújula rota pone una trampa de tu baraja al empezar',r==['tr_cuerda'],r)
+        r=await ev("""(async()=>{CAMP.T.elige5=0;CAMP.turbo=true;CAMP.nueva();const P=CAMP.P;P.amu=['brujula'];P.mazo.push('tr_cuerda');P.mapa=CAMP.genMapa(1);P.pos='ini';const n=P.mapa.N.find(x=>x.t==='combate');await CAMP.prepararPelea(n,'combate',false);await CAMP.empezar();return (CAMP.C.tr||[]).map(o=>o.k)})()""");chk('la brújula rota pone una trampa de tu baraja al empezar',len(r)==1 and r[0] in ('tr_cuerda','tr_minado'),r)
         chk('sin errores de JS',not errs,errs)
         # el bot
         await pg.goto('http://localhost:8766/index.html?prueba&nueva');await pg.wait_for_timeout(1500)
