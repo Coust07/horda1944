@@ -777,7 +777,7 @@ const CLAVE_V='nmd1944_campana',CLAVE_N='nmd1944_campana_nv',CLAVE=NV?CLAVE_N:CL
 (function(){if(location.search.includes('prueba'))return;try{const raw=localStorage.getItem(CLAVE_V);if(!raw||localStorage.getItem(CLAVE_N))return;const p=JSON.parse(raw);if(!p||!Array.isArray(p.mazo))return;
  const esNv=p.base!=null?!!p.base:!p.mazo.some(k=>CARTAS[k]&&CARTAS[k].t==='mun');if(esNv){localStorage.setItem(CLAVE_N,raw);localStorage.removeItem(CLAVE_V)}}catch(e){}})();
 // LETRERO DE VERSIÓN en la esquina (v0.98): SUBIR ESTE NÚMERO EN CADA COMMIT. Dice también qué base está corriendo.
-const VERSION='0.99.3';
+const VERSION='0.99.4';
 const verTxt=()=>{let b=NV?(SIN_ADMIN?['base nueva','new base']:['base nueva + administración','new base + admin']):['base anterior','old base'];try{b=D(b[0],b[1])}catch(e){b=b[0]}return 'v'+VERSION+' · '+b};
 function verPon(){try{if(document.getElementById('nmdVer'))return;const e=document.createElement('div');e.id='nmdVer';e.textContent=verTxt();
  let ch=false;try{ch=Math.min(screen.width,screen.height)<600}catch(e2){}
@@ -2674,6 +2674,11 @@ css.textContent=`
 #camp .plc .jm{display:block;font:400 .5em 'Allerta Stencil',Oswald,sans-serif;letter-spacing:.1em;color:#ff8a6a;margin-top:.15em;font-style:normal}
 #camp .xpT .xm.xs{background-size:cover;background-position:center}
 #camp .cMapa{overflow:hidden;background:#14120c;box-shadow:none}
+#camp .cMapa .cZm{position:absolute;right:.7em;top:.6em;z-index:9;box-shadow:0 .2em .6em rgba(0,0,0,.6)}
+#camp .cMapa .cZmT{position:absolute;left:50%;bottom:.8em;transform:translateX(-50%);z-index:9;font:400 1em 'Allerta Stencil',Oswald,sans-serif;letter-spacing:.08em;color:#f3e6c4;background:rgba(12,10,8,.82);padding:.3em .8em;border-radius:.3em;pointer-events:none;white-space:nowrap}
+#camp .cMapa.lejos .cMapS{overflow:hidden;cursor:zoom-in;touch-action:none}
+#camp .cMapa.lejos .cMapW{will-change:transform}
+#camp .cMapa.lejos .nd{pointer-events:none}
 #camp .cMapS{position:absolute;inset:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;cursor:grab;touch-action:pan-x;overscroll-behavior:contain}#camp .cMapS::-webkit-scrollbar{display:none}
 #camp .cMapW{position:relative;height:100%;width:240%;overflow:hidden;background:linear-gradient(90deg,#14120c 0 .35%,transparent 1.3%),linear-gradient(270deg,#14120c 0 .35%,transparent 1.3%),radial-gradient(ellipse 16% 55% at 31% 28%,rgba(150,118,66,.2),transparent 70%),radial-gradient(ellipse 14% 60% at 52% 78%,rgba(140,108,58,.17),transparent 70%),radial-gradient(ellipse 12% 50% at 69% 30%,rgba(150,114,62,.18),transparent 70%),linear-gradient(180deg,rgba(120,92,48,.22),transparent 16%,transparent 84%,rgba(120,92,48,.24)),#efe5d3}
 #camp .cMapW::before,#camp .cMapW::after{content:'';position:absolute;top:-9%;bottom:-9%;aspect-ratio:1700/1262;background:url(papel.webp) center/100% 100% no-repeat;-webkit-mask-image:linear-gradient(90deg,#000 48%,transparent 90%);mask-image:linear-gradient(90deg,#000 48%,transparent 90%);pointer-events:none}
@@ -3832,7 +3837,7 @@ const CAS={ok:0,n:0,ini:0},CAS_K=['combate','elite','sumin','socorro','rescate',
 const casArch=k=>(RET_MOVIL?'movil/':'')+'cas-'+k+'.png',casOn=()=>!!T.casTinta&&!!CAS.ok;
 function casCarga(){if(CAS.ini||!T.casTinta||turbo)return;CAS.ini=1;CAS_K.forEach(k=>{const im=new Image();im.onload=()=>{if(++CAS.n===CAS_K.length){CAS.ok=1;if(fase==='mapa'&&!ocupado)pintar()}};im.src=casArch(k)})}
 const casImg=(nd,t)=>casOn()&&CAS_DE[nd.t]?casArch(CAS_DE[nd.t]):t[2];
-function pMapa(){casCarga();if(!MAPA.carta)musMapa();{const d=demDef();NODO.jefe=[d.n.split(',')[0].toUpperCase(),d.en.split(',')[0].toUpperCase(),d.img]}const M=P.mapa,al=alcanzables(),noche=P.hoy>=diaMax()+P.marcha,ahora=Date.now();nieblaIni();if(MAPA.S&&MAPA.S.isConnected&&!MAPA.anim)MAPA.sx=MAPA.S.scrollLeft;   // hasta dónde lo dejó recorrido el jugador
+function pMapa(){casCarga();if(!MAPA.carta)musMapa();{const d=demDef();NODO.jefe=[d.n.split(',')[0].toUpperCase(),d.en.split(',')[0].toUpperCase(),d.img]}const M=P.mapa,al=alcanzables(),noche=P.hoy>=diaMax()+P.marcha,ahora=Date.now();nieblaIni();if(MAPA.S&&MAPA.S.isConnected&&!MAPA.anim&&!MAPA.lejos)MAPA.sx=MAPA.S.scrollLeft;   // hasta dónde lo dejó recorrido el jugador
  const lin=M.E.map(e=>{const A=nodo(e[0]),B=nodo(e[1]),c=mCurva(mxy(A),mxy(B),e[0]+e[1]),h=P.limpios.includes(e[1])&&(e[0]==='ini'||P.limpios.includes(e[0]));return `<path class="${h?'hecho':''} ${e[2]===1?'atajo':e[2]===2?'secreto':''}" d="M${c[0]} C${c[1]} ${c[2]} ${c[3]}"/>`}).join('');
  const nds=M.N.map(nd=>{const p=mxy(nd),a=al.find(x=>x.n===nd),t=NODO[nd.t],ot=MAPA.otea&&alOtear(nd),at=a&&a.atajo?`<i>${D('ATAJO','SHORTCUT')}</i>`:'',pos=`data-n="${nd.id}" style="left:${p[0]}%;top:${p[1]}%`;
   if(!conoce(nd)){const elg=a&&P.miradas>0&&!MAPA.otea,sel=elg&&MAPA.sel===nd.id;   // con miradas disponibles, tocar una «???» a tu alcance abre el globo MIRAR / IR A CIEGAS
@@ -3842,7 +3847,7 @@ function pMapa(){casCarga();if(!MAPA.carta)musMapa();{const d=demDef();NODO.jefe
  const sol=(ecl(5)&&!noche?`<span class="cch noche">${D('ECLIPSE: toda pelea es de noche','ECLIPSE: every fight is at night')}</span>`:'')+(noche?`<span class="cch noche">${D('NOCHE: +1 infección por parada','NIGHT: +1 infection per stop')}</span>`:`<span class="cch">${D('PARADAS DE DÍA','DAYLIGHT STOPS')} <b>${Math.max(0,diaMax()+P.marcha-P.hoy)}</b></span>`);
  const v=VISTA[P.expl.rg]||1,ex=T.niebla?`<div class="cExB"><span><b>${exTit().toUpperCase()}</b> ${esc(P.expl.nom)} · ${D('rango','rank')} ${P.expl.rg}</span><span>${D('ve','sees')} <b>${vistaTx(P.expl.rg)}</b> ${D(v===1?'casilla':'casillas',v===1?'node':'nodes')}</span><span>${D('binoculares','binoculars')} <b>${D(...BINOS[P.binos])}</b></span>${P.miradas>0?`<span class="mr">${D('MIRADAS','LOOKS')} <b>${P.miradas}</b> · ${D('toca una casilla «???»','tap a “???” node')}</span>`:''}<span style="flex:1"></span>${ocPista()?`<button class="chico oro" data-a="busca" ${P.otear>0?'':'disabled'}>${D('BUSCAR EL PASO','SEARCH FOR THE WAY')} · 1</button>`:''}<button class="chico ${MAPA.otea?'on':''}" data-a="otear" ${P.otear>0?'':'disabled'}>${MAPA.otea?D('ELIGE UNA CASILLA «???»','PICK A “???” NODE'):D('OTEAR LEJOS','LONG LOOK')+' · '+(P.otear||0)}</button></div>`:'';
  if(MAPA.carta)return `<div class="cMapa carta"><div class="cMapS"><div class="cMapW${casOn()?' tinta':''}"><canvas class="cRelieve"></canvas><svg viewBox="0 0 100 100" preserveAspectRatio="none">${lin}</svg><canvas class="cHuella"></canvas>${nds}<canvas class="cNiebla"></canvas>${eclHtml()}</div></div><div class="cVin"></div></div><div class="cPie"><span class="cch">${D(`La carta del mapa ${mapaN()}, completa`,`Map ${mapaN()}, fully charted`)}</span><span style="flex:1"></span><button class="rojo" data-a="cartaFin">${D('VOLVER','BACK')}</button></div>`;
- return barraTop()+ex+`<div class="cMapa"><div class="cMapS"><div class="cMapW${casOn()?' tinta':''}"><canvas class="cRelieve"></canvas><svg viewBox="0 0 100 100" preserveAspectRatio="none">${lin}</svg><canvas class="cHuella"></canvas>${nds}<canvas class="cNiebla"></canvas>${eclHtml()}</div></div>${T.luzMapa?`<div class="cLuz ${momento()}"></div>`:''}<div class="cVin" style="background:rgba(14,8,10,${T.niebla?nubeDe().velo:0})"></div>${exRotulo()}</div>
+ return barraTop()+ex+`<div class="cMapa${MAPA.lejos?' lejos':''}"><div class="cMapS"><div class="cMapW${casOn()?' tinta':''}"><canvas class="cRelieve"></canvas><svg viewBox="0 0 100 100" preserveAspectRatio="none">${lin}</svg><canvas class="cHuella"></canvas>${nds}<canvas class="cNiebla"></canvas>${eclHtml()}</div></div><button class="chico cZm" data-a="mapaLejos">${MAPA.lejos?D('ACERCAR','ZOOM IN'):D('VER TODO','SEE ALL')}</button>${MAPA.lejos?`<span class="cZmT">${D('Toca el lugar al que quieras acercarte','Tap the spot you want to zoom into')}</span>`:''}${T.luzMapa?`<div class="cLuz ${momento()}"></div>`:''}<div class="cVin" style="background:rgba(14,8,10,${T.niebla?nubeDe().velo:0})"></div>${exRotulo()}</div>
   <div class="cPie">${sol}<span class="cch">${P.rac>0?D('Parada: 1 ración','Stop: 1 ration'):D(`Sin raciones: −${T.hambre} de salud`,`No rations: −${T.hambre} health`)}</span><span style="flex:1"></span>${!P.marcha&&P.hoy>=diaMax()?`<button class="chico" data-a="marcha" ${P.salud<=T.marcha?'disabled':''}>${D(`MARCHA FORZADA (−${T.marcha})`,`FORCED MARCH (−${T.marcha})`)}</button>`:''}${obstBoton()}${relBoton()}<button class="rojo" data-a="regresa">${D('REGRESAR','GO BACK')}</button></div>`}
 // ---------- nubes y huellas: dos lienzos del tamaño del mundo ----------
 // .cHuella (debajo de las casillas): las huellas del pelotón sobre el camino recorrido; las del último tramo aparecen paso a paso al llegar.
@@ -4028,7 +4033,7 @@ function relPon(ww,wh){const cr=raiz.querySelector('.cRelieve');if(!cr||!P||!P.m
   x.globalCompositeOperation='source-over';if(MAPA.relMarcas){const m=MAPA.relMarcas;x.globalAlpha=1;x.drawImage(m,0,0)}
   if(vivo)requestAnimationFrame(dib)};
  dib()}
-function mapaPon(){if(fase!=='mapa'||turbo||!P||!P.mapa){if(fase!=='mapa'){MAPA.otea=false;MAPA.sel=null;MAPA.visto=false}return}
+function mapaPon(){if(fase!=='mapa'||turbo||!P||!P.mapa){if(fase!=='mapa'){MAPA.otea=false;MAPA.sel=null;MAPA.visto=false;MAPA.lejos=false}return}
  const S=raiz.querySelector('.cMapS'),W=raiz.querySelector('.cMapW'),cv=raiz.querySelector('.cNiebla'),ch=raiz.querySelector('.cHuella');if(!S||!W||!cv||!ch)return;
  const u=UU(),ww=W.clientWidth,wh=W.clientHeight,vw=S.clientWidth;if(!ww||!wh)return;const aq=nodo(P.pos)||P.mapa.N[0],meta=Math.max(0,Math.min(ww-vw,mxy(aq)[0]/100*ww-vw*.34)),ahora=performance.now();
  const otro=MAPA.sem!==P.mapa.sem,quieto=QUIETO||!T.fx,llego=!otro&&!quieto&&MAPA.pos!==P.pos;
@@ -4036,9 +4041,13 @@ function mapaPon(){if(fase!=='mapa'||turbo||!P||!P.mapa){if(fase!=='mapa'){MAPA.
  else if(llego){MAPA.paso={k:MAPA.pos+'>'+P.pos,t0:ahora};MAPA.anim={de:MAPA.sx,a:meta,t0:ahora}}
  else if(!MAPA.visto&&!MAPA.anim)MAPA.sx=meta;
  MAPA.pos=P.pos;MAPA.visto=true;S.scrollLeft=MAPA.sx;
- S.addEventListener('scroll',()=>{if(!MAPA.anim)MAPA.sx=S.scrollLeft;if(LIG)mapaVive(500)},{passive:true});
- S.addEventListener('wheel',e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){MAPA.anim=null;S.scrollLeft+=e.deltaY;e.preventDefault()}},{passive:false});
- S.addEventListener('pointerdown',e=>{MAPA.mx=e.clientX;MAPA.my=e.clientY;MAPA.anim=null;if(e.pointerType==='touch'||e.button)return;MAPA.dr={x:e.clientX,s:S.scrollLeft,m:0}});
+ // VER TODO (v0.99.4): el mapa entero encogido a lo ancho de la pantalla; tocar un lugar acerca ahí
+ const acerca=cx=>{const r=S.getBoundingClientRect(),f=Math.max(0,Math.min(1,(cx-r.left)/Math.max(1,r.width)));MAPA.lejos=false;MAPA.anim=null;MAPA.sx=Math.max(0,Math.min(ww-vw,f*ww-vw/2));MAPA.S=null;pintar()};
+ if(MAPA.lejos){MAPA.anim=null;S.scrollLeft=0;W.style.transformOrigin='0 50%';W.style.transform='scale('+(vw/ww)+')';
+  S.addEventListener('click',e=>{if(!MAPA.lejos)return;e.stopPropagation();e.preventDefault();acerca(e.clientX)},true)}
+ S.addEventListener('scroll',()=>{if(MAPA.lejos){if(S.scrollLeft)S.scrollLeft=0;return}if(!MAPA.anim)MAPA.sx=S.scrollLeft;if(LIG)mapaVive(500)},{passive:true});
+ S.addEventListener('wheel',e=>{if(MAPA.lejos){e.preventDefault();if(e.deltaY<0)acerca(e.clientX);return}if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){MAPA.anim=null;S.scrollLeft+=e.deltaY;e.preventDefault()}},{passive:false});
+ S.addEventListener('pointerdown',e=>{MAPA.mx=e.clientX;MAPA.my=e.clientY;MAPA.anim=null;if(MAPA.lejos||e.pointerType==='touch'||e.button)return;MAPA.dr={x:e.clientX,s:S.scrollLeft,m:0}});
  const NK=nubeDe(),q=Math.min(1,3600/ww)*.7,q2=Math.min(Math.min(window.devicePixelRatio||1,2),7600/ww),tam=ww+'x'+wh+'m'+nubeN()+(ARTE_N.nb?'a':'');arteNubes();
  if(cv.width!==Math.round(ww*q)||cv.height!==Math.round(wh*q)){cv.width=Math.round(ww*q);cv.height=Math.round(wh*q)}
  if(ch.width!==Math.round(ww*q2)||ch.height!==Math.round(wh*q2)){ch.width=Math.round(ww*q2);ch.height=Math.round(wh*q2)}
@@ -4051,11 +4060,12 @@ function mapaPon(){if(fase!=='mapa'||turbo||!P||!P.mapa){if(fase!=='mapa'){MAPA.
   L.forEach(p=>{p.rx=p.r*p.ax*1.32;p.ry=p.r*p.ay*1.32});L.sort((a,b)=>a.s-b.s||a.y-b.y);MAPA.puffs=L}}
  const G=mapaGeo(ww,wh,u,llego);G.cl.forEach(o=>{if(MAPA.clT[o.key]==null)MAPA.clT[o.key]=otro||quieto?-1e9:ahora+o.d;o.t0=MAPA.clT[o.key]});MAPA.cl=G.cl;MAPA.hue=G.hue;
  Object.assign(MAPA,{cv,ch,S,q,q2,u,ww,wh,vw});
- if(quieto){MAPA.anim=null;MAPA.sx=meta;S.scrollLeft=meta;MAPA.paso=null;huellaDib(ahora);mapaDib(ahora,true);return}
+ if(quieto){MAPA.anim=null;if(!MAPA.lejos){MAPA.sx=meta;S.scrollLeft=meta}MAPA.paso=null;huellaDib(ahora);mapaDib(ahora,true);return}
  huellaDib(ahora);MAPA.hasta=Math.max(ahora+2200,...G.cl.map(o=>o.t0+1700));if(!MAPA.raf)MAPA.raf=requestAnimationFrame(mapaTick)}
 function mapaVive(ms){MAPA.hasta=Math.max(MAPA.hasta||0,performance.now()+ms);if(LIG&&!MAPA.raf&&fase==='mapa'&&MAPA.cv&&MAPA.cv.isConnected&&!turbo)MAPA.raf=requestAnimationFrame(mapaTick)}
 function mapaTick(ts){MAPA.raf=0;const cv=MAPA.cv;if(fase!=='mapa'||!cv||!cv.isConnected||turbo)return;
  if(LIG){MAPA.tn=(MAPA.tn||0)+Math.min(120,Math.max(0,ts-(MAPA.tsU||ts)));MAPA.tsU=ts}
+ if(MAPA.anim&&MAPA.lejos)MAPA.anim=null;
  if(MAPA.anim){const k=Math.min(1,(ts-MAPA.anim.t0)/1400),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;MAPA.sx=MAPA.anim.de+(MAPA.anim.a-MAPA.anim.de)*e;MAPA.S.scrollLeft=MAPA.sx;if(k>=1)MAPA.anim=null}
  if(MAPA.paso)huellaDib(ts);
  if(ts-(MAPA.ult||0)>=(MAPA.cada||30)){MAPA.ult=ts;const t0=performance.now();mapaDib(ts,false);MAPA.cada=Math.max(LIG?66:30,Math.min(120,(performance.now()-t0)*2.4))}
@@ -4063,7 +4073,7 @@ function mapaTick(ts){MAPA.raf=0;const cv=MAPA.cv;if(fase!=='mapa'||!cv||!cv.isC
 function huellaDib(ts){const ch=MAPA.ch,x=ch.getContext('2d'),u=MAPA.u;x.setTransform(MAPA.q2,0,0,MAPA.q2,0,0);x.clearRect(0,0,MAPA.ww,MAPA.wh);x.fillStyle='rgba(58,36,14,.66)';
  for(const h of MAPA.hue){let fr=2;if(MAPA.paso&&MAPA.paso.k===h.k){fr=(ts-MAPA.paso.t0)/1500;if(fr>=1){MAPA.paso=null;fr=2}}
   for(const p of h.pasos){if(p.f>fr)break;x.save();x.translate(p.x,p.y);x.rotate(p.an);x.beginPath();x.ellipse(u*.13,0,u*.33,u*.16,0,0,6.2832);x.fill();x.beginPath();x.ellipse(-u*.32,0,u*.14,u*.13,0,0,6.2832);x.fill();x.restore()}}}
-function mapaDib(ts,todo){const cv=MAPA.cv,x=cv.getContext('2d'),u=MAPA.u,q=MAPA.q,t=(LIG&&!todo&&MAPA.tn!=null?MAPA.tn:ts)/1000,sx=todo?0:MAPA.S.scrollLeft,vw=todo?MAPA.ww:MAPA.vw,m=u*9,W=MAPA.ww+u*10;
+function mapaDib(ts,todo){const cv=MAPA.cv,x=cv.getContext('2d'),u=MAPA.u,q=MAPA.q,t=(LIG&&!todo&&MAPA.tn!=null?MAPA.tn:ts)/1000,sx=todo||MAPA.lejos?0:MAPA.S.scrollLeft,vw=todo||MAPA.lejos?MAPA.ww:MAPA.vw,m=u*9,W=MAPA.ww+u*10;
  x.setTransform(q,0,0,q,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;x.clearRect(sx-m,0,vw+2*m,MAPA.wh);if(!T.niebla)return;
  const NK=nubeDe(),spr=nbSprite(),r=cv.getBoundingClientRect(),mx=todo?-1e5:MAPA.mx-r.left,my=todo?-1e5:MAPA.my-r.top,R=u*7.5,vis=[],banda=u*1.6;
  for(const o of MAPA.cl){if(o.x<sx-m-o.r-u*8||o.x>sx+vw+m+o.r+u*8)continue;const k=todo?1:Math.max(0,Math.min(1,(ts-o.t0)/1150));o.av=k*k*(3-2*k);if(o.av>0)vis.push(o)}
@@ -4250,7 +4260,8 @@ const AC={pac(t,i){pacElige(+t.dataset.i)},tRompe(t,i){comprar('romper',i)},trv(
  cerrar(){deMain=0;raiz.classList.remove('on');try{HORDA.alCerrar&&HORDA.alCerrar()}catch(e){}fx.innerHTML='';vz.innerHTML='';clearTimeout(heEsp);son(()=>sonarMus('menu'))},
  reinicia(){modal={no:1,t:D('¿EMPEZAR DE NUEVO?','START OVER?'),x:D('Se borra esta campaña de prueba. El juego normal no se toca.','This test campaign is erased. The main game is untouched.')+` <button class="chico rojo" data-a="reinicia2">${D('SÍ, BORRAR','YES, ERASE')}</button>`};pintar()},
  reinicia2(){modal=null;MAPA.carta=false;nueva();pintar()},
- carta(){MAPA.carta=true;fase='mapa';pintar()},cartaFin(){MAPA.carta=false;fase=P.fin?'fin':'entre';pintar()},otroMapa(){sigMapa()},
+ carta(){MAPA.carta=true;fase='mapa';pintar()},mapaLejos(){if(fase!=='mapa'||ocupado)return;if(!MAPA.lejos&&MAPA.S&&MAPA.S.isConnected)MAPA.sx=MAPA.S.scrollLeft;MAPA.lejos=!MAPA.lejos;MAPA.anim=null;MAPA.sel=null;MAPA.otea=false;MAPA.S=null;pintar()},
+ cartaFin(){MAPA.carta=false;fase=P.fin?'fin':'entre';pintar()},otroMapa(){sigMapa()},
  ayuda(){zoom=`<h2>${D('CÓMO SE JUEGA','HOW TO PLAY')}</h2>${AYUDA1()}${AYUDA2()}${AYUDA3()}${AYUDA()}`;pintar()},pelo(){zoom=pelLista();son(sVuelta);pintar()},
  okm(){modal=null;pintar()},guaEntra(){const id=MAPA.guaVer;modal=null;MAPA.guaOk=id;accion(()=>irA(id))},volver(t){volverPide(+t.dataset.id)},volverSi(t){volverA(+t.dataset.id)},
  xpo(){expV={i:-1};pintar()},xpX(){expV=null;pintar()},xpL(){expV={i:-1};pintar()},
