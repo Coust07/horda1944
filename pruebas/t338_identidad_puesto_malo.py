@@ -19,7 +19,7 @@ async def main():
         await abre('http://localhost:8766/index.html')
         r=await ev("({c:CAMP.T.caracter,f:CAMP.T.fatiga,g:CAMP.T.gusto,q:CAMP.T.quim,gm:CAMP.T.gustoMal,con:CAMP.T.contrato,rel:CAMP.T.reloj,cu:CAMP.T.cuartel,ob:CAMP.T.obst})")
         chk('base nueva: carácter, fatiga, puesto y química prendidos',all([r['c'],r['f'],r['g'],r['q'],r['gm']]),r)
-        chk('base nueva: paga, reloj, obstáculos y cuartel siguen apagados',not any([r['con'],r['rel'],r['cu'],r['ob']]),r)
+        chk('base nueva: paga, reloj y obstáculos siguen apagados; el cuartel volvió en v0.99.14',not any([r['con'],r['rel'],r['ob']]) and r['cu']==1,r)
         await abre('http://localhost:8766/index.html?vieja')
         r=await ev("({c:CAMP.T.caracter,f:CAMP.T.fatiga,g:CAMP.T.gusto,con:CAMP.T.contrato})")
         chk('base anterior: todo como estaba',all([r['c'],r['f'],r['g'],r['con']]),r)

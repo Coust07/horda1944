@@ -65,19 +65,19 @@ async def main():
         # --- HERIDAS
         cls=await abre(NV)
         r=await ev("""(()=>{const P=CAMP.P,C=CAMP.C,T=CAMP.T;T.herida=1;const van=()=>P.van.slice(),us=CAMP.enPie(),a=us[0].s,b=us[1].s,c=us[2].s,rnd=Math.random;const out={};
-          P.plantel.forEach(s=>{s.car='fresco';delete s.her;s.hp=s.hpMax});P.plantel=P.plantel.filter(s=>s.cl!=='camillero'||P.van.includes(s.id));const cam=P.plantel.find(s=>s.cl==='camillero');if(cam)cam.cl='tirador';
+          P.plantel.forEach(s=>{s.car='fresco';delete s.hdia;s.hp=s.hpMax});P.plantel=P.plantel.filter(s=>s.cl!=='camillero'||P.van.includes(s.id));const cam=P.plantel.find(s=>s.cl==='camillero');if(cam)cam.cl='tirador';
           C.rec={};C.cayoG={};C.rec[a.id]=Math.ceil(a.hpMax/2);C.rec[b.id]=1;
-          Math.random=()=>.29;let nv=[];CAMP.herFin(nv);out.mitad={her:a.her,dia:P.dia,fuera:!P.van.includes(a.id),b:b.her==null,nv:nv.slice()};out.tag=CAMP.herDias(a);out.oc=CAMP.herido(a);
-          delete a.her;P.van.push(a.id);Math.random=()=>.31;nv=[];CAMP.herFin(nv);out.noSale=a.her==null;
+          Math.random=()=>.29;let nv=[];CAMP.herFin(nv);out.mitad={her:a.hdia,dia:P.dia,fuera:!P.van.includes(a.id),b:b.hdia==null,nv:nv.slice()};out.tag=CAMP.herDias(a);out.oc=CAMP.herido(a);
+          delete a.hdia;P.van.push(a.id);Math.random=()=>.31;nv=[];CAMP.herFin(nv);out.noSale=a.hdia==null;
           C.rec={};C.cayoG={};C.cayoG[b.id]=1;Math.random=()=>.59;nv=[];CAMP.herFin(nv);out.grave={n:CAMP.herDias(b),fuera:!P.van.includes(b.id)};
-          delete b.her;P.van.push(b.id);b.car='duro';Math.random=()=>.21;nv=[];CAMP.herFin(nv);out.duro=b.her==null;Math.random=()=>.19;nv=[];CAMP.herFin(nv);out.duro2=b.her!=null;
+          delete b.hdia;P.van.push(b.id);b.car='duro';Math.random=()=>.21;nv=[];CAMP.herFin(nv);out.duro=b.hdia==null;Math.random=()=>.19;nv=[];CAMP.herFin(nv);out.duro2=b.hdia!=null;
           Math.random=rnd;return out})()""")
         chk('recibió la mitad de su vida: 30 % de salir herido, 1 día (vuelve mañana) y sale del pelotón',r['mitad']['her']==r['mitad']['dia'] and r['mitad']['fuera'] and r['mitad']['b'] and r['tag']==1 and r['oc'],r)
         chk('con el dado arriba de 30 % no sale herido',r['noSale'],r)
         chk('cayó herido de gravedad: 60 % y 2 días',r['grave']['n']==2 and r['grave']['fuera'],r)
         chk('«Duro de roer»: el riesgo baja a la tercera parte (60 % → 20 %)',r['duro'] and r['duro2'],r)
         cls=await abre(NV)
-        r=await ev("""(()=>{const P=CAMP.P,C=CAMP.C,T=CAMP.T;T.herida=1;const us=CAMP.enPie(),rnd=Math.random;P.plantel.forEach(s=>{s.car='fresco';delete s.her});
+        r=await ev("""(()=>{const P=CAMP.P,C=CAMP.C,T=CAMP.T;T.herida=1;const us=CAMP.enPie(),rnd=Math.random;P.plantel.forEach(s=>{s.car='fresco';delete s.hdia});
           const cam=P.plantel.find(s=>s.cl==='camillero');C.rec={};C.cayoG={};const a=us.find(u=>u.cl!=='camillero').s;C.cayoG[a.id]=1;Math.random=()=>0;let nv=[];CAMP.herFin(nv);const conCam=CAMP.herDias(a);
           // tope: nunca más de 2 heridos a la vez
           us.forEach(u=>{C.cayoG[u.s.id]=1});nv=[];CAMP.herFin(nv);Math.random=rnd;const her=P.plantel.filter(s=>CAMP.herido(s)).length;
@@ -86,6 +86,18 @@ async def main():
         chk('con un Camillero vivo, la herida de 2 días se queda en 1',(not r['hayCam']) or r['conCam']==1,r)
         chk('nunca más de 2 heridos a la vez',r['her']==2 and r['van']>=3,r)
         chk('el herido no se puede mandar; al otro día ya está libre',(not r['lib0']) and r['lib1'],r)
+        cls=await abre(NV)
+        r=await ev("""(()=>{const P=CAMP.P,T=CAMP.T;T.herida=1;const a=P.plantel[0],b=P.plantel[1],c=P.plantel[2];P.plantel.forEach(s=>{delete s.hdia;s.her=0});
+          // el Carnicero le dejó una Herida de 2 a «a»: no por eso queda herido por días; y el herido por días no gana vida al cerrar Heridas
+          const m0=a.hpMax;a.hpMax-=2;a.her=2;const o={carn:CAMP.herido(a)};b.hdia=P.dia+1;const mb=b.hpMax;CAMP.herMapa();o.cierra=a.hpMax===m0&&a.her===0;o.bIgual=b.hpMax===mb&&CAMP.herido(b);
+          // partida guardada con el error: s.her traía el día. Sin Heridas del Carnicero en la campaña, se pasa a s.hdia y no toca la vida
+          delete b.hdia;P.plantel.forEach(s=>{s.her=0});b.her=P.dia+1;c.her=Math.max(0,P.dia-1);P.stats.heridasC=0;delete P.herFix;CAMP.herArregla();o.mig={b:b.hdia===P.dia+1&&b.her===0&&b.hpMax===mb,c:c.hdia==null&&c.her===0,fix:P.herFix};
+          // si sí hubo Heridas del Carnicero, no se toca nada (no se puede saber de quién es cada una)
+          b.her=3;delete b.hdia;P.stats.heridasC=1;delete P.herFix;CAMP.herArregla();o.amb=b.her===3&&b.hdia==null;return o})()""")
+        chk('la Herida del Carnicero no cuenta como herida por días',not r['carn'],r)
+        chk('cerrar Heridas devuelve la vida al del Carnicero y no le toca nada al herido por días',r['cierra'] and r['bIgual'],r)
+        chk('partida guardada con el error: se corrige sola al abrirla',r['mig']['b'] and r['mig']['c'] and r['mig']['fix']==1,r)
+        chk('si hubo Heridas del Carnicero en esa campaña, no se toca nada',r['amb'],r)
         chk('sin errores JS',not errs,errs[:3])
         await b.close();print(len(OK),'OK,',len(MAL),'MAL')
 asyncio.run(main())
