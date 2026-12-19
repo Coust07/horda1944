@@ -33,7 +33,7 @@ async def main():
         await ev(ARMA);await ev(MAS)
         # ---------------- catálogo y reparto ----------------
         sec='[Reparto]';r=await ev("(()=>{const K=CAMP.CARACTER,t={b:0,d:0,m:0};for(const k in K)t[K[k].t]++;return [Object.keys(K).length,t,Object.values(K).every(c=>c.n.length===2&&c.x.length===2&&c.n[0]&&c.x[1])]})()")
-        chk(r[0]==27 and r[1]=={'b':14,'d':7,'m':6} and r[2],'27 caracteres: 14 buenos (11 de siempre más «Lealtad», que solo sale con contratos, y «De oficio» y «Curado», que no entran al sorteo; 16-dic), 7 de doble filo y 6 malos, todos con nombre y texto en español e inglés '+str(r[:2]))
+        chk(r[0]==28 and r[1]=={'b':15,'d':7,'m':6} and r[2],'28 caracteres: 15 buenos (11 de siempre más «Lealtad», que solo sale con contratos, «Duro de roer», que solo sale con heridas, y «De oficio» y «Curado», que no entran al sorteo), 7 de doble filo y 6 malos, todos con nombre y texto en español e inglés '+str(r[:2]))
         r=await ev("""(()=>{CAMP.T.caracter=1;CAMP._n0();const K=CAMP.CARACTER,t={b:0,d:0,m:0},cls=Object.keys(CAMP.CL),malo=[],hpm=[];let n=0,vis=0;const usados=new Set();
           for(let i=0;i<4000;i++){const cl=cls[i%8],rg='EDCBAS'[i%6],s=CAMP.sold('X'+i,cl,rg);n++;t[K[s.car].t]++;usados.add(s.car);if(s.carV)vis++;if(!CAMP.carOk(s.car,cl))malo.push([cl,s.car]);const e=CAMP.HP[rg]+(K[s.car].hp||0);if(s.hpMax!==e||s.hp!==e)hpm.push([s.car,rg,s.hpMax,s.hp])}
           return [n,t.b/n,t.d/n,t.m/n,usados.size,malo.length,hpm.length,vis,hpm.slice(0,3)]})()""")
