@@ -24,7 +24,8 @@ const T={fx:1,jefeTope:3,jefeDos:1,jefeNom:1,mando:3,mano:5,entra1:2,ola2:4,grup
  // el cuartel (16-dic): radio, señales, mensajero, enfermería y misiones. Con ?prueba viene apagado
  cuartel:location.search.includes('prueba')?0:1,pStaff:.35,senMax:4,senDias:[3,5],senProb:.7,senFalsa:.15,senRac:4,senDano:2,auxMal:.4,misRiesgo:.3,enfCam:2,cirDias:2,pasAzar:3,pasElige:6,pasMas:2};
 // BASE NUEVA (18-dic): se prende con ?nueva. parque = quemar cartas para cargar munición; guarda = cartas que conservas entre rondas; munTope = munición que se guarda
-const NV=/[?&]nueva/.test(location.search)?1:0;Object.assign(T,{parque:NV,guarda:2,munTope:30});
+// v0.99: la base nueva es la que abre por defecto; la anterior queda con ?vieja. En las pruebas (?prueba) sigue como antes: la nueva solo con ?nueva.
+const NV=(location.search.includes('prueba')?/[?&]nueva/.test(location.search):!/[?&]vieja/.test(location.search))?1:0;Object.assign(T,{parque:NV,guarda:2,munTope:30});
 // libre = los soldados actúan sin Mando; zLibre = zombis de más por pelea; olaLibre = rondas que se adelanta la 2ª oleada; jefeLibre = vida de los jefes
 Object.assign(T,{libre:NV,zLibre:2,olaLibre:1,jefeLibre:1.4});
 // botin3 = tras la pelea ves 3 cartas y te llevas 1 (o ninguna), y en un rescate eliges 1 de 3; con la base nueva las rarezas de armas van apagadas (decisión de Raúl, 18-dic)
@@ -776,7 +777,7 @@ const CLAVE_V='nmd1944_campana',CLAVE_N='nmd1944_campana_nv',CLAVE=NV?CLAVE_N:CL
 (function(){if(location.search.includes('prueba'))return;try{const raw=localStorage.getItem(CLAVE_V);if(!raw||localStorage.getItem(CLAVE_N))return;const p=JSON.parse(raw);if(!p||!Array.isArray(p.mazo))return;
  const esNv=p.base!=null?!!p.base:!p.mazo.some(k=>CARTAS[k]&&CARTAS[k].t==='mun');if(esNv){localStorage.setItem(CLAVE_N,raw);localStorage.removeItem(CLAVE_V)}}catch(e){}})();
 // LETRERO DE VERSIÓN en la esquina (v0.98): SUBIR ESTE NÚMERO EN CADA COMMIT. Dice también qué base está corriendo.
-const VERSION='0.98';
+const VERSION='0.99';
 const verTxt=()=>{let b=NV?(SIN_ADMIN?['base nueva','new base']:['base nueva + administración','new base + admin']):['base anterior','old base'];try{b=D(b[0],b[1])}catch(e){b=b[0]}return 'v'+VERSION+' · '+b};
 function verPon(){try{if(document.getElementById('nmdVer'))return;const e=document.createElement('div');e.id='nmdVer';e.textContent=verTxt();
  let ch=false;try{ch=Math.min(screen.width,screen.height)<600}catch(e2){}
