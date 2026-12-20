@@ -804,7 +804,7 @@ const CLAVE_V='nmd1944_campana',CLAVE_N='nmd1944_campana_nv',CLAVE=NV?CLAVE_N:CL
 (function(){if(location.search.includes('prueba'))return;try{const raw=localStorage.getItem(CLAVE_V);if(!raw||localStorage.getItem(CLAVE_N))return;const p=JSON.parse(raw);if(!p||!Array.isArray(p.mazo))return;
  const esNv=p.base!=null?!!p.base:!p.mazo.some(k=>CARTAS[k]&&CARTAS[k].t==='mun');if(esNv){localStorage.setItem(CLAVE_N,raw);localStorage.removeItem(CLAVE_V)}}catch(e){}})();
 // LETRERO DE VERSIÓN en la esquina (v0.98): SUBIR ESTE NÚMERO EN CADA COMMIT. Dice también qué base está corriendo.
-const VERSION='0.99.25';
+const VERSION='0.99.26';
 const verTxt=()=>{let b=NV?(SIN_ADMIN?['base nueva','new base']:['base nueva + administración','new base + admin']):['base anterior','old base'];try{b=D(b[0],b[1])}catch(e){b=b[0]}return 'v'+VERSION+' · '+b};
 function verPon(){try{if(document.getElementById('nmdVer'))return;const e=document.createElement('div');e.id='nmdVer';e.textContent=verTxt();
  let ch=false;try{ch=Math.min(screen.width,screen.height)<600}catch(e2){}
@@ -4960,7 +4960,12 @@ function infoEsc(src){if(src.t==='c'){const c=CARTAS[C.mano[src.i]];return c&&c.
 function blancosEsc(a,zt,x){const z=zPorId(zt.dataset.id);if(!z||z.hp<=0)return null;const g=(grupoDe(z)||[]).filter(q=>q.hp>0);
  if(a.src.t==='c'){const c=CARTAS[C.mano[a.src.i]];if(!c)return null;const o=g.filter(q=>q!==z).sort((p,q)=>p.hp-q.hp)[0]||null,d=c.d+(amu('mira')?2:0);return (PAR=o?[z,o]:null,R=>(PAR=null,R))({z,o,dz:prevGolpe(z,d,'bala',c.perf),do:o?prevGolpe(o,c.otro,'bala',c.perf):0,txt:o?`${d} + ${c.otro} ${D('DE BALA','BULLET')}`:`${d} ${D('DE BALA','BULLET')}`})}
  const u=C.mesa[a.src.i],d=danoA(u,z,CL.escopetero.d,'bala',1),r=zt.getBoundingClientRect(),f=(x-r.left)/r.width,m1=Math.ceil(d/2),m2=Math.floor(d/2);let o=null;
- if(g.length>1&&(f<.3||f>.7)){const els=[...zt.closest('.grp').querySelectorAll('[data-a="z"]')],ve=els[els.indexOf(zt)+(f<.5?-1:1)];if(ve)o=zPorId(ve.dataset.id)}
+ let nota='';const orilla=f<.3||f>.7;
+ if(g.length>1&&orilla){const els=[...zt.closest('.grp').querySelectorAll('[data-a="z"]')],ve=els[els.indexOf(zt)+(f<.5?-1:1)];if(ve)o=zPorId(ve.dataset.id)}
+ // v0.99.26: igual que el disparo (atacar): solo reparte con uno de su agrupación al que sí llega
+ if(o&&(o.hp<=0||!g.includes(o)||!llega(u,o)||!llega(u,z))){o=null;nota=D('NO LLEGA AL OTRO',"CAN'T REACH THE OTHER")}
+ if(!o&&!nota&&orilla){const gp=zt.closest('.grp'),lado=gp&&(f<.5?gp.previousElementSibling:gp.nextElementSibling),vs=lado&&lado.classList.contains('grp')?[...lado.querySelectorAll('[data-a="z"]')]:[];if(vs.length)nota=D('OTRA AGRUPACIÓN','OTHER CLUSTER')}
+ if(nota)return {z,o:null,dz:prevGolpe(z,d,'bala'),do:0,txt:`${d} ${D('A UNO','TO ONE')} · ${nota}`};
  return o&&o.hp>0?(PAR=[z,o],R=>(PAR=null,R))({z,o,dz:prevGolpe(z,m1,'bala'),do:prevGolpe(o,m2,'bala'),txt:`${m1} ${D('Y','AND')} ${m2} ${D('DE BALA','BULLET')}`}):{z,o:null,dz:prevGolpe(z,d,'bala'),do:0,txt:g.length>1?`${d} ${D('A UNO','TO ONE')} · \u25C2 \u25B8 ${m1} ${D('Y','AND')} ${m2}`:`${d} ${D('DE BALA','BULLET')}`}}
 // el abanico: un cono desde quien dispara que envuelve a cada zombi que va a recibir, con su número; la placa dice el modo
 function dibAban(ox,oy,b){const g=fl.querySelector('#cAban'),ws=g.querySelectorAll('path'),ts=g.querySelectorAll('.tg');let x0=1e9,x1=-1e9;
