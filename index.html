@@ -1310,7 +1310,7 @@ function paqSuena(tm,vol,rate){if(!sonido)return null;paqCarga();if(!PAQ)return 
   s.start(0,tm[0],tm[1]-tm[0]);return s}catch(e){return null}}
 addEventListener('pointerdown',paqCarga,{once:true});
 // sonidos con varias versiones (20-dic): suena una al azar y nunca la misma dos veces seguidas
-const SFX_VAR={'arma-bengala':4},SFX_ULT={};
+const SFX_VAR={'arma-bengala':4,'arma-granada':4,'arma-molotov':4},SFX_ULT={};
 function sfxVar(n){const k=SFX_VAR[n];if(!k)return n;let i;do{i=1+Math.floor(Math.random()*k)}while(k>1&&i===SFX_ULT[n]);SFX_ULT[n]=i;return n+'-'+i}
 const sfx=(n0,respaldo,rate)=>{const n=sfxVar(n0),v=VOL[n]??VOL[n0]??.8,tm=SFX_P[n],a=tm?paqSuena(tm,v,rate):audio('sfx/'+n+'.mp3',v,respaldo);if(window._sfxLog)window._sfxLog.push(n0);
  if(!a&&tm&&respaldo)respaldo();
