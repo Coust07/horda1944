@@ -805,7 +805,7 @@ const CLAVE_V='nmd1944_campana',CLAVE_N='nmd1944_campana_nv',CLAVE=NV?CLAVE_N:CL
 (function(){if(location.search.includes('prueba'))return;try{const raw=localStorage.getItem(CLAVE_V);if(!raw||localStorage.getItem(CLAVE_N))return;const p=JSON.parse(raw);if(!p||!Array.isArray(p.mazo))return;
  const esNv=p.base!=null?!!p.base:!p.mazo.some(k=>CARTAS[k]&&CARTAS[k].t==='mun');if(esNv){localStorage.setItem(CLAVE_N,raw);localStorage.removeItem(CLAVE_V)}}catch(e){}})();
 // LETRERO DE VERSIÓN en la esquina (v0.98): SUBIR ESTE NÚMERO EN CADA COMMIT. Dice también qué base está corriendo.
-const VERSION='0.99.35';
+const VERSION='0.99.36';
 const verTxt=()=>{let b=NV?(SIN_ADMIN?['base nueva','new base']:['base nueva + administración','new base + admin']):['base anterior','old base'];try{b=D(b[0],b[1])}catch(e){b=b[0]}return 'v'+VERSION+' · '+b};
 function verPon(){try{if(document.getElementById('nmdVer'))return;const e=document.createElement('div');e.id='nmdVer';e.textContent=verTxt();
  let ch=false;try{ch=Math.min(screen.width,screen.height)<600}catch(e2){}
@@ -3489,7 +3489,7 @@ css.textContent=`
 .sp.fuego::before{background:radial-gradient(#ffd060,#c2500a)}.sp.expl::before{background:radial-gradient(#fff3a0,#d08a0a)}.sp.cura::before{background:radial-gradient(#c8ffb0,#2f8a1c)}.sp.bloq::before{background:radial-gradient(#d6efff,#2f6ea8)}
 .sp span{position:relative;font:400 1.75em 'Allerta Stencil',Oswald,sans-serif;color:#fff;text-shadow:0 .08em 0 #000,0 0 .2em #000}.sp.txt{width:auto;height:auto}.sp.txt::before{display:none}.sp.txt span{font-size:1.25em;letter-spacing:.1em;color:#ffe9b0}
 .trz{position:absolute;height:.26em;margin-top:-.13em;transform-origin:0 50%;border-radius:.2em;background:linear-gradient(90deg,transparent,#fff7c8 35%,#ffd23a);box-shadow:0 0 .7em #ffb53a}
-.onda{position:absolute;border-radius:50%;transform:translate(-50%,-50%)}
+.onda{position:absolute;border-radius:50%;transform:translate(-50%,-50%)}.ondaD{position:absolute;border-radius:50%;pointer-events:none;-webkit-backdrop-filter:blur(2.5px) brightness(1.45) contrast(1.2);backdrop-filter:blur(2.5px) brightness(1.45) contrast(1.2);-webkit-mask:radial-gradient(circle,transparent 50%,#000 58%,#000 64%,transparent 71%);mask:radial-gradient(circle,transparent 50%,#000 58%,#000 64%,transparent 71%)}.ondaP{position:absolute;border-radius:50%;pointer-events:none;background:radial-gradient(circle,transparent 60%,rgba(255,250,235,.15) 58%,rgba(255,252,240,.95) 64%,rgba(255,236,200,.55) 68%,rgba(255,220,170,.12) 72%,transparent 76%);filter:blur(.6px);mix-blend-mode:screen}.ondaS{position:absolute;border-radius:50%;pointer-events:none;background:radial-gradient(ellipse,transparent 40%,rgba(120,92,58,.55) 56%,rgba(90,70,45,.35) 66%,transparent 76%);filter:blur(3px)}
 #cFx .pt{position:absolute;border-radius:50%;opacity:0;will-change:transform,opacity}#cFx .pt.cq{border-radius:.06em}#cFx .pt.fl{mix-blend-mode:screen;box-shadow:0 0 .5em rgba(255,150,40,.8)}
 #cFx .est{position:absolute}#cFx .pan{position:absolute;inset:0}
 #cFx .fog{position:absolute;transform-origin:0 50%;clip-path:polygon(0 36%,30% 12%,24% 38%,64% 20%,52% 43%,100% 50%,52% 57%,64% 80%,24% 62%,30% 88%,0 64%)}
@@ -4225,10 +4225,24 @@ async function fxRafaga(de,zs,son){if(turbo)return;if(!FXK())return void await e
   setTimeout(()=>{chispas(ex,ey,a,.25);empuja(zid,a,.14,0)},60);await espera(50)}
  if(ult)humoP(ult.mx,ult.my,4,.8,ult.g);await espera(60)}
 // el estallido en sí (granada, carga de Muro, mina)
+
+// ---------- ONDA EXPANSIVA (v0.99.36, 20-dic): la granada empuja el aire; los zombis se sacuden cuando les llega ----------
+const ONDA_MS=560;
+function ondaExp(bx,by,R,k){const D2=R*3.3,fin=(e,a)=>a.finished.then(()=>e.remove(),()=>e.remove());
+ const d=pon('ondaD',`left:${bx}px;top:${by}px;width:${D2}px;height:${D2}px`);
+ fin(d,d.animate([{transform:'translate(-50%,-50%) scale(.06)',opacity:1},{transform:'translate(-50%,-50%) scale(.7)',opacity:1,offset:.6},{transform:'translate(-50%,-50%) scale(1)',opacity:0}],{duration:ONDA_MS,easing:'cubic-bezier(.15,.7,.3,1)'}));
+ const p=pon('ondaP',`left:${bx}px;top:${by}px;width:${D2*.92}px;height:${D2*.92}px`);
+ fin(p,p.animate([{transform:'translate(-50%,-50%) scale(.05)',opacity:1},{transform:'translate(-50%,-50%) scale(1)',opacity:0}],{duration:ONDA_MS*.8,easing:'cubic-bezier(.1,.75,.35,1)'}));
+ const s2=pon('ondaS',`left:${bx}px;top:${by+R*.35}px;width:${D2*1.05}px;height:${D2*.36}px`);
+ fin(s2,s2.animate([{transform:'translate(-50%,-50%) scale(.12)',opacity:.95},{transform:'translate(-50%,-50%) scale(.8)',opacity:.7,offset:.45},{transform:'translate(-50%,-50%) scale(1.08)',opacity:0}],{duration:ONDA_MS*1.5,easing:'ease-out'}))}
+// a cada zombi alcanzado le llega la onda según su distancia: se va hacia atrás y regresa
+function empuje(E,bx,by,R){const u=medir(),rad=R*3.3/2;E.forEach(e=>{const [x,y]=centro(e),dx=x-bx,dy=y-by,dist=Math.hypot(dx,dy)||1,f=Math.max(.45,1-dist/(rad*1.4)),
+ mx=dx/dist*.9*u*f,my=Math.min(0,dy/dist*.5*u*f)-.25*u*f,rot=(dx>=0?1:-1)*5*f,dl=Math.min(ONDA_MS*.8,dist/rad*ONDA_MS*.55);
+ e.animate([{transform:'translate(0,0) rotate(0deg)',filter:'brightness(1)'},{transform:`translate(${mx}px,${my}px) rotate(${rot}deg)`,filter:'brightness(1.9)',offset:.22},{transform:`translate(${-mx*.18}px,0) rotate(${-rot*.25}deg)`,filter:'brightness(1.1)',offset:.62},{transform:'translate(0,0) rotate(0deg)',filter:'brightness(1)'}],{duration:520,delay:dl,easing:'cubic-bezier(.2,.8,.3,1)',composite:'add'})})}
 function boom(bx,by,R,k){FXC=[bx,by,performance.now()];if(!FXK())return;const u=medir();
- pantalla('#fff',.34*Math.min(1.3,k),130);estrella(bx,by,R*1.05,{n:11,ms:300});estrella(bx,by,R*.6,{n:8,ms:230,tinta:false,bg:'radial-gradient(circle,#fff 30%,#fff3a0 62%,#ffd23a)'});
- const o=pon('onda',`left:${bx}px;top:${by}px;width:${R*2.4}px;height:${R*2.4}px;border:.4em solid #ffd23a;background:radial-gradient(circle,rgba(255,170,40,.5),transparent 66%)`);
- o.animate([{transform:'translate(-50%,-50%) scale(.12)',opacity:1},{transform:'translate(-50%,-50%) scale(1)',opacity:.85,offset:.55},{transform:'translate(-50%,-50%) scale(1.14)',opacity:0}],{duration:430,easing:'ease-out'}).finished.then(()=>o.remove(),()=>o.remove());
+ pantalla('#fff',.3*Math.min(1.3,k),110);estrella(bx,by,R*.6,{n:11,ms:240});estrella(bx,by,R*.36,{n:8,ms:190,tinta:false,bg:'radial-gradient(circle,#fff 30%,#fff3a0 62%,#ffd23a)'});
+ const o=pon('onda',`left:${bx}px;top:${by}px;width:${R*1.5}px;height:${R*1.5}px;background:radial-gradient(circle,rgba(255,190,70,.55),rgba(255,120,30,.2) 45%,transparent 68%)`);
+ o.animate([{transform:'translate(-50%,-50%) scale(.12)',opacity:1},{transform:'translate(-50%,-50%) scale(1)',opacity:.85,offset:.55},{transform:'translate(-50%,-50%) scale(1.14)',opacity:0}],{duration:430,easing:'ease-out'}).finished.then(()=>o.remove(),()=>o.remove());ondaExp(bx,by,R,k);
  parts(bx,by,{n:22*k,v:[16,42],g:60,ms:[420,780],tam:[.3,.75],col:['#1a120a','#3a2a18','#0b0806','#6b4a22'],giro:720,fin:.8,cls:'cq'});parts(bx,by,{n:12*k,v:[10,30],g:30,ms:[380,700],tam:[.14,.3],col:['#fff3a0','#ffd23a','#ff8a1e'],fin:.2,cls:'fl'});
  humoP(bx,by,9,1.7*k,null,170,R*.9);tiembla(1.8*k)}
 async function fxGranada(de,zs,o){if(turbo)return;o=o||{};if(!FXK()){await estalla(de,zs,'expl');const E0=zs.map(z=>elId(z.id)).filter(Boolean).map(centro);if(E0.length)FXC=[E0.reduce((s,c)=>s+c[0],0)/E0.length,E0.reduce((s,c)=>s+c[1],0)/E0.length,performance.now()];return}
@@ -4237,7 +4251,7 @@ async function fxGranada(de,zs,o){if(turbo)return;o=o||{};if(!FXK()){await estal
  setTimeout(()=>sfxS('arma-granada',k>1?.85:1),Math.max(0,vuelo+70-230)); // el estallido de ese audio cae a los ~230 ms
  const b=pon('gra '+(o.cls||''),'left:0;top:0');await arco(b,ax,ay,bx,by,-(7+2*k)*u,vuelo,760);
  b.animate([{filter:'brightness(1)'},{filter:'brightness(6)'}],{duration:70,fill:'forwards'});await espera(70);b.remove(); // el instante antes de reventar
- boom(bx,by,Math.max(6.5*u,...cs.map(c=>Math.hypot(c[0]-bx,c[1]-by)+4.5*u))*k,k);await espera(110)}
+ {const R0=Math.max(6.5*u,...cs.map(c=>Math.hypot(c[0]-bx,c[1]-by)+4.5*u))*k;boom(bx,by,R0,k);empuje(E,bx,by,R0)}await espera(110)}
 async function fxMolotov(de,zs){if(turbo)return;if(!FXK())return void await estalla(de,zs,'fuego');const A=elId(de),E=zs.map(z=>elId(z.id)).filter(Boolean);if(!A||!E.length)return;
  const [ax,ay]=centro(A),cs=E.map(centro),bx=cs.reduce((s,c)=>s+c[0],0)/cs.length,by=cs.reduce((s,c)=>s+c[1],0)/cs.length,u=medir(),R=Math.max(6*u,...cs.map(c=>Math.hypot(c[0]-bx,c[1]-by)+4*u));
  sfxS('arma-molotov');anim(A,[{transform:'translate(0,0) rotate(0deg)'},{transform:'translate(-.3em,.35em) rotate(-7deg)',offset:.3},{transform:'translate(.35em,-.5em) rotate(6deg)',offset:.6},{transform:'translate(0,0) rotate(0deg)'}],{duration:300,composite:'add'});
