@@ -56,12 +56,12 @@ async def main():
         await abre(NV)
         r=await ev("""(async()=>{const C=CAMP.C,z=CAMP.vivos()[0],a0=C.muni;C.mano=['garand','ac_carg'];await CAMP.jugarCarta(1,{w:0});await CAMP.jugarCarta(0,{z});return {hp:z.hp,a:a0-C.muni,desc:C.desc.slice().sort(),mano:C.mano.slice()}})()""")
         chk('cargador extra: dos tiros (8) y solo gasta 10 de munición',r['hp']==32 and r['a']==10,r);chk('tras el doble tiro todo queda en el descarte',r['desc']==['ac_carg','garand'] and r['mano']==[],r)
-        # --- el combo completo: (4+1+3) x2 = 16
+        # --- el combo completo: (4+1+3 +4 de fusión completa) x2 = 24 (v0.99.24)
         await abre(NV)
         r=await ev("""(async()=>{const C=CAMP.C,z=CAMP.vivos()[0];C.mano=['garand','ac_mira','ac_espe','ac_carg'];await CAMP.jugarCarta(1,{w:0});await CAMP.jugarCarta(1,{w:0});await CAMP.jugarCarta(1,{w:0});const k=C.mano[0],c=CAMP.CARTAS[k],pv=CAMP.prevAtq({t:'c',i:0},z);
           await CAMP.jugarCarta(0,{z});return {n:c.fus.length,mano0:k,hp:z.hp,pv,desc:C.desc.slice().sort()}})()""")
-        chk('los 3 accesorios caben en el Garand',r['n']==3,r);chk('la vista previa dice 16',r['pv'] and r['pv']['d']==16 and r['pv']['ver']==8,r['pv'])
-        chk('combo completo: 16 de daño',r['hp']==24,r);chk('las 4 cartas vuelven al descarte',r['desc']==['ac_carg','ac_espe','ac_mira','garand'],r)
+        chk('los 3 accesorios caben en el Garand',r['n']==3,r);chk('la vista previa dice 24',r['pv'] and r['pv']['d']==24 and r['pv']['ver']==12,r['pv'])
+        chk('combo completo: 24 de daño',r['hp']==16,r);chk('las 4 cartas vuelven al descarte',r['desc']==['ac_carg','ac_espe','ac_mira','garand'],r)
         # --- el segundo tiro busca otro blanco si el primero cae
         await abre(NV)
         r=await ev("""(async()=>{const C=CAMP.C,g=C.grupos.find(g=>g.filter(z=>z.hp>0).length>=2)||null;if(!g)return {skip:1};const [a,b]=g.filter(z=>z.hp>0);a.hp=3;b.hp=40;C.mano=['garand','ac_carg'];await CAMP.jugarCarta(1,{w:0});await CAMP.jugarCarta(0,{z:a});return {a:a.hp,b:b.hp,fase:CAMP.fase}})()""")
@@ -100,8 +100,8 @@ async def main():
         await pg.click('.cMano .ct[data-i="0"]',force=True);await pg.wait_for_timeout(900)
         r=await ev("""({mano:CAMP.C.mano.slice(),on:[...document.querySelectorAll('.cMano .ct[data-i="0"] .fsl b.on')].map(b=>b.dataset.s),dm:(document.querySelector('.cMano .ct[data-i="0"] .fdm')||{}).textContent})""")
         chk('tocar accesorio y luego el arma los fusiona',r['mano'][0]=='garand+fus_ac_mira' and len(r['mano'])==5 and r['on']==['mira'] and r['dm']=='5',r)
-        # arrastrar el cargador (ahora en el lugar 3) al Garand
-        await pg.wait_for_timeout(900)
+        # arrastrar el cargador (ahora en el lugar 3) al Garand (v0.99.24: la animación de fusión dura ~2 s y tapa la mesa; se espera a que acabe)
+        await pg.wait_for_timeout(1900)
         bx=await ev("""(()=>{const r=e=>{const b=e.getBoundingClientRect();return [b.left+b.width/2,b.top+b.height*.3]};return {a:r(document.querySelector('.cMano .ct[data-i="3"]')),g:r(document.querySelector('.cMano .ct[data-i="0"]'))}})()""")
         await pg.mouse.move(bx['a'][0],bx['a'][1]);await pg.mouse.down();await pg.mouse.move(bx['a'][0]-20,bx['a'][1]-40,steps=4);await pg.wait_for_timeout(120)
         gx=await ev("""(()=>{const b=document.querySelector('.cMano .ct[data-i="0"]').getBoundingClientRect();return [b.left+b.width*.35,b.top+b.height*.35]})()""")

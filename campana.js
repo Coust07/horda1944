@@ -804,7 +804,7 @@ const CLAVE_V='nmd1944_campana',CLAVE_N='nmd1944_campana_nv',CLAVE=NV?CLAVE_N:CL
 (function(){if(location.search.includes('prueba'))return;try{const raw=localStorage.getItem(CLAVE_V);if(!raw||localStorage.getItem(CLAVE_N))return;const p=JSON.parse(raw);if(!p||!Array.isArray(p.mazo))return;
  const esNv=p.base!=null?!!p.base:!p.mazo.some(k=>CARTAS[k]&&CARTAS[k].t==='mun');if(esNv){localStorage.setItem(CLAVE_N,raw);localStorage.removeItem(CLAVE_V)}}catch(e){}})();
 // LETRERO DE VERSIÓN en la esquina (v0.98): SUBIR ESTE NÚMERO EN CADA COMMIT. Dice también qué base está corriendo.
-const VERSION='0.99.23';
+const VERSION='0.99.24';
 const verTxt=()=>{let b=NV?(SIN_ADMIN?['base nueva','new base']:['base nueva + administración','new base + admin']):['base anterior','old base'];try{b=D(b[0],b[1])}catch(e){b=b[0]}return 'v'+VERSION+' · '+b};
 function verPon(){try{if(document.getElementById('nmdVer'))return;const e=document.createElement('div');e.id='nmdVer';e.textContent=verTxt();
  let ch=false;try{ch=Math.min(screen.width,screen.height)<600}catch(e2){}
@@ -2466,6 +2466,7 @@ Object.assign(CARTAS,{
  ac_espe:{n:['Munición especial','Special rounds'],t:'acc',obj:'w',acc:'espe',img:'c-caja-municion.jpg',x:['<b>Accesorio · en medio.</b> Fusiónala con un arma de bala de tu mano: +3 de daño al que apuntas e ignora el blindaje.','<b>Attachment · middle.</b> Fuse it with a bullet weapon in your hand: +3 damage to your target and it ignores armor.']},
  ac_carg:{n:['Cargador extra','Extra magazine'],t:'acc',obj:'w',acc:'carg',img:'c-caja-municion.jpg',x:['<b>Accesorio · abajo.</b> Fusiónalo con un arma de tu mano: dispara dos veces. El segundo tiro no gasta munición.','<b>Attachment · bottom.</b> Fuse it with a weapon in your hand: it fires twice. The second shot uses no ammo.']}});
 const FUS_INI=['ac_mira','ac_espe','ac_carg'];
+const FUS_COMPLETA=4;   // bono de daño cuando el arma lleva los 3 accesorios (Raúl, 20-dic)
 function fusIniPon(){if(!P||P.fuIni||!T.fusion||!Array.isArray(P.mazo))return;FUS_INI.forEach(k=>{if(CARTAS[k])P.mazo.push(k)});P.fuIni=1}
 let FUSV=null;   // la fusión de la carta cuya vista previa se está calculando
 const fusNom=k=>D(...CARTAS[k].n);
@@ -2479,8 +2480,8 @@ function fusVale(ka,kw){const a=CARTAS[ka],w=CARTAS[kw];if(!T.fusion||!a||a.t!==
  return true}
 const fusHay=ka=>!!C&&C.mano.some(kw=>fusVale(ka,kw)===true);
 function fusGen(kw,ka){const c0=CARTAS[kw],de=c0.fusDe||kw,A=(c0.fus||[]).concat([ka]),K=de+'+fus_'+A.slice().sort().join('&');
- if(!CARTAS[K]){const c=CARTAS[de],I={d:0,perf:0,mira:0,x2:0};A.forEach(a=>{const q=ACC_I[CARTAS[a].acc];for(const p in q)I[p]+=q[p]});
-  const ss=A.map(a=>CARTAS[a].acc).sort((x,y)=>ACC_S.indexOf(x)-ACC_S.indexOf(y)),tx=l=>ss.map(s=>`<b>+${ACC_TX[s][0][l]}:</b> ${ACC_CT[s][l]}`).join(' '),ch=n=>`<span style="display:block;font-size:${n>=3?.8:n===2?.86:.92}em;line-height:1.16">`;
+ if(!CARTAS[K]){const c=CARTAS[de],I={d:0,perf:0,mira:0,x2:0};A.forEach(a=>{const q=ACC_I[CARTAS[a].acc];for(const p in q)I[p]+=q[p]});if(A.length>=ACC_S.length){I.d+=FUS_COMPLETA;I.full=1}
+  const ss=A.map(a=>CARTAS[a].acc).sort((x,y)=>ACC_S.indexOf(x)-ACC_S.indexOf(y)),tx=l=>ss.map(s=>`<b>+${ACC_TX[s][0][l]}:</b> ${ACC_CT[s][l]}`).join(' ')+(A.length>=ACC_S.length?` <b class="fusFull">${['Fusión completa','Full fusion'][l]}: +${FUS_COMPLETA}.</b>`:''),ch=n=>`<span style="display:block;font-size:${n>=3?.8:n===2?.86:.92}em;line-height:1.16">`;
   CARTAS[K]=Object.assign({},c,{base:c.base||de,fusDe:de,fus:A,fusI:I,fusS:ss,x:[ch(A.length)+c.x[0]+'<br>'+tx(0)+'</span>',ch(A.length)+c.x[1]+'<br>'+tx(1)+'</span>']})}
  return K}
 // lo fusionado que ya no está en la mano (se disparó, se quemó o se descartó) se separa: el arma vuelve a ser la de siempre y sus accesorios van al descarte
@@ -2490,7 +2491,7 @@ function fusSlots(k,i){if(!T.fusion)return '';const c=CARTAS[k];if(!c||c.t!=='ar
  return `<i class="fsl">${ACC_S.map(s=>`<b class="${on.includes(s)?'on':ACC_NAT[s]&&ACC_NAT[s].includes(b)?'nat':!c.gasta&&ACC_OK[s].includes(b)?'ok':'no'}${nv===s?' pop':''}${sel===s?' cual':''}" data-s="${s}">${ACC_ICO[s]}</b>`).join('')}</i>${c.fusI?`<i class="fsm">${on.map(s=>`<b>${ACC_ICO[s]}</b>`).join('')}<u class="fdm">${(c.d||0)+c.fusI.d}${c.fusI.x2?' ×2':''}</u></i>`:''}`}
 const fusZoomTx=k=>{const c=CARTAS[k];if(!T.fusion||!c||c.t!=='arma')return '';const b=c.base||k;return `<p class="chi"><b>${D('Accesorios','Attachments')}:</b> ${ACC_S.map(s=>`${D(...ACC_TX[s][0])} ${(c.fusS||[]).includes(s)?D('(puesto: ','(on: ')+D(...ACC_TX[s][1])+')':ACC_NAT[s]&&ACC_NAT[s].includes(b)?D('(ya la trae)','(built in)'):!c.gasta&&ACC_OK[s].includes(b)?'✓':'✗'}`).join(' · ')}</p>`};
 // la animación: el accesorio vuela a su casillero, el arma destella y el casillero se enciende
-function fusFx(i,w,w2,s,K){if(turbo)return;const a=raiz.querySelector(`.cMano .ct[data-i="${i}"]`),b=raiz.querySelector(`.cMano .ct[data-i="${w}"]`);if(!a||!b)return;
+function fusFxSimple(i,w,w2,s,K){if(turbo)return;const a=raiz.querySelector(`.cMano .ct[data-i="${i}"]`),b=raiz.querySelector(`.cMano .ct[data-i="${w}"]`);if(!a||!b)return;
  const ra=a.getBoundingClientRect(),sl=b.querySelector(`.fsl b[data-s="${s}"]`)||b,rs=sl.getBoundingClientRect(),dx=rs.left+rs.width/2-ra.left-ra.width/2,dy=rs.top+rs.height/2-ra.top-ra.height/2,g=a.cloneNode(true);
  g.className='ct';g.removeAttribute('data-id');g.style.cssText=`position:absolute;left:${ra.left}px;top:${ra.top}px;width:${ra.width}px;height:${ra.height}px;margin:0;transform:none;--k:${ra.width/500};transition:none;z-index:90;pointer-events:none`;fx.appendChild(g);
  g.animate([{transform:'translate(0,0) scale(1) rotate(0deg)',opacity:1,filter:'none'},{transform:`translate(${dx*.45}px,${dy*.45-ra.height*.3}px) scale(1.12) rotate(-9deg)`,opacity:1,filter:'brightness(1.5)',offset:.42},{transform:`translate(${dx}px,${dy}px) scale(.1) rotate(20deg)`,opacity:.25,filter:'brightness(3)'}],{duration:440,easing:'cubic-bezier(.4,0,.6,1)'}).finished.then(()=>g.remove(),()=>g.remove());
@@ -2498,6 +2499,70 @@ function fusFx(i,w,w2,s,K){if(turbo)return;const a=raiz.querySelector(`.cMano .c
   const aro=pon('fusAro',`left:${c[0]}px;top:${c[1]}px`),luz=pon('fusLuz',`left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`),tx=pon('fusTx'+(n>=3?' tres':''),`left:${r.left+r.width/2}px;top:${r.top-4}px`);
   tx.textContent=n>=3?D('¡FUSIÓN COMPLETA!','FULL FUSION!'):D('¡FUSIÓN!','FUSED!')+' '+((CARTAS[K].d||0)+I.d)+(I.x2?' ×2':'');son(sGolpe);
   setTimeout(()=>{aro.remove();luz.remove()},720);setTimeout(()=>tx.remove(),1400)},420)}
+// ---------- FUSIÓN CINEMÁTICA (etapa 102, v0.99.24, 20-dic-2026): Raúl pidió una animación de fusión mejor, estilo Yu-Gi-Oh.
+// 1) se oscurece la mesa y las dos cartas suben grandes al centro; 2) el accesorio toma impulso, gira y se clava en su casillero dejando estela verde;
+// 3) destello, onda y chispas, la carta se transforma en el arma fusionada y el casillero se enciende; 4) letrero ¡FUSIÓN! y el daño sube contando;
+// 5) el arma regresa a su lugar en la mano. Con los 3 accesorios: rayos dorados, más chispas y sacudida más fuerte. Tocar la pantalla la salta.
+// Es puro adorno: el estado del juego ya cambió antes de empezar. Con movimiento reducido o T.fx=0 se usa la versión corta de antes (fusFxSimple).
+let FUS_RUN=null;
+function fusFx(i,w,w2,s,K){if(turbo)return;const a=raiz.querySelector(`.cMano .ct[data-i="${i}"]`),b=raiz.querySelector(`.cMano .ct[data-i="${w}"]`);if(!a||!b)return;
+ if(QUIETO||!FXK())return fusFxSimple(i,w,w2,s,K);
+ if(FUS_RUN)FUS_RUN.fin();
+ const ra=a.getBoundingClientRect(),rb=b.getBoundingClientRect(),VW=innerWidth,VH=innerHeight,cv=CARTAS[C.mano[w]]||{},c1=CARTAS[K],I=c1.fusI,n=(c1.fus||[]).length,tres=n>=3,
+  dV=(cv.d||0)+((cv.fusI||{}).d||0),xV=!!(cv.fusI&&cv.fusI.x2),dN=(c1.d||0)+I.d,xN=!!I.x2;
+ const tm=[],T0=(f,ms)=>tm.push(setTimeout(f,ms)),A=(e,k,o)=>e.animate(k,Object.assign({fill:'forwards'},o));
+ const esc0=pon('fusEsc',''),vel=document.createElement('div');vel.className='fusVel';esc0.appendChild(vel);
+ const oc=document.createElement('style');oc.textContent=`#camp .cMano .ct[data-i="${w2}"]{visibility:hidden!important}`;document.head.appendChild(oc);
+ const R={gN:null,bn:null,dm:null,fin(){tm.forEach(t=>clearTimeout(t));esc0.remove();oc.remove();if(FUS_RUN===R)FUS_RUN=null}};FUS_RUN=R;
+ esc0.addEventListener('pointerdown',ev=>{ev.preventDefault();ev.stopPropagation();R.fin()});
+ const clon=(e,r)=>{const g=e.cloneNode(true);g.classList.remove('sel','fusOk','cual','no');g.classList.add('fusG');g.removeAttribute('data-id');g.removeAttribute('data-i');
+  g.style.cssText=`position:absolute;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;margin:0;transform:none;--k:${r.width/500};transition:none;transform-origin:50% 50%;pointer-events:none;animation:none`;esc0.appendChild(g);return g};
+ const chispa=(x,y,vx,vy,cl,ms)=>{const d=document.createElement('div');d.className='fusCh'+(cl?' '+cl:'');d.style.cssText=`left:${x}px;top:${y}px`;esc0.appendChild(d);const t=ms/1000;
+  d.animate([{transform:'translate(0,0) scale(1)',opacity:1},{transform:`translate(${vx*t}px,${vy*t+90*t*t}px) scale(.25)`,opacity:0}],{duration:ms,easing:'cubic-bezier(.15,.8,.4,1)',fill:'forwards'})};
+ // grandes al centro: el arma a la izquierda, el accesorio a la derecha
+ const ka=rb.height/ra.height;let S=Math.min(VH*.52/rb.height,VW*.3/rb.width,3.2),wW,aW,gap,tot;const mide=()=>{wW=rb.width*S;aW=ra.width*S*.8*ka;gap=wW*.18;tot=wW+gap+aW};mide();while(tot>VW*.9&&S>.5){S*=.92;mide()}
+ const Sa=S*.8*ka,x0=(VW-tot)/2,cy=VH*.45,wx=x0+wW/2,ax=x0+wW+gap+aW/2;
+ const tr=(r,x,y,sc,rot)=>`translate(${x-(r.left+r.width/2)}px,${y-(r.top+r.height/2)}px) scale(${sc}) rotate(${rot}deg)`;
+ const gW=clon(b,rb),gA=clon(a,ra);
+ A(vel,[{opacity:0},{opacity:1}],{duration:260,easing:'ease-out'});
+ A(gW,[{transform:'none'},{transform:tr(rb,wx,cy,S,-2)}],{duration:380,easing:'cubic-bezier(.2,1.3,.4,1)'});
+ A(gA,[{transform:'none'},{transform:tr(ra,ax,cy,Sa,5)}],{duration:380,delay:50,easing:'cubic-bezier(.2,1.3,.4,1)'});
+ sfxS('sacar');
+ // el accesorio toma impulso y se clava girando en su casillero
+ T0(()=>{const sl=gW.querySelector(`.fsl b[data-s="${s}"]`),rs=(sl||gW).getBoundingClientRect(),sx=rs.left+rs.width/2,sy=rs.top+rs.height/2;if(sl)sl.classList.add('fusMeta');
+  A(gW,[{filter:'drop-shadow(0 0 0 rgba(140,255,110,0))'},{filter:'drop-shadow(0 0 1.3em rgba(140,255,110,.95))'}],{duration:380,easing:'ease-in'});
+  A(gA,[{transform:tr(ra,ax,cy,Sa,5),filter:'brightness(1)'},{transform:tr(ra,ax+aW*.16,cy-aW*.04,Sa*1.05,13),filter:'brightness(1.25)',offset:.32},{transform:tr(ra,sx,sy,.07,-560),filter:'brightness(3)'}],{duration:400,easing:'cubic-bezier(.5,0,.8,.25)'});
+  sfxS('voltear');
+  let k=0;const est=setInterval(()=>{if(k++>8){clearInterval(est);return}const r=gA.getBoundingClientRect();chispa(r.left+r.width/2,r.top+r.height/2,(Math.random()-.5)*40,(Math.random()-.5)*40,'',360)},38);tm.push(est)},440);
+ // impacto: destello, onda, chispas y la carta ya fusionada
+ T0(()=>{gA.remove();const sl=gW.querySelector(`.fsl b[data-s="${s}"]`),rs=(sl||gW).getBoundingClientRect(),sx=rs.left+rs.width/2,sy=rs.top+rs.height/2,rw=gW.getBoundingClientRect();
+  const e=C&&raiz.querySelector(`.cMano .ct[data-i="${w2}"]`);let gN=gW;if(e){gN=clon(e,rb);gN.style.transform=tr(rb,wx,cy,S,-2);gW.remove()}R.gN=gN;
+  const sl2=gN.querySelector(`.fsl b[data-s="${s}"]`);if(sl2)A(sl2,[{transform:'scale(2.6)',filter:'brightness(3)'},{transform:'scale(1)',filter:'brightness(1)'}],{duration:560,easing:'cubic-bezier(.2,1.5,.4,1)'});
+  A(gN,[{filter:'drop-shadow(0 0 1.6em rgba(190,255,160,1)) brightness(2)'},{filter:`drop-shadow(0 0 .9em ${tres?'rgba(255,200,70,.9)':'rgba(140,255,110,.6)'}) brightness(1)`}],{duration:640,easing:'ease-out'});
+  if(tres){const ry=document.createElement('div');ry.className='fusRayo';const D2=Math.max(rw.width,rw.height)*2;ry.style.cssText=`left:${rw.left+rw.width/2-D2/2}px;top:${rw.top+rw.height/2-D2/2}px;width:${D2}px;height:${D2}px`;esc0.insertBefore(ry,gN);
+   A(ry,[{opacity:0,transform:'rotate(0deg) scale(.55)'},{opacity:1,transform:'rotate(35deg) scale(1)',offset:.22},{opacity:0,transform:'rotate(150deg) scale(1.15)'}],{duration:1600,easing:'linear'})}
+  const fl=document.createElement('div');fl.className='fusFl';fl.style.cssText=`left:${rw.left}px;top:${rw.top}px;width:${rw.width}px;height:${rw.height}px;--x:${((sx-rw.left)/rw.width*100).toFixed(1)}%;--y:${((sy-rw.top)/rw.height*100).toFixed(1)}%`;esc0.appendChild(fl);
+  A(fl,[{opacity:1},{opacity:0}],{duration:460,easing:'ease-out'});
+  const on=document.createElement('div');on.className='fusOnda'+(tres?' or':'');on.style.cssText=`left:${sx}px;top:${sy}px`;esc0.appendChild(on);
+  A(on,[{transform:'scale(.2)',opacity:1},{transform:`scale(${tres?28:17})`,opacity:0}],{duration:640,easing:'cubic-bezier(.1,.7,.3,1)'});
+  for(let j=0;j<(tres?30:18);j++){const g=Math.random()*6.283,v=(.5+Math.random())*(tres?300:210);chispa(sx,sy,Math.cos(g)*v,Math.sin(g)*v,j%3?'':'or',480+Math.random()*320)}
+  esc0.animate([{translate:'0 0'},{translate:tres?'10px -7px':'6px -4px'},{translate:tres?'-9px 6px':'-5px 3px'},{translate:'4px 3px'},{translate:'0 0'}],{duration:tres?420:260});
+  sfxS('sello');son(sGolpe);if(tres)sfxS('medalla');
+  const bn=document.createElement('div');bn.className='fusBan'+(tres?' tres':'');bn.textContent=tres?D('¡FUSIÓN COMPLETA!','FULL FUSION!'):D('¡FUSIÓN!','FUSED!');bn.style.cssText=`left:${rw.left+rw.width/2}px;top:${Math.max(VH*.08,rw.top-VH*.025)}px`;esc0.appendChild(bn);R.bn=bn;{const bw=bn.getBoundingClientRect().width,cx=rw.left+rw.width/2;bn.style.left=Math.min(Math.max(cx,bw/2+12),VW-bw/2-12)+'px'}
+  A(bn,[{transform:'translate(-50%,-100%) scale(1.9)',opacity:0,letterSpacing:'.5em'},{transform:'translate(-50%,-100%) scale(1)',opacity:1,letterSpacing:'.14em'}],{duration:340,easing:'cubic-bezier(.2,1.25,.4,1)'});
+  const dm=document.createElement('div');dm.className='fusDm'+(tres?' tres':'');const der=rw.right+VW*.012;dm.innerHTML=`<small>${D('DAÑO','DAMAGE')}</small><span>${dN!==dV?`<s>${dV}${xV?'×2':''}<i>▸</i></s>`:''}<b>${dV}</b><em>${xN?'×2':''}</em></span>`;esc0.appendChild(dm);R.dm=dm;
+  const dw=dm.getBoundingClientRect().width;dm.style.left=(der+dw<VW-8?der:rw.left-VW*.012-dw)+'px';dm.style.top=(rw.top+rw.height*.58)+'px';
+  A(dm,[{opacity:0,transform:'translateX(-.8em)'},{opacity:1,transform:'none'}],{duration:240,delay:120,easing:'ease-out'});
+  const bb=dm.querySelector('b'),em=dm.querySelector('em');let v=dV;
+  const sube=()=>{A(bb,[{transform:'scale(1.7)',color:'#fff'},{transform:'scale(1)',color:''}],{duration:320,easing:'cubic-bezier(.2,1.5,.4,1)'});if(xN&&!xV)A(em,[{transform:'scale(2.2)',opacity:0},{transform:'scale(1)',opacity:1}],{duration:340,easing:'cubic-bezier(.2,1.5,.4,1)'})};
+  const tick=setInterval(()=>{if(v>=dN){clearInterval(tick);sube();return}v++;bb.textContent=v;bb.animate([{transform:'scale(1.25)'},{transform:'scale(1)'}],{duration:90})},90);tm.push(tick)},840);
+ // de regreso a la mano
+ const H2=840+(tres?1050:760);
+ T0(()=>{const g=R.gN,e=C&&raiz.querySelector(`.cMano .ct[data-i="${w2}"]`);A(vel,[{opacity:1},{opacity:0}],{duration:360,easing:'ease-in'});
+  [R.bn,R.dm].forEach(x=>x&&A(x,[{opacity:1},{opacity:0}],{duration:220}));
+  if(g){const re=e?e.getBoundingClientRect():rb;A(g,[{transform:tr(rb,wx,cy,S,-2)},{transform:tr(rb,re.left+re.width/2,re.top+re.height/2,re.width/rb.width,0)}],{duration:420,easing:'cubic-bezier(.5,0,.3,1)'})}
+  son(sDesliz)},H2);
+ T0(()=>R.fin(),H2+440)}
 // jugar un accesorio = ponérselo a un arma de tu mano (obj.w = su lugar en la mano)
 function fusPone(i,obj){const k=C.mano[i],c=CARTAS[k];if(!c)return;if(obj&&obj.quema)return quemarCarta(i);if(C.turnoZ)return;
  const w=obj?obj.w:null;if(w==null||w===i||!C.mano[w])return aviso(fusHay(k)?D('Es un accesorio: arrástralo a un arma de tu mano, o tócalo y luego toca el arma.','It is an attachment: drag it onto a weapon in your hand, or tap it and then tap the weapon.'):D('No tienes en la mano un arma a la que le quede. Puedes quemarlo por munición.','No weapon in your hand fits it. You can burn it for ammo.'));
@@ -3030,6 +3095,27 @@ css.textContent=`
 .ct.fusOk{outline:.18em solid #8cff6e;outline-offset:-.05em;box-shadow:0 0 1.2em rgba(140,255,110,.9);animation:fusOk .9s ease-in-out infinite}
 @keyframes fusOk{50%{box-shadow:0 0 2em rgba(140,255,110,1);outline-color:#d6ffc8}}
 .ct.fus3 .fdm{animation:pqLate 1s ease-in-out infinite;transform-origin:0 50%}
+#cFx .fusEsc{position:absolute;inset:0;pointer-events:auto;cursor:pointer;z-index:60}
+#cFx .fusVel{position:absolute;inset:0;background:radial-gradient(ellipse 62% 58% at 50% 45%,rgba(22,30,14,.6),rgba(3,4,2,.9));opacity:0}
+#cFx .fusG{will-change:transform,filter}
+#cFx .fusG .fsl b.fusMeta{animation:fusMeta .16s ease-in-out infinite alternate}
+@keyframes fusMeta{from{box-shadow:0 0 .2em rgba(140,255,110,.6)}to{box-shadow:0 0 .9em rgba(190,255,160,1);filter:brightness(1.8)}}
+#cFx .fusFl{position:absolute;border-radius:6%;background:radial-gradient(circle at var(--x) var(--y),#fff 0,rgba(255,250,220,.95) 14%,rgba(160,255,130,.45) 48%,rgba(140,255,110,0) 78%);mix-blend-mode:screen;pointer-events:none}
+#cFx .fusOnda{position:absolute;width:20px;height:20px;margin:-10px;border-radius:50%;border:3px solid #e2ffd6;box-shadow:0 0 16px #8cff6e,inset 0 0 10px #8cff6e;pointer-events:none}
+#cFx .fusOnda.or{border-color:#fff1c2;box-shadow:0 0 18px #ffc640,inset 0 0 12px #ffc640}
+#cFx .fusCh{position:absolute;width:6px;height:6px;margin:-3px;border-radius:1px;background:#eaffd8;box-shadow:0 0 8px 1px #8cff6e;pointer-events:none}
+#cFx .fusCh.or{background:#fff1b8;box-shadow:0 0 8px 1px #ffc640}
+#cFx .fusRayo{position:absolute;border-radius:50%;pointer-events:none;background:repeating-conic-gradient(from 0deg,rgba(255,206,90,0) 0deg 9deg,rgba(255,214,110,.34) 9deg 13deg);-webkit-mask-image:radial-gradient(circle,#000 22%,transparent 70%);mask-image:radial-gradient(circle,#000 22%,transparent 70%)}
+#cFx .fusBan{position:absolute;white-space:nowrap;font:400 3.3em/1 'Allerta Stencil',Oswald,sans-serif;letter-spacing:.14em;color:#d6ffc8;text-shadow:0 0 .35em rgba(140,255,110,.9),0 .08em 0 #000,0 0 .1em #000;pointer-events:none}
+#cFx .fusBan.tres{font-size:3.9em;color:#fff3c4;text-shadow:0 0 .4em rgba(255,190,60,1),0 .08em 0 #000,0 0 .1em #000}
+#cFx .fusDm{position:absolute;display:flex;flex-direction:column;gap:.15em;pointer-events:none;color:#ffd58a;text-shadow:0 .08em 0 #000,0 0 .3em #000}
+#cFx .fusDm small{font:400 1.15em 'Allerta Stencil',Oswald,sans-serif;letter-spacing:.2em;color:#cfc3a6}
+#cFx .fusDm span{display:flex;align-items:baseline;gap:.35em;font:700 4.4em/1 Oswald,sans-serif}
+#cFx .fusDm s{font-size:.5em;color:#9a8f7c;text-decoration:none;display:inline-flex;align-items:center;gap:.25em}#cFx .fusDm s i{font-style:normal;font-size:.7em;color:#ffd58a}
+#cFx .fusDm b{display:inline-block;color:#ffd58a}
+#cFx .fusDm em{font-style:normal;font-size:.55em;color:#8cff6e;display:inline-block}
+#camp .ct .fusFull{color:#ffd58a}
+#cFx .fusDm.tres b{color:#fff1b8;text-shadow:0 0 .3em rgba(255,190,60,.9),0 .06em 0 #000}
 .fusAro{position:absolute;width:12px;height:12px;margin:-6px;border-radius:50%;border:3px solid #ffe69a;box-shadow:0 0 18px #ffcd50;animation:fusAro .62s ease-out forwards;pointer-events:none;z-index:95}
 @keyframes fusAro{to{transform:scale(15);opacity:0}}
 .fusLuz{position:absolute;border-radius:8%;background:radial-gradient(circle,rgba(255,240,170,.9),rgba(255,205,80,0) 70%);mix-blend-mode:screen;animation:fusLuz .66s ease-out forwards;pointer-events:none;z-index:94}
