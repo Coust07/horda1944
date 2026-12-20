@@ -805,7 +805,7 @@ const CLAVE_V='nmd1944_campana',CLAVE_N='nmd1944_campana_nv',CLAVE=NV?CLAVE_N:CL
 (function(){if(location.search.includes('prueba'))return;try{const raw=localStorage.getItem(CLAVE_V);if(!raw||localStorage.getItem(CLAVE_N))return;const p=JSON.parse(raw);if(!p||!Array.isArray(p.mazo))return;
  const esNv=p.base!=null?!!p.base:!p.mazo.some(k=>CARTAS[k]&&CARTAS[k].t==='mun');if(esNv){localStorage.setItem(CLAVE_N,raw);localStorage.removeItem(CLAVE_V)}}catch(e){}})();
 // LETRERO DE VERSIÓN en la esquina (v0.98): SUBIR ESTE NÚMERO EN CADA COMMIT. Dice también qué base está corriendo.
-const VERSION='0.99.28';
+const VERSION='0.99.29';
 const verTxt=()=>{let b=NV?(SIN_ADMIN?['base nueva','new base']:['base nueva + administración','new base + admin']):['base anterior','old base'];try{b=D(b[0],b[1])}catch(e){b=b[0]}return 'v'+VERSION+' · '+b};
 function verPon(){try{if(document.getElementById('nmdVer'))return;const e=document.createElement('div');e.id='nmdVer';e.textContent=verTxt();
  let ch=false;try{ch=Math.min(screen.width,screen.height)<600}catch(e2){}
@@ -4709,6 +4709,9 @@ function pPelea(){const h=HE(),u=C.sel&&C.sel.t==='u'?C.mesa[C.sel.i]:null,ck=C.
 const PAS_IMG={};function pasCarga(){if(PAS_IMG.ini||turbo)return;PAS_IMG.ini=1;const ks=new Set();Object.values(PASIVAS_C).forEach(l=>(l||[]).forEach(o=>o&&ks.add(o[0])));
  ks.forEach(k=>{try{const im=new Image(),f='pas-'+k+'.jpg';im.onload=()=>{PAS_IMG[k]=f;if(!ocupado&&fase==='premio')pintar()};im.src=f}catch(e){}})}
 const pasImg=(k,s)=>PAS_IMG[k]||(CL[s.cl]||{}).img||'';
+// retrato vertical para el ascenso: ret/v/<nombre del retrato>.jpg; mientras no exista, el retrato normal
+const RETV={};function fotoV(s){const f=fotoS(s);if(!s||!s.rt)return f;const n=s.rt.split('/').pop().replace(/\.(png|jpg)$/,''),v='ret/v/'+n+'.jpg';
+ if(RETV[v]===1)return v;if(RETV[v]==null&&!turbo){RETV[v]=0;try{const im=new Image();im.onload=()=>{RETV[v]=1;if(!ocupado&&fase==='premio')pintar()};im.onerror=()=>{RETV[v]=-1};im.src=v}catch(e){}}return f}
 // íconos de familia (trazo simple, color del texto)
 const FAM_ICO=(()=>{const sv=b=>`<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${b}</svg>`;return {
  senalero:sv('<path d="M12 10v12M8 22l4-12 4 12M9.5 17h5"/><circle cx="12" cy="8" r="1.6"/><path d="M8.5 4.5a5 5 0 0 0 0 7M15.5 4.5a5 5 0 0 1 0 7M5.8 2a8.6 8.6 0 0 0 0 12M18.2 2a8.6 8.6 0 0 1 0 12"/>'),
@@ -4724,7 +4727,7 @@ function ascPaso(){if(!(P.asc&&P.asc.length))return null;const R=P.premio||{};if
 function pAscenso(s,R){pasCarga();const ps=PASIVAS_C[s.cl],sel=ASC_SEL!=null&&ps[ASC_SEL]?ASC_SEL:null,fam=famDe(s.cl);
  // v0.99.27: todo va en un «escenario» de proporción fija (como la maqueta) que se escala completo según la pantalla
  return barraTop()+`<div class="cModal ascM" style="position:relative;flex:1;min-height:0;background:none"><div class="ascSt">
- <div class="ascL"><div class="ascFoto"><svg class="ascClip" viewBox="0 0 24 60" aria-hidden="true"><path d="M7 52V12a5 5 0 0 1 10 0v38a3.4 3.4 0 0 1-6.8 0V16" fill="none" stroke="#9aa0a6" stroke-width="2.4" stroke-linecap="round"/></svg><span class="ascSello">1944</span><img src="${fotoS(s)}" alt=""></div>
+ <div class="ascL"><div class="ascFoto"><svg class="ascClip" viewBox="0 0 24 60" aria-hidden="true"><path d="M7 52V12a5 5 0 0 1 10 0v38a3.4 3.4 0 0 1-6.8 0V16" fill="none" stroke="#9aa0a6" stroke-width="2.4" stroke-linecap="round"/></svg><span class="ascSello">1944</span><img src="${fotoV(s)}" alt=""></div>
   <div class="ascNom"><b>${esc(s.nom)}</b><div class="ascFila"><span class="ascFam">${FAM_ICO[fam]||''}${D(...CL[s.cl].n)}</span><span class="ascRg">${parche(s,'ar')}<em>${D('VETERANO','VETERAN')}</em></span></div></div></div>
  <div class="ascR"><div class="ascTit"><i class="ala"></i><span class="emb">★</span><h2>${D('VICTORIA','VICTORY')}</h2><i class="ala d"></i></div>
   <p class="ascRac">${D(`Ganaste. <b>+${R.rac} raciones.</b>`,`You won. <b>+${R.rac} rations.</b>`)}</p>
