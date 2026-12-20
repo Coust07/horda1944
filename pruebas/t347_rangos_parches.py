@@ -36,15 +36,15 @@ async def main():
         chk('al personal del búnker se le ve el rango desde el primer día',r['staff']['rc']=='#cf3420' and not r['staff']['q'],r)
         # --- en pantalla: búnker y pelea
         r=await ev("""(async()=>{const P=CAMP.P,L=P.plantel.filter(s=>!CAMP.esStaff(s)),R=['E','D','C','B','A'];L.forEach((s,i)=>{s.rg=R[i];s.pel=3});CAMP.pintar();await new Promise(r=>setTimeout(r,400));const o={};
-          const T=[...document.querySelectorAll('.ft.u')];o.bn=T.length;o.bpch=T.filter(e=>e.querySelector('.pch svg')).length;o.borde=T.slice(0,5).map(e=>getComputedStyle(e,'::after').borderTopColor);o.placa=getComputedStyle(T[2].querySelector('b')).borderTopColor;
+          const T=[...document.querySelectorAll('.ft.u')];o.bn=T.length;o.bpch=T.filter(e=>e.querySelector('.pch svg, .pch.img')).length;o.borde=T.slice(0,5).map(e=>getComputedStyle(e,'::after').borderTopColor);o.placa=getComputedStyle(T[2].querySelector('b')).borderTopColor;
           CAMP.turbo=true;const n=P.mapa.N.find(x=>x.t==='combate');await CAMP.prepararPelea(n,'combate',false);await CAMP.empezar();CAMP.turbo=false;CAMP.pintar();await new Promise(r=>setTimeout(r,500));
-          const U=[...document.querySelectorAll('.ft.u[data-a=u]')];o.pn=U.length;o.ppch=U.filter(e=>e.querySelector('.pch.ar svg')).length;o.prgk=U.filter(e=>e.classList.contains('rgk')).length;const pc=U[0]&&U[0].querySelector('.pch').getBoundingClientRect(),ft=U[0]&&U[0].getBoundingClientRect();o.arriba=pc&&ft&&pc.top<ft.top+ft.height*.45&&pc.left>ft.left+ft.width*.6;return o})()""")
+          const U=[...document.querySelectorAll('.ft.u[data-a=u]')];o.pn=U.length;o.ppch=U.filter(e=>e.querySelector('.pch.ar svg, .pch.ar.img')).length;o.prgk=U.filter(e=>e.classList.contains('rgk')).length;const pc=U[0]&&U[0].querySelector('.pch').getBoundingClientRect(),ft=U[0]&&U[0].getBoundingClientRect();o.arriba=pc&&ft&&pc.top<ft.top+ft.height*.45&&pc.left>ft.left+ft.width*.6;return o})()""")
         chk('búnker: las 6 fichas con parche y cada marco de su color',r['bn']==6 and r['bpch']==6 and r['borde']==['rgb(143, 140, 128)','rgb(79, 154, 58)','rgb(47, 111, 208)','rgb(138, 63, 208)','rgb(217, 165, 32)'] and r['placa']=='rgb(47, 111, 208)',r)
         chk('pelea: cada soldado en la mesa lleva su parche arriba a la derecha y su marco',r['pn']>=1 and r['ppch']==r['pn'] and r['prgk']==r['pn'] and r['arriba'],r)
         # --- carta grande, zoom y arte propio
         await abre(NV)
         r=await ev("""(()=>{const P=CAMP.P,s=P.plantel.find(q=>!CAMP.esStaff(q)),o={};s.pel=3;s.rg='C';o.c=CAMP.cartaS(s).includes('hue-rotate(200deg)');s.rg='B';o.b=CAMP.cartaS(s).includes('hue-rotate(265deg)');s.rg='S';o.s=CAMP.cartaS(s).includes('saturate(2.1)');s.pel=0;o.nuevo=CAMP.cartaS(s).includes('saturate(2.1)');s.pel=3;
-          s.rg='A';CAMP.PCH_IMG.A='parche-a.png';const h=CAMP.fichaSold(s);o.img=h.includes('class="pch ar img"')&&h.includes('url(parche-a.png)')&&!/class="pch ar img"[^>]*><svg/.test(h);delete CAMP.PCH_IMG.A;o.sinImg=CAMP.fichaSold(s).includes('<svg');return o})()""")
+          s.rg='A';CAMP.PCH_IMG.A='parche-a.png';const h=CAMP.fichaSold(s);o.img=h.includes('class="pch ar img"')&&h.includes('url(parche-a.png)')&&!/class="pch ar img"[^>]*><svg/.test(h);const gA=CAMP.PCH_IMG.A;delete CAMP.PCH_IMG.A;o.sinImg=CAMP.fichaSold(s).includes('<svg');if(gA)CAMP.PCH_IMG.A=gA;return o})()""")
         chk('el marco de la carta grande toma el color del rango (azul, morado, rojo)',r['c'] and r['b'] and r['s'] and not r['nuevo'],r)
         chk('si existe parche-a.png se usa esa imagen; si no, el parche dibujado',r['img'] and r['sinImg'],r)
         chk('sin errores JS',not errs,errs[:3])
