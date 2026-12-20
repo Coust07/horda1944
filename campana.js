@@ -804,7 +804,7 @@ const CLAVE_V='nmd1944_campana',CLAVE_N='nmd1944_campana_nv',CLAVE=NV?CLAVE_N:CL
 (function(){if(location.search.includes('prueba'))return;try{const raw=localStorage.getItem(CLAVE_V);if(!raw||localStorage.getItem(CLAVE_N))return;const p=JSON.parse(raw);if(!p||!Array.isArray(p.mazo))return;
  const esNv=p.base!=null?!!p.base:!p.mazo.some(k=>CARTAS[k]&&CARTAS[k].t==='mun');if(esNv){localStorage.setItem(CLAVE_N,raw);localStorage.removeItem(CLAVE_V)}}catch(e){}})();
 // LETRERO DE VERSIÓN en la esquina (v0.98): SUBIR ESTE NÚMERO EN CADA COMMIT. Dice también qué base está corriendo.
-const VERSION='0.99.22';
+const VERSION='0.99.23';
 const verTxt=()=>{let b=NV?(SIN_ADMIN?['base nueva','new base']:['base nueva + administración','new base + admin']):['base anterior','old base'];try{b=D(b[0],b[1])}catch(e){b=b[0]}return 'v'+VERSION+' · '+b};
 function verPon(){try{if(document.getElementById('nmdVer'))return;const e=document.createElement('div');e.id='nmdVer';e.textContent=verTxt();
  let ch=false;try{ch=Math.min(screen.width,screen.height)<600}catch(e2){}
@@ -2436,7 +2436,7 @@ function quemarCarta(i){if(!T.parque||!C||C.turnoZ)return;const k0=C.mano[i],c=C
 // qué se guarda si no eliges: las de menor parque (las más fuertes)
 function guardaAuto(){const L=C.mano.map((k,i)=>[i,k]).filter(x=>!CARTAS[x[1]].menor);if(L.length<=T.guarda)return L.map(x=>x[0]);return L.sort((a,b)=>parqueDe(a[1])-parqueDe(b[1])).slice(0,T.guarda).map(x=>x[0]).sort((a,b)=>a-b)}
 function guardaPinta(){const I=C.keepI||[];modal={t:D('¿QUÉ GUARDAS?','WHAT DO YOU KEEP?'),sinOk:1,guarda:1,x:D(`Guardas hasta ${T.guarda} cartas para la próxima ronda. Las demás van al descarte.`,`You keep up to ${T.guarda} cards for next round. The rest go to the discard.`)+
-  `</p><div class="bot3 gq">${C.mano.map((k,i)=>{const c=CARTAS[k],on=I.includes(i);if(c.menor)return '';return `<button class="opB ${on?'gon':''}" data-a="gsel" data-i="${i}"><b style="padding-top:.55em">${on?'✔ ':''}${D(...c.n)}</b><span>${D(...c.x)}</span></button>`}).join('')}</div><div class="ops"><button class="rojo" data-a="gok">${D('LISTO','DONE')} · ${I.length}/${T.guarda}</button></div><p>`}}
+  `</p><div class="bot3 gq gqM">${C.mano.map((k,i)=>{const c=CARTAS[k],on=I.includes(i);if(c.menor)return '';return `<button class="opB gqC ${on?'gon on':''}" data-a="gsel" data-i="${i}" aria-pressed="${on}"><div class="ct t-${c.t} ${c.leg?'leg':c.rar?'r-'+c.rar:''}">${cartaBase(objCarta(k),c.img)}${c.t==='orden'||c.t==='trampa'?`<i class="cm">${c.m}</i>`:''}</div><em>${on?D('SE QUEDA','KEPT'):D('AL DESCARTE','DISCARD')}</em></button>`}).join('')}</div><div class="ops"><button class="rojo" data-a="gok">${D('LISTO','DONE')} · ${I.length}/${T.guarda}</button></div><p>`}}
 function guardaAbre(){C.keepI=guardaAuto();guardaPinta();son(sVuelta);pintar()}
 function guardaToca(i){const I=C.keepI=C.keepI||[],j=I.indexOf(i);if(j>=0)I.splice(j,1);else{I.push(i);while(I.length>T.guarda)I.shift()}guardaPinta();son(sVuelta);pintar()}
 function guardaOk(){C.keepK=(C.keepI||[]).map(i=>C.mano[i]).filter(Boolean);C.keepI=null;modal=null;accion(finRonda)}
@@ -2736,20 +2736,21 @@ function armarBotin(tipo){const b=[],mejs=k=>Object.keys(MEJ).filter(m=>MEJ[m].c
  if(cand.length){const [i,m]=elige(cand);b.push({t:'mejora',i,m})}else b.push({t:'carta',k:conRar(elige(PREMIOS.filter(x=>x!==k)),'botin')});
  b.push(Math.random()<.5?{t:'rac',v:3}:{t:'vendas'});return b}
 const rarEt=c=>!T.rareza||!c?'':c.leg?`<em class="rzE" style="background:${RZ_C.leg}">${D('LEGENDARIA','LEGENDARY')}</em>`:c.rar?`<em class="rzE" style="background:${RZ_C[c.rar]}">${D(...(c.t==='trampa'?TR_RAR:RAR_W)[c.rar].n).toUpperCase()}</em>`:'';
-function opCarta(k,attr){const c=CARTAS[k],col=T.rareza?(c.leg?RZ_C.leg:c.rar?RZ_C[c.rar]:null):null;return `<button class="opB${col?' rz':''}" ${attr}${col?` style="border-color:${col};box-shadow:inset 0 0 0 .12em ${col}"`:''}><i style="background-image:url(${c.img})"></i><small>${D(...(TIPO_TXT[c.t]||['','']))}${c.m?' · '+D('MANDO','COMMAND')+' '+c.m:''}${c.mun?' · '+D('MUNICIÓN','AMMO')+' '+c.mun:''}${T.parque&&!c.menor?' · '+D('PARQUE','BURN')+' +'+parqueDe(k):''}</small><b>${D(...c.n)}</b>${rarEt(c)}<span>${D(...c.x)}</span></button>`}
+function opCarta(k,attr){const c=CARTAS[k],col=T.rareza?(c.leg?RZ_C.leg:c.rar?RZ_C[c.rar]:null):null;return `<button class="opB opC${col?' rz':''}" ${attr}${col?` style="border-color:${col};--rz:${col}"`:''}><div class="ct t-${c.t} ${c.leg?'leg':c.rar?'r-'+c.rar:''}">${cartaBase(objCarta(k),c.img)}${c.t==='orden'||c.t==='trampa'?`<i class="cm">${c.m}</i>`:''}</div>${rarEt(c)}<small>${D(...(TIPO_TXT[c.t]||['','']))}${c.m?' · '+D('MANDO','COMMAND')+' '+c.m:''}${c.mun?' · '+D('MUNICIÓN','AMMO')+' '+c.mun:''}${T.parque&&!c.menor?' · '+D('PARQUE','BURN')+' +'+parqueDe(k):''}</small></button>`}
 function tomar3(i){const R=P.premio;if(!R||!R.elige3)return;const k=i>=0?R.elige3[i]:null;if(k){P.mazo.push(k);cta('el',baseDe(k))}R.elige3=null;son(sVuelta);guardar();pintar()}
 function tomarRec(id){const R=P.premio;if(!R||!R.rec3)return;const q=R.rec3.find(x=>x.id===id);if(!q)return;P.plantel.push(q);R.recluta=q;R.rec3=null;if(P.van.filter(i=>vivosP().some(x=>x.id===i)).length<T.salidaMax){P.van.push(q.id);R.recVa=1}son(sVuelta);guardar();pintar()}
 function tomarBotin(j){const R=P.premio,o=R&&R.botin&&R.botin[j];if(!o)return;if(o.t==='cartas'){R.elige3=o.ks;o.ks.forEach(k=>cta('of',baseDe(k)));R.botin=null;R.tomo='carta';son(sVuelta);guardar();pintar();return}
  if(o.t==='carta')P.mazo.push(o.k);else if(o.t==='mejora'){const k9=P.mazo[o.i];if(k9&&CARTAS[k9]&&!CARTAS[k9].mej&&CARTAS[k9+'+'+o.m])P.mazo[o.i]=k9+'+'+o.m;else{P.rac+=3;o.t='rac'}}else if(o.t==='rac')P.rac+=o.v;
  else{P.salud=Math.min(P.saludMax,P.salud+3);vivosP().forEach(s=>s.hp=Math.min(s.hpMax,s.hp+2))}
  R.botin=null;R.tomo=o.t;son(sVuelta);guardar();pintar()}
-function opBotin(o,j){let t,n,x,img;
- if(o.t==='cartas'){t=D('CARTA NUEVA','NEW CARD');n=D('Elige 1 de 3','Pick 1 of 3');x=o.ks.map(k=>D(...CARTAS[k].n)).join(' · ');img=CARTAS[o.ks[0]].img}
- else if(o.t==='carta'){const c=CARTAS[o.k];t=D('CARTA NUEVA','NEW CARD');n=D(...c.n);x=D(...c.x);img=c.img}
- else if(o.t==='mejora'){const c=CARTAS[P.mazo[o.i]],M=MEJ[o.m];t=D('MEJORA','UPGRADE');n=D(...c.n)+' → '+D(...M.n);x=D(...M.x);img=c.img}
+const btCarta=k=>{const c=CARTAS[k];return c?`<div class="ct t-${c.t} ${c.leg?'leg':c.rar?'r-'+c.rar:''}">${cartaBase(objCarta(k),c.img)}${c.t==='orden'||c.t==='trampa'?`<i class="cm">${c.m}</i>`:''}</div>`:''};
+function opBotin(o,j){let t,n,x,img,v='';
+ if(o.t==='cartas'){t=D('CARTA NUEVA','NEW CARD');n=D('Elige 1 de 3','Pick 1 of 3');x=o.ks.map(k=>D(...CARTAS[k].n)).join(' · ');img=CARTAS[o.ks[0]].img;v=o.ks.map(btCarta).join('')}
+ else if(o.t==='carta'){const c=CARTAS[o.k];t=D('CARTA NUEVA','NEW CARD');n=D(...c.n);x=D(...c.x);img=c.img;v=btCarta(o.k)}
+ else if(o.t==='mejora'){const c=CARTAS[P.mazo[o.i]],M=MEJ[o.m];t=D('MEJORA','UPGRADE');n=D(...c.n)+' → '+D(...M.n);x=D(...M.x);img=c.img;const k9=P.mazo[o.i];v=btCarta(CARTAS[k9+'+'+o.m]?k9+'+'+o.m:k9)}
  else if(o.t==='rac'){t=D('PROVISIONES','SUPPLIES');n=D(`+${o.v} raciones`,`+${o.v} rations`);x=D('Latas para el camino.','Tins for the road.');img='e-lanzamiento.jpg'}
  else{t=D('VENDAS','BANDAGES');n=D('Curar al pelotón','Patch up the platoon');x=D('Tú recuperas 3 de salud y cada soldado 2.','You recover 3 health and each soldier 2.');img='e-socorro.jpg'}
- return `<button class="opB" data-a="botin" data-i="${j}"><i style="background-image:url(${img})"></i><small>${t}</small><b>${n}</b><span>${x}</span></button>`}
+ return `<button class="opB bt" data-a="botin" data-i="${j}"><span class="btV ${v?'cs n'+(o.ks?o.ks.length:1):''}" ${v?'':`style="background-image:url(${img})"`}>${v}</span><small>${t}</small><b>${n}</b><span>${x}</span></button>`}
 // lo que toca decidir en la pantalla de victoria, de una cosa en una; vacío = ya puedes seguir
 function pasoPremio(R){
  if(R.rec3)return `<p>${D('<b>Rescatados.</b> Solo uno puede seguirte. Toca al que te llevas:','<b>Rescued.</b> Only one can follow you. Tap the one you take:')}</p><div class="cRescV r3">${R.rec3.map(q=>`<div class="r3c">${fichaSold(q,'',{a:'rec3'})}<p class="chi"><b>${D(...CL[q.cl].n)}</b> · ${D(...CL[q.cl].x)}</p></div>`).join('')}</div>`;
@@ -2757,7 +2758,7 @@ function pasoPremio(R){
   // con la salida completa tú decides: alguien regresa a la puerta y el rescatado toma su lugar, o el rescatado espera allá
   return `<div class="cRescP">${fichaSold(s,'va',{a:'nada'})}<div><p><b>${D('RESCATADO.','RESCUED.')}</b> ${D('Lo sacaste vivo:','You got him out alive:')} <b>${esc(s.nom)}</b>, ${D(...cl.n)}.</p><p class="chi">${D(...cl.x)}</p><p>${R.recVa?D('Toma un arma de los caídos y <b>marcha contigo desde ahora</b>.','He picks up a weapon and <b>marches with you from now on</b>.'):D(`Tu salida va completa. <b>Toca a quien regresa a la puerta</b> y ${esc(corto(s.nom))} toma su lugar, o déjalo esperando allá.`,`Your sortie is full. <b>Tap who goes back to the door</b> and ${esc(corto(s.nom))} takes his place, or let him wait there.`)}</p></div></div>`+
    (R.recVa?`<div class="ops"><button class="rojo" data-a="recok">${D('BIENVENIDO','WELCOME')}</button></div>`:`<div class="cRescV">${van.map(q=>fichaSold(q,'',{a:'reccambia'})).join('')}</div><div class="ops"><button class="chico" data-a="recok">${D('QUE ESPERE EN LA PUERTA','LET HIM WAIT AT THE DOOR')}</button></div>`)}
- if(R.elige3)return `<p>${D('<b>Carta nueva.</b> Llévate una, o ninguna:','<b>New card.</b> Take one, or none:')}</p><div class="bot3">${R.elige3.map((k,j)=>opCarta(k,`data-a="b3" data-i="${j}"`)).join('')}</div><div class="ops"><button class="chico" data-a="b3" data-i="-1">${D('NINGUNA','NONE')}</button></div>`;
+ if(R.elige3)return `<p>${D('<b>Carta nueva.</b> Llévate una, o ninguna:','<b>New card.</b> Take one, or none:')}</p><div class="bot3 opCs">${R.elige3.map((k,j)=>opCarta(k,`data-a="b3" data-i="${j}"`)).join('')}</div><div class="ops"><button class="chico" data-a="b3" data-i="-1">${D('NINGUNA','NONE')}</button></div>`;
  if(R.botin)return `<p>${D('<b>Botín.</b> Elige una cosa:','<b>Loot.</b> Pick one:')}</p><div class="bot3">${R.botin.map(opBotin).join('')}</div>`;
  if(P.asc&&P.asc.length){const s=P.plantel.find(x=>x.id===P.asc[0]);if(!s||s.caido||s.pas){P.asc.shift();return pasoPremio(R)}
   return `<p><b>${D('Ascenso.','Promotion.')}</b> ${esc(s.nom)}, ${D(...CL[s.cl].n)}, ${D('ya es veterano. Elige su pasiva:','is a veteran now. Pick his passive:')}</p><div class="bot3">${PASIVAS_C[s.cl].map((o,j)=>`<button class="opB" data-a="asc" data-i="${j}"><i style="background-image:url(${fotoS(s)})"></i><small>${D('PASIVA','PASSIVE')}</small><b>${D(...o[1])}</b><span>${D(...o[2])}</span></button>`).join('')}</div>`}
@@ -2868,6 +2869,91 @@ css.textContent=`
 #camp .cRescV{display:flex;gap:1.2em;justify-content:center;padding:.9em 0 .7em}#camp .cRescV .ft{font-size:.92em}#camp .cRescV .ft:hover{box-shadow:0 0 0 .12em #0d0a07,0 0 0 .36em #ffd23a,0 0 0 .5em #0d0a07,0 0 1.4em rgba(255,210,58,.8)}
 .cNota{font-size:1.25em;line-height:1.35;font-style:italic;color:#d9c9a3;background:rgba(0,0,0,.45);border-left:3px solid #8a6a2a;padding:.5em .8em}
 .cPie{display:flex;gap:.7em;padding:.7em 1em;flex:none;align-items:center}
+/* ---- etapa 101 · búnker «La puerta» y «¿Qué guardas?» ---- */
+#camp .cTop{gap:0;padding:.5em 1em;background:linear-gradient(rgba(8,9,6,.94),rgba(8,9,6,.62));border-bottom:1px solid rgba(138,106,42,.42)}
+#camp .cTop .tit{margin-right:.9em}
+#camp .cTop .cch{background:none;border:0;padding:.3em .9em .2em;position:relative;color:#b8ae95;letter-spacing:.08em}
+#camp .cTop .cch+.cch::before{content:'';position:absolute;left:0;top:24%;bottom:24%;width:1px;background:rgba(138,106,42,.55)}
+#camp .cTop .cch b{color:#ffd58a;font-size:1.22em}
+#camp .cTop .cch.ok{color:#9be87f}#camp .cTop .cch.mal{color:#ff9a84}#camp .cTop .cch.noche{color:#c9d0ff}
+#camp .cTop button.cch{margin-left:.7em;padding:.5em .85em .35em;border:1px solid #6b5a40;border-radius:.3em;background:rgba(20,22,14,.9);color:#EDE3CF}
+#camp .cTop button.cch::before{display:none}
+#camp .cNota{border:1px solid rgba(138,106,42,.32);border-left:1px solid rgba(138,106,42,.32);border-radius:.3em;background:rgba(10,9,6,.6)}
+#camp .cCuerpo.bk{gap:1.6em;padding:.9em 1.2em 0}
+#camp .bk .cHeroe{width:14.5em;gap:.85em}
+#camp .bk .cHeroe .ret{height:12.5em;border-radius:.35em;overflow:hidden;border-color:#7a6545;box-shadow:0 .4em 1em rgba(0,0,0,.55)}
+#camp .bk .bkDat{display:grid;grid-template-columns:auto 1fr;gap:.5em .75em;margin:0;align-items:baseline}
+#camp .bk .bkDat dt{font:400 .68em 'Allerta Stencil',Oswald,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#a3987c;white-space:nowrap}
+#camp .bk .bkDat dd{margin:0;font-size:1.02em;line-height:1.3;color:#e6dcc4}
+#camp .bk .bkDat dd b{color:#ffd58a;font-weight:600}
+#camp .bk .bkDat dd button{margin-top:.35em;font-size:.72em;min-height:2.4em}
+#camp .bk .bkRe{margin-top:auto;margin-bottom:.4em;align-self:flex-start;font-size:.74em;min-height:2.6em;background:transparent;border-color:rgba(138,106,42,.45);color:#a89f86}
+#camp .bk .bkRe:hover{color:#ffb6a8;border-color:#d23a26}
+#camp .bk .cPuerta{container-type:inline-size;gap:.7em}
+#camp .bk .bkCab{display:flex;align-items:center;flex-wrap:wrap;gap:.5em 1.1em;padding-bottom:.55em;border-bottom:1px solid rgba(138,106,42,.35)}
+#camp .bk .bkCab h3{margin:0;font-size:1.12em;letter-spacing:.16em;color:#e9dcbc;font-weight:400}
+#camp .bk .bkCnt{font:400 .9em 'Allerta Stencil',Oswald,sans-serif;letter-spacing:.1em;color:#b8ae95;text-transform:uppercase}
+#camp .bk .bkCnt b{color:#ffd58a;font-size:1.2em;font-weight:400}
+#camp .bk .bkCnt.mal{color:#ff9a84}
+#camp .bk .bkPel{margin-left:auto;font-size:.8em;min-height:2.6em}
+#camp .bk .cFila{font-size:clamp(1em,calc(100cqi / (var(--n,6) * 7.55)),1.55em);gap:1em 1em;padding:.5em .55em .8em;justify-content:flex-start}
+#camp .bk .bkPista{margin:0;font-size:1.05em;line-height:1.4;color:#cbbf9f}
+#camp .bk .bkPista b{color:#ffd58a}
+#camp .bk .cNota{max-width:58em;font-size:1.12em}
+#camp .bkPie{gap:1em;padding:.7em 1.2em .9em;align-items:center}
+#camp .bkPie .bkNav{display:flex;gap:.55em;flex:1;min-width:0;flex-wrap:wrap}
+#camp .bkPie .bkNav button{font-size:.88em;min-height:3em;padding:0 1.05em;white-space:nowrap;letter-spacing:.1em;border-radius:.3em}
+#camp .bkPie .bkNav button small{margin-left:.45em;color:#ffd58a;letter-spacing:.06em}
+#camp .bkPie .bkSal{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:1.4em;min-height:2.85em;padding:0 2.3em;line-height:1;letter-spacing:.2em;white-space:nowrap;border-radius:.3em;box-shadow:0 .35em .9em rgba(0,0,0,.55);transition:background .15s ease-out,transform .15s ease-out}
+#camp .bkPie .bkSal small{margin-top:.32em;font:400 .5em 'Source Sans 3',sans-serif;letter-spacing:.04em;color:#ffcfc4}
+#camp .bkPie .bkSal:hover:not(:disabled){background:#6f2116;transform:translateY(-.06em)}
+#camp .bk button:focus-visible,#camp .bkPie button:focus-visible,#camp .gqC:focus-visible{outline:.14em solid #ffd58a;outline-offset:.14em}
+#camp .cModal .caja.gqCaja{width:min(66em,96%)}
+#camp .cModal .gqM{display:flex;flex-wrap:wrap;justify-content:center;gap:1.1em 1.2em;padding:.9em 0 .3em}
+#camp .cModal button.gqC{display:flex;flex-direction:column;align-items:center;gap:.6em;min-height:0;padding:0;background:none;border:0;cursor:pointer;color:inherit}
+#camp .cModal .gqC .ct{margin:0;pointer-events:none;transition:transform .22s cubic-bezier(.2,.9,.25,1),filter .22s ease-out,box-shadow .22s ease-out}
+#camp .cModal .gqC:not(.on) .ct{filter:saturate(.35) brightness(.55);transform:scale(.95)}
+#camp .cModal .gqC.on .ct{transform:translateY(-.45em);box-shadow:0 0 0 .2em #7CC36A,0 .8em 1.4em rgba(0,0,0,.75)}
+#camp .cModal .gqC:hover:not(.on) .ct{filter:saturate(.7) brightness(.8)}
+#camp .cModal .gq .opB.gqC.gon{outline:0}
+#camp .cModal button.opB.gqC,#camp .cModal button.opB.opC{overflow:visible}
+#camp .cModal .opB.bt .btV{padding:0;font-size:1em}
+#camp .bk .cHeroe .ret{flex:none}
+#camp .bk .cFila .crc.crQ{display:none}
+#camp .bk .cNota{max-width:44em}
+#camp .bkPie{padding-bottom:1.25em}
+#camp .bk .bkDat{gap:.45em .65em}
+#camp .bk .bkDat dt{font-size:.62em;letter-spacing:.1em}
+#camp .bk .bkDat dd{font-size:.98em}
+#camp .bk .cHeroe{width:17em;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#5b4a30 transparent;padding-bottom:.3em}
+#camp .bk .bkDat{gap:.4em .7em}
+#camp .bk .bkDat dd{font-size:.9em;line-height:1.25}
+@media (max-height:960px){#camp .bk .cHeroe .ret{height:10.5em}#camp .bk .cHeroe{gap:.6em}}
+@media (max-height:560px){#camp .bk .cHeroe .ret{height:7.6em}}
+#camp .cModal .caja.vic{width:min(56em,94%);gap:.9em}
+#camp .cModal .caja.vic h2{font-size:2.1em;letter-spacing:.22em}
+#camp .cModal .bot3 .opB.bt{flex:1 1 0;padding-bottom:.9em;transition:border-color .15s ease-out,transform .15s ease-out}
+#camp .cModal .bot3 .opB.bt:hover{border-color:#ffd58a;transform:translateY(-.15em)}
+#camp .cModal .opB.bt .btV{display:flex;align-items:center;justify-content:center;height:12.5em;background:#120f09 center 40%/cover;border-bottom:1px solid #8a6a2a;overflow:hidden;margin-bottom:.35em}
+#camp .cModal .opB.bt .btV.cs{background:radial-gradient(ellipse at 50% 62%,#3b3020,#120f09 72%)}
+#camp .cModal .opB.bt .btV .ct{font-size:.86em;--k:calc(var(--u,10)*.0168*.86);margin:0;pointer-events:none;box-shadow:0 .5em 1em rgba(0,0,0,.8)}
+#camp .cModal .opB.bt .btV.n3 .ct{margin:0 -1.9em}
+#camp .cModal .opB.bt .btV.n3 .ct:nth-child(1){transform:rotate(-9deg) translateY(.5em)}
+#camp .cModal .opB.bt .btV.n3 .ct:nth-child(2){z-index:2}
+#camp .cModal .opB.bt .btV.n3 .ct:nth-child(3){transform:rotate(9deg) translateY(.5em)}
+#camp .cModal .bot3.opCs{flex-wrap:wrap;justify-content:center;gap:1.2em 1.4em;padding:.6em 0 .2em}
+#camp .cModal button.opB.opC{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:.45em;padding:0;min-height:0;background:none;border:0;box-shadow:none;overflow:visible;cursor:pointer;color:inherit}
+#camp .cModal .opB.opC .ct{margin:0;pointer-events:none;transition:transform .22s cubic-bezier(.2,.9,.25,1),box-shadow .22s ease-out}
+#camp .cModal .opB.opC.rz .ct{box-shadow:0 0 0 .16em var(--rz),0 .6em 1.2em rgba(0,0,0,.75)}
+#camp .cModal .opB.opC:hover .ct,#camp .cModal .opB.opC:focus-visible .ct{transform:translateY(-.45em);box-shadow:0 0 0 .2em #ffd58a,0 .8em 1.4em rgba(0,0,0,.75)}
+#camp .cModal .opB.opC .rzE{align-self:center;margin:0}
+#camp .cModal .opB.opC small{padding:0;text-align:center;max-width:15em}
+#camp .cModal .gqM .ct,#camp .cModal .opCs .ct{font-size:calc(var(--cs,1)*1em);--k:calc(var(--u,10)*.0168*var(--cs,1))}
+@media (max-height:520px){#camp .cModal .gqM,#camp .cModal .opCs{--cs:1.28}#camp .cModal .gqM{padding-top:.6em;gap:.8em .9em}}
+#camp .cModal .opB.bt .btV.n3 .ct{font-size:.8em;--k:calc(var(--u,10)*.0168*.8)}
+#camp .cModal .gqC em{font:normal 400 .78em 'Allerta Stencil',Oswald,sans-serif;letter-spacing:.14em;color:#8f8670}
+#camp .cModal .gqC.on em{color:#9be87f}
+
 /* ---- fichas: retrato con aro, daño abajo a la izquierda y salud abajo a la derecha ---- */
 .ft{position:relative;width:6.4em;height:8.5em;flex:none;border-radius:.9em;background:#15130f center 16%/cover;cursor:pointer;box-shadow:0 0 0 .12em #0d0a07,0 0 0 .32em #7c7442,0 0 0 .44em #0d0a07,0 .7em .9em rgba(0,0,0,.65)}
 .ft::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 1.3em rgba(0,0,0,.7),inset 0 -2.4em 1.5em -1em rgba(0,0,0,.85);pointer-events:none}
@@ -3101,11 +3187,11 @@ css.textContent=`
 .ft.h .esp{position:absolute;left:.3em;bottom:.35em;z-index:3;font:normal 400 .78em 'Allerta Stencil',Oswald,sans-serif;color:#1a1206;background:#f2c94c;border-radius:.25em;padding:.1em .4em 0;box-shadow:0 0 .5em rgba(242,201,76,.8)}
 .bot3{display:flex;gap:.7em;align-items:stretch}.opB .rzE{align-self:flex-start;margin:0 .6em;padding:.05em .5em;border-radius:.2em;color:#fff;font:normal 700 .72em Oswald,sans-serif;letter-spacing:.08em}
 #camp .opB{font:400 1em/1.2 'Source Sans 3',sans-serif;min-height:0;flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:.28em;padding:0 0 .65em;letter-spacing:0;text-transform:none;background:#221d12;border:1px solid #8a6a2a;color:#e8dcc0;text-align:left;cursor:pointer;border-radius:.3em;overflow:hidden}
-.opB i{display:block;height:3.4em;background:#111 center 30%/cover;border-bottom:1px solid #8a6a2a}
-.opB small{padding:.45em .7em 0;font:400 .7em 'Allerta Stencil',Oswald,sans-serif;letter-spacing:.14em;color:#d9a93a}
-.opB b{padding:0 .7em;font-size:1.08em;font-weight:700;line-height:1.15;color:#fff}
-.opB span{padding:0 .7em;font-size:.92em;line-height:1.25;color:#cbbf9f}
-.opB span b{padding:0;font-size:1em;color:#e8dcc0}
+.opB>i{display:block;height:3.4em;background:#111 center 30%/cover;border-bottom:1px solid #8a6a2a}
+.opB>small{padding:.45em .7em 0;font:400 .7em 'Allerta Stencil',Oswald,sans-serif;letter-spacing:.14em;color:#d9a93a}
+.opB>b{padding:0 .7em;font-size:1.08em;font-weight:700;line-height:1.15;color:#fff}
+.opB>span{padding:0 .7em;font-size:.92em;line-height:1.25;color:#cbbf9f}
+.opB>span b{padding:0;font-size:1em;color:#e8dcc0}
 .opB:active{filter:brightness(1.3)}
 .ft .cin.t{background:rgba(96,8,4,.92);color:#fff;border-color:#ff4a2e;letter-spacing:.06em}
 .ft.z.cuela{box-shadow:0 0 0 .12em #ff4a2e,0 .3em .7em rgba(0,0,0,.6)}
@@ -4188,12 +4274,22 @@ function barraTop(extra){const atr=P.dia-T.meta*mapaN();
  return `<div class="cTop"><span class="tit"><b>${P&&P.union?D('LA PUERTA','THE DOOR'):'BETA'}</b></span>${multi()?`<span class="cch">${D('MAPA','MAP')} <b>${mapaN()}</b>/5${mapaN()<frenteN()?D(' · de regreso',' · revisiting'):''}</span>`:''}<span class="cch">${D('DÍA','DAY')} <b>${Math.min(P.dia,T.dias)}</b>/${T.dias} · ${fecha(Math.min(P.dia,T.dias))}</span><span class="cch ${atr>0?'mal':'ok'}">${atr>0?D(`ATRASADO ${atr} D`,`${atr} D BEHIND`):D('A TIEMPO','ON TIME')}</span><span class="cch">${D('RACIONES','RATIONS')} <b>${P.rac}</b></span><span class="cch">${D('SALUD','HEALTH')} <b>${P.salud}</b>/${P.saludMax}</span><span class="cch">${D('INFEC.','INFEC.')} <b>${P.inf}</b>/${T.infMax}</span><button class="cch amuB" data-a="amus">${D('AMULETOS','AMULETS')} <b>${(P.amu||[]).length}</b>/${T.amuMax}</button><span class="sp"></span><span class="cDer">${relojHtml()}${extra||''}</span></div>`}
 function pBunker(){vanLimpia();const h=HE(),espera2=P.plantel.filter(s=>!s.caido),caidos=P.plantel.filter(s=>s.caido);
  const fila=espera2.map(s=>{const rs=!!T.resv&&P.res===s.id&&!P.van.includes(s.id);return fichaSold(s,'sombra '+(P.van.includes(s.id)?'va':rs?'res':''),rs?{tag:D('RESERVA','RESERVE')}:cuTag(s)?{tag:cuTag(s)}:T.contrato&&s.seVa!=null?{tag:D('SIN PAGA','UNPAID')}:T.fatiga&&s.fat>0&&!P.van.includes(s.id)?{tag:D('DESCANSA','RESTING')}:null)}).join('')+caidos.map(s=>fichaSold(s,'fuera',{a:'nada'})).join('');
+ const nF=espera2.length+caidos.length;
  const toca=P.toca?`<div class="cNota">${D('<b>Alguien toca la puerta.</b> No puede entrar. Por la rendija se ve una sombra con equipo de','<b>Someone knocks at the door.</b> He cannot come in. Through the slot you see a shadow with the gear of a')} <b>${D(...CL[P.toca.cl].n)}</b>. <button class="chico verde" data-a="abre" ${P.rac<T.racRecluta?'disabled':''}>${D(`PASARLE ${T.racRecluta} RACIONES`,`PASS HIM ${T.racRecluta} RATIONS`)}</button> <button class="chico" data-a="noabre">${D('NO ABRIR','LEAVE HIM')}</button></div>`:'';
- return barraTop(`<button class="chico" data-a="cerrar">${P.union?D('AL BÚNKER','TO THE BUNKER'):D('MENÚ','MENU')}</button>`)+`<div class="cCuerpo"><div class="cHeroe"><div class="ret" data-a="heroeMas" style="background-image:url(${h.img})">${eclLibre()?`<i class="cmb">${D('CAMBIAR','CHANGE')}</i>`:''}<b>${esc(h.nom)}</b></div>
-  <p><b>${D(...MANDO_H[P.heroe||'fusilero'].on)}</b> · ${ARMA_H[P.heroe||'fusilero'].n}</p>${(nieblaIni(),T.niebla)?`<p>${exTit()}: <b>${esc(P.expl.nom)}</b> · ${D('rango','rank')} ${P.expl.rg} · ${D('ve','sees')} ${vistaTx(P.expl.rg)} ${D(VISTA[P.expl.rg]===1?'casilla':'casillas',VISTA[P.expl.rg]===1?'node':'nodes')} ${D('por parada','per stop')}</p>`:''}<p>${D('Binoculares','Binoculars')}: <b>${D(...BINOS[P.binos])}</b> (${esc(P.expl.nom)} ${D('detecta','spots')} ${P.binos})${T.niebla?` · ${D('Lentes','Lenses')}: <b>${P.lentes||0}</b>${P.binos<5&&P.lentes>0?` <button class="chico" data-a="lente" style="font-size:.8em;margin-top:.3em" ${P.rac>=T.lenteRac?'':'disabled'}>${D(`MONTAR LENTE (−${T.lenteRac} raciones)`,`FIT LENS (−${T.lenteRac} rations)`)}</button>`:''}`:''}</p><p>${D('Baraja','Deck')}: <b>${P.mazo.length}</b> ${D('cartas','cards')} · ${D('Mapa','Map')} ${mapaN()}: ${D(...MAPAS[mapaN()]).toLowerCase()}</p>${(colLee().eclMax||0)?`<p><button class="chico" data-a="eclMas" ${eclLibre()?'':'disabled'}>ECLIPSE ${P.ecl||0}/${colLee().eclMax}</button> ${P.ecl?ECL.slice(0,P.ecl).map(e=>D(e[0],e[1])).join(' · '):D('Sin eclipse. Tócalo antes de salir para subirlo.','No eclipse. Tap it before going out to raise it.')}</p>`:''}</div>
-  <div class="cPuerta"><h3>${D('LOS QUE ESPERAN EN LA PUERTA','THE ONES WHO WAIT AT THE DOOR')} · ${D('salen','going')} ${P.van.length}/${T.salidaMax}${T.resv?' · '+D('reserva','reserve')+' '+(resS()?1:0)+'/1':''}${caidos.length?' · '+D(`Mammon tiene ${caidos.length}`,`Mammon holds ${caidos.length}`):''} <button class="chico ${armaN()?'arHay':''}" data-a="pelo" style="font-size:.62em;margin-left:.8em;vertical-align:middle">${T.armaNv?D('PELOTÓN Y ARMAS','PLATOON & WEAPONS'):D('VER PELOTÓN','VIEW PLATOON')}${armaN()?` <b>▲${armaN()}</b>`:''}</button></h3>${cuartelFila()}<div class="cFila">${fila}</div>
-  ${T.resv&&P.van.length>=T.salidaMax&&!resS()&&espera2.some(s=>!P.van.includes(s.id)&&s.hp>0)?`<div class="cNota">${D('Puedes llevar a uno más de <b>reserva</b>: tócalo. No pelea, pero lo puedes meter antes de cualquier pelea.','You may bring one more as a <b>reserve</b>: tap him. He does not fight, but you can put him in before any fight.')}</div>`:''}${(P.nota||[]).map(n=>`<div class="cNota">${n}</div>`).join('')}${toca}</div></div>
-  <div class="cPie"><button class="rojo" data-a="salir" ${vivosP().length?'':'disabled'}>${D('SALIR (−1 DÍA)','GO OUT (−1 DAY)')}</button>${volverBtns()}<button data-a="xpo">${D('EXPEDIENTES','FIELD FILES')} <small>${EXP.filter(e=>etapa(e.n)>=2).length}/${EXP.length}</small></button><button data-a="ayuda">${D('CÓMO SE JUEGA','HOW TO PLAY')}</button><button data-a="tienda">${D('INTENDENTE','QUARTERMASTER')}</button>${T.cuartel?`<button data-a="cuartel">${D('CUARTEL','QUARTERS')}${senVivas().length+(P.mis||[]).length?` <small>${senVivas().length+(P.mis||[]).length}</small>`:''}</button>`:''}<span class="sp" style="flex:1"></span><button class="chico" data-a="reinicia">${D('EMPEZAR DE NUEVO','START OVER')}</button></div>`}
+ const ex=(nieblaIni(),T.niebla),fil=(k,v)=>`<dt>${k}</dt><dd>${v}</dd>`,hid=P.heroe||'fusilero';
+ const datos=fil(D('Orden','Order'),`<b>${D(...MANDO_H[hid].on)}</b> · ${ARMA_H[hid].n}`)
+  +(ex?fil(exTit(),`<b>${esc(P.expl.nom)}</b> · ${D('rango','rank')} ${P.expl.rg} · ${D('ve','sees')} ${vistaTx(P.expl.rg)} ${D(VISTA[P.expl.rg]===1?'casilla':'casillas',VISTA[P.expl.rg]===1?'node':'nodes')} ${D('por parada','per stop')}`):'')
+  +fil(D('Binoculares','Binoculars'),`<b>${D(...BINOS[P.binos])}</b> · ${esc(P.expl.nom)} ${D('detecta','spots')} ${P.binos}`)
+  +(T.niebla?fil(D('Lentes','Lenses'),`<b>${P.lentes||0}</b>${P.binos<5&&P.lentes>0?` <button class="chico" data-a="lente" ${P.rac>=T.lenteRac?'':'disabled'}>${D(`MONTAR LENTE (−${T.lenteRac} raciones)`,`FIT LENS (−${T.lenteRac} rations)`)}</button>`:''}`):'')
+  +fil(D('Baraja','Deck'),`<b>${P.mazo.length}</b> ${D('cartas','cards')}`)
+  +fil(D('Mapa','Map'),`<b>${mapaN()}</b> · ${D(...MAPAS[mapaN()])}`)
+  +((colLee().eclMax||0)?fil('Eclipse',`<button class="chico" data-a="eclMas" ${eclLibre()?'':'disabled'}>ECLIPSE ${P.ecl||0}/${colLee().eclMax}</button> ${P.ecl?ECL.slice(0,P.ecl).map(e=>D(e[0],e[1])).join(' · '):D('Sin eclipse. Tócalo antes de salir para subirlo.','No eclipse. Tap it before going out to raise it.')}`):'');
+ const pista=T.resv&&P.van.length>=T.salidaMax&&!resS()&&espera2.some(s=>!P.van.includes(s.id)&&s.hp>0)?`<p class="bkPista">${D('Puedes llevar a uno más de <b>reserva</b>: tócalo. No pelea, pero lo puedes meter antes de cualquier pelea.','You may bring one more as a <b>reserve</b>: tap him. He does not fight, but you can put him in before any fight.')}</p>`:'';
+ return barraTop(`<button class="chico" data-a="cerrar">${P.union?D('AL BÚNKER','TO THE BUNKER'):D('MENÚ','MENU')}</button>`)+`<div class="cCuerpo bk"><aside class="cHeroe"><div class="ret" data-a="heroeMas" style="background-image:url(${h.img})">${eclLibre()?`<i class="cmb">${D('CAMBIAR','CHANGE')}</i>`:''}<b>${esc(h.nom)}</b></div>
+  <dl class="bkDat">${datos}</dl><button class="chico bkRe" data-a="reinicia">${D('EMPEZAR DE NUEVO','START OVER')}</button></aside>
+  <section class="cPuerta"><div class="bkCab"><h3>${D('LOS QUE ESPERAN EN LA PUERTA','THE ONES WHO WAIT AT THE DOOR')}</h3><span class="bkCnt">${D('Salen','Going')} <b>${P.van.length}</b>/${T.salidaMax}</span>${T.resv?`<span class="bkCnt">${D('Reserva','Reserve')} <b>${resS()?1:0}</b>/1</span>`:''}${caidos.length?`<span class="bkCnt mal">${D(`Mammon tiene ${caidos.length}`,`Mammon holds ${caidos.length}`)}</span>`:''}<button class="chico bkPel ${armaN()?'arHay':''}" data-a="pelo">${T.armaNv?D('PELOTÓN Y ARMAS','PLATOON & WEAPONS'):D('VER PELOTÓN','VIEW PLATOON')}${armaN()?` <b>▲${armaN()}</b>`:''}</button></div>${cuartelFila()}<div class="cFila" style="--n:${Math.max(nF,4)}">${fila}</div>
+  ${pista}${(P.nota||[]).map(n=>`<div class="cNota">${n}</div>`).join('')}${toca}</section></div>
+  <div class="cPie bkPie"><div class="bkNav">${volverBtns()}<button data-a="xpo">${D('EXPEDIENTES','FIELD FILES')} <small>${EXP.filter(e=>etapa(e.n)>=2).length}/${EXP.length}</small></button><button data-a="ayuda">${D('CÓMO SE JUEGA','HOW TO PLAY')}</button><button data-a="tienda">${D('INTENDENTE','QUARTERMASTER')}</button>${T.cuartel?`<button data-a="cuartel">${D('CUARTEL','QUARTERS')}${senVivas().length+(P.mis||[]).length?` <small>${senVivas().length+(P.mis||[]).length}</small>`:''}</button>`:''}</div><button class="rojo bkSal" data-a="salir" ${vivosP().length?'':'disabled'}>${D('SALIR','GO OUT')}<small>${D('cuesta 1 día','costs 1 day')}</small></button></div>`}
 // ---------- el mapa: un mundo más ancho que la pantalla (se arrastra o se desliza), con el camino en curvas ----------
 const mHash=id=>{let h=7;for(const c of String(id))h=(h*31+c.charCodeAt(0))%9973;return h};
 const mxy=nd=>{if(P.mapa.ab){if(nd.t==='ini')return [AB_G.cx,AB_G.cy];if(nd.t==='jefe')return [AB_G.cx,9.5];const h2=mHash(nd.id+(P.mapa.sem||0));return abPol(nd.an+((h2%89)/89-.5)*2.6,abRho(nd.c)+((h2%100)/100-.5)*.016)}
@@ -4537,7 +4633,7 @@ function pPremio(){const R=P.premio||{};let x=`<p>${D(`Ganaste. <b>+${R.rac} rac
   if(t==='car'||t==='cic'){const c=CARACTER[s.car];if(c)x+=t==='cic'?`<p>${D(`<b>${esc(corto(s.nom))}</b> cicatriza solo: +2 de vida.`,`<b>${esc(corto(s.nom))}</b> heals on his own: +2 health.`)}</p>`:`<p>${D(`Ya conoces a <b>${esc(corto(s.nom))}</b>. Carácter: <b>${c.n[0]}</b> (${CAR_T[c.t][0]}). ${c.x[0]}`,`Now you know <b>${esc(corto(s.nom))}</b>. Character: <b>${c.n[1]}</b> (${CAR_T[c.t][1]}). ${c.x[1]}`)}</p>`;continue}
   x+=t==='ras'?`<p>${D(`<b>${esc(corto(s.nom))}</b> ya tiene oficio. Rasgo: <b>${RASGOS[s.ras].n[0]}</b>. ${RASGOS[s.ras].x[0]}`,`<b>${esc(corto(s.nom))}</b> knows the trade now. Trait: <b>${RASGOS[s.ras].n[1]}</b>. ${RASGOS[s.ras].x[1]}`)}</p>`:`<p>${D(`A <b>${esc(corto(s.nom))}</b> ya le dicen <b>«${s.apo[0]}»</b>. +1 de vida máxima.`,`They call <b>${esc(corto(s.nom))}</b> <b>“${s.apo[1]}”</b> now. +1 max health.`)}</p>`}
  const cs=R.cartas?`<p>${D('Elige una carta para tu baraja:','Pick a card for your deck:')}</p><div class="ops">${R.cartas.map(k=>`<button class="chico" data-a="toma" data-id="${k}">${D(...CARTAS[k].n)}</button>`).join('')}<button class="chico" data-a="toma" data-id="">${D('NINGUNA','NONE')}</button></div>`:`<div class="ops"><button class="rojo" data-a="sigue">${D('SEGUIR','CONTINUE')}</button></div>`;
- return barraTop()+`<div class="cModal" style="position:relative;flex:1;min-height:0;background:none"><div class="caja"><h2>${D('VICTORIA','VICTORY')}</h2>${pasoPremio(R)?x0+pasoPremio(R):x+cs}</div></div>`}
+ return barraTop()+`<div class="cModal" style="position:relative;flex:1;min-height:0;background:none"><div class="caja vic"><h2>${D('VICTORIA','VICTORY')}</h2>${pasoPremio(R)?x0+pasoPremio(R):x+cs}</div></div>`}
 function pFin(){const R=P.premio||{},ok=P.fin==='mapa1',atr=P.dia-T.meta*mapaN();
  const t={mapa1:MAPAS[mapaN()+1]?D(`MAPA ${mapaN()} COMPLETADO`,`MAP ${mapaN()} COMPLETE`):D('LA ENTIDAD CAYÓ','THE ENTITY HAS FALLEN'),caiste:D('CAÍSTE','YOU FELL'),tiempo:D('SE ACABARON LOS 30 DÍAS','THE 30 DAYS ARE OVER'),hambre:D('EL HAMBRE TE ALCANZÓ','HUNGER CAUGHT YOU'),infeccion:D('OLVIDASTE QUIÉN ERES','YOU FORGOT WHO YOU ARE')}[P.fin];
  let x=ok?`<p>${D(`${esc(demCorto())} cayó el <b>día ${P.dia}</b> (meta: día ${T.meta*mapaN()}). ${atr>0?`Vas atrasado ${atr} días.`:'Vas a tiempo.'}`,`${esc(demCorto())} fell on <b>day ${P.dia}</b> (target: day ${T.meta*mapaN()}). ${atr>0?`You are ${atr} days behind.`:'You are on time.'}`)}</p>`+
@@ -4553,7 +4649,7 @@ function pintar(){if(!raiz.classList.contains('on')||!P)return;
  const vivo=!turbo&&fase==='pelea'&&faseAnt==='pelea',prev=new Map();
  if(vivo)raiz.querySelectorAll('[data-id]').forEach(e=>prev.set(e.dataset.id,{r:e.getBoundingClientRect(),h:e.classList.contains('ft')?e.outerHTML:null}));
  let h=fase==='inicio'&&P.inicio?pInicio():fase==='bunker'?(SALA&&CU?'':pBunker()):fase==='mapa'?pMapa():fase==='informe'?pInforme():fase==='pelea'?pPelea():fase==='premio'?pPremio():fase==='entre'?pEntre():pFin();
- if(modal)h+=`<div class="cModal"><div class="caja">${modal.img?`<div class="img ${modal.sil?'sil':''}" style="background-image:url(${modal.img})"></div>`:''}<h2>${modal.t}</h2><p>${modal.x}</p>${modal.cartas?(T.rarExp?`<div class="bot3">${modal.cartas.map(k=>opCarta(k,`data-a="toma" data-id2="${k}"`)).join('')}</div><div class="ops"><button class="chico" data-a="toma" data-id2="">${D('NINGUNA','NONE')}</button></div>`:`<div class="ops">${modal.cartas.map(k=>`<button class="chico" data-a="toma" data-id2="${k}">${D(...CARTAS[k].n)}</button>`).join('')}</div>`):modal.sinOk?'':`<div class="ops"><button class="${modal.no?'':'rojo'}" data-a="okm">${modal.no?D('CANCELAR','CANCEL'):D('SEGUIR','CONTINUE')}</button></div>`}</div></div>`;
+ if(modal)h+=`<div class="cModal"><div class="caja${modal.guarda?' gqCaja':''}">${modal.img?`<div class="img ${modal.sil?'sil':''}" style="background-image:url(${modal.img})"></div>`:''}<h2>${modal.t}</h2><p>${modal.x}</p>${modal.cartas?(T.rarExp?`<div class="bot3 opCs">${modal.cartas.map(k=>opCarta(k,`data-a="toma" data-id2="${k}"`)).join('')}</div><div class="ops"><button class="chico" data-a="toma" data-id2="">${D('NINGUNA','NONE')}</button></div>`:`<div class="ops">${modal.cartas.map(k=>`<button class="chico" data-a="toma" data-id2="${k}">${D(...CARTAS[k].n)}</button>`).join('')}</div>`):modal.sinOk?'':`<div class="ops"><button class="${modal.no?'':'rojo'}" data-a="okm">${modal.no?D('CANCELAR','CANCEL'):D('SEGUIR','CONTINUE')}</button></div>`}</div></div>`;
  if(expV)h+=pExp();
  if(P.legado&&P.legado.length&&fase!=='pelea'&&!zoom&&!modal)h+=pLegado();
  if(tiendaV&&fase==='bunker')h+=pTienda();

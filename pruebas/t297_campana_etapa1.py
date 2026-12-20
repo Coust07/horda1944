@@ -60,7 +60,7 @@ async def main():
         # ---------- 2 reserva de 1 ----------
         await ev("CAMP.turbo=false;CAMP.T.elige5=0;CAMP.nueva();[['Rossi','granadero','C'],['Novak','lanzallamas','D']].forEach(a=>CAMP.P.plantel.push(CAMP.sold(...a)));CAMP.fase='bunker';CAMP.pintar()")
         await pg.click('#mBeta');await pg.wait_for_timeout(300);await ev("CAMP.fase='bunker';CAMP.pintar()")
-        t=await pg.inner_text('.cPuerta h3');chk('RESERVA 0/1' in t.upper(),'el búnker dice reserva 0/1')
+        t=await pg.inner_text('.cPuerta .bkCab');chk('RESERVA 0/1' in t.upper().replace('\n',' '),'el búnker dice reserva 0/1')
         chk(await pg.locator('.cPuerta .cNota').first.inner_text()!='' and 'reserva' in (await pg.locator('.cPuerta').inner_text()).lower(),'y avisa que puedes llevar a uno más de reserva')
         await pg.click('.cPuerta .ft[data-i="6"]');r=await ev("[CAMP.P.res,CAMP.P.van.length]");chk(r==[6,5],'tocar al sexto lo vuelve reserva '+str(r))
         chk(await pg.locator('.cPuerta .ft.res[data-i="6"] .cin').inner_text()=='RESERVA','y su ficha lleva el letrero RESERVA')

@@ -167,7 +167,7 @@ async def main():
         r=await ev("""(async()=>{CAMP.modal=null;const P=nueva(0,{rg:'E'}),R=Math.random,o=[P.expl.sx,document.querySelector('#camp .cExB').textContent.startsWith('EXPLORADOR Hollis')];
           CAMP.T.explMujer=1;Math.random=()=>.999;const m=CAMP.llegaExpl([0,0,0,0,0,1]);Math.random=R;CAMP.T.explMujer=.5;CAMP.pintar();await new Promise(r=>setTimeout(r,200));
           o.push(P.expl.sx,P.expl.rg,/exploradora de rango S/.test(m[0]),document.querySelector('#camp .cExB').textContent.startsWith('EXPLORADORA '+P.expl.nom),JSON.stringify(Object.keys(CAMP.EX_T)));
-          CAMP.regresar();o.push([...document.querySelectorAll('#camp .cHeroe p')].some(p=>p.textContent.startsWith('Exploradora: '+P.expl.nom)));
+          CAMP.regresar();o.push([...document.querySelectorAll('#camp .cHeroe .bkDat dt')].some(d=>d.textContent==='Exploradora'&&d.nextElementSibling.textContent.startsWith(P.expl.nom)));
           delete P.expl.sx;CAMP.nieblaIni();o.push(P.expl.sx);return o})()""")
         chk(r[0]=='h' and r[1],'Hollis, el del inicio, es hombre');chk(r[2]=='m' and r[3]=='S' and r[4] and r[5] and r[7],'una exploradora que llega sale como «Exploradora» en el mapa, en la puerta y en el aviso '+str(r[2:8]))
         chk(r[6]=='["h","m"]' and r[8]=='h','hay un juego de voz por sexo (h y m), y una partida vieja sin ese dato queda como hombre')
