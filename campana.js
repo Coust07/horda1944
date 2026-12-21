@@ -807,7 +807,7 @@ const CLAVE_V='nmd1944_campana',CLAVE_N='nmd1944_campana_nv',CLAVE=B2?'nmd1944_c
 (function(){if(location.search.includes('prueba'))return;try{const raw=localStorage.getItem(CLAVE_V);if(!raw||localStorage.getItem(CLAVE_N))return;const p=JSON.parse(raw);if(!p||!Array.isArray(p.mazo))return;
  const esNv=p.base!=null?!!p.base:!p.mazo.some(k=>CARTAS[k]&&CARTAS[k].t==='mun');if(esNv){localStorage.setItem(CLAVE_N,raw);localStorage.removeItem(CLAVE_V)}}catch(e){}})();
 // LETRERO DE VERSIÓN en la esquina (v0.98): SUBIR ESTE NÚMERO EN CADA COMMIT. Dice también qué base está corriendo.
-const VERSION='0.99.47';
+const VERSION='0.99.48';
 const verTxt=()=>{let b=NV?(SIN_ADMIN?['base nueva','new base']:['base nueva + administración','new base + admin']):['base anterior','old base'];try{b=D(b[0],b[1])}catch(e){b=b[0]}return 'v'+VERSION+' · '+(b2On()?'BETA 2 · ':'')+b};
 function verPon(){try{if(document.getElementById('nmdVer'))return;const e=document.createElement('div');e.id='nmdVer';e.textContent=verTxt();
  let ch=false;try{ch=Math.min(screen.width,screen.height)<600}catch(e2){}
@@ -2869,10 +2869,10 @@ const rarEt=c=>!T.rareza||!c?'':c.leg?`<em class="rzE" style="background:${RZ_C.
 function opCarta(k,attr){const c=CARTAS[k],col=T.rareza?(c.leg?RZ_C.leg:c.rar?RZ_C[c.rar]:null):null;return `<button class="opB opC${col?' rz':''}" ${attr}${col?` style="border-color:${col};--rz:${col}"`:''}><div class="ct t-${c.t} ${c.leg?'leg':c.rar?'r-'+c.rar:''}">${cartaBase(objCarta(k),c.img)}${c.t==='orden'||c.t==='trampa'?`<i class="cm">${c.m}</i>`:''}</div>${rarEt(c)}<small>${D(...(TIPO_TXT[c.t]||['','']))}${c.m?' · '+D('MANDO','COMMAND')+' '+c.m:''}${c.mun?' · '+D('MUNICIÓN','AMMO')+' '+c.mun:''}${T.parque&&!c.menor?' · '+D('QUEMAR → +'+parqueDe(k)+' MUNICIÓN','BURN → +'+parqueDe(k)+' AMMO'):''}</small></button>`}
 function tomar3(i){const R=P.premio;if(!R||!R.elige3)return;const k=i>=0?R.elige3[i]:null;if(k){P.mazo.push(k);cta('el',baseDe(k))}R.elige3=null;R.e3sel=null;son(sVuelta);guardar();pintar()}
 function tomarRec(id){const R=P.premio;if(!R||!R.rec3)return;const q=R.rec3.find(x=>x.id===id);if(!q)return;P.plantel.push(q);R.recluta=q;R.rec3=null;if(P.van.filter(i=>vivosP().some(x=>x.id===i)).length<T.salidaMax){P.van.push(q.id);R.recVa=1}son(sVuelta);guardar();pintar()}
-function tomarBotin(j){const R=P.premio,o=R&&R.botin&&R.botin[j];if(!o)return;if(o.t==='cartas'){R.elige3=o.ks;o.ks.forEach(k=>cta('of',baseDe(k)));R.botin=null;R.tomo='carta';son(sVuelta);guardar();pintar();return}
+function tomarBotin(j){const R=P.premio,o=R&&R.botin&&R.botin[j];if(!o)return;if(o.t==='cartas'){R.elige3=o.ks;o.ks.forEach(k=>cta('of',baseDe(k)));R.botin=null;R.btsel=null;R.tomo='carta';son(sVuelta);guardar();pintar();return}
  if(o.t==='carta')P.mazo.push(o.k);else if(o.t==='mejora'){const k9=P.mazo[o.i];if(k9&&CARTAS[k9]&&!CARTAS[k9].mej&&CARTAS[k9+'+'+o.m])P.mazo[o.i]=k9+'+'+o.m;else{P.rac+=3;o.t='rac'}}else if(o.t==='rac')P.rac+=o.v;
  else{P.salud=Math.min(P.saludMax,P.salud+3);vivosP().forEach(s=>s.hp=Math.min(s.hpMax,s.hp+2))}
- R.botin=null;R.tomo=o.t;son(sVuelta);guardar();pintar()}
+ R.botin=null;R.btsel=null;R.tomo=o.t;son(sVuelta);guardar();pintar()}
 const btCarta=k=>{const c=CARTAS[k];return c?`<div class="ct t-${c.t} ${c.leg?'leg':c.rar?'r-'+c.rar:''}">${cartaBase(objCarta(k),c.img)}${c.t==='orden'||c.t==='trampa'?`<i class="cm">${c.m}</i>`:''}</div>`:''};
 function opBotin(o,j){let t,n,x,img,v='';
  if(o.t==='cartas'){t=D('CARTA NUEVA','NEW CARD');n=D('Elige 1 de 3','Pick 1 of 3');x=o.ks.map(k=>D(...CARTAS[k].n)).join(' · ');img=CARTAS[o.ks[0]].img;v=o.ks.map(btCarta).join('')}
@@ -3645,6 +3645,34 @@ css.textContent=`
 #camp .v3 button.v3B:hover:not(:disabled){transform:translateY(-.08em);filter:brightness(1.1)}
 #camp .v3 button.v3Si:disabled{opacity:1;filter:grayscale(.75) brightness(.55);cursor:default}
 @media (max-aspect-ratio:16/10){#camp .v3Fila{gap:2.6em}}
+/* ---------- VICTORIA · ELIGE TU BOTÍN (maqueta «Mesa de guerra», 21-dic) ---------- */
+#camp .vbCab{align-self:stretch;display:flex;align-items:center;gap:1.1em;margin:0 1.5%;padding:.35em 1.2em;border:1px solid #A88242;background:linear-gradient(rgba(16,12,8,.72),rgba(16,12,8,.55));box-shadow:inset 0 0 0 1px rgba(0,0,0,.6),0 .4em 1em rgba(0,0,0,.45)}
+#camp .vbCab h2{margin:0;font:800 2.5em/1 'Barlow Condensed',Oswald,sans-serif;letter-spacing:.14em;color:#EBD5A6;text-shadow:0 .06em .1em rgba(0,0,0,.85)}
+#camp .vbLn{flex:1;height:1px;background:linear-gradient(90deg,rgba(168,130,66,0),#A88242 18%,#A88242 82%,rgba(168,130,66,0))}
+#camp .vb .v3Rac{font-size:1.55em;letter-spacing:.04em}
+#camp .vbSub{display:flex;align-items:center;gap:.8em;width:72%;margin:.45em 0 .5em;font:700 1.95em/1 'Barlow Condensed',Oswald,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#EBD5A6;text-shadow:0 .06em .12em rgba(0,0,0,.9)}
+#camp .vbSub i{flex:1;height:1px;background:linear-gradient(90deg,rgba(168,130,66,0),#A88242)}#camp .vbSub i:last-child{transform:scaleX(-1)}
+#camp .vbFila{flex:1;min-height:0;display:flex;justify-content:center;align-items:center;gap:1.6em}
+#camp .v3 button.vbP{position:relative;display:block;flex:none;width:15.5em;aspect-ratio:900/1082;height:auto;max-height:100%;min-height:0;padding:0;margin:0;border:0;background:url(fx/vic/vic-panel.webp) center/100% 100% no-repeat;cursor:pointer;color:inherit;transition:transform .2s cubic-bezier(.2,.9,.25,1),filter .2s}
+#camp .v3 button.vbP:hover{transform:translateY(-.25em);filter:drop-shadow(0 0 .5em rgba(255,206,120,.25))}
+#camp .v3 button.vbP.sel{transform:translateY(-.25em);filter:drop-shadow(0 0 .08em #f0cf7e) drop-shadow(0 0 .12em #d9a84a) drop-shadow(0 0 1.1em rgba(255,186,80,.55))}
+#camp .vb .vbImg{position:absolute;left:10.2%;right:10.2%;top:8.4%;height:49.4%;overflow:hidden;display:flex;align-items:center;justify-content:center;border-radius:.15em;background:radial-gradient(circle at 50% 45%,rgba(70,58,38,.55),rgba(0,0,0,0) 70%)}
+#camp .vb .vbImg.foto{background-size:cover;background-position:center}
+#camp .vb .vbFan{position:relative;display:flex;align-items:center;justify-content:center;width:100%;height:100%;--cs:.76;font-size:calc(1em/1.15)}
+#camp .vb .vbFan .ct{position:absolute;margin:0;pointer-events:none;font-size:calc(var(--cs)*1em);--k:calc(var(--u,10)*.0168*var(--cs));box-shadow:0 .5em 1em rgba(0,0,0,.8)}
+#camp .vb .vbFan.n1 .ct{position:relative;--cs:.82;font-size:calc(.82*1em)}
+#camp .vb .vbFan.n3 .ct:nth-child(1){transform:translateX(-62%) rotate(-9deg) translateY(4%)}
+#camp .vb .vbFan.n3 .ct:nth-child(2){transform:none;z-index:2}
+#camp .vb .vbFan.n3 .ct:nth-child(3){transform:translateX(62%) rotate(9deg) translateY(4%)}
+#camp .vb .vbFan.n2 .ct:nth-child(1){transform:translateX(-32%) rotate(-6deg)}#camp .vb .vbFan.n2 .ct:nth-child(2){transform:translateX(32%) rotate(6deg)}
+#camp .vb .vbTx{position:absolute;left:7%;right:7%;top:63.5%;bottom:4%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.12em;text-align:center}
+#camp .vb .vbTx small{display:flex;align-items:center;gap:.6em;width:100%;font:600 .78em/1 'Barlow Condensed',Oswald,sans-serif;letter-spacing:.3em;color:#c9a356;text-transform:uppercase}
+#camp .vb .vbTx small::before,#camp .vb .vbTx small::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,rgba(168,130,66,0),#A88242)}#camp .vb .vbTx small::after{transform:scaleX(-1)}
+#camp .vb .vbTx b{font:800 1.5em/1 'Barlow Condensed',Oswald,sans-serif;letter-spacing:.02em;color:#EBD5A6;text-transform:uppercase;max-width:100%;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#camp .vb .vbTx em{font:500 .86em/1.22 'Barlow Condensed',Oswald,sans-serif;font-style:normal;color:#e2d3b2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#camp .vb .vbOk{position:absolute;right:-1.5%;top:-1.2%;width:17%;height:auto;aspect-ratio:1;pointer-events:none;opacity:0;transform:scale(.5);transform-origin:100% 0;transition:opacity .15s,transform .28s cubic-bezier(.2,1.6,.4,1);filter:drop-shadow(0 .1em .15em rgba(0,0,0,.6))}
+#camp .vb .vbP.sel .vbOk{opacity:1;transform:none}
+#camp .vb button.vbBt{min-width:15em;text-transform:uppercase;letter-spacing:.06em}
 #cArea .placa{fill:rgba(20,13,8,.88);stroke:#c9a24a;stroke-width:1.2}#cArea text{fill:#fff4d8;font:400 14px 'Allerta Stencil',Oswald,sans-serif;letter-spacing:.08em;text-anchor:middle;}
 `;
 document.head.appendChild(css);
@@ -4910,13 +4938,28 @@ function pAscenso(s,R){pasCarga();const ps=PASIVAS_C[s.cl],sel=ASC_SEL!=null&&ps
 // ---------- VICTORIA · elige una carta (maqueta de Raúl, 20-dic) ----------
 // Tocar una carta la marca (marco dorado y ✓) y el botón dorado dice su nombre; tocarla otra vez la abre en grande.
 const v3Carta=(k,j,on)=>{const c=CARTAS[k];return `<div class="v3K"><button class="v3C${on?' sel':''}" data-a="b3s" data-i="${j}"><div class="ct t-${c.t} ${c.leg?'leg':c.rar?'r-'+c.rar:''}">${cartaBase(objCarta(k),c.img)}${c.t==='orden'||c.t==='trampa'?`<i class="cm">${c.m}</i>`:''}</div><img class="v3Mar" src="fx/vic/vic-marco.webp" alt=""><img class="v3Ok" src="fx/vic/vic-check.webp" alt=""></button>${rarEt(c)}<div class="v3Pl">${D(...(TIPO_TXT[c.t]||['','']))}${c.m?' · '+D('MANDO','COMMAND')+' '+c.m:''}${c.mun?' · '+D('MUNICIÓN','AMMO')+' '+c.mun:''}${T.parque&&!c.menor?'<br><span class="v3Q">'+D('QUEMAR → +'+parqueDe(k)+' MUNICIÓN','BURN → +'+parqueDe(k)+' AMMO')+'</span>':''}</div></div>`};
+// ---------- VICTORIA · ELIGE TU BOTÍN (maqueta «Mesa de guerra», 21-dic) ----------
+// Tocar un panel lo marca (resplandor dorado y la esquina con ✓); el botón de latón dice qué te llevas. Mismo fondo, lata y placas que «Elige una carta».
+function vbPanel(o,j,on){let t,n,x,img='',v='',bt;
+ if(o.t==='cartas'){t=D('CARTA NUEVA','NEW CARD');n=D('Elige 1 de 3','Pick 1 of 3');x=o.ks.map(k=>D(...CARTAS[k].n)).join(' · ');v=`<span class="vbFan n${o.ks.length}">${o.ks.map(btCarta).join('')}</span>`;bt=D(`Ver las ${o.ks.length} cartas`,`See the ${o.ks.length} cards`)}
+ else if(o.t==='carta'){const c=CARTAS[o.k];t=D('CARTA NUEVA','NEW CARD');n=D(...c.n);x=D(...c.x);v=`<span class="vbFan n1">${btCarta(o.k)}</span>`;bt=D(`Añadir ${c.n[0]} al mazo`,`Add ${c.n[1]} to the deck`)}
+ else if(o.t==='mejora'){const k9=P.mazo[o.i],c=CARTAS[k9],M=MEJ[o.m];t=D('MEJORA','UPGRADE');n=D(...c.n);x=D(...M.n)+' · '+D(...M.x);v=`<span class="vbFan n1">${btCarta(CARTAS[k9+'+'+o.m]?k9+'+'+o.m:k9)}</span>`;bt=D(`Mejorar ${c.n[0]}`,`Upgrade ${c.n[1]}`)}
+ else if(o.t==='rac'){t=D('PROVISIONES','SUPPLIES');n=D(`+${o.v} raciones`,`+${o.v} rations`);x=D('Latas para el camino.','Tins for the road.');img='e-lanzamiento.jpg';bt=D('Llevarme las raciones','Take the rations')}
+ else{t=D('VENDAS','BANDAGES');n=D('Curar al pelotón','Patch up the platoon');x=D('Recuperas 3 de salud y cada soldado, 2.','You recover 3 health and each soldier 2.');img='fx/vic/vic-vendas.webp';bt=D('Curar al pelotón','Patch up the platoon')}
+ return {bt,h:`<button class="vbP${on?' sel':''}" data-a="bts" data-i="${j}"><span class="vbImg${img?' foto':''}"${img?` style="background-image:url(${img})"`:''}>${v}</span><span class="vbTx"><small>${t}</small><b>${n}</b><em>${x}</em></span><img class="vbOk" src="fx/vic/vic-esquina.webp" alt=""></button>`}}
+function pVicB(R){const sel=R.btsel!=null&&R.botin[R.btsel]?R.btsel:null,ps=R.botin.map((o,j)=>vbPanel(o,j,sel===j));
+ return barraTop()+`<div class="v3 vb"><div class="vbCab"><h2>${D('VICTORIA','VICTORY')}</h2><i class="vbLn"></i><div class="v3Rac"><img src="fx/vic/vic-lata.webp" alt=""><span><b>+${R.rac}</b> ${D('RACIONES','RATIONS')}</span></div></div>
+  <p class="vbSub"><i></i>${D('Elige tu botín','Pick your loot')}<i></i></p>
+  <div class="vbFila">${ps.map(p=>p.h).join('')}</div>
+  <div class="v3Bot"><button class="v3B v3Si vbBt" data-a="botin" data-i="${sel!=null?sel:-9}" ${sel!=null?'':'disabled'}>${sel!=null?esc(ps[sel].bt):D('Elige tu botín','Pick your loot')}</button></div></div>`}
 function pVic3(R){const sel=R.e3sel!=null&&R.elige3[R.e3sel]?R.e3sel:null,k=sel!=null?R.elige3[sel]:null;
  return barraTop()+`<div class="v3"><div class="v3Cab"><h2>${D('VICTORIA','VICTORY')}</h2><div class="v3Rac"><img src="fx/vic/vic-lata.webp" alt=""><span><b>+${R.rac}</b> ${D('raciones','rations')}</span></div></div>
   <p class="v3Sub">${D('Elige una carta para tu mazo.','Pick a card for your deck.')}</p>
   <div class="v3Fila">${R.elige3.map((q,j)=>v3Carta(q,j,sel===j)).join('')}</div>
   <div class="v3Bot"><button class="v3B v3No" data-a="b3" data-i="-1">${D('Seguir sin carta','Continue without a card')}</button><button class="v3B v3Si" data-a="b3" data-i="${sel!=null?sel:-9}" ${k?'':'disabled'}>${k?esc(D(`Añadir ${CARTAS[k].n[0]} al mazo`,`Add ${CARTAS[k].n[1]} to the deck`)):D('Añadir al mazo','Add to the deck')}</button></div></div>`}
 function pPremio(){const R=P.premio||{};{const sA=ascPaso();if(sA)return pAscenso(sA,R)}
- if(R.elige3&&!R.rec3&&!(R.recluta&&!R.recOk))return pVic3(R);let x=`<p>${D(`Ganaste. <b>+${R.rac} raciones.</b>`,`You won. <b>+${R.rac} rations.</b>`)}</p>`;const x0=x;
+ if(R.elige3&&!R.rec3&&!(R.recluta&&!R.recOk))return pVic3(R);
+ if(R.botin&&!R.elige3&&!R.rec3&&!(R.recluta&&!R.recOk))return pVicB(R);let x=`<p>${D(`Ganaste. <b>+${R.rac} raciones.</b>`,`You won. <b>+${R.rac} rations.</b>`)}</p>`;const x0=x;
  if(R.dmG)x+=`<p><b>${esc(TR(R.dmG))}</b> ${D('ya no vuelve a su guarida.','will not return to the lair.')}</p>`;
  if(R.jo)x+=`<p><b>${esc(joNom(R.jo))}</b> ${D(R.jo==='gemelos'?'ya no vuelven a su guarida.':'ya no vuelve a su guarida.',R.jo==='gemelos'?'will not return to their lair.':'will not return to the lair.')}${R.joAmu?' '+D('Entre lo que quedó había un amuleto.','Among what was left behind was an amulet.'):''}</p>`;
  if(R.leg&&CARTAS[R.leg])x+=`<p>${D('Y dejó atrás un arma legendaria:','And it left a legendary weapon behind:')} <b>${esc(D(...CARTAS[R.leg].n))}</b>. ${D('Ya está en tu mazo.','It is already in your deck.')}</p>`;
@@ -5096,7 +5139,7 @@ const AC={pac(t,i){pacElige(+t.dataset.i)},tRompe(t,i){comprar('romper',i)},trv(
  toma(t){tomarCarta(t.dataset.id2!=null?t.dataset.id2:t.dataset.id)},
  amus(){zoom=amuLista()+sinLista()+colLista();pintar()},heroeMas(){zoom=heroLista();son(sVuelta);pintar()},heroePon(t,i){if(ponHeroe(ORDEN_H[i]))son(sVuelta);zoom=null;pintar()},eclMas(){const m=colLee().eclMax||0;if(m&&ponEclipse(((P.ecl||0)+1)%(m+1)))son(sVuelta);pintar()},ev(t,i){resolverEv(i)},evc(t,i){evCiega(i)},espec(){const r=ordenEspecial();if(r&&r.then)return accion(()=>r);pintar()},
  tienda(){if(!P.tienda)surtir();tiendaV='menu';pintar()},tX(){tiendaV=null;if(deMain){deMain=0;return AC.cerrar()}pintar()},tCompra(t){const q=t.dataset.id2;if(q==='quitar'){tiendaV='quitar';return pintar()}if(q==='romper'){tiendaV='romper';return pintar()}comprar(q)},tQuita(t,i){comprar('quitar',i)},amuSi(){tomarAmu(null)},amuNo(){dejarAmu()},amuCambia(t,i){tomarAmu(i)},
- botin(t,i){tomarBotin(i)},asc(t,i){if(i>=0&&P.asc&&P.asc.length)elegirPasiva(P.asc[0],i)},ascsel(t,i){ASC_SEL=i;son(sVuelta);pintar()},
+ botin(t,i){if(i<0)return;tomarBotin(i)},bts(t,i){const R=P.premio;if(!R||!R.botin||!R.botin[i])return;R.btsel=i;son(sVuelta);pintar()},asc(t,i){if(i>=0&&P.asc&&P.asc.length)elegirPasiva(P.asc[0],i)},ascsel(t,i){ASC_SEL=i;son(sVuelta);pintar()},
  b3(t,i){if(i<-1)return;zoom=null;tomar3(i)},b3s(t,i){const R=P.premio;if(!R||!R.elige3||!R.elige3[i])return;if(R.e3sel===i)return AC.b3v(t,i);R.e3sel=i;son(sVuelta);pintar()},b3v(t,i){const R=P.premio;if(!R||!R.elige3||!R.elige3[i])return;const k=R.elige3[i],z=zoomC(k);son(sVuelta);
   z.x+=`<div class="zElige"><button class="verde" data-a="b3" data-i="${i}">${D('LLEVÁRMELA','TAKE IT')}</button><button class="chico" data-a="okz">${D('VER LAS OTRAS','SEE THE OTHERS')}</button></div>`;zoom=z;pintar()},rec3(t,i){tomarRec(i)},
  recok(){if(P.premio){P.premio.recOk=1;son(sVuelta);guardar();pintar()}},

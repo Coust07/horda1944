@@ -22,8 +22,11 @@ async def main():
         r=await ev("({fase:CAMP.fase,b:CAMP.P.premio.botin,n:CAMP.P.mazo.length,rz:CAMP.T.rareza})")
         b0=(r['b'] or [{}])[0];ks=b0.get('ks') or []
         chk('con ?nueva la primera opción del botín trae 3 cartas distintas',b0.get('t')=='cartas' and len(ks)==3 and len(set(ks))==3,r);chk('con la base nueva las rarezas van apagadas',r['rz']==0 and all('@' not in k for k in ks),r)
-        tx=await ev("(document.querySelector('.bot3 .opB[data-a=botin][data-i=\"0\"]')||{}).textContent||''");chk('la opción dice «Elige 1 de 3»','Elige 1 de 3' in tx,tx)
-        await pg.click('.bot3 .opB[data-a="botin"][data-i="0"]');await pg.wait_for_timeout(400)
+        tx=await ev("(document.querySelector('.vb .vbP[data-i=\"0\"]')||{}).textContent||''");chk('la opción dice «Elige 1 de 3»','Elige 1 de 3' in tx,tx)
+        chk('el botón del botín empieza apagado',await ev("document.querySelector('.vb .vbBt').disabled"))
+        await pg.click('.vb .vbP[data-i="0"]');await pg.wait_for_timeout(300)
+        chk('tocar el panel lo marca y no lo toma todavía',await ev("!!document.querySelector('.vb .vbP.sel')&&!CAMP.P.premio.elige3"))
+        await pg.click('.vb .vbBt');await pg.wait_for_timeout(400)
         g=await ev("({n:document.querySelectorAll('.v3 .v3C[data-a=b3s]').length,no:!!document.querySelector('.v3 .v3No[data-a=b3][data-i=\"-1\"]'),pq:[...document.querySelectorAll('.v3 .v3Pl')].map(e=>e.textContent),of:CAMP.P.stats.of,dis:document.querySelector('.v3 .v3Si').disabled})")
         chk('salen las 3 cartas con lo que dan al quemarlas, «Seguir sin carta» y «Añadir» apagado',g['n']==3 and g['no'] and g['dis'] and all('QUEMAR' in t for t in g['pq']),g);chk('se cuentan las 3 ofrecidas',sum((g['of'] or {}).values())==3,g)
         await pg.click('.v3 .v3C[data-a="b3s"][data-i="1"]');await pg.wait_for_timeout(400)
@@ -39,7 +42,7 @@ async def main():
         chk('te llevas la que tocaste',r2['n']==r['n']+1 and r2['ult']==ks[1] and sum((r2['el'] or {}).values())==1 and not r2['e3'],r2)
         # ninguna
         await abre(pg,ev,'http://localhost:8766/index.html?prueba&nueva');n0=await ev("CAMP.P.mazo.length")
-        await pg.click('.bot3 .opB[data-a="botin"][data-i="0"]');await pg.wait_for_timeout(300);await pg.click('.v3 .v3No');await pg.wait_for_timeout(300)
+        await pg.click('.vb .vbP[data-i="0"]');await pg.wait_for_timeout(200);await pg.click('.vb .vbBt');await pg.wait_for_timeout(300);await pg.click('.v3 .v3No');await pg.wait_for_timeout(300)
         r3=await ev("({n:CAMP.P.mazo.length,e3:CAMP.P.premio&&CAMP.P.premio.elige3,sig:!!document.querySelector('[data-a=sigue]')})");chk('con NINGUNA la baraja no cambia y ya puedes seguir',r3['n']==n0 and not r3['e3'] and r3['sig'],r3)
         # élite: la primera ya viene mejorada
         e=await ev("(()=>{let ok=0;for(let i=0;i<20;i++){const b=CAMP.armarBotin('elite');if(b[0].t==='cartas'&&b[0].ks[0].includes('+')&&!b[0].ks[1].includes('+'))ok++}return ok})()");chk('en élite la primera de las 3 ya viene mejorada',e==20,e)
