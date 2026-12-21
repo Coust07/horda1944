@@ -807,7 +807,7 @@ const CLAVE_V='nmd1944_campana',CLAVE_N='nmd1944_campana_nv',CLAVE=B2?'nmd1944_c
 (function(){if(location.search.includes('prueba'))return;try{const raw=localStorage.getItem(CLAVE_V);if(!raw||localStorage.getItem(CLAVE_N))return;const p=JSON.parse(raw);if(!p||!Array.isArray(p.mazo))return;
  const esNv=p.base!=null?!!p.base:!p.mazo.some(k=>CARTAS[k]&&CARTAS[k].t==='mun');if(esNv){localStorage.setItem(CLAVE_N,raw);localStorage.removeItem(CLAVE_V)}}catch(e){}})();
 // LETRERO DE VERSIÓN en la esquina (v0.98): SUBIR ESTE NÚMERO EN CADA COMMIT. Dice también qué base está corriendo.
-const VERSION='0.99.58';
+const VERSION='0.99.59';
 const verTxt=()=>{let b=NV?(SIN_ADMIN?['base nueva','new base']:['base nueva + administración','new base + admin']):['base anterior','old base'];try{b=D(b[0],b[1])}catch(e){b=b[0]}return 'v'+VERSION+' · '+(b2On()?'BETA 2 · ':'')+b};
 function verPon(){try{if(document.getElementById('nmdVer'))return;const e=document.createElement('div');e.id='nmdVer';e.textContent=verTxt();
  let ch=false;try{ch=Math.min(screen.width,screen.height)<600}catch(e2){}
@@ -3658,6 +3658,10 @@ css.textContent=`
 #camp .mkI{width:1.15em;height:1.15em;border-radius:0;background:transparent center/contain no-repeat;box-shadow:none;animation:none;filter:drop-shadow(0 .06em .1em #000) drop-shadow(0 0 .12em #000)}
 #camp .ptR .mkCol{left:-.5em;top:1em}#camp .ptR .mkI{width:1em;height:1em}
 #camp .mkI.mk-ok{opacity:.55}
+/* qué es la marca (v0.99.59) */
+.mkTip{position:fixed;z-index:2147483600;transform:translateY(-50%);max-width:16em;padding:.35em .65em;font:600 13px/1.25 'Source Sans 3',system-ui,sans-serif;color:#f3e3bf;background:#17130e;border:1px solid #8c7444;border-radius:.3em;box-shadow:0 .2em .6em #000c;pointer-events:none;opacity:0;transition:opacity .12s}
+.mkTip.on{opacity:1}
+#camp .mkI{cursor:help;pointer-events:auto}
 /* ---------- INSPECCIÓN DEL SOLDADO (maqueta de Raúl, 21-dic) ---------- */
 #camp .insM{background:rgba(4,4,6,.78)}
 #camp .insP{position:relative;display:flex;gap:1.5em;align-items:center;width:min(66em,96%);max-height:94%;box-sizing:border-box;padding:2.1em 2.3em 2em 2.1em;border:1px solid transparent;border-image:url(fx/ins/ins-panel.webp) 150 fill / 3em stretch;filter:drop-shadow(0 1.4em 2.4em rgba(0,0,0,.85));cursor:default}
@@ -4029,7 +4033,7 @@ const ojoL=p=>{const L=[];if(!C||!C.mesa)return L;
  if(C.sirM!=null&&vivos().some(z=>kz0(z).sirena)){const v=enPie().find(u=>u.s.id===C.sirM);if(v&&v.pos===p)L.push(b3Firme(v)?['sirena ok','sirena','',D('La Sirena lo llama, pero aguanta en su puesto','The Siren calls him, but he holds his post')]:['sirena','sirena','',D('La Sirena: la próxima ronda lo saca de su puesto','The Siren: next round she drives him off his post')])}
  if(C.proc&&(C.proc.left>0||vivos().some(z=>kz0(z).proc))&&(p===C.proc.pos||p===({0:3,2:4})[C.proc.pos]))L.push(['proc','procesion','',D('La Procesión pasa por este puesto','The Procession passes this post')]);
  return L};
-const mkCol=p=>{const L=ojoL(p);return L.length?`<div class="mkCol">${L.map(x=>`<i class="mkI mk-${x[0].replace(' ',' mk-')}" style="background-image:url(fx/marcas/mk-${x[1]}.webp)" title="${esc(x[3])}"></i>`).join('')}</div>`:''};
+const mkCol=p=>{const L=ojoL(p);return L.length?`<div class="mkCol">${L.map(x=>`<i class="mkI mk-${x[0].replace(' ',' mk-')}" style="background-image:url(fx/marcas/mk-${x[1]}.webp)" data-t="${esc(x[3])}"></i>`).join('')}</div>`:''};
 // a quién le pegan los nuevos
 function blancosB3(z,k){if(k.franco){const r=enPie().filter(u=>!u.oculto&&u.pos>=3);if(r.length)return r}
  if(k.proc&&C.proc){const v=enPie().filter(u=>!u.oculto),a=v.find(u=>u.pos===C.proc.pos)||v.find(u=>u.pos===({0:3,2:4})[C.proc.pos]);return a?[a]:[]}return null}
@@ -5418,6 +5422,13 @@ function sueltaFl(ev){if(!arr)return;const a=arr;arr=null;if(!a.on)return;arrast
  if(!a.pa)return;const g=a.area?((el&&el.closest('.grp'))||zCerca(x,y,true)):null,zt=(el&&el.closest('[data-a="z"]'))||(g?g.querySelector('[data-a="z"]'):(a.area?null:zCerca(x,y,false)));
  if(zt){const z=zPorId(zt.dataset.id),b=a.esc&&a.src.t==='u'?blancosEsc(a,zt,x):null,rep=b&&b.o?{otro:b.o}:undefined;alLibre(()=>{if(!z||z.hp<=0||(a.k&&C.mano[a.src.i]!==a.k))return pintar();C.sel=a.src;sobreZ(z,rep)})}}   // fuera de un blanco: se cancela sin gastar Mando ni munición
 addEventListener('pointerup',sueltaFl);
+// 21-dic: la marca dice qué es al pasar el mouse o al tocarla
+let mkTip=null,mkTT=0;const mkVer=el=>{if(!mkTip){mkTip=document.createElement('div');mkTip.className='mkTip';document.body.appendChild(mkTip)}
+ mkTip.textContent=el.dataset.t;const r=el.getBoundingClientRect();mkTip.style.left=(r.right+8)+'px';mkTip.style.top=(r.top+r.height/2)+'px';mkTip.classList.add('on');
+ const w=mkTip.getBoundingClientRect();if(w.right>innerWidth-6)mkTip.style.left=(r.left-8-w.width)+'px'},mkQuita=()=>{clearTimeout(mkTT);if(mkTip)mkTip.classList.remove('on')};
+raiz.addEventListener('pointerover',ev=>{const m=ev.target.closest&&ev.target.closest('.mkI');if(m&&ev.pointerType==='mouse'){clearTimeout(mkTT);mkVer(m)}});
+raiz.addEventListener('pointerout',ev=>{if(ev.pointerType==='mouse'&&ev.target.closest&&ev.target.closest('.mkI'))mkQuita()});
+raiz.addEventListener('pointerdown',ev=>{const m=ev.target.closest&&ev.target.closest('.mkI');if(!m){if(ev.pointerType!=='mouse')mkQuita();return}ev.stopPropagation();mkVer(m);clearTimeout(mkTT);mkTT=setTimeout(mkQuita,2600)},true);
 // 21-dic (pedido de Raúl): clic derecho sobre una carta la abre en grande para ver sus habilidades y boosts
 raiz.addEventListener('contextmenu',ev=>{if(!P||modal)return;const t=ev.target.closest('[data-a]');if(!t)return;const a=t.dataset.a;let z=null;
  if(C&&fase==='pelea'&&a==='u'){const u=C.mesa[+t.dataset.i];if(u)z=zoomS(u.s,u)}
