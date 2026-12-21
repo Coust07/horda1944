@@ -807,7 +807,7 @@ const CLAVE_V='nmd1944_campana',CLAVE_N='nmd1944_campana_nv',CLAVE=B2?'nmd1944_c
 (function(){if(location.search.includes('prueba'))return;try{const raw=localStorage.getItem(CLAVE_V);if(!raw||localStorage.getItem(CLAVE_N))return;const p=JSON.parse(raw);if(!p||!Array.isArray(p.mazo))return;
  const esNv=p.base!=null?!!p.base:!p.mazo.some(k=>CARTAS[k]&&CARTAS[k].t==='mun');if(esNv){localStorage.setItem(CLAVE_N,raw);localStorage.removeItem(CLAVE_V)}}catch(e){}})();
 // LETRERO DE VERSIÓN en la esquina (v0.98): SUBIR ESTE NÚMERO EN CADA COMMIT. Dice también qué base está corriendo.
-const VERSION='0.99.51';
+const VERSION='0.99.52';
 const verTxt=()=>{let b=NV?(SIN_ADMIN?['base nueva','new base']:['base nueva + administración','new base + admin']):['base anterior','old base'];try{b=D(b[0],b[1])}catch(e){b=b[0]}return 'v'+VERSION+' · '+(b2On()?'BETA 2 · ':'')+b};
 function verPon(){try{if(document.getElementById('nmdVer'))return;const e=document.createElement('div');e.id='nmdVer';e.textContent=verTxt();
  let ch=false;try{ch=Math.min(screen.width,screen.height)<600}catch(e2){}
@@ -3648,7 +3648,7 @@ css.textContent=`
 #camp .insOps{display:grid;grid-template-columns:1fr 1fr;gap:.55em}
 #camp .insPl{position:relative;display:flex;align-items:center;gap:.75em;min-height:4.6em;padding:.75em .9em;border:1px solid transparent;border-image:url(fx/ins/ins-placa.webp) 34 fill / .9em stretch}
 #camp .insPl.on{box-shadow:0 0 0 2px #D7AB62,0 0 1em rgba(215,171,98,.25);border-radius:.4em}
-#camp .insI{flex:none;width:3.3em;height:3.3em;border:2px solid #9b8456;border-radius:.3em;background:#171C1D center/cover;display:grid;place-items:center}
+#camp .insI{flex:none;width:3.3em;height:3.3em;border:2px solid #9b8456;border-radius:.3em;background:#171C1D center/88% no-repeat;display:grid;place-items:center}
 #camp .insI.sv svg{width:62%;height:62%;color:#d8b26a}
 #camp .insSp{flex:none;align-self:stretch;width:1px;background:#766447}
 #camp .insPt{display:flex;flex-direction:column;gap:.15em;min-width:0}
@@ -5077,9 +5077,11 @@ const INS_SVG={
  ok:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l5 5 10-11"/></svg>',
  pas:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 2.8l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 16.8l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>'};
 // iconos de cada pasiva: fx/ins/pas-<clave>.webp (Raúl los genera); mientras no estén, una estrella
-const PAS_ICO={};
-const insIco=k=>PAS_ICO[k]?`<i class="insI" style="background-image:url(fx/ins/pas-${k}.webp)"></i>`:`<i class="insI sv">${INS_SVG.pas}</i>`;
-function insPlaca(o,est,s){return `<div class="insPl ${est}">${insIco(o[0])}<i class="insSp"></i><div class="insPt"><b>${D(...o[1])}</b><span>${D(...o[2])}</span></div>${est==='on'?(fatBl(s,'pas:'+o[0])?`<em class="insEq fat">${D('Bloqueada por fatiga','Blocked by fatigue')}</em>`:`<em class="insEq">${INS_SVG.ok}${D('Equipada','Equipped')}</em>`):''}</div>`}
+const PAS_ICO={tiroatiro:1,manorapida:1,fuegoapoyo:1};
+// pasivas que en un tipo llevan otro nombre: su propio ícono
+const PAS_ALIAS={'trinchero:corredera':'manorapida','bar:cinta':'fuegoapoyo','bar:rafaga':'tiroatiro'};
+const insIco=(k,cl)=>(k=PAS_ALIAS[cl+':'+k]||k,PAS_ICO[k])?`<i class="insI" style="background-image:url(fx/ins/pas-${k}.webp)"></i>`:`<i class="insI sv">${INS_SVG.pas}</i>`;
+function insPlaca(o,est,s){return `<div class="insPl ${est}">${insIco(o[0],s.cl)}<i class="insSp"></i><div class="insPt"><b>${D(...o[1])}</b><span>${D(...o[2])}</span></div>${est==='on'?(fatBl(s,'pas:'+o[0])?`<em class="insEq fat">${D('Bloqueada por fatiga','Blocked by fatigue')}</em>`:`<em class="insEq">${INS_SVG.ok}${D('Equipada','Equipped')}</em>`):''}</div>`}
 function insPas(s){if(!T.pasiva||esStaff(s)||!(PASIVAS_C[s.cl]||[]).length)return '';const V=T.vetPas,n=Math.min(s.pel||0,V),p=pasDe(s),O=PASIVAS_C[s.cl];
  const cab=`<div class="insPh"><h3>${D('Pasiva','Passive')}</h3><i class="insV"></i><span>${D(`${n} de ${V} peleas`,`${n} of ${V} fights`)}</span><span class="insDots">${Array.from({length:V},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</span></div>`;
  if(p)return `<section class="insSec">${cab}${insPlaca(p,'on',s)}</section>`;
