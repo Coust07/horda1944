@@ -807,7 +807,7 @@ const CLAVE_V='nmd1944_campana',CLAVE_N='nmd1944_campana_nv',CLAVE=B2?'nmd1944_c
 (function(){if(location.search.includes('prueba'))return;try{const raw=localStorage.getItem(CLAVE_V);if(!raw||localStorage.getItem(CLAVE_N))return;const p=JSON.parse(raw);if(!p||!Array.isArray(p.mazo))return;
  const esNv=p.base!=null?!!p.base:!p.mazo.some(k=>CARTAS[k]&&CARTAS[k].t==='mun');if(esNv){localStorage.setItem(CLAVE_N,raw);localStorage.removeItem(CLAVE_V)}}catch(e){}})();
 // LETRERO DE VERSIÓN en la esquina (v0.98): SUBIR ESTE NÚMERO EN CADA COMMIT. Dice también qué base está corriendo.
-const VERSION='0.99.48';
+const VERSION='0.99.49';
 const verTxt=()=>{let b=NV?(SIN_ADMIN?['base nueva','new base']:['base nueva + administración','new base + admin']):['base anterior','old base'];try{b=D(b[0],b[1])}catch(e){b=b[0]}return 'v'+VERSION+' · '+(b2On()?'BETA 2 · ':'')+b};
 function verPon(){try{if(document.getElementById('nmdVer'))return;const e=document.createElement('div');e.id='nmdVer';e.textContent=verTxt();
  let ch=false;try{ch=Math.min(screen.width,screen.height)<600}catch(e2){}
@@ -3636,7 +3636,7 @@ css.textContent=`
 #camp .v3 .v3C.sel .v3Mar{opacity:1}
 #camp .v3 .v3Ok{position:absolute;right:-10%;top:-7%;width:23%;height:auto;aspect-ratio:1;pointer-events:none;opacity:0;transform:scale(.4) rotate(-25deg);transition:opacity .16s,transform .3s cubic-bezier(.2,1.6,.4,1);filter:drop-shadow(0 .15em .2em rgba(0,0,0,.7))}
 #camp .v3 .v3C.sel .v3Ok{opacity:1;transform:none}
-#camp .v3 .v3Pl{box-sizing:border-box;width:calc(100% + 2.2em);min-height:3.1em;display:flex;align-items:center;justify-content:center;text-align:center;padding:.4em .85em;background:url(fx/vic/vic-placa-olivo.webp) center/100% 100% no-repeat;font:600 .95em/1.18 'Barlow Condensed',Oswald,sans-serif;letter-spacing:.035em;color:#e4c98c;text-transform:uppercase}
+#camp .v3 .v3Pl{box-sizing:border-box;width:calc(100% + 3em);min-height:3.1em;display:flex;align-items:center;justify-content:center;text-align:center;padding:.45em 1.35em;background:url(fx/vic/vic-placa-olivo.webp) center/100% 100% no-repeat;font:600 .9em/1.2 'Barlow Condensed',Oswald,sans-serif;letter-spacing:.02em;color:#e4c98c;text-transform:uppercase}
 #camp .v3 .v3Pl{flex-direction:column}#camp .v3 .v3Q{white-space:nowrap}#camp .v3 .rzE{margin:-.4em 0 -.2em}
 #camp .v3Bot{display:flex;gap:2em;margin-top:.7em}
 #camp .v3 button.v3B{min-height:0;height:2.5em;padding:0 2em;border:0;background:center/100% 100% no-repeat;font:700 1.35em/1 'Barlow Condensed',Oswald,sans-serif;letter-spacing:.02em;cursor:pointer;transition:transform .15s,filter .15s}
