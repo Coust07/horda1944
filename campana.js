@@ -807,7 +807,7 @@ const CLAVE_V='nmd1944_campana',CLAVE_N='nmd1944_campana_nv',CLAVE=B2?'nmd1944_c
 (function(){if(location.search.includes('prueba'))return;try{const raw=localStorage.getItem(CLAVE_V);if(!raw||localStorage.getItem(CLAVE_N))return;const p=JSON.parse(raw);if(!p||!Array.isArray(p.mazo))return;
  const esNv=p.base!=null?!!p.base:!p.mazo.some(k=>CARTAS[k]&&CARTAS[k].t==='mun');if(esNv){localStorage.setItem(CLAVE_N,raw);localStorage.removeItem(CLAVE_V)}}catch(e){}})();
 // LETRERO DE VERSIÓN en la esquina (v0.98): SUBIR ESTE NÚMERO EN CADA COMMIT. Dice también qué base está corriendo.
-const VERSION='0.99.56';
+const VERSION='0.99.57';
 const verTxt=()=>{let b=NV?(SIN_ADMIN?['base nueva','new base']:['base nueva + administración','new base + admin']):['base anterior','old base'];try{b=D(b[0],b[1])}catch(e){b=b[0]}return 'v'+VERSION+' · '+(b2On()?'BETA 2 · ':'')+b};
 function verPon(){try{if(document.getElementById('nmdVer'))return;const e=document.createElement('div');e.id='nmdVer';e.textContent=verTxt();
  let ch=false;try{ch=Math.min(screen.width,screen.height)<600}catch(e2){}
@@ -3640,6 +3640,19 @@ css.textContent=`
 #camp .pto.mk-tambor{--mki:url(fx/marcas/mk-tambor.webp)}
 #camp .pto.mk-proc{--mki:url(fx/marcas/mk-procesion.webp)}
 #camp .pto.mk-precio.mk-ok,#camp .pto.mk-sirena.mk-ok{--mki:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f3dfb0' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M4.5 12.5l5 5 10-11'/></svg>")}
+/* marcas al lado izquierdo, apiladas (v0.99.57) */
+#camp .pto.ojo::after,#camp .pto.ojo::before{content:none}
+#camp .pto.ojo{box-shadow:none;animation:none}
+#camp .mkCol{position:absolute;left:-1.05em;top:1.2em;display:flex;flex-direction:column;gap:.35em;z-index:7}
+#camp .mkI{--mk:#d2463a;position:relative;display:block;width:2.15em;height:2.15em;border-radius:50%;background:#15110d center/80% no-repeat;box-shadow:0 0 0 .13em var(--mk),0 0 .7em color-mix(in srgb,var(--mk) 55%,transparent),0 .15em .35em #000d;font-style:normal;cursor:help}
+#camp .mkI.mk-sirena{--mk:#5fa8d3;animation:mkSir2 1.5s ease-in-out infinite}
+#camp .mkI.mk-proc{--mk:#d9a441}
+#camp .mkI.mk-ok{--mk:#7fa35a;animation:none}
+@keyframes mkSir2{50%{box-shadow:0 0 0 .13em #9fd3f2,0 0 1.3em #5fa8d3,0 .15em .35em #000d}}
+#camp .mkI b{position:absolute;right:-.5em;bottom:-.3em;padding:.05em .3em;font:700 .68em/1.1 Oswald,sans-serif;color:#fff;background:var(--mk);border-radius:.3em;box-shadow:0 1px 2px #000a}
+#camp .mkI s{position:absolute;right:-.35em;bottom:-.3em;width:.95em;height:.95em;border-radius:50%;background:#7fa35a url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'><path d='M5 12.5l4.5 4.5L19 7'/></svg>") center/72% no-repeat;text-decoration:none}
+#camp .ptR .mkCol{left:-.95em;top:.8em}#camp .ptR .mkI{width:1.8em;height:1.8em}
+@media (prefers-reduced-motion:reduce){#camp .mkI.mk-sirena{animation:none}}
 /* ---------- INSPECCIÓN DEL SOLDADO (maqueta de Raúl, 21-dic) ---------- */
 #camp .insM{background:rgba(4,4,6,.78)}
 #camp .insP{position:relative;display:flex;gap:1.5em;align-items:center;width:min(66em,96%);max-height:94%;box-sizing:border-box;padding:2.1em 2.3em 2em 2.1em;border:1px solid transparent;border-image:url(fx/ins/ins-panel.webp) 150 fill / 3em stretch;filter:drop-shadow(0 1.4em 2.4em rgba(0,0,0,.85));cursor:default}
@@ -4003,6 +4016,15 @@ const ojoTx=p=>{if(!C)return '';if(C.precio&&C.precio.r===C.ronda&&C.mesa){const
  if(C.sirM!=null&&vivos().some(z=>kz0(z).sirena)){const v=enPie().find(u=>u.s.id===C.sirM);if(v&&v.pos===p)return b3Firme(v)?D('SIRENA · AGUANTA','SIREN · HOLDS'):D('SIRENA · LO MUEVE','SIREN · MOVES HIM')}
  if(C.proc&&(C.proc.left>0||vivos().some(z=>kz0(z).proc))&&(p===C.proc.pos||p===({0:3,2:4})[C.proc.pos]))return D('PROCESIÓN','PROCESSION');return ''};
 const ojoK=p=>{const t=ojoTx(p);return !t?'':/SIRENA|SIREN/.test(t)?(/AGUANTA|HOLDS/.test(t)?'sirena ok':'sirena'):/OJO|EYE/.test(t)?'ojo':/SALVO|SAFE/.test(t)?'precio ok':/PRECIO|PRICE/.test(t)?'precio':/TAMBOR|DRUM/.test(t)?'tambor':/OBÚS|SHELL/.test(t)?'obus':'proc'};
+// todas las marcas de un puesto: [clase, ícono, número, texto]
+const ojoL=p=>{const L=[];if(!C||!C.mesa)return L;
+ if(C.precio&&C.precio.r===C.ronda){const v=enPie().find(u=>u.s.id===C.precio.id);if(v&&v.pos===p)L.push(fasSalva(v)?['precio ok','precio','',D('A salvo del precio','Safe from the price')]:['precio','precio','−'+T.fasPrecio,D(`Precio: −${T.fasPrecio}`,`Price: −${T.fasPrecio}`)])}
+ if(C.anun&&C.anun.r===C.ronda&&C.anun.pos===p)L.push(['ojo','ojo','−'+T.herDano,D(`El Ojo: −${T.herDano} a este puesto`,`The Eye: −${T.herDano} on this post`)]);
+ (C.marcasP||[]).filter(x=>x.r===C.ronda&&x.pos===p&&(zPorId(x.por)||{}).hp>0).forEach(m=>L.push(m.k==='tambor'?['tambor','tambor','−'+m.d,D(`Tambor: −${m.d} a este puesto`,`Drum: −${m.d} on this post`)]:['obus','obus','−'+m.d,D(`Obús: −${m.d} cae en este puesto`,`Shell: −${m.d} lands on this post`)]));
+ if(C.sirM!=null&&vivos().some(z=>kz0(z).sirena)){const v=enPie().find(u=>u.s.id===C.sirM);if(v&&v.pos===p)L.push(b3Firme(v)?['sirena ok','sirena','',D('La Sirena lo llama, pero aguanta en su puesto','The Siren calls him, but he holds his post')]:['sirena','sirena','',D('La Sirena: la próxima ronda lo saca de su puesto','The Siren: next round she drives him off his post')])}
+ if(C.proc&&(C.proc.left>0||vivos().some(z=>kz0(z).proc))&&(p===C.proc.pos||p===({0:3,2:4})[C.proc.pos]))L.push(['proc','procesion','',D('La Procesión pasa por este puesto','The Procession passes this post')]);
+ return L};
+const mkCol=p=>{const L=ojoL(p);return L.length?`<div class="mkCol">${L.map(x=>`<i class="mkI mk-${x[0].replace(' ',' mk-')}" style="background-image:url(fx/marcas/mk-${x[1]}.webp)" title="${esc(x[3])}">${x[2]?`<b>${x[2]}</b>`:''}${/ok/.test(x[0])?'<s></s>':''}</i>`).join('')}</div>`:''};
 // a quién le pegan los nuevos
 function blancosB3(z,k){if(k.franco){const r=enPie().filter(u=>!u.oculto&&u.pos>=3);if(r.length)return r}
  if(k.proc&&C.proc){const v=enPie().filter(u=>!u.oculto),a=v.find(u=>u.pos===C.proc.pos)||v.find(u=>u.pos===({0:3,2:4})[C.proc.pos]);return a?[a]:[]}return null}
@@ -4914,7 +4936,7 @@ function pInforme(){const z1=C.grupos.flat(),det=z1.filter(z=>C.inf.includes(z.i
  const fz=det.map(z=>P.visto[z.n]||z.jefe||z.elite?`<div class="ft z ${z.jefe?'jefe':''}" data-a="zi" data-id2="${z.id}" style="background-image:url(${z.img})${zBp(z)}"><b>${esc(nomZ(z))}</b><span class="bd atq">${z.atq}</span><span class="bd vid">${z.hp}</span></div>`:`<div class="ft z sil"><span>???</span></div>`).join('');
  const sabe=det.filter(z=>P.visto[z.n]&&P.reac[z.n]&&z.x).map(z=>`<p><b>${esc(nomZ(z))}:</b> ${D(...z.x)}</p>`).filter((v,i,a)=>a.indexOf(v)===i).join('');
  const fila=[3,0,1,2,4].map(p=>{const id=Object.keys(C.form).find(k=>C.form[k]===p),so=id?P.plantel.find(x=>x.id===+id):null;
-   return `<div class="pto ${p>2?'ptR':''} ${ojoTx(p)?'ojo mk-'+ojoK(p).replace(' ',' mk-'):''}" data-ojo="${ojoTx(p)}" data-p="${p}" data-l="${p>2?D('ATRÁS','REAR'):''}">${so?fichaSold(so,C.swap===so.id?'sel':'',{a:'frm',num:C.orden.indexOf(so.id)+1,pos:p}):`<div class="hue" data-a="pto" data-p="${p}"><span>${p>2?D('ATRÁS','REAR'):D('FRENTE','FRONT')}</span></div>`}</div>`}).join('');
+   return `<div class="pto ${p>2?'ptR':''} ${ojoTx(p)?'ojo mk-'+ojoK(p).replace(' ',' mk-'):''}" data-ojo="${ojoTx(p)}" data-p="${p}" data-l="${p>2?D('ATRÁS','REAR'):''}">${mkCol(p)}${so?fichaSold(so,C.swap===so.id?'sel':'',{a:'frm',num:C.orden.indexOf(so.id)+1,pos:p}):`<div class="hue" data-a="pto" data-p="${p}"><span>${p>2?D('ATRÁS','REAR'):D('FRENTE','FRONT')}</span></div>`}</div>`}).join('');
  const ent=C.orden.map((id,i)=>`<button class="chico cent ${C.swapO===i?'sel':''}" data-a="ent" data-i="${i}"><b>${i+1}</b> ${esc(corto(P.plantel.find(x=>x.id===id).nom))}</button>`).join('');
  return barraTop()+`<div class="cInf"><div class="iz"><h3>${D('INFORME DE '+esc((P.expl||{nom:'Hollis'}).nom.toUpperCase()),esc((P.expl||{nom:'Hollis'}).nom.toUpperCase())+'\'S REPORT')}${C.noche?' · '+D('DE NOCHE','AT NIGHT'):''}</h3>
   ${C.ciegoTx?`<p>${D('«'+C.ciegoTx.es+'»','“'+C.ciegoTx.en+'”')}</p>`:''}<p>${C.infTx&&(C.infTx.k==='informe')===!!det.length?D('«'+C.infTx.es+'»','“'+C.infTx.en+'”').replace('{n}',det.length):det.length?D(`«Sargento, vi <b>${det.length}</b>. Puede haber más.»`,`“Sarge, I saw <b>${det.length}</b>. There may be more.”`):D('«No se ve nada, sargento. Están ahí, pero no los distingo.»','“Can\'t see a thing, Sarge. They\'re out there, but I can\'t make them out.”')}</p>
@@ -4934,7 +4956,7 @@ function pPelea(){const h=HE(),u=C.sel&&C.sel.t==='u'?C.mesa[C.sel.i]:null,ck=C.
  // la formación: retaguardia a los lados y más abajo; el que todavía no entra se ve como sombra en su puesto
  const tom=[],fan={};let sk=0;C.cola.forEach((q,i)=>{const d=destino(q,tom);if(d!=null){tom.push(d);fan[d]={q,r:C.ronda+1+i-sk}}if(tieneP(q,'corre'))sk++});
  const form=[3,0,1,2,4].map(p=>{const i=C.mesa.findIndex(x=>(x.s.hp>0||x.grave>0)&&x.pos===p),g=fan[p];
-  return `<div class="pto ${p>2?'ptR':''} ${ojoTx(p)?'ojo mk-'+ojoK(p).replace(' ',' mk-'):''}" data-ojo="${ojoTx(p)}" data-p="${p}" data-l="${p>2?D('ATRÁS','REAR'):''}">${i>=0?fichaU(C.mesa[i],i,am.m[C.mesa[i].s.id]):`<div class="hue ${g?'fan':''}" data-a="pto" data-p="${p}"${g?` style="background-image:url(${g.q.s?fotoS(g.q.s):CL[g.q.cl].img})"`:''}><span>${g?D('RONDA','ROUND')+' '+g.r:p>2?D('ATRÁS','REAR'):D('FRENTE','FRONT')}</span></div>`}</div>`}).join('');
+  return `<div class="pto ${p>2?'ptR':''} ${ojoTx(p)?'ojo mk-'+ojoK(p).replace(' ',' mk-'):''}" data-ojo="${ojoTx(p)}" data-p="${p}" data-l="${p>2?D('ATRÁS','REAR'):''}">${mkCol(p)}${i>=0?fichaU(C.mesa[i],i,am.m[C.mesa[i].s.id]):`<div class="hue ${g?'fan':''}" data-a="pto" data-p="${p}"${g?` style="background-image:url(${g.q.s?fotoS(g.q.s):CL[g.q.cl].img})"`:''}><span>${g?D('RONDA','ROUND')+' '+g.r:p>2?D('ATRÁS','REAR'):D('FRENTE','FRONT')}</span></div>`}</div>`}).join('');
   const libres=enPie().some(x=>!x.usado),listo=!C.turnoZ&&(T.libre?!libres:(C.mando<1||!libres)),apZ=(u&&!C.mov&&!u.usado&&alcanza(u))||(ck&&ck.obj==='z'),apU=(ck&&(ck.obj==='u'||ck.obj==='a'))||(u&&esCur(u)&&!u.usado),apH=P.salud<P.saludMax&&((ck&&ck.obj==='a')||(u&&esCur(u)&&!u.usado&&!C.mov));
  const sm=!turbo&&C.sinMun&&performance.now()-C.sinMun<1500;
  let bar='';
