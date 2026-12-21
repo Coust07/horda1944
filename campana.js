@@ -807,7 +807,7 @@ const CLAVE_V='nmd1944_campana',CLAVE_N='nmd1944_campana_nv',CLAVE=B2?'nmd1944_c
 (function(){if(location.search.includes('prueba'))return;try{const raw=localStorage.getItem(CLAVE_V);if(!raw||localStorage.getItem(CLAVE_N))return;const p=JSON.parse(raw);if(!p||!Array.isArray(p.mazo))return;
  const esNv=p.base!=null?!!p.base:!p.mazo.some(k=>CARTAS[k]&&CARTAS[k].t==='mun');if(esNv){localStorage.setItem(CLAVE_N,raw);localStorage.removeItem(CLAVE_V)}}catch(e){}})();
 // LETRERO DE VERSIÓN en la esquina (v0.98): SUBIR ESTE NÚMERO EN CADA COMMIT. Dice también qué base está corriendo.
-const VERSION='0.99.49';
+const VERSION='0.99.50';
 const verTxt=()=>{let b=NV?(SIN_ADMIN?['base nueva','new base']:['base nueva + administración','new base + admin']):['base anterior','old base'];try{b=D(b[0],b[1])}catch(e){b=b[0]}return 'v'+VERSION+' · '+(b2On()?'BETA 2 · ':'')+b};
 function verPon(){try{if(document.getElementById('nmdVer'))return;const e=document.createElement('div');e.id='nmdVer';e.textContent=verTxt();
  let ch=false;try{ch=Math.min(screen.width,screen.height)<600}catch(e2){}
@@ -5265,7 +5265,14 @@ function sueltaFl(ev){if(!arr)return;const a=arr;arr=null;if(!a.on)return;arrast
  if(T.parque&&a.src&&a.src.t==='c'&&el&&el.closest('[data-id="muni"]')){const i=a.src.i;return alLibre(()=>{if(C&&C.mano[i]===a.k)accion(()=>quemarCarta(i));else pintar()})}
  if(!a.pa)return;const g=a.area?((el&&el.closest('.grp'))||zCerca(x,y,true)):null,zt=(el&&el.closest('[data-a="z"]'))||(g?g.querySelector('[data-a="z"]'):(a.area?null:zCerca(x,y,false)));
  if(zt){const z=zPorId(zt.dataset.id),b=a.esc&&a.src.t==='u'?blancosEsc(a,zt,x):null,rep=b&&b.o?{otro:b.o}:undefined;alLibre(()=>{if(!z||z.hp<=0||(a.k&&C.mano[a.src.i]!==a.k))return pintar();C.sel=a.src;sobreZ(z,rep)})}}   // fuera de un blanco: se cancela sin gastar Mando ni munición
-addEventListener('pointerup',sueltaFl);addEventListener('pointercancel',()=>sueltaFl(null));
+addEventListener('pointerup',sueltaFl);
+// 21-dic (pedido de Raúl): clic derecho sobre una carta la abre en grande para ver sus habilidades y boosts
+raiz.addEventListener('contextmenu',ev=>{if(!P||modal)return;const t=ev.target.closest('[data-a]');if(!t)return;const a=t.dataset.a;let z=null;
+ if(C&&fase==='pelea'&&a==='u'){const u=C.mesa[+t.dataset.i];if(u){z=zoomS(u.s);const pq=porque(u,1);if(pq)z.x+=`<div class="pqz">${pq}</div>`}}
+ else if(C&&(a==='z'||a==='zi')){const q=zPorId(t.dataset.id||t.dataset.id2);if(q)z=zoomZ(q)}
+ else if(C&&fase==='pelea'&&a==='c'){const k=C.mano[+t.dataset.i];if(k)z=zoomC(k)}
+ else if(t.classList.contains('ft')&&t.classList.contains('u')&&t.dataset.i){const q=P.plantel.find(x=>String(x.id)===t.dataset.i);if(q)z=zoomS(q)}
+ if(!z)return;ev.preventDefault();arr=null;try{flQuita()}catch(e){}zoom=z;son(sVuelta);pintar()});addEventListener('pointercancel',()=>sueltaFl(null));
 // ---------- la mano, con la fluidez del juego base (14-dic): la carta bajo el dedo o el mouse se levanta grande y las vecinas
 // se abren; deslizar de lado cambia de carta; hacia arriba la saca: flecha si apunta a un zombi, y si no la carta sigue al dedo
 // y se suelta sobre un soldado, sobre ti o sobre la mesa. Un toque sigue eligiéndola, como antes. ----------
