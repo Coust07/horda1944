@@ -5354,9 +5354,12 @@ window.HORDA={union:ETAPA1,irLugar:d=>irLugar(d),lugarN:d=>{const i=LUGARES.inde
 <script src="campana.js"></script>
 <script>
 // BETA 2 (20-dic-2026): la campaña con la pelea de baraja. Se entra y se sale recargando con o sin ?beta2; cada una guarda su propia partida.
-(function(){const b=document.getElementById('mBeta2');if(!b)return;const en=/[?&]beta2/.test(location.search);
+// v0.99.47: se queda prendida en el navegador (no solo en la URL) hasta que tocas SALIR DE BETA 2
+(function(){const b=document.getElementById('mBeta2');if(!b)return;let ls=null;try{ls=localStorage.getItem('nmd1944_b2')}catch(e){}
+ const en=/[?&]beta2/.test(location.search)||(ls==='1'&&!/[?&]prueba/.test(location.search));
  if(en){b.innerHTML='SALIR DE BETA 2';b.setAttribute('data-en','LEAVE BETA 2')}
- b.addEventListener('click',()=>{const q=new URLSearchParams(location.search);if(en)q.delete('beta2');else q.set('beta2','');const t=q.toString().replace(/=(&|$)/g,'$1');location.search=t?'?'+t:''})})();
+ b.addEventListener('click',()=>{try{if(en)localStorage.removeItem('nmd1944_b2');else localStorage.setItem('nmd1944_b2','1')}catch(e){}
+  const q=new URLSearchParams(location.search);if(en)q.delete('beta2');else q.set('beta2','');const t=q.toString().replace(/=(&|$)/g,'$1');location.search=t?'?'+t:''})})();
 </script>
 </body>
 </html>
