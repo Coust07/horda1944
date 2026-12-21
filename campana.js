@@ -807,7 +807,7 @@ const CLAVE_V='nmd1944_campana',CLAVE_N='nmd1944_campana_nv',CLAVE=B2?'nmd1944_c
 (function(){if(location.search.includes('prueba'))return;try{const raw=localStorage.getItem(CLAVE_V);if(!raw||localStorage.getItem(CLAVE_N))return;const p=JSON.parse(raw);if(!p||!Array.isArray(p.mazo))return;
  const esNv=p.base!=null?!!p.base:!p.mazo.some(k=>CARTAS[k]&&CARTAS[k].t==='mun');if(esNv){localStorage.setItem(CLAVE_N,raw);localStorage.removeItem(CLAVE_V)}}catch(e){}})();
 // LETRERO DE VERSIÓN en la esquina (v0.98): SUBIR ESTE NÚMERO EN CADA COMMIT. Dice también qué base está corriendo.
-const VERSION='0.99.50';
+const VERSION='0.99.51';
 const verTxt=()=>{let b=NV?(SIN_ADMIN?['base nueva','new base']:['base nueva + administración','new base + admin']):['base anterior','old base'];try{b=D(b[0],b[1])}catch(e){b=b[0]}return 'v'+VERSION+' · '+(b2On()?'BETA 2 · ':'')+b};
 function verPon(){try{if(document.getElementById('nmdVer'))return;const e=document.createElement('div');e.id='nmdVer';e.textContent=verTxt();
  let ch=false;try{ch=Math.min(screen.width,screen.height)<600}catch(e2){}
@@ -3614,6 +3614,58 @@ css.textContent=`
 @keyframes cDash{to{stroke-dashoffset:-30}}
 #cAban .placa{fill:rgba(20,13,8,.9);stroke:#ffe27a;stroke-width:1.3}#cAban text{fill:#fff4d8;font:400 14px 'Allerta Stencil',Oswald,sans-serif;letter-spacing:.08em;text-anchor:middle}#cAban .tg text{font-size:20px;fill:#ffe9a8}
 
+/* ---------- INSPECCIÓN DEL SOLDADO (maqueta de Raúl, 21-dic) ---------- */
+#camp .insM{background:rgba(4,4,6,.78)}
+#camp .insP{position:relative;display:flex;gap:1.5em;align-items:center;width:min(66em,96%);max-height:94%;box-sizing:border-box;padding:2.1em 2.3em 2em 2.1em;border:1px solid transparent;border-image:url(fx/ins/ins-panel.webp) 150 fill / 3em stretch;filter:drop-shadow(0 1.4em 2.4em rgba(0,0,0,.85));cursor:default}
+#camp .insP .insC{flex:none;width:15.6em;height:21.84em;--k:calc(var(--u,10)*.0312)}
+#camp .insD{flex:1;min-width:0;align-self:stretch;max-height:100%;overflow-y:auto;touch-action:pan-y;display:flex;flex-direction:column;gap:.55em;padding-bottom:1.2em;-webkit-mask-image:linear-gradient(#000 calc(100% - 1.6em),transparent);mask-image:linear-gradient(#000 calc(100% - 1.6em),transparent);padding-right:.4em;font-family:'Source Sans 3',sans-serif;color:#EEE5D4;scrollbar-width:thin;scrollbar-color:#766447 transparent}
+#camp .insD h2{margin:0;font:700 2.15em/1.05 'Libre Baskerville',Georgia,serif;letter-spacing:0;color:#EADABD;text-shadow:0 .06em .12em #000}
+#camp .insD h2 small{font:400 .45em 'Libre Baskerville',Georgia,serif;color:#E1BC77}
+#camp .insH{flex:none;display:flex;justify-content:space-between;align-items:flex-start;gap:1em;padding-bottom:.65em;border-bottom:1px solid #766447}
+#camp .insR{margin-top:.25em;font:400 1.15em 'Libre Baskerville',Georgia,serif;color:#C8BEA8}#camp .insR b{color:#E1BC77}
+#camp .insX{flex:none;display:grid;place-items:center;width:1.9em;height:1.9em;font-size:1.05em;color:#EADABD;border:1px solid #b6995c;border-radius:.15em;background:rgba(0,0,0,.25);cursor:pointer}
+#camp .insX:hover{border-color:#ffd58a;color:#fff}
+#camp .insS{flex:none;display:flex;align-items:center;flex-wrap:wrap;gap:.45em .7em;padding-bottom:.65em;border-bottom:1px solid #766447}
+#camp .insVi{display:flex;align-items:center;gap:.45em;font:700 1.45em 'Libre Baskerville',Georgia,serif;color:#EADABD}
+#camp .insVi svg{width:1.05em;height:1.05em;color:#EADABD}
+#camp .insV{flex:none;align-self:stretch;width:1px;min-height:1.2em;background:#766447}
+#camp .insE{display:inline-flex;align-items:center;gap:.4em;padding:.22em .8em;border-radius:.2em;font:700 1.1em 'Libre Baskerville',Georgia,serif;color:#0f1a26;background:#8db7e2;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+#camp .insE svg{width:1.2em;height:1.2em}
+#camp .insE.rj{background:#b5452f;color:#fbe9de}#camp .insE.am{background:#c79a3c;color:#1d150a}
+#camp .insDn{flex:none;display:flex;align-items:center;gap:.8em;padding:.55em 1em;border:1px solid #b08f55;border-radius:.4em;background:linear-gradient(rgba(255,240,200,.04),rgba(0,0,0,.25));box-shadow:inset 0 0 0 1px rgba(0,0,0,.5)}
+#camp .insDl{flex:none;font:700 1.25em 'Libre Baskerville',Georgia,serif;color:#EADABD}
+#camp .insN{flex:none;display:grid;place-items:center;min-width:1.7em;height:1.55em;padding:0 .2em;border-radius:.2em;font:700 1.45em 'Libre Baskerville',Georgia,serif;color:#1b1710;background:linear-gradient(#f3e5bd,#d8bf86);box-shadow:0 .1em .2em rgba(0,0,0,.6)}
+#camp .insDn.cura .insN{background:linear-gradient(#d9efc4,#9cc07a)}
+#camp .insDx{font-size:1.12em;line-height:1.3;color:#EEE5D4}#camp .insDx em{font-style:normal;font-weight:700;color:#9be87f}#camp .insDx em.neg{color:#f08a6a}
+#camp .insNt{display:flex;flex-direction:column;gap:.15em;margin-top:-.3em;padding:0 .3em}#camp .insNt p{margin:0;font-size:.98em;line-height:1.3;color:#c9bfa6}#camp .insNt p b,#camp .insNt p em{color:#E1BC77;font-style:normal}
+#camp .insSec{flex:none;display:flex;flex-direction:column;gap:.2em;padding-top:.5em;border-top:1px solid #766447}
+#camp .insD h3{margin:0 0 .05em;font:700 1.32em 'Libre Baskerville',Georgia,serif;letter-spacing:0;color:#EADABD}
+#camp .insSec>p{margin:0;font-size:1.08em;line-height:1.3;color:#EEE5D4}
+#camp .insPh{display:flex;align-items:center;gap:.8em;margin-bottom:.55em}#camp .insPh h3{margin:0}
+#camp .insPh span{font-size:1.1em;color:#C8BEA8}
+#camp .insDots{display:flex;gap:.4em;margin-left:auto}#camp .insDots i{width:.85em;height:.85em;border-radius:50%;box-shadow:inset 0 0 0 .1em #817F72}
+#camp .insDots i.on{background:radial-gradient(circle at 35% 30%,#f6dc95,#CDA75F 55%,#8d6b2e);box-shadow:0 .05em .15em rgba(0,0,0,.6)}
+#camp .insOps{display:grid;grid-template-columns:1fr 1fr;gap:.55em}
+#camp .insPl{position:relative;display:flex;align-items:center;gap:.75em;min-height:4.6em;padding:.75em .9em;border:1px solid transparent;border-image:url(fx/ins/ins-placa.webp) 34 fill / .9em stretch}
+#camp .insPl.on{box-shadow:0 0 0 2px #D7AB62,0 0 1em rgba(215,171,98,.25);border-radius:.4em}
+#camp .insI{flex:none;width:3.3em;height:3.3em;border:2px solid #9b8456;border-radius:.3em;background:#171C1D center/cover;display:grid;place-items:center}
+#camp .insI.sv svg{width:62%;height:62%;color:#d8b26a}
+#camp .insSp{flex:none;align-self:stretch;width:1px;background:#766447}
+#camp .insPt{display:flex;flex-direction:column;gap:.15em;min-width:0}
+#camp .insPt b{font:700 1.2em 'Libre Baskerville',Georgia,serif;color:#E1BC77}#camp .insPt span{font-size:1.02em;line-height:1.28;color:#EEE5D4}
+#camp .insPl.blo .insI,#camp .insPl.blo .insSp{opacity:.4;filter:grayscale(.8)}#camp .insPl.blo .insPt b{color:#b9aa88}
+#camp .insPl.disp{box-shadow:0 0 0 1px #a98a50;border-radius:.4em}
+#camp .insOps .insPl{min-height:0}#camp .insOps .insI{width:2.6em;height:2.6em}
+#camp .insEq{position:absolute;top:-.75em;right:.7em;display:flex;align-items:center;gap:.3em;padding:.12em .6em;font:700 .95em 'Source Sans 3',sans-serif;font-style:normal;color:#C6DF9B;background:#263322;border:1px solid #71874E;border-radius:.25em}
+#camp .insEq svg{width:1em;height:1em}#camp .insEq.fat{color:#f3d08a;background:#3a2b14;border-color:#9a7437}
+#camp .insLk{display:flex;align-items:center;justify-content:center;gap:.6em;margin-top:.45em;padding:.45em 1em;border:1px solid #4d4a40;border-radius:.35em;background:rgba(0,0,0,.25);font-size:1.08em;color:#d4cab2}
+#camp .insLk svg{width:1.2em;height:1.2em;color:#a59f90}#camp .insLk.disp{border-color:#a98a50;color:#E1BC77}#camp .insLk.disp svg{color:#E1BC77}
+#camp .insHo p{margin:0;font-size:1em;line-height:1.32;color:#d9cfb8}#camp .insHo p b{color:#E1BC77}#camp .insHo p small{font-size:.95em}
+#camp .insPg{display:flex;justify-content:space-between;align-items:baseline;gap:1em;margin-top:.15em}#camp .insPg b{font:700 1.15em 'Libre Baskerville',Georgia,serif;color:#EADABD}#camp .insPg span{font-size:1.08em;color:#d4cab2}
+#camp .insBar{height:.7em;border:1px solid #9b8456;border-radius:.4em;background:rgba(0,0,0,.4);overflow:hidden;margin-bottom:.25em}#camp .insBar i{display:block;height:100%;background:linear-gradient(#e6c47c,#a9823f)}#camp .insBar.ok i{background:linear-gradient(#b7e08a,#6e9b42)}
+#camp .insF{flex:none;display:flex;align-items:center;justify-content:space-between;gap:.6em;padding-top:.65em;border-top:1px solid #766447;font-size:1.08em;color:#a89e88}
+#camp .insF b{font:700 1.1em 'Libre Baskerville',Georgia,serif;color:#EADABD}#camp .insF span{display:inline-flex;align-items:center;gap:.25em;white-space:nowrap}#camp .insF span.ok{color:#E1BC77}#camp .insF svg{width:.95em;height:.95em}
+@media (max-width:760px){#camp .insP{gap:1em;padding:1.6em 1.6em 1.5em 1.5em;border-image-width:2.3em}#camp .insP .insC{width:12.6em;height:17.64em;--k:calc(var(--u,10)*.0252)}#camp .insOps{grid-template-columns:1fr}}
 /* ---------- VICTORIA · elige una carta (maqueta 20-dic) ---------- */
 #camp .v3{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;padding:.9em 4% 1.1em;overflow:hidden;background:#17120c url(fx/vic/vic-fondo.webp) center/cover no-repeat}
 #camp .v3::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 62% 58% at 50% 52%,rgba(12,9,5,.42),rgba(12,9,5,.12) 75%),linear-gradient(rgba(10,7,4,.35),rgba(10,7,4,0) 30%,rgba(10,7,4,0) 70%,rgba(10,7,4,.4));pointer-events:none}
@@ -3676,7 +3728,7 @@ css.textContent=`
 #cArea .placa{fill:rgba(20,13,8,.88);stroke:#c9a24a;stroke-width:1.2}#cArea text{fill:#fff4d8;font:400 14px 'Allerta Stencil',Oswald,sans-serif;letter-spacing:.08em;text-anchor:middle;}
 `;
 document.head.appendChild(css);
-{const f=document.createElement('link');f.rel='stylesheet';f.href='https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&display=swap';document.head.appendChild(f)}
+{const f=document.createElement('link');f.rel='stylesheet';f.href='https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Libre+Baskerville:wght@400;700&display=swap';document.head.appendChild(f)}
 const raiz=document.createElement('div');raiz.id='camp';document.body.appendChild(raiz);
 // MODO LIGERO (16-dic): celulares y tabletas. Nada se anima sin parar: la niebla se queda quieta cuando no pasa nada y los brillos laten a saltos.
 const LIG=(()=>{try{return location.search.includes('pesado')?false:location.search.includes('movil')||Math.min(screen.width,screen.height)<600||!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches)}catch(e){return false}})();if(LIG)raiz.classList.add('lig');
@@ -5000,7 +5052,7 @@ function pintar(){if(!raiz.classList.contains('on')||!P)return;
  if(tiendaV&&fase==='bunker')h+=pTienda();
  if(P.paga&&fase==='bunker'&&!zoom&&!modal)h+=pPaga();
  if(CU&&fase==='bunker'&&!zoom&&!modal&&!P.paga)h+=pCuartel();
- if(zoom)h+=`<div class="cModal" data-a="okz">${zoom.carta?`<div class="zFila"><div class="zc">${zoom.carta}</div><div class="zTxt">${zoom.x}</div></div>`:`<div class="caja">${zoom.x||zoom}</div>`}</div>`;
+ if(zoom)h+=zoom.ins?`<div class="cModal insM" data-a="okz"><div class="insP"><div class="zc insC">${zoom.carta}</div><div class="insD">${zoom.x}</div></div></div>`:`<div class="cModal" data-a="okz">${zoom.carta?`<div class="zFila"><div class="zc">${zoom.carta}</div><div class="zTxt">${zoom.x}</div></div>`:`<div class="caja">${zoom.x||zoom}</div>`}</div>`;
  raiz.classList.toggle('pelea',fase==='pelea');raiz.classList.toggle('tz',!!(LIG&&fase==='pelea'&&C&&C.turnoZ));raiz.innerHTML=h;raiz.scrollTop=0;medir();tbMonta();if(FXM)regresa();if(expV&&expV.i>=0)xpArma();if(fase==='pelea'){manoReata();manoPon();pvPinta()}else{MH.d=null;MH.q=null;MH.hov=-1}pqPon();mapaPon();
  if(!turbo&&fase==='pelea'){let n=0;
   raiz.querySelectorAll('[data-id]').forEach(e=>{const p=prev.get(e.dataset.id);
@@ -5016,7 +5068,50 @@ const zoomZ=z=>({carta:cartaZ(z),x:`<h2>${esc(nomZ(z))}</h2><p>${D('Salud','Heal
 const vetTxt=s=>{const p=pasDe(s);return (s.ras?`<p><b>${D('Rasgo','Trait')}: ${D(...RASGOS[s.ras].n)}.</b> ${D(...RASGOS[s.ras].x)}</p>`:'')+(p?`<p><b>${D('Pasiva','Passive')}: ${D(...p[1])}.</b> ${D(...p[2])}</p>`:'')+
  (esStaff(s)?'':`<p><small>${D(`Peleas: ${s.pel}. A las ${T.vetRas} gana un rasgo, a las ${T.vetPas} eliges su pasiva y a las ${T.vetApo} se gana un apodo.`,`Fights: ${s.pel}. At ${T.vetRas} he gains a trait, at ${T.vetPas} you pick his passive, at ${T.vetApo} he earns a nickname.`)}</small></p>`)};
 const estrellas=s=>{if(T.parches)return '';const k=(s.ras?1:0)+(s.pas?1:0)+(s.apo?1:0);return k?`<i class="vet">${'★'.repeat(k)}</i>`:''};
-const zoomS=s=>({carta:cartaS(s),x:`<h2>${esc(s.nom)}${s.apo?` <small>«${esc(D(...s.apo))}»</small>`:''}</h2><p>${parche(s,'en')}<b>${D(...CL[s.cl].n)}</b> · ${D('Rango','Rank')} <b${T.parches&&rgVe(s)?` style="color:${RG_COL[s.rg]}"`:''}>${rgVe(s)?s.rg:'?'}</b> · ${D('Salud','Health')} <b>${s.hp}/${s.hpMax}</b></p>${herTxt(s)}<p>${D(...CL[s.cl].x)}</p>${xpTxt(s)}${armaVale(s)?`<p>${armaLin(s).replace('<br>','').replace(/<button[^>]*>.*?<\/button>/,D('· puede subir en VER PELOTÓN.','· can be raised in VIEW PLATOON.'))}</p>`:''}${famTxt(s)}${carTxt(s)}${gustoTxt(s)}${prTxt(s)}${vetTxt(s)}${T.grave&&s.graves?`<p><b>${D('Heridas de gravedad','Grave wounds')}: ${s.graves} ${D('de','of')} ${T.graveMax}.</b> ${s.graves>=T.graveMax?D('Ya no aguanta otra: la próxima vez que llegue a 0, cae.','He cannot take another: next time he drops to 0, he falls.'):D('Cada cruz roja es una vez que estuvo tendido.','Each red cross is a time he was down.')}</p>`:''}`});
+const zoomS0=s=>({carta:cartaS(s),x:`<h2>${esc(s.nom)}${s.apo?` <small>«${esc(D(...s.apo))}»</small>`:''}</h2><p>${parche(s,'en')}<b>${D(...CL[s.cl].n)}</b> · ${D('Rango','Rank')} <b${T.parches&&rgVe(s)?` style="color:${RG_COL[s.rg]}"`:''}>${rgVe(s)?s.rg:'?'}</b> · ${D('Salud','Health')} <b>${s.hp}/${s.hpMax}</b></p>${herTxt(s)}<p>${D(...CL[s.cl].x)}</p>${xpTxt(s)}${armaVale(s)?`<p>${armaLin(s).replace('<br>','').replace(/<button[^>]*>.*?<\/button>/,D('· puede subir en VER PELOTÓN.','· can be raised in VIEW PLATOON.'))}</p>`:''}${famTxt(s)}${carTxt(s)}${gustoTxt(s)}${prTxt(s)}${vetTxt(s)}${T.grave&&s.graves?`<p><b>${D('Heridas de gravedad','Grave wounds')}: ${s.graves} ${D('de','of')} ${T.graveMax}.</b> ${s.graves>=T.graveMax?D('Ya no aguanta otra: la próxima vez que llegue a 0, cae.','He cannot take another: next time he drops to 0, he falls.'):D('Cada cruz roja es una vez que estuvo tendido.','Each red cross is a time he was down.')}</p>`:''}`});
+// ---- ficha de inspección (v0.99.51) ----
+const INS_SVG={
+ vida:'<svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.7 4.5c2.2 0 3.8 1.3 5.3 3.2 1.5-1.9 3.1-3.2 5.3-3.2 3.7 0 5.8 3.8 4.3 7.2C19.5 16.4 12 21 12 21z" fill="currentColor"/></svg>',
+ oculto:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 20 20 4"/></svg>',
+ candado:'<svg viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10.5" rx="1.6" fill="currentColor"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>',
+ ok:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l5 5 10-11"/></svg>',
+ pas:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 2.8l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 16.8l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>'};
+// iconos de cada pasiva: fx/ins/pas-<clave>.webp (Raúl los genera); mientras no estén, una estrella
+const PAS_ICO={};
+const insIco=k=>PAS_ICO[k]?`<i class="insI" style="background-image:url(fx/ins/pas-${k}.webp)"></i>`:`<i class="insI sv">${INS_SVG.pas}</i>`;
+function insPlaca(o,est,s){return `<div class="insPl ${est}">${insIco(o[0])}<i class="insSp"></i><div class="insPt"><b>${D(...o[1])}</b><span>${D(...o[2])}</span></div>${est==='on'?(fatBl(s,'pas:'+o[0])?`<em class="insEq fat">${D('Bloqueada por fatiga','Blocked by fatigue')}</em>`:`<em class="insEq">${INS_SVG.ok}${D('Equipada','Equipped')}</em>`):''}</div>`}
+function insPas(s){if(!T.pasiva||esStaff(s)||!(PASIVAS_C[s.cl]||[]).length)return '';const V=T.vetPas,n=Math.min(s.pel||0,V),p=pasDe(s),O=PASIVAS_C[s.cl];
+ const cab=`<div class="insPh"><h3>${D('Pasiva','Passive')}</h3><i class="insV"></i><span>${D(`${n} de ${V} peleas`,`${n} of ${V} fights`)}</span><span class="insDots">${Array.from({length:V},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</span></div>`;
+ if(p)return `<section class="insSec">${cab}${insPlaca(p,'on',s)}</section>`;
+ const blo=(s.pel||0)<V,f=V-(s.pel||0);
+ return `<section class="insSec">${cab}<div class="insOps">${O.map(o=>insPlaca(o,blo?'blo':'disp',s)).join('')}</div><div class="insLk ${blo?'':'disp'}">${blo?INS_SVG.candado:INS_SVG.pas}<span>${blo?(f===1?D('Completa 1 pelea más para elegir una pasiva','Finish 1 more fight to pick a passive'):D(`Se desbloquea a las ${V} peleas`,`Unlocks at ${V} fights`)):C?D('Pasiva disponible: la eliges al terminar la pelea','Passive available: you pick it after the fight'):D('Pasiva disponible: elígela en la pantalla de ascenso','Passive available: pick it on the promotion screen')}</span></div></section>`}
+function insDano(s,u){const cl=CL[s.cl];if(!cl||esStaff(s))return '';
+ const fmt=L=>L.map((x,i)=>{const v=String(x[0]);return i?`<em${v[0]==='−'?' class="neg"':''}>${v.replace(/^([+−×])/,'$1 ')}</em> ${x[1]}`:D(`${v} de ${x[1]}`,`${v} ${x[1]}`)}).join(' ');
+ if(u&&!u.pancho&&!tendido(u)&&C){const cam=esCur(u),d=porqueD(u),tot=danoVer(u).d,pq=porque(u,1)||'',ex=[];
+  pq.replace(/<p><i class="pqg pq(\w+)"><\/i><span>([\s\S]*?)<\/span><\/p>/g,(m,k,t)=>{if(k!=='oc')ex.push(t);return m});const cx=(pq.match(/<p class="pqx"><span>([\s\S]*?)<\/span><\/p>/)||[])[1];if(cx)ex.push(...cx.split('<br>').filter(t=>!/Tiro limpio|Clean shot/.test(t)));
+  const bt=blindDe(u);
+  return (cam?`<div class="insDn cura"><span class="insDl">${D('Cura','Heals')}</span><b class="insN">+${curaDe(u)}</b><i class="insV"></i><span class="insDx">${CL[u.cl].cura} ${D('de su clase','from his class')}${tiene(u,'manos')?' <em>+ 2</em> '+D('Manos firmes','Steady hands'):''}</span></div>`:'')+
+   `<div class="insDn"><span class="insDl">${D('Daño actual','Current damage')}</span><b class="insN">${tot}</b><i class="insV"></i><span class="insDx">${fmt(d)}</span></div>`+
+   (bt>0||ex.length?`<div class="insNt">${bt>0?`<p><b>${D('Blindaje','Armor')} ${bt}</b></p>`:''}${ex.map(t=>`<p>${t}</p>`).join('')}</div>`:'')}
+ if(!cl.d)return cl.cura?`<div class="insDn cura"><span class="insDl">${D('Cura','Heals')}</span><b class="insN">+${cl.cura}</b><i class="insV"></i><span class="insDx">${D('de su clase','from his class')}</span></div>`:'';
+ const b=bonoD(s),L=[[cl.d,D('su arma','his weapon')]];if(b)L.push([(b>0?'+':'−')+Math.abs(b),T.armaNv?D('arma nivel ','weapon level ')+nvArma(s):D('su rango','his rank')]);
+ return `<div class="insDn"><span class="insDl">${D('Daño base','Base damage')}</span><b class="insN">${cl.d+b}</b><i class="insV"></i><span class="insDx">${fmt(L)}</span></div>`}
+function insProg(s){if(esStaff(s))return '';const R=[];
+ if(armaVale(s)){const q=armaPuede(s),n=nvArma(s),c=armaCosto(s),p=armaPts(s);R.push([D(`Arma · Nivel ${n}`,`Weapon · Level ${n}`),q==='max'?D('al máximo','maxed'):q==='rango'?D(`topada por su rango (${s.rg})`,`capped by rank (${s.rg})`):`${p} / ${c} ${D('puntos','points')}`,q==='max'?1:c?Math.min(1,p/c):0,q==='ok'])}
+ if(T.xp&&T.rangos){const nn=xpNec(s);R.push([D(`Rango ${rgVe(s)?s.rg:'?'}`,`Rank ${rgVe(s)?s.rg:'?'}`),nn?`${s.xp||0} / ${nn} XP`:s.rg==='A'?D('a S solo con un jefe','S only with a boss'):D('rango máximo','top rank'),nn?Math.min(1,(s.xp||0)/nn):1,0])}
+ if(!R.length)return '';
+ return `<section class="insSec"><h3>${D('Progresión','Progress')}</h3>${R.map(r=>`<div class="insPg"><b>${r[0]}</b><span>${r[1]}</span></div><div class="insBar ${r[3]?'ok':''}"><i style="width:${Math.round(r[2]*100)}%"></i></div>`).join('')}</section>`}
+function insFicha(s,u){const cl=CL[s.cl]||{n:['?','?'],x:['','']},st=esStaff(s);
+ const chips=[];if(u&&u.oculto&&C)chips.push(`<span class="insE oc">${INS_SVG.oculto}${D('Oculto','Hidden')}</span>`);if(herido(s))chips.push(`<span class="insE rj">${D('Herido','Wounded')}</span>`);
+ if(fatT(s))chips.push(`<span class="insE am">${D('Fatiga','Fatigue')} ${FAT_N[fatT(s)][0]}</span>`);if(u&&u.sangra>0)chips.push(`<span class="insE rj">${D('Sangra','Bleeding')}</span>`);if(u&&u.acido>0)chips.push(`<span class="insE am">${D('Ácido','Acid')}</span>`);
+ if(T.grave&&s.graves)chips.push(`<span class="insE rj">${D('Graves','Grave')} ${s.graves}/${T.graveMax}</span>`);
+ const hab=st?'':`<section class="insSec"><h3>${s.cl==='tirador'&&T.limpio?D('Tiro limpio','Clean shot'):D('Habilidad','Ability')}</h3>${D(...cl.x).replace(/<\/?b>/g,'').split(/(?<=\.)\s+/).filter(Boolean).reduce((a,t)=>{const l=a[a.length-1];if(l!=null&&l.length<26)a[a.length-1]=l+' '+t;else a.push(t);return a},[]).map(t=>`<p>${t}</p>`).join('')}</section>`;
+ const hoja=(s.ras?`<p><b>${D('Rasgo','Trait')}: ${D(...RASGOS[s.ras].n)}.</b> ${D(...RASGOS[s.ras].x)}</p>`:'')+carTxt(s)+gustoTxt(s)+famTxt(s)+herTxt(s)+(st?xpTxt(s)+`<p>${D(...cl.x)}</p>`:'');
+ const pie=st?'':`<div class="insF"><b>${D('Peleas','Fights')}: ${s.pel||0}</b>${[[T.vetRas,D('Rasgo','Trait'),s.ras],[T.vetPas,D('Pasiva','Passive'),s.pas],[T.vetApo,D('Apodo','Nickname'),s.apo]].map(x=>`<i class="insV"></i><span class="${x[2]?'ok':''}">${x[0]} · ${x[1]}${x[2]?' '+INS_SVG.ok:''}</span>`).join('')}</div>`;
+ return `<div class="insH"><div><h2>${esc(s.nom)}${s.apo?` <small>«${esc(D(...s.apo))}»</small>`:''}</h2><div class="insR">${D('Apoyo','Support')} · ${D(...cl.n)}${rgVe(s)?` · ${D('Rango','Rank')} <b${T.parches?` style="color:${RG_COL[s.rg]}"`:''}>${s.rg}</b>`:''}</div></div><span class="insX">✕</span></div>
+ <div class="insS"><span class="insVi">${INS_SVG.vida}${D('Salud','Health')} ${Math.max(0,s.hp)}/${s.hpMax}</span>${chips.length?'<i class="insV"></i>'+chips.join(''):''}</div>
+ ${insDano(s,u)}${hab}${insPas(s)}${hoja?`<section class="insSec insHo">${hoja}</section>`:''}${insProg(s)}${pie}`}
+const zoomS=(s,u)=>({ins:1,carta:cartaS(s),x:insFicha(s,u)});
 const zoomC=k=>({carta:cartaBase(objCarta(k),CARTAS[k].img),x:`<h2>${D(...CARTAS[k].n)}</h2><p>${D(...TIPO_TXT[CARTAS[k].t])}${CARTAS[k].m!=null&&CARTAS[k].t==='orden'?' · '+CARTAS[k].m+' '+D('de Mando','Command'):''}${CARTAS[k].mun?' · '+CARTAS[k].mun+' '+D('de munición','ammo'):''}</p><p>${D(...CARTAS[k].x)}</p>${fusZoomTx(k)}`});
 
 
@@ -5135,7 +5230,7 @@ const AC={pac(t,i){pacElige(+t.dataset.i)},tRompe(t,i){comprar('romper',i)},trv(
  nombra(){const s=C.sel;if(s&&s.t==='u'){nombrar(C.mesa[s.i]);pintar()}},
  tOrden(){const s=C.sel;if(s&&s.t==='u'){tipoOrden(C.mesa[s.i]);pintar()}},tCubre(){const s=C.sel;if(s&&s.t==='u'){ppCicla(C.mesa[s.i]);pintar()}},
  beng(){const s=C.sel;if(s&&s.t==='u'){const u=C.mesa[s.i];if(u&&!u.usado&&(T.libre||C.mando>=1)&&u.cd<=0){if(!bengC().length){aviso(SIN_BENG());return pintar()}if(!T.libre)C.mando--;u.usado=true;C.sel=null;accion(()=>bengala(u))}}},
- info(){const s=C.sel;if(!s)return;if(s.t==='u'){const u=C.mesa[s.i],pq=porque(u,1);zoom=zoomS(u.s);if(pq)zoom.x+=`<div class="pqz">${pq}</div>`}else zoom=zoomC(C.mano[s.i]);pintar()},
+ info(){const s=C.sel;if(!s)return;if(s.t==='u'){const u=C.mesa[s.i];zoom=zoomS(u.s,u)}else zoom=zoomC(C.mano[s.i]);pintar()},
  toma(t){tomarCarta(t.dataset.id2!=null?t.dataset.id2:t.dataset.id)},
  amus(){zoom=amuLista()+sinLista()+colLista();pintar()},heroeMas(){zoom=heroLista();son(sVuelta);pintar()},heroePon(t,i){if(ponHeroe(ORDEN_H[i]))son(sVuelta);zoom=null;pintar()},eclMas(){const m=colLee().eclMax||0;if(m&&ponEclipse(((P.ecl||0)+1)%(m+1)))son(sVuelta);pintar()},ev(t,i){resolverEv(i)},evc(t,i){evCiega(i)},espec(){const r=ordenEspecial();if(r&&r.then)return accion(()=>r);pintar()},
  tienda(){if(!P.tienda)surtir();tiendaV='menu';pintar()},tX(){tiendaV=null;if(deMain){deMain=0;return AC.cerrar()}pintar()},tCompra(t){const q=t.dataset.id2;if(q==='quitar'){tiendaV='quitar';return pintar()}if(q==='romper'){tiendaV='romper';return pintar()}comprar(q)},tQuita(t,i){comprar('quitar',i)},amuSi(){tomarAmu(null)},amuNo(){dejarAmu()},amuCambia(t,i){tomarAmu(i)},
@@ -5268,7 +5363,7 @@ function sueltaFl(ev){if(!arr)return;const a=arr;arr=null;if(!a.on)return;arrast
 addEventListener('pointerup',sueltaFl);
 // 21-dic (pedido de Raúl): clic derecho sobre una carta la abre en grande para ver sus habilidades y boosts
 raiz.addEventListener('contextmenu',ev=>{if(!P||modal)return;const t=ev.target.closest('[data-a]');if(!t)return;const a=t.dataset.a;let z=null;
- if(C&&fase==='pelea'&&a==='u'){const u=C.mesa[+t.dataset.i];if(u){z=zoomS(u.s);const pq=porque(u,1);if(pq)z.x+=`<div class="pqz">${pq}</div>`}}
+ if(C&&fase==='pelea'&&a==='u'){const u=C.mesa[+t.dataset.i];if(u)z=zoomS(u.s,u)}
  else if(C&&(a==='z'||a==='zi')){const q=zPorId(t.dataset.id||t.dataset.id2);if(q)z=zoomZ(q)}
  else if(C&&fase==='pelea'&&a==='c'){const k=C.mano[+t.dataset.i];if(k)z=zoomC(k)}
  else if(t.classList.contains('ft')&&t.classList.contains('u')&&t.dataset.i){const q=P.plantel.find(x=>String(x.id)===t.dataset.i);if(q)z=zoomS(q)}
