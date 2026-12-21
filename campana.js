@@ -805,7 +805,7 @@ const CLAVE_V='nmd1944_campana',CLAVE_N='nmd1944_campana_nv',CLAVE=NV?CLAVE_N:CL
 (function(){if(location.search.includes('prueba'))return;try{const raw=localStorage.getItem(CLAVE_V);if(!raw||localStorage.getItem(CLAVE_N))return;const p=JSON.parse(raw);if(!p||!Array.isArray(p.mazo))return;
  const esNv=p.base!=null?!!p.base:!p.mazo.some(k=>CARTAS[k]&&CARTAS[k].t==='mun');if(esNv){localStorage.setItem(CLAVE_N,raw);localStorage.removeItem(CLAVE_V)}}catch(e){}})();
 // LETRERO DE VERSIÓN en la esquina (v0.98): SUBIR ESTE NÚMERO EN CADA COMMIT. Dice también qué base está corriendo.
-const VERSION='0.99.40';
+const VERSION='0.99.41';
 const verTxt=()=>{let b=NV?(SIN_ADMIN?['base nueva','new base']:['base nueva + administración','new base + admin']):['base anterior','old base'];try{b=D(b[0],b[1])}catch(e){b=b[0]}return 'v'+VERSION+' · '+b};
 function verPon(){try{if(document.getElementById('nmdVer'))return;const e=document.createElement('div');e.id='nmdVer';e.textContent=verTxt();
  let ch=false;try{ch=Math.min(screen.width,screen.height)<600}catch(e2){}
@@ -2169,6 +2169,7 @@ function genOlas(tipo,col,noche,nd){const tier=col<=2?0:col<=4?1:2,toma=k=>Array
 function prepararPelea(n,tipo,noche){gxLimpia();const resEntra=resCubre();const van=P.van.map(id=>P.plantel.find(s=>s.id===id)).filter(s=>s&&!s.caido&&s.hp>0);van.forEach(q=>cta('cf',q.cl));cta('pt',tipo);
  hePre();
  C={nodo:n.id,tipo,noche,col:n.c,olas:genOlas(tipo,n.c,noche,n),ola:1,grupos:[],orden:van.map(s=>s.id),ronda:0,mando:0,muni:0,mazo:baraja(P.mazo.slice()),mano:[],desc:[],mesa:[],cola:[],heroCob:0,sel:null,msg:'',dice:null,caidos:[],rac:0,suero:0,swap:null,swapO:null,form:armarForm(van),movio:false,mov:false};azarPon(C);C.resEntra=resEntra;C.olas.flat(2).forEach(z=>cta('zv',z.n));
+ C.ret={prox:P.prox?JSON.parse(JSON.stringify(P.prox)):null,ev:P.plantel.map(q=>[q.id,q.evNext,q.evAhora])};
  {const X=P.prox||{};C.evMuni=(X.muni||0)+((X.munN||0)>0?10:0);C.evMando=X.mando||0;if(X.d3)C.olas[0].forEach(g=>g.forEach(z=>{z.hp=Math.max(1,z.hp-3)}));P.prox=(X.munN||0)>1?{munN:X.munN-1}:{};
   P.plantel.forEach(q=>{q.evAhora=0});van.forEach(q=>{if(q.evNext){q.evAhora=q.evNext;delete q.evNext}})}
  C.grupos=C.olas[0];const todos=C.grupos.flat(),k=tipo==='emb'?0:Math.max(0,P.binos-(noche?1:0))+(van.some(s=>prTiene(s,'halcon'))?1:0);
@@ -2179,6 +2180,12 @@ function prepararPelea(n,tipo,noche){gxLimpia();const resEntra=resCubre();const 
  C.todos=todos.concat(C.olas.slice(1).flat(2)).map(z=>z.n);
  if(tipo==='emb'){fase='pelea';return empezar()}
  fase='informe';pintar()}
+// 20-dic: RETIRARSE desde el informe (antes de pelear). Cuesta una parada; te quedas donde estabas y la casilla sigue con sus zombis.
+function retirada(){if(!C||fase!=='informe'||P.fin)return;const R=C.ret||{},n=nodo(C.nodo);P.prox=R.prox||{};
+ (R.ev||[]).forEach(([id,nx,ah])=>{const q=P.plantel.find(s=>s.id===id);if(!q)return;q.evAhora=ah||0;if(nx)q.evNext=nx;else delete q.evNext});
+ P.hoy++;P.stats.retiradas=(P.stats.retiradas||0)+1;C=null;fase='mapa';MAPA.mus=null;musMapa();son(sDesliz);
+ modal={t:D('RETIRADA','RETREAT'),img:(NODO[n&&n.t]||NODO.combate)[2],x:D('Retroceden sin hacer ruido y esperan a que la horda se disperse. <b>Perdiste una parada.</b> Siguen donde estaban; esa casilla todavía tiene sus zombis.','They pull back without a sound and wait for the horde to scatter. <b>One stop lost.</b> You stay where you were; that space still holds its zombies.')};
+ guardar();pintar()}
 const vivos=()=>C.grupos.flat().filter(z=>z.hp>0),grupoDe=z=>C.grupos.find(g=>g.includes(z)),zPorId=id=>C.grupos.flat().find(z=>z.id===id);
 const enPie=()=>C.mesa.filter(u=>u.s.hp>0);
 // tendido = herido de gravedad (en 0, con reloj); enMesa = los que ocupan puesto: los de pie y los tendidos
@@ -3429,6 +3436,7 @@ css.textContent=`
 .cReloj.tar b{color:#ffb86a}.cReloj.noc b{color:#9fb6ff}
 #camp .nd.marca{z-index:4}
 #camp .cPie .obst{border-color:#d9b25a}
+#camp .cPie .retB small{opacity:.75;margin-left:.35em;font-size:.8em}#camp .cPie .retB.seg{border-color:#c9a04a;color:#f0d68a;background:rgba(120,80,20,.35)}
 #camp .nd.caido,#camp .nd.caido.limpio,#camp .nd.caido.aqui,#camp .nd.caido.sec{width:11.2em;height:8.4em;margin:-4.2em 0 0 -5.6em;background-color:transparent;background-size:100% 100%;background-repeat:no-repeat;border:0;box-shadow:none;filter:none;transform:rotate(-1.5deg)}
 #camp .cOf{display:flex;gap:.65em;align-items:center;margin:.15em 0 .55em;padding:.4em .75em .34em .5em;background:rgba(10,10,7,.84);border:1px solid #6b5a40;border-left:.3em solid #e2bf6a}
 #camp .cOf>i{flex:none;width:2.7em;height:2.7em;border-radius:50%;background:#26221a center 16%/cover;border:1px solid #8a744c}
@@ -4716,7 +4724,7 @@ function pInforme(){const z1=C.grupos.flat(),det=z1.filter(z=>C.inf.includes(z.i
   <div class="de"><h3>${D('FORMACIÓN','FORMATION')}${quimForm()}</h3><p>${D('Arrastra a cada soldado al puesto que quieras (o toca uno y luego el puesto). <b>Al frente les pegan primero.</b> Escopeta, lanzallamas y pala solo atacan desde el frente.','Drag each soldier to the post you want (or tap one, then the post). <b>The front gets hit first.</b> Shotgun, flamethrower and shovel only attack from the front.')}${T.gusto?D(' La figura de cinco cuadros marca en amarillo el <b>puesto preferido</b> de cada quien: ahí rinde más.',' The five-square figure marks each one\'s <b>favorite post</b> in yellow: he does better there.'):''}${T.quim?D(' <b>Química:</b> con 3 en su puesto, todos pegan +1; con los 5, además +1 de vida.',' <b>Chemistry:</b> with 3 at their post, everyone hits +1; with all 5, also +1 health.'):''}</p>
   ${T.tablero?`<p class="tbInf"><b>${D('Terreno','Ground')}:</b> ${D(...tbDe().x)}</p>`:''}<div class="cForm">${fila}</div>
   <h3>${D('ORDEN DE ENTRADA','ENTRY ORDER')} <small>${D('entran 2 y luego 1 por ronda · arrástralos para cambiar el orden','2 enter, then 1 per round · drag to reorder')}</small></h3><div class="cEnt">${ent}</div>${infRes()}</div></div>
-  <div class="cPie"><span style="flex:1"></span><button class="rojo" data-a="pelear">${D('A COMBATIR','FIGHT')}</button></div>`}
+  <div class="cPie"><button class="retB ${C.retSeg?'seg':''}" data-a="retirar" title="${D('Te quedas donde estabas y pierdes una parada.','You stay where you were and lose one stop.')}">${C.retSeg?D('¿SEGURO? · −1 PARADA','SURE? · −1 STOP'):D('RETIRARSE','RETREAT')+' <small>−1 '+D('PARADA','STOP')+'</small>'}</button><span style="flex:1"></span><button class="rojo" data-a="pelear">${D('A COMBATIR','FIGHT')}</button></div>`}
 function pPelea(){const h=HE(),u=C.sel&&C.sel.t==='u'?C.mesa[C.sel.i]:null,ck=C.sel&&C.sel.t==='c'?CARTAS[C.mano[C.sel.i]]:null;
  const gs=C.grupos.filter(g=>g.some(z=>z.hp>0)).map(g=>g.filter(z=>z.hp>0));
  // si no caben todas las agrupaciones a lo ancho, la fila enemiga se encoge pareja
@@ -4951,7 +4959,7 @@ const AC={pac(t,i){pacElige(+t.dataset.i)},tRompe(t,i){comprar('romper',i)},trv(
   aviso(s&&s.t==='u'?D('Para moverlo ahí usa MOVER (1 de Mando, una vez por ronda).','To move him there use MOVE (1 Command, once per round).'):D('Puesto vacío. Toca a un soldado y usa MOVER para ocuparlo.','Empty post. Tap a soldier and use MOVE to fill it.'));pintar()},
  mueve(){const s=C.sel;if(s&&s.t==='u'&&((!C.movio&&C.mando>=1)||C.guia>0)){C.mov=true;pintar()}},nomov(){C.mov=false;pintar()},
  zi(t){const z=zPorId(t.dataset.id2);if(z){zoom=zoomZ(z);pintar()}},
- pelear(){accion(empezar)},
+ pelear(){accion(empezar)},retirar(){if(!C||fase!=='informe')return;if(!C.retSeg){C.retSeg=1;son(sVuelta);clearTimeout(C.retT);C.retT=setTimeout(()=>{if(C&&fase==='informe'&&C.retSeg){C.retSeg=0;pintar()}},3500);return pintar()}clearTimeout(C.retT);retirada()},
  cuartel(){CU={tab:'radio',mis:null,sel:[],pas:null};ofPre([staffDe('radioperador'),staffDe('mensajero'),staffDe('cirujano'),vivosP().find(s=>s.cl==='camillero')]);cuHabla();cuMus();son(sVuelta);pintar()},cuX(){CU=null;cuMus();if(deMain){deMain=0;return AC.cerrar()}pintar()},homVer(t,i){if(!CU)return;const r=t.getBoundingClientRect(),R=raiz.getBoundingClientRect(),k=(R.width/(raiz.offsetWidth||R.width))||1;CU.hom=i;CU.homV=0;CU.homO=[Math.round((r.left+r.width/2-R.left-R.width/2)/k),Math.round((r.top+r.height/2-R.top-R.height/2)/k)];son(sVuelta);pintar()},homGira(t){if(!CU)return;CU.homV=CU.homV?0:1;const e=raiz.querySelector('.cPlG');if(e)e.classList.toggle('vta',!!CU.homV);son(sDesliz)},homX(){if(!CU)return;CU.hom=null;pintar()},salaIr(t,i){if(window.HORDA&&HORDA.irLugar)HORDA.irLugar(i)},cuTab(t){if(!CU)return;CU.hom=null;CU.tab=t.dataset.id2;CU.mis=null;CU.pas=null;CU.sel=[];cuHabla();cuMus();pintar()},cuMsj(t,i){const m=staffDe('mensajero');if(msjManda(i)&&CU){CU.dice=ofHabla(m,'sale');pintar()}},
  cuMis(t,i){CU.mis=i;CU.sel=[];pintar()},cuMisX(){CU.mis=null;pintar()},cuSel(t,i){const k=CU.sel.indexOf(i);if(k>=0)CU.sel.splice(k,1);else if(CU.sel.length<3)CU.sel.push(i);pintar()},cuMisOk(){if(misManda(CU.mis,CU.sel)){CU.mis=null;CU.sel=[];CU.dice=ofHabla(staffDe('radioperador'),'manda')}pintar()},
  cuOp(t,i){if(cirOpera(i,t.dataset.id2)&&CU){CU.dice=ofHabla(staffDe('cirujano'),'opera');pintar()}},cuPas(t,i){CU.pas={id:i,slot:null,ops:[]};pintar()},cuPasS(t,i){const s=P.plantel.find(x=>x.id===CU.pas.id);CU.pas.slot=i;CU.pas.ops=pasOps(s,i,3);pintar()},cuPasX(){CU.pas=null;pintar()},
