@@ -805,7 +805,7 @@ const CLAVE_V='nmd1944_campana',CLAVE_N='nmd1944_campana_nv',CLAVE=NV?CLAVE_N:CL
 (function(){if(location.search.includes('prueba'))return;try{const raw=localStorage.getItem(CLAVE_V);if(!raw||localStorage.getItem(CLAVE_N))return;const p=JSON.parse(raw);if(!p||!Array.isArray(p.mazo))return;
  const esNv=p.base!=null?!!p.base:!p.mazo.some(k=>CARTAS[k]&&CARTAS[k].t==='mun');if(esNv){localStorage.setItem(CLAVE_N,raw);localStorage.removeItem(CLAVE_V)}}catch(e){}})();
 // LETRERO DE VERSIÓN en la esquina (v0.98): SUBIR ESTE NÚMERO EN CADA COMMIT. Dice también qué base está corriendo.
-const VERSION='0.99.42';
+const VERSION='0.99.43';
 const verTxt=()=>{let b=NV?(SIN_ADMIN?['base nueva','new base']:['base nueva + administración','new base + admin']):['base anterior','old base'];try{b=D(b[0],b[1])}catch(e){b=b[0]}return 'v'+VERSION+' · '+b};
 function verPon(){try{if(document.getElementById('nmdVer'))return;const e=document.createElement('div');e.id='nmdVer';e.textContent=verTxt();
  let ch=false;try{ch=Math.min(screen.width,screen.height)<600}catch(e2){}
@@ -3164,7 +3164,7 @@ css.textContent=`
 .pto .hue span{position:relative;z-index:1;font:400 .72em 'Allerta Stencil',Oswald,sans-serif;letter-spacing:.14em;color:rgba(226,191,106,.62);padding-bottom:.7em;text-shadow:0 0 .3em #000}
 .pto .hue.fan{border:.12em solid rgba(124,116,66,.55)}.pto .hue.fan::before{content:"";position:absolute;inset:0;background:rgba(10,9,7,.66)}.pto .hue.fan span{color:#e6d9b6;background:rgba(12,10,6,.8);padding:.2em .5em .05em;margin-bottom:.6em;border:1px solid #6a5a2a}
 .cTab.mv .pto .hue,.cTab.mv .pto .ft:not(.sel){animation:cApZ 1.1s ease-in-out infinite}.cTab.mv .pto .hue{border-color:#7fd0ff;background-color:rgba(60,120,170,.18)}
-.pto.cmv .hue,.pto.cmv .ft{box-shadow:0 0 0 .2em #7fd0ff,0 0 1.3em rgba(127,208,255,.85)!important}
+.pto.cmv .hue,.pto.cmv .ft{box-shadow:0 0 0 .2em #7fd0ff,0 0 1.3em rgba(127,208,255,.85)!important}.pto.cno .hue,.pto.cno .ft{box-shadow:0 0 0 .2em #d23a26,0 0 1.1em rgba(210,58,38,.7)!important}
 .ame{position:absolute;left:-.55em;top:-.6em;z-index:4;min-width:2em;padding:.16em .28em 0;border-radius:.3em;background:#170605;border:.1em solid #ff4a2e;color:#ff9a86;font:400 .95em 'Allerta Stencil',Oswald,sans-serif;letter-spacing:0;line-height:1.2;text-align:center;box-shadow:0 .2em .4em rgba(0,0,0,.7)}
 .ame.blo{border-color:#5aa0d8;color:#bfe3ff;background:#07121c}
 .ft .cin.g{background:rgba(24,20,14,.9);color:#d9c9a3;border-color:#7c7442}
@@ -5024,7 +5024,7 @@ function flPaso(now){if(!FL.el)return;const a=FL.fijo?.34:.45;FL.x+=(FL.tx-FL.x)
   g.setAttribute('transform',`translate(${AR.x} ${AR.y})`);g.querySelector('.relleno').setAttribute('r',AR.r);const b=g.querySelector('.borde');b.setAttribute('r',Math.max(4,AR.r-5));b.setAttribute('transform',`rotate(${(now/45)%360})`);const tx=g.querySelector('text'),ty=AR.y-AR.r-12<22?AR.r+26:-AR.r-12,pl=g.querySelector('.placa'),w=tx.getComputedTextLength()+26;tx.setAttribute('y',ty);pl.setAttribute('x',-w/2);pl.setAttribute('y',ty-17);pl.setAttribute('width',w);pl.setAttribute('height',24);const mx=Math.max(w/2+6-AR.x,Math.min(0,innerWidth-w/2-6-AR.x));tx.setAttribute('x',mx);pl.setAttribute('x',mx-w/2)}
  if(arr&&arr.escT&&fl.classList.contains('modo-esc'))dibAban(sx,sy,arr.escT);
  FL.raf=requestAnimationFrame(flPaso)}
-function flLimpia(){raiz.querySelectorAll('.cblanco,.cmira,.afectado,.area,.cmv').forEach(e=>e.classList.remove('cblanco','cmira','afectado','area','cmv'))}
+function flLimpia(){raiz.querySelectorAll('.cblanco,.cmira,.afectado,.area,.cmv,.cno').forEach(e=>e.classList.remove('cblanco','cmira','afectado','area','cmv','cno'))}
 function flQuita(){cancelAnimationFrame(FL.raf);FL.el=null;fl.classList.remove('on','fijo','modo-area','mueve','modo-esc','modo-mira');raiz.classList.remove('conaban');miraQuita();flLimpia();danoPon(null);pvPinta()}
 function apunta(src){if(src.t==='u'){const u=C.mesa[src.i];return u&&!u.usado&&u.s.hp>0&&C.mando>=1&&alcanza(u)}const c=CARTAS[C.mano[src.i]];return c&&c.obj==='z'&&!(c.m&&C.mando<c.m)&&!(c.mun&&C.muni<c.mun)}
 // qué golpea el arma de área: tipo de daño, daño por zombi y color del círculo
@@ -5097,12 +5097,12 @@ function dibAban(ox,oy,b){const g=fl.querySelector('#cAban'),ws=g.querySelectorA
  const lado=ox>=(x0+x1)/2?x0-w/2-10:x1+w/2+10,otro=ox>=(x0+x1)/2?x1+w/2+10:x0-w/2-10,px=lado>=lo&&lado<=hi?lado:otro>=lo&&otro<=hi?otro:Math.max(lo,Math.min(hi,lado));
  tt.setAttribute('transform',`translate(${px} ${m.top+m.height/2+5})`);pl.setAttribute('x',-w/2);pl.setAttribute('y',-17);pl.setAttribute('width',w);pl.setAttribute('height',24)}
 raiz.addEventListener('pointerdown',ev=>{if(fase!=='pelea'||!C||modal||zoom||C.turnoZ)return;const t=ev.target.closest('[data-a="u"]');if(!t)return;
- const src={t:t.dataset.a,i:+t.dataset.i},pa=apunta(src),pm=src.t==='u'&&((!C.movio&&C.mando>=1)||C.guia>0)&&C.mesa[src.i]&&C.mesa[src.i].s.hp>0;if(!pa&&!pm)return;arr={src,el:t,x0:ev.clientX,y0:ev.clientY,on:false,area:pa?infoArea(src):null,esc:pa?infoEsc(src):null,mira:pa?infoMira(src):null,tactil:ev.pointerType!=='mouse',pa,pm}});
+ const src={t:t.dataset.a,i:+t.dataset.i},pa=apunta(src),pm=src.t==='u'&&((!C.movio&&C.mando>=1)||C.guia>0)&&C.mesa[src.i]&&C.mesa[src.i].s.hp>0,pmNo=!pm&&src.t==='u'&&C.mesa[src.i]&&C.mesa[src.i].s.hp>0&&!(C.relevo>0)?(C.movio?D('YA MOVISTE A ALGUIEN ESTA RONDA','YOU ALREADY MOVED SOMEONE THIS ROUND'):D('SIN MANDO PARA MOVERSE','NO COMMAND TO MOVE')):'';if(!pa&&!pm&&!pmNo)return;arr={pmNo,src,el:t,x0:ev.clientX,y0:ev.clientY,on:false,area:pa?infoArea(src):null,esc:pa?infoEsc(src):null,mira:pa?infoMira(src):null,tactil:ev.pointerType!=='mouse',pa,pm}});
 addEventListener('pointermove',ev=>{if(!arr)return;
  if(!arr.on){if(Math.hypot(ev.clientX-arr.x0,ev.clientY-arr.y0)<14)return;arr.on=true;FL.el=arr.el;const r=arr.el.getBoundingClientRect();FL.x=FL.tx=r.left+r.width/2;FL.y=r.top-30;FL.t0=performance.now();AR.x=ev.clientX;AR.y=ev.clientY;AR.r=20;
   fl.classList.add('on');if(arr.area){fl.classList.add('modo-area');const g=fl.querySelector('#cArea');g.style.setProperty('--area-color',arr.area.c);g.style.setProperty('--area-fill',arr.area.f)}FL.raf=requestAnimationFrame(flPaso);pvPinta()}
- flLimpia();const X=ev.clientX,Y=ev.clientY-(arr.mira&&arr.tactil?miraSube():0),el=document.elementFromPoint(X,Y),pt=puestoBajo(el,arr)||(arr.mira&&arr.tactil?puestoBajo(document.elementFromPoint(ev.clientX,ev.clientY),arr):null),zt=arr.pa&&!pt&&((el&&el.closest('[data-a="z"]'))||(!arr.area&&zCerca(X,Y,false))),gt=arr.pa&&!pt&&((el&&el.closest('.grp'))||(arr.area&&zCerca(X,Y,true)));
- fl.classList.toggle('mueve',!!pt);if(arr.area)fl.classList.toggle('modo-area',!pt);
+ flLimpia();const X=ev.clientX,Y=ev.clientY-(arr.mira&&arr.tactil?miraSube():0),el=document.elementFromPoint(X,Y),ptR=puestoEn(X,Y,arr)||(arr.mira&&arr.tactil?puestoEn(ev.clientX,ev.clientY,arr):null),pt=arr.pmNo?null:ptR,zt=arr.pa&&!ptR&&((el&&el.closest('[data-a="z"]'))||(!arr.area&&zCerca(X,Y,false))),gt=arr.pa&&!ptR&&((el&&el.closest('.grp'))||(arr.area&&zCerca(X,Y,true)));
+ fl.classList.toggle('mueve',!!pt);arr.noMv=!!(ptR&&arr.pmNo);if(ptR&&arr.pmNo){ptR.classList.add('cno');if(arr.mira){fl.classList.add('modo-mira');FL.tx=X;FL.ty=Y;FL.fijo=false;miraPon(X,Y,null,arr.pmNo);return}fl.classList.remove('fijo');FL.fijo=false;FL.tx=ev.clientX;FL.ty=ev.clientY;danoPon(null);return}if(arr.area)fl.classList.toggle('modo-area',!pt);
  if(pt){const r=pt.getBoundingClientRect();FL.tx=r.left+r.width/2;FL.ty=r.top+r.height/2;FL.fijo=true;fl.classList.add('fijo');pt.classList.add('cmv');arr.escT=null;fl.classList.remove('modo-esc','modo-mira');raiz.classList.remove('conaban');miraQuita();danoPon(null);return}
  if(arr.area){const txt=fl.querySelector('#cArea text');
   if(gt){const r=grpRect(gt),zs=gt.querySelectorAll('[data-a="z"]');AR.tx=r.left+r.width/2;AR.ty=r.top+r.height/2;AR.tr=Math.hypot(r.width,r.height)/2+6;gt.classList.add('area');gt.style.setProperty('--ac',arr.area.c);
@@ -5117,10 +5117,10 @@ addEventListener('pointermove',ev=>{if(!arr)return;
 const UU=()=>Math.min(innerWidth/66.7,innerHeight/37.5);
 // el zombi (o la agrupación) más cercano al dedo, con margen: no hay que atinarle justo a la ficha
 function zCerca(x,y,grp){let m=null,dm=1e9;raiz.querySelectorAll(grp?'.cTab>.cZ .grp':'.cTab>.cZ [data-a="z"]').forEach(e=>{const r=grp?grpRect(e):e.getBoundingClientRect(),q=Math.hypot(Math.max(r.left-x,0,x-r.right),Math.max(r.top-y,0,y-r.bottom));if(q<dm){dm=q;m=e}});return m&&dm<UU()*(grp?1.2:1.6)?m:null}
-function puestoBajo(el,a){if(!a.pm||!el)return null;const pt=el.closest('.cS .pto');return pt&&C.mesa[a.src.i]&&+pt.dataset.p!==C.mesa[a.src.i].pos?pt:null}
+function puestoEn(x,y,a){if((!a.pm&&!a.pmNo)||!document.elementsFromPoint)return null;const pt=document.elementsFromPoint(x,y).map(e=>e.closest&&e.closest('.cS .pto')).find(Boolean);return pt&&C.mesa[a.src.i]&&+pt.dataset.p!==C.mesa[a.src.i].pos?pt:null}
 function sueltaFl(ev){if(!arr)return;const a=arr;arr=null;if(!a.on)return;arrastro=true;setTimeout(()=>arrastro=false,120);flQuita();
- if(!ev||!C)return;const x=ev.clientX,y=ev.clientY-(a.mira&&a.tactil?miraSube():0),el=document.elementFromPoint(x,y),pt=puestoBajo(el,a)||(a.mira&&a.tactil?puestoBajo(document.elementFromPoint(ev.clientX,ev.clientY),a):null);
- if(pt){const u=C.mesa[a.src.i],p=+pt.dataset.p;return alLibre(()=>{mover(u,p);pintar()})}
+ if(!ev||!C)return;const x=ev.clientX,y=ev.clientY-(a.mira&&a.tactil?miraSube():0),el=document.elementFromPoint(x,y),pt=puestoEn(x,y,a)||(a.mira&&a.tactil?puestoEn(ev.clientX,ev.clientY,a):null);
+ if(pt){const u=C.mesa[a.src.i],p=+pt.dataset.p;return alLibre(()=>{if(!mover(u,p)&&a.pmNo&&C)aviso(a.pmNo.charAt(0)+a.pmNo.slice(1).toLowerCase()+'.');pintar()})}
  if(T.parque&&a.src&&a.src.t==='c'&&el&&el.closest('[data-id="muni"]')){const i=a.src.i;return alLibre(()=>{if(C&&C.mano[i]===a.k)accion(()=>quemarCarta(i));else pintar()})}
  if(!a.pa)return;const g=a.area?((el&&el.closest('.grp'))||zCerca(x,y,true)):null,zt=(el&&el.closest('[data-a="z"]'))||(g?g.querySelector('[data-a="z"]'):(a.area?null:zCerca(x,y,false)));
  if(zt){const z=zPorId(zt.dataset.id),b=a.esc&&a.src.t==='u'?blancosEsc(a,zt,x):null,rep=b&&b.o?{otro:b.o}:undefined;alLibre(()=>{if(!z||z.hp<=0||(a.k&&C.mano[a.src.i]!==a.k))return pintar();C.sel=a.src;sobreZ(z,rep)})}}   // fuera de un blanco: se cancela sin gastar Mando ni munición
