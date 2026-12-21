@@ -805,7 +805,7 @@ const CLAVE_V='nmd1944_campana',CLAVE_N='nmd1944_campana_nv',CLAVE=NV?CLAVE_N:CL
 (function(){if(location.search.includes('prueba'))return;try{const raw=localStorage.getItem(CLAVE_V);if(!raw||localStorage.getItem(CLAVE_N))return;const p=JSON.parse(raw);if(!p||!Array.isArray(p.mazo))return;
  const esNv=p.base!=null?!!p.base:!p.mazo.some(k=>CARTAS[k]&&CARTAS[k].t==='mun');if(esNv){localStorage.setItem(CLAVE_N,raw);localStorage.removeItem(CLAVE_V)}}catch(e){}})();
 // LETRERO DE VERSIÓN en la esquina (v0.98): SUBIR ESTE NÚMERO EN CADA COMMIT. Dice también qué base está corriendo.
-const VERSION='0.99.41';
+const VERSION='0.99.42';
 const verTxt=()=>{let b=NV?(SIN_ADMIN?['base nueva','new base']:['base nueva + administración','new base + admin']):['base anterior','old base'];try{b=D(b[0],b[1])}catch(e){b=b[0]}return 'v'+VERSION+' · '+b};
 function verPon(){try{if(document.getElementById('nmdVer'))return;const e=document.createElement('div');e.id='nmdVer';e.textContent=verTxt();
  let ch=false;try{ch=Math.min(screen.width,screen.height)<600}catch(e2){}
@@ -2832,7 +2832,7 @@ function pasoPremio(R){
   // con la salida completa tú decides: alguien regresa a la puerta y el rescatado toma su lugar, o el rescatado espera allá
   return `<div class="cRescP">${fichaSold(s,'va',{a:'nada'})}<div><p><b>${D('RESCATADO.','RESCUED.')}</b> ${D('Lo sacaste vivo:','You got him out alive:')} <b>${esc(s.nom)}</b>, ${D(...cl.n)}.</p><p class="chi">${D(...cl.x)}</p><p>${R.recVa?D('Toma un arma de los caídos y <b>marcha contigo desde ahora</b>.','He picks up a weapon and <b>marches with you from now on</b>.'):D(`Tu salida va completa. <b>Toca a quien regresa a la puerta</b> y ${esc(corto(s.nom))} toma su lugar, o déjalo esperando allá.`,`Your sortie is full. <b>Tap who goes back to the door</b> and ${esc(corto(s.nom))} takes his place, or let him wait there.`)}</p></div></div>`+
    (R.recVa?`<div class="ops"><button class="rojo" data-a="recok">${D('BIENVENIDO','WELCOME')}</button></div>`:`<div class="cRescV">${van.map(q=>fichaSold(q,'',{a:'reccambia'})).join('')}</div><div class="ops"><button class="chico" data-a="recok">${D('QUE ESPERE EN LA PUERTA','LET HIM WAIT AT THE DOOR')}</button></div>`)}
- if(R.elige3)return `<p>${D('<b>Carta nueva.</b> Llévate una, o ninguna:','<b>New card.</b> Take one, or none:')}</p><div class="bot3 opCs">${R.elige3.map((k,j)=>opCarta(k,`data-a="b3" data-i="${j}"`)).join('')}</div><div class="ops"><button class="chico" data-a="b3" data-i="-1">${D('NINGUNA','NONE')}</button></div>`;
+ if(R.elige3)return `<p>${D('<b>Carta nueva.</b> Llévate una, o ninguna:','<b>New card.</b> Take one, or none:')}</p><div class="bot3 opCs">${R.elige3.map((k,j)=>opCarta(k,`data-a="b3v" data-i="${j}"`)).join('')}</div><div class="ops"><button class="chico" data-a="b3" data-i="-1">${D('NINGUNA','NONE')}</button></div>`;
  if(R.botin)return `<p>${D('<b>Botín.</b> Elige una cosa:','<b>Loot.</b> Pick one:')}</p><div class="bot3">${R.botin.map(opBotin).join('')}</div>`;
  if(P.asc&&P.asc.length){const s=P.plantel.find(x=>x.id===P.asc[0]);if(!s||s.caido||s.pas){P.asc.shift();return pasoPremio(R)}
   // v0.99.25: el soldado de cuerpo entero a la izquierda y las dos pasivas como fichas grandes (antes: la misma foto recortada en cada opción)
@@ -3140,6 +3140,7 @@ css.textContent=`
 #camp button.chico.bqm{border-color:#7CC36A;color:#bfeeb0}
 #camp .cModal .gq .opB.gon{outline:.18em solid #7CC36A;outline-offset:-.18em}
 .zFila{display:flex;gap:2em;align-items:center;max-width:94%}.zTxt{max-width:26em;display:flex;flex-direction:column;gap:.7em}
+.zElige{display:flex;gap:.7em;align-items:center;flex-wrap:wrap;margin-top:.6em}.zElige .verde{font-size:1.15em;padding:.6em 1.6em}
 .zc{position:relative;flex:none;width:21em;height:29.4em;--k:calc(var(--u,10)*.042);border-radius:8%/5.714%;overflow:hidden;box-shadow:0 1.2em 3em rgba(0,0,0,.9)}
 /* ---- la mesa de pelea: enemigo arriba, tu línea abajo, tu mano al pie ---- */
 .cTab{flex:1;display:flex;flex-direction:column;min-height:0}
@@ -4998,7 +4999,8 @@ const AC={pac(t,i){pacElige(+t.dataset.i)},tRompe(t,i){comprar('romper',i)},trv(
  amus(){zoom=amuLista()+sinLista()+colLista();pintar()},heroeMas(){zoom=heroLista();son(sVuelta);pintar()},heroePon(t,i){if(ponHeroe(ORDEN_H[i]))son(sVuelta);zoom=null;pintar()},eclMas(){const m=colLee().eclMax||0;if(m&&ponEclipse(((P.ecl||0)+1)%(m+1)))son(sVuelta);pintar()},ev(t,i){resolverEv(i)},evc(t,i){evCiega(i)},espec(){const r=ordenEspecial();if(r&&r.then)return accion(()=>r);pintar()},
  tienda(){if(!P.tienda)surtir();tiendaV='menu';pintar()},tX(){tiendaV=null;if(deMain){deMain=0;return AC.cerrar()}pintar()},tCompra(t){const q=t.dataset.id2;if(q==='quitar'){tiendaV='quitar';return pintar()}if(q==='romper'){tiendaV='romper';return pintar()}comprar(q)},tQuita(t,i){comprar('quitar',i)},amuSi(){tomarAmu(null)},amuNo(){dejarAmu()},amuCambia(t,i){tomarAmu(i)},
  botin(t,i){tomarBotin(i)},asc(t,i){if(i>=0&&P.asc&&P.asc.length)elegirPasiva(P.asc[0],i)},ascsel(t,i){ASC_SEL=i;son(sVuelta);pintar()},
- b3(t,i){tomar3(i)},rec3(t,i){tomarRec(i)},
+ b3(t,i){zoom=null;tomar3(i)},b3v(t,i){const R=P.premio;if(!R||!R.elige3||!R.elige3[i])return;const k=R.elige3[i],z=zoomC(k);son(sVuelta);
+  z.x+=`<div class="zElige"><button class="verde" data-a="b3" data-i="${i}">${D('LLEVÁRMELA','TAKE IT')}</button><button class="chico" data-a="okz">${D('VER LAS OTRAS','SEE THE OTHERS')}</button></div>`;zoom=z;pintar()},rec3(t,i){tomarRec(i)},
  recok(){if(P.premio){P.premio.recOk=1;son(sVuelta);guardar();pintar()}},
  reccambia(t,i){const R=P.premio,k=P.van.indexOf(i);if(!R||!R.recluta||R.recOk||R.recVa||k<0)return;P.van.splice(k,1,R.recluta.id);R.recVa=1;R.recPor=i;R.recOk=1;son(sVuelta);guardar();pintar()},
  sigue(){if(P.premio&&pasoPremio(P.premio))return;P.premio=null;fase='mapa';if(P.pacPend){const q=P.pacPend;P.pacPend=null;pacOfrece(q.p)}guardar();pintar()}};
