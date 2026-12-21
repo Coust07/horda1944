@@ -976,7 +976,7 @@ body.dAlt .c.ene .dorso{background-image:url(dorso.jpg);box-shadow:none}
  <div class="caja">
   <h1>NO MAN'S <span>DOOR</span><em>1944</em></h1>
   <div class="sub" data-en="NOBODY LEAVES WITHOUT HIS NAME">NADIE SE VA SIN SU NOMBRE</div>
-  <div class="btns"><button class="btnG rojo" id="mSeguir" style="display:none"></button><button class="btnG rojo" id="mJugar" data-en="PLAY">JUGAR</button><button class="btnG" id="mBeta" data-en="BETA GAME&lt;small&gt;NEW&lt;/small&gt;">BETA GAME<small>NUEVO</small></button><button class="btnG" id="mOpc" data-en="OPTIONS">OPCIONES</button></div>
+  <div class="btns"><button class="btnG rojo" id="mSeguir" style="display:none"></button><button class="btnG rojo" id="mJugar" data-en="PLAY">JUGAR</button><button class="btnG" id="mBeta" data-en="BETA GAME&lt;small&gt;NEW&lt;/small&gt;">BETA GAME<small>NUEVO</small></button><button class="btnG" id="mBeta2" data-en="BETA 2&lt;small&gt;DECK&lt;/small&gt;">BETA 2<small>BARAJA</small></button><button class="btnG" id="mOpc" data-en="OPTIONS">OPCIONES</button></div>
  </div>
 </div>
 <div id="opciones">
@@ -5352,5 +5352,11 @@ window.HORDA={union:ETAPA1,irLugar:d=>irLugar(d),lugarN:d=>{const i=LUGARES.inde
 }
 </script>
 <script src="campana.js"></script>
+<script>
+// BETA 2 (20-dic-2026): la campaña con la pelea de baraja. Se entra y se sale recargando con o sin ?beta2; cada una guarda su propia partida.
+(function(){const b=document.getElementById('mBeta2');if(!b)return;const en=/[?&]beta2/.test(location.search);
+ if(en){b.innerHTML='SALIR DE BETA 2';b.setAttribute('data-en','LEAVE BETA 2')}
+ b.addEventListener('click',()=>{const q=new URLSearchParams(location.search);if(en)q.delete('beta2');else q.set('beta2','');const t=q.toString().replace(/=(&|$)/g,'$1');location.search=t?'?'+t:''})})();
+</script>
 </body>
 </html>
