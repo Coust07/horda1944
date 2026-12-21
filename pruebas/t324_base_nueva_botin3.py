@@ -25,7 +25,7 @@ async def main():
         tx=await ev("(document.querySelector('.bot3 .opB[data-a=botin][data-i=\"0\"]')||{}).textContent||''");chk('la opción dice «Elige 1 de 3»','Elige 1 de 3' in tx,tx)
         await pg.click('.bot3 .opB[data-a="botin"][data-i="0"]');await pg.wait_for_timeout(400)
         g=await ev("({n:document.querySelectorAll('.v3 .v3C[data-a=b3s]').length,no:!!document.querySelector('.v3 .v3No[data-a=b3][data-i=\"-1\"]'),pq:[...document.querySelectorAll('.v3 .v3Pl')].map(e=>e.textContent),of:CAMP.P.stats.of,dis:document.querySelector('.v3 .v3Si').disabled})")
-        chk('salen las 3 cartas con su parque, «Seguir sin carta» y «Añadir» apagado',g['n']==3 and g['no'] and g['dis'] and all('PARQUE' in t for t in g['pq']),g);chk('se cuentan las 3 ofrecidas',sum((g['of'] or {}).values())==3,g)
+        chk('salen las 3 cartas con lo que dan al quemarlas, «Seguir sin carta» y «Añadir» apagado',g['n']==3 and g['no'] and g['dis'] and all('QUEMAR' in t for t in g['pq']),g);chk('se cuentan las 3 ofrecidas',sum((g['of'] or {}).values())==3,g)
         await pg.click('.v3 .v3C[data-a="b3s"][data-i="1"]');await pg.wait_for_timeout(400)
         z=await ev("({n:CAMP.P.mazo.length,sel:[...document.querySelectorAll('.v3 .v3C')].map(e=>e.classList.contains('sel')),dis:document.querySelector('.v3 .v3Si').disabled,tx:document.querySelector('.v3 .v3Si').textContent})")
         chk('tocar una carta la marca, no la toma, y el botón dice su nombre',z['n']==r['n'] and z['sel']==[False,True,False] and not z['dis'] and 'Añadir' in z['tx'] and 'al mazo' in z['tx'],z)

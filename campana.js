@@ -55,7 +55,7 @@ const RASGOS={
  rematador:{n:['Rematador','Finisher'],x:['+3 de daño a los zombis heridos.','+3 damage to wounded zombies.'],dano:1},
  camarada:{n:['Buen camarada','Good comrade'],x:['Al entrar a la mesa, robas 1 carta.','When he enters the table, you draw 1 card.']},
  suertudo:{n:['Suertudo','Lucky'],x:['1 de cada 4 veces, su orden no gasta Mando.','1 time in 4, his order costs no Command.']},
- parque:{n:['Parque propio','Own ammo'],x:['Al entrar a la mesa te da +10 de munición.','When he enters the table he gives you +10 ammo.']},
+ parque:{n:['Munición propia','Own ammo'],x:['Al entrar a la mesa te da +10 de munición.','When he enters the table he gives you +10 ammo.']},
  racha:{n:['En racha','On a roll'],get x(){return [`Cuando mata, el siguiente zombi de esa agrupación recibe ${T.racha}.`,`When he kills, the next zombie in that cluster takes ${T.racha}.`]}}};
 const UN_GOLPE={senalero:1,tirador:1,escopetero:1,zapador:1};
 const PASIVAS_C={
@@ -783,7 +783,7 @@ const MEJ={
  doble:{c:'cura',n:['Dosis doble','Double dose'],x:['Cura 2 más.','Heals 2 more.'],f:c=>({v:(c.v||5)+2})},
  est:{c:'cura',n:['Estabilizadora','Stabilizing'],x:['Baja 1 tu infección.','Lowers your infection by 1.'],f:c=>({inf:1})},
  agil:{c:'orden',n:['Ágil','Nimble'],x:['Robas 1 carta.','Draw 1 card.'],f:c=>({rob:1})},
- parq:{c:'orden',n:['Con parque','With ammo'],x:['+10 de munición.','+10 ammo.'],f:c=>({masMun:10})},
+ parq:{c:'orden',n:['Con munición','With ammo'],x:['+10 de munición.','+10 ammo.'],f:c=>({masMun:10})},
  atr:{c:'orden',n:['Atrincherada','Entrenched'],x:['Tú: Cobertura 2 este turno.','You: Cover 2 this turn.'],f:c=>({cob:2})}};
 for(const k of Object.keys(CARTAS))for(const m in MEJ)if(MEJ[m].c===CAT(CARTAS[k])){const b=CARTAS[k],M=MEJ[m];
  CARTAS[k+'+'+m]=Object.assign({},b,M.f(b),{base:b.base||k,mej:m,n:[b.n[0]+' +',b.n[1]+' +'],x:[b.x[0]+' <b>'+M.n[0]+':</b> '+M.x[0],b.x[1]+' <b>'+M.n[1]+':</b> '+M.x[1]]})}
@@ -805,7 +805,7 @@ const CLAVE_V='nmd1944_campana',CLAVE_N='nmd1944_campana_nv',CLAVE=NV?CLAVE_N:CL
 (function(){if(location.search.includes('prueba'))return;try{const raw=localStorage.getItem(CLAVE_V);if(!raw||localStorage.getItem(CLAVE_N))return;const p=JSON.parse(raw);if(!p||!Array.isArray(p.mazo))return;
  const esNv=p.base!=null?!!p.base:!p.mazo.some(k=>CARTAS[k]&&CARTAS[k].t==='mun');if(esNv){localStorage.setItem(CLAVE_N,raw);localStorage.removeItem(CLAVE_V)}}catch(e){}})();
 // LETRERO DE VERSIÓN en la esquina (v0.98): SUBIR ESTE NÚMERO EN CADA COMMIT. Dice también qué base está corriendo.
-const VERSION='0.99.44';
+const VERSION='0.99.45';
 const verTxt=()=>{let b=NV?(SIN_ADMIN?['base nueva','new base']:['base nueva + administración','new base + admin']):['base anterior','old base'];try{b=D(b[0],b[1])}catch(e){b=b[0]}return 'v'+VERSION+' · '+b};
 function verPon(){try{if(document.getElementById('nmdVer'))return;const e=document.createElement('div');e.id='nmdVer';e.textContent=verTxt();
  let ch=false;try{ch=Math.min(screen.width,screen.height)<600}catch(e2){}
@@ -2810,7 +2810,7 @@ function armarBotin(tipo){const b=[],mejs=k=>Object.keys(MEJ).filter(m=>MEJ[m].c
  if(cand.length){const [i,m]=elige(cand);b.push({t:'mejora',i,m})}else b.push({t:'carta',k:conRar(elige(PREMIOS.filter(x=>x!==k)),'botin')});
  b.push(Math.random()<.5?{t:'rac',v:3}:{t:'vendas'});return b}
 const rarEt=c=>!T.rareza||!c?'':c.leg?`<em class="rzE" style="background:${RZ_C.leg}">${D('LEGENDARIA','LEGENDARY')}</em>`:c.rar?`<em class="rzE" style="background:${RZ_C[c.rar]}">${D(...(c.t==='trampa'?TR_RAR:RAR_W)[c.rar].n).toUpperCase()}</em>`:'';
-function opCarta(k,attr){const c=CARTAS[k],col=T.rareza?(c.leg?RZ_C.leg:c.rar?RZ_C[c.rar]:null):null;return `<button class="opB opC${col?' rz':''}" ${attr}${col?` style="border-color:${col};--rz:${col}"`:''}><div class="ct t-${c.t} ${c.leg?'leg':c.rar?'r-'+c.rar:''}">${cartaBase(objCarta(k),c.img)}${c.t==='orden'||c.t==='trampa'?`<i class="cm">${c.m}</i>`:''}</div>${rarEt(c)}<small>${D(...(TIPO_TXT[c.t]||['','']))}${c.m?' · '+D('MANDO','COMMAND')+' '+c.m:''}${c.mun?' · '+D('MUNICIÓN','AMMO')+' '+c.mun:''}${T.parque&&!c.menor?' · '+D('PARQUE','BURN')+' +'+parqueDe(k):''}</small></button>`}
+function opCarta(k,attr){const c=CARTAS[k],col=T.rareza?(c.leg?RZ_C.leg:c.rar?RZ_C[c.rar]:null):null;return `<button class="opB opC${col?' rz':''}" ${attr}${col?` style="border-color:${col};--rz:${col}"`:''}><div class="ct t-${c.t} ${c.leg?'leg':c.rar?'r-'+c.rar:''}">${cartaBase(objCarta(k),c.img)}${c.t==='orden'||c.t==='trampa'?`<i class="cm">${c.m}</i>`:''}</div>${rarEt(c)}<small>${D(...(TIPO_TXT[c.t]||['','']))}${c.m?' · '+D('MANDO','COMMAND')+' '+c.m:''}${c.mun?' · '+D('MUNICIÓN','AMMO')+' '+c.mun:''}${T.parque&&!c.menor?' · '+D('QUEMAR → +'+parqueDe(k)+' MUNICIÓN','BURN → +'+parqueDe(k)+' AMMO'):''}</small></button>`}
 function tomar3(i){const R=P.premio;if(!R||!R.elige3)return;const k=i>=0?R.elige3[i]:null;if(k){P.mazo.push(k);cta('el',baseDe(k))}R.elige3=null;R.e3sel=null;son(sVuelta);guardar();pintar()}
 function tomarRec(id){const R=P.premio;if(!R||!R.rec3)return;const q=R.rec3.find(x=>x.id===id);if(!q)return;P.plantel.push(q);R.recluta=q;R.rec3=null;if(P.van.filter(i=>vivosP().some(x=>x.id===i)).length<T.salidaMax){P.van.push(q.id);R.recVa=1}son(sVuelta);guardar();pintar()}
 function tomarBotin(j){const R=P.premio,o=R&&R.botin&&R.botin[j];if(!o)return;if(o.t==='cartas'){R.elige3=o.ks;o.ks.forEach(k=>cta('of',baseDe(k)));R.botin=null;R.tomo='carta';son(sVuelta);guardar();pintar();return}
@@ -3580,8 +3580,8 @@ css.textContent=`
 #camp .v3 .v3C.sel .v3Mar{opacity:1}
 #camp .v3 .v3Ok{position:absolute;right:-10%;top:-7%;width:23%;height:auto;aspect-ratio:1;pointer-events:none;opacity:0;transform:scale(.4) rotate(-25deg);transition:opacity .16s,transform .3s cubic-bezier(.2,1.6,.4,1);filter:drop-shadow(0 .15em .2em rgba(0,0,0,.7))}
 #camp .v3 .v3C.sel .v3Ok{opacity:1;transform:none}
-#camp .v3 .v3Pl{box-sizing:border-box;width:calc(100% + 1.2em);min-height:3.1em;display:flex;align-items:center;justify-content:center;text-align:center;padding:.4em 1.5em;background:url(fx/vic/vic-placa-olivo.webp) center/100% 100% no-repeat;font:600 .95em/1.18 'Barlow Condensed',Oswald,sans-serif;letter-spacing:.07em;color:#e4c98c;text-transform:uppercase}
-#camp .v3 .rzE{margin:-.4em 0 -.2em}
+#camp .v3 .v3Pl{box-sizing:border-box;width:calc(100% + 2.2em);min-height:3.1em;display:flex;align-items:center;justify-content:center;text-align:center;padding:.4em .85em;background:url(fx/vic/vic-placa-olivo.webp) center/100% 100% no-repeat;font:600 .95em/1.18 'Barlow Condensed',Oswald,sans-serif;letter-spacing:.035em;color:#e4c98c;text-transform:uppercase}
+#camp .v3 .v3Pl{flex-direction:column}#camp .v3 .v3Q{white-space:nowrap}#camp .v3 .rzE{margin:-.4em 0 -.2em}
 #camp .v3Bot{display:flex;gap:2em;margin-top:.7em}
 #camp .v3 button.v3B{min-height:0;height:2.5em;padding:0 2em;border:0;background:center/100% 100% no-repeat;font:700 1.35em/1 'Barlow Condensed',Oswald,sans-serif;letter-spacing:.02em;cursor:pointer;transition:transform .15s,filter .15s}
 #camp .v3 button.v3No{min-width:9.5em;background-image:url(fx/vic/vic-placa-bronce.webp);color:#ead8ae}
@@ -4853,7 +4853,7 @@ function pAscenso(s,R){pasCarga();const ps=PASIVAS_C[s.cl],sel=ASC_SEL!=null&&ps
   <button class="ascConf" data-a="asc" data-i="${sel==null?-1:sel}"${sel==null?' disabled':''}>${D('CONFIRMAR PASIVA','CONFIRM PASSIVE')}</button></div></div></div>`}
 // ---------- VICTORIA · elige una carta (maqueta de Raúl, 20-dic) ----------
 // Tocar una carta la marca (marco dorado y ✓) y el botón dorado dice su nombre; tocarla otra vez la abre en grande.
-const v3Carta=(k,j,on)=>{const c=CARTAS[k];return `<div class="v3K"><button class="v3C${on?' sel':''}" data-a="b3s" data-i="${j}"><div class="ct t-${c.t} ${c.leg?'leg':c.rar?'r-'+c.rar:''}">${cartaBase(objCarta(k),c.img)}${c.t==='orden'||c.t==='trampa'?`<i class="cm">${c.m}</i>`:''}</div><img class="v3Mar" src="fx/vic/vic-marco.webp" alt=""><img class="v3Ok" src="fx/vic/vic-check.webp" alt=""></button>${rarEt(c)}<div class="v3Pl">${D(...(TIPO_TXT[c.t]||['','']))}${c.m?' · '+D('MANDO','COMMAND')+' '+c.m:''}${c.mun?' · '+D('MUNICIÓN','AMMO')+' '+c.mun:''}${T.parque&&!c.menor?' · '+D('PARQUE','BURN')+' +'+parqueDe(k):''}</div></div>`};
+const v3Carta=(k,j,on)=>{const c=CARTAS[k];return `<div class="v3K"><button class="v3C${on?' sel':''}" data-a="b3s" data-i="${j}"><div class="ct t-${c.t} ${c.leg?'leg':c.rar?'r-'+c.rar:''}">${cartaBase(objCarta(k),c.img)}${c.t==='orden'||c.t==='trampa'?`<i class="cm">${c.m}</i>`:''}</div><img class="v3Mar" src="fx/vic/vic-marco.webp" alt=""><img class="v3Ok" src="fx/vic/vic-check.webp" alt=""></button>${rarEt(c)}<div class="v3Pl">${D(...(TIPO_TXT[c.t]||['','']))}${c.m?' · '+D('MANDO','COMMAND')+' '+c.m:''}${c.mun?' · '+D('MUNICIÓN','AMMO')+' '+c.mun:''}${T.parque&&!c.menor?'<br><span class="v3Q">'+D('QUEMAR → +'+parqueDe(k)+' MUNICIÓN','BURN → +'+parqueDe(k)+' AMMO')+'</span>':''}</div></div>`};
 function pVic3(R){const sel=R.e3sel!=null&&R.elige3[R.e3sel]?R.e3sel:null,k=sel!=null?R.elige3[sel]:null;
  return barraTop()+`<div class="v3"><div class="v3Cab"><h2>${D('VICTORIA','VICTORY')}</h2><div class="v3Rac"><img src="fx/vic/vic-lata.webp" alt=""><span><b>+${R.rac}</b> ${D('raciones','rations')}</span></div></div>
   <p class="v3Sub">${D('Elige una carta para tu mazo.','Pick a card for your deck.')}</p>
