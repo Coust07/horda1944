@@ -807,7 +807,7 @@ const CLAVE_V='nmd1944_campana',CLAVE_N='nmd1944_campana_nv',CLAVE=B2?'nmd1944_c
 (function(){if(location.search.includes('prueba'))return;try{const raw=localStorage.getItem(CLAVE_V);if(!raw||localStorage.getItem(CLAVE_N))return;const p=JSON.parse(raw);if(!p||!Array.isArray(p.mazo))return;
  const esNv=p.base!=null?!!p.base:!p.mazo.some(k=>CARTAS[k]&&CARTAS[k].t==='mun');if(esNv){localStorage.setItem(CLAVE_N,raw);localStorage.removeItem(CLAVE_V)}}catch(e){}})();
 // LETRERO DE VERSIÓN en la esquina (v0.98): SUBIR ESTE NÚMERO EN CADA COMMIT. Dice también qué base está corriendo.
-const VERSION='0.99.52';
+const VERSION='0.99.53';
 const verTxt=()=>{let b=NV?(SIN_ADMIN?['base nueva','new base']:['base nueva + administración','new base + admin']):['base anterior','old base'];try{b=D(b[0],b[1])}catch(e){b=b[0]}return 'v'+VERSION+' · '+(b2On()?'BETA 2 · ':'')+b};
 function verPon(){try{if(document.getElementById('nmdVer'))return;const e=document.createElement('div');e.id='nmdVer';e.textContent=verTxt();
  let ch=false;try{ch=Math.min(screen.width,screen.height)<600}catch(e2){}
@@ -5077,7 +5077,7 @@ const INS_SVG={
  ok:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l5 5 10-11"/></svg>',
  pas:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 2.8l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 16.8l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>'};
 // iconos de cada pasiva: fx/ins/pas-<clave>.webp (Raúl los genera); mientras no estén, una estrella
-const PAS_ICO={tiroatiro:1,manorapida:1,fuegoapoyo:1};
+const PAS_ICO={humo:1,marcar:1,respira:1,cazalideres:1,bolsa:1,metralla:1,tierra:1,boquilla:1,quemarropa:1,corredera:1,cinta:1,rafaga:1,mina:1,muro:1,morfina:1,manos:1,segundo:1,espoleta:1,dosminas:1,tiroatiro:1,manorapida:1,fuegoapoyo:1};
 // pasivas que en un tipo llevan otro nombre: su propio ícono
 const PAS_ALIAS={'trinchero:corredera':'manorapida','bar:cinta':'fuegoapoyo','bar:rafaga':'tiroatiro'};
 const insIco=(k,cl)=>(k=PAS_ALIAS[cl+':'+k]||k,PAS_ICO[k])?`<i class="insI" style="background-image:url(fx/ins/pas-${k}.webp)"></i>`:`<i class="insI sv">${INS_SVG.pas}</i>`;
