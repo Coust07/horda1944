@@ -807,7 +807,7 @@ const CLAVE_V='nmd1944_campana',CLAVE_N='nmd1944_campana_nv',CLAVE=B2?'nmd1944_c
 (function(){if(location.search.includes('prueba'))return;try{const raw=localStorage.getItem(CLAVE_V);if(!raw||localStorage.getItem(CLAVE_N))return;const p=JSON.parse(raw);if(!p||!Array.isArray(p.mazo))return;
  const esNv=p.base!=null?!!p.base:!p.mazo.some(k=>CARTAS[k]&&CARTAS[k].t==='mun');if(esNv){localStorage.setItem(CLAVE_N,raw);localStorage.removeItem(CLAVE_V)}}catch(e){}})();
 // LETRERO DE VERSIÓN en la esquina (v0.98): SUBIR ESTE NÚMERO EN CADA COMMIT. Dice también qué base está corriendo.
-const VERSION='0.99.55';
+const VERSION='0.99.56';
 const verTxt=()=>{let b=NV?(SIN_ADMIN?['base nueva','new base']:['base nueva + administración','new base + admin']):['base anterior','old base'];try{b=D(b[0],b[1])}catch(e){b=b[0]}return 'v'+VERSION+' · '+(b2On()?'BETA 2 · ':'')+b};
 function verPon(){try{if(document.getElementById('nmdVer'))return;const e=document.createElement('div');e.id='nmdVer';e.textContent=verTxt();
  let ch=false;try{ch=Math.min(screen.width,screen.height)<600}catch(e2){}
@@ -3628,6 +3628,18 @@ css.textContent=`
 #camp .pto.mk-ok{--mk:#7fa35a;--mkf:#1f2c16;--mki:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f3dfb0' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M4.5 12.5l5 5 10-11'/></svg>")}
 #camp .pto.mk-sirena:not(.mk-ok){animation:mkSir 1.6s ease-in-out infinite}@keyframes mkSir{50%{box-shadow:0 0 0 .14em #9fd3f2,0 0 1.8em #5fa8d3cc}}
 @media (prefers-reduced-motion:reduce){#camp .pto.mk-sirena{animation:none}}
+/* arte de las marcas (v0.99.56) */
+#camp .pto.ojo::after{height:1.8em;top:-2.3em;padding:0 .85em 0 2.2em;border:0;border-radius:0;color:#f3e3bf;
+ background:var(--mki) left .4em center/1.5em no-repeat,url(fx/marcas/mk-placa.webp) center/100% 100% no-repeat;
+ box-shadow:none;filter:drop-shadow(0 .12em .25em #000d) drop-shadow(0 0 .35em color-mix(in srgb,var(--mk) 70%,transparent))}
+#camp .pto.ojo::before{top:-.62em;background:var(--mk);border:0;width:.5em;height:.5em}
+#camp .pto.mk-sirena{--mki:url(fx/marcas/mk-sirena.webp)}
+#camp .pto.mk-ojo{--mki:url(fx/marcas/mk-ojo.webp)}
+#camp .pto.mk-precio{--mki:url(fx/marcas/mk-precio.webp)}
+#camp .pto.mk-obus{--mki:url(fx/marcas/mk-obus.webp)}
+#camp .pto.mk-tambor{--mki:url(fx/marcas/mk-tambor.webp)}
+#camp .pto.mk-proc{--mki:url(fx/marcas/mk-procesion.webp)}
+#camp .pto.mk-precio.mk-ok,#camp .pto.mk-sirena.mk-ok{--mki:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f3dfb0' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M4.5 12.5l5 5 10-11'/></svg>")}
 /* ---------- INSPECCIÓN DEL SOLDADO (maqueta de Raúl, 21-dic) ---------- */
 #camp .insM{background:rgba(4,4,6,.78)}
 #camp .insP{position:relative;display:flex;gap:1.5em;align-items:center;width:min(66em,96%);max-height:94%;box-sizing:border-box;padding:2.1em 2.3em 2em 2.1em;border:1px solid transparent;border-image:url(fx/ins/ins-panel.webp) 150 fill / 3em stretch;filter:drop-shadow(0 1.4em 2.4em rgba(0,0,0,.85));cursor:default}
