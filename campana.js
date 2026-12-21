@@ -807,7 +807,7 @@ const CLAVE_V='nmd1944_campana',CLAVE_N='nmd1944_campana_nv',CLAVE=B2?'nmd1944_c
 (function(){if(location.search.includes('prueba'))return;try{const raw=localStorage.getItem(CLAVE_V);if(!raw||localStorage.getItem(CLAVE_N))return;const p=JSON.parse(raw);if(!p||!Array.isArray(p.mazo))return;
  const esNv=p.base!=null?!!p.base:!p.mazo.some(k=>CARTAS[k]&&CARTAS[k].t==='mun');if(esNv){localStorage.setItem(CLAVE_N,raw);localStorage.removeItem(CLAVE_V)}}catch(e){}})();
 // LETRERO DE VERSIÓN en la esquina (v0.98): SUBIR ESTE NÚMERO EN CADA COMMIT. Dice también qué base está corriendo.
-const VERSION='0.99.53';
+const VERSION='0.99.54';
 const verTxt=()=>{let b=NV?(SIN_ADMIN?['base nueva','new base']:['base nueva + administración','new base + admin']):['base anterior','old base'];try{b=D(b[0],b[1])}catch(e){b=b[0]}return 'v'+VERSION+' · '+(b2On()?'BETA 2 · ':'')+b};
 function verPon(){try{if(document.getElementById('nmdVer'))return;const e=document.createElement('div');e.id='nmdVer';e.textContent=verTxt();
  let ch=false;try{ch=Math.min(screen.width,screen.height)<600}catch(e2){}
@@ -3974,6 +3974,7 @@ async function b3Caen(){if(!C||!(C.marcasP||[]).length)return;const L=C.marcasP.
 function b3Amen(m){if(!C||!(C.marcasP||[]).length)return;C.marcasP.filter(x=>x.r===C.ronda).forEach(x=>{const z=zPorId(x.por),v=enPie().find(u=>u.pos===x.pos);if(z&&z.hp>0&&v){const a=m[v.s.id]=m[v.s.id]||{d:0,n:0,q:0};a.n++;a.d+=Math.max(0,x.d-blindDe(v))}})}
 // marcas sobre los puestos: el ojo de Abaddon, el obús y la columna de La Procesión
 const ojoTx=p=>{if(!C)return '';if(C.precio&&C.precio.r===C.ronda&&C.mesa){const v=enPie().find(u=>u.s.id===C.precio.id);if(v&&v.pos===p)return fasSalva(v)?D('A SALVO','SAFE'):D('PRECIO','PRICE')+' −'+T.fasPrecio}if(C.anun&&C.anun.r===C.ronda&&C.anun.pos===p)return D('EL OJO','THE EYE')+' −'+T.herDano;const m=(C.marcasP||[]).find(x=>x.r===C.ronda&&x.pos===p&&(zPorId(x.por)||{}).hp>0);if(m)return (m.k==='tambor'?D('TAMBOR','DRUM'):D('OBÚS','SHELL'))+' −'+m.d;
+ if(C.sirM!=null&&vivos().some(z=>kz0(z).sirena)){const v=enPie().find(u=>u.s.id===C.sirM);if(v&&v.pos===p)return b3Firme(v)?D('SIRENA · AGUANTA','SIREN · HOLDS'):D('SIRENA · LO MUEVE','SIREN · MOVES HIM')}
  if(C.proc&&(C.proc.left>0||vivos().some(z=>kz0(z).proc))&&(p===C.proc.pos||p===({0:3,2:4})[C.proc.pos]))return D('PROCESIÓN','PROCESSION');return ''};
 // a quién le pegan los nuevos
 function blancosB3(z,k){if(k.franco){const r=enPie().filter(u=>!u.oculto&&u.pos>=3);if(r.length)return r}
