@@ -30,7 +30,7 @@ body.uni #cReini,body.uni #cHoja,body.uni #amuletos,body.uni #amuTip{display:non
 #irPel span{display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 12px;background:rgba(14,11,9,.88);border:1px solid #6d6038;border-radius:3px;transform:rotate(1.5deg);box-shadow:0 4px 12px rgba(0,0,0,.6);white-space:nowrap;position:relative}
 #irPel b{font:400 12px 'Allerta Stencil',Oswald,sans-serif;letter-spacing:.14em}#irPel small{font:400 11px 'Courier Prime',monospace;color:#cbbf9f}#irPel small.poco{color:#ffb35c}
 #irPel em{position:absolute;right:-9px;top:-11px;min-width:20px;height:20px;border-radius:10px;background:#c4301c;color:#fff;font:700 13px/20px Oswald,sans-serif;text-align:center;font-style:normal;box-shadow:0 2px 6px rgba(0,0,0,.6)}
-#irPel:hover span{border-color:#d9b45a}#irPel.suelto{height:auto!important}#salaRadio{background-image:url(fondo-radio.png)}#salaEnf{background-image:url(fondo-enfermeria.png)}#salaHom{background-image:url(fondo-homenaje.png)}
+#irPel:hover span,#irDesc:hover{border-color:#d9b45a}#irDesc{position:absolute;z-index:1;display:none;flex-direction:column;align-items:center;gap:1px;padding:6px 14px;background:rgba(14,11,9,.88);border:1px solid #6d6038;border-radius:3px;color:#EDE3CF;cursor:pointer;transform:translate(-50%,-50%) rotate(-1.2deg);box-shadow:0 4px 12px rgba(0,0,0,.6);white-space:nowrap;-webkit-tap-highlight-color:transparent}body.uni #irDesc{display:flex}#irPel span{flex:none}#irDesc b{font:400 12px 'Allerta Stencil',Oswald,sans-serif;letter-spacing:.14em}#irDesc small{font:400 11px 'Courier Prime',monospace;color:#cbbf9f}#irDesc.urge{border-color:#d23a26}#irDesc.urge small{color:#ffb6a8}#irPel.suelto{height:auto!important}#salaRadio{background-image:url(fondo-radio.png)}#salaEnf{background-image:url(fondo-enfermeria.png)}#salaHom{background-image:url(fondo-homenaje.png)}
 </style>
 </head>
 <body>
@@ -1010,7 +1010,7 @@ body.dAlt .c.ene .dorso{background-image:url(dorso.jpg);box-shadow:none}
  <div id="amuletos"></div><div id="amuTip"></div><div id="cuaAviso"></div>
  <div id="linea"></div>
  <div class="arriba"><div class="chip" id="chipC"><i></i><div><b>—</b><small data-en="HEALTH —">SALUD —</small></div></div><div class="sum"><span class="lg" data-en="SUPPLIES">SUMINISTROS</span><span class="co" data-en="SUP">SUM</span> <b class="nSumC">60</b></div><div class="sum calMini" onclick="calVer()" role="button"><i class="calIco"></i><span class="calTx"><b class="calN">18</b><small class="calM">JUN</small></span><b class="nDia" hidden>1</b></div><div class="chip infec"></div><span style="flex:1"></span><button class="btnG" id="cLib" data-en="LOGBOOK">LIBRETA</button><button class="btnG" id="cHoja" data-en="SERVICE RECORD">HOJA DE SERVICIO</button><button class="btnG" id="cReini" data-en="RESTART">REINICIAR</button><button class="btnG" id="cMenu" data-en="MENU">MENÚ</button></div>
- <button id="irPel" type="button"></button>
+ <button id="irPel" type="button"></button><button id="irDesc" type="button"></button>
  <button class="ir" id="irBatalla" style="--g:-4deg"><i class="tex"></i><svg viewBox="0 0 40 40" fill="none" stroke="#EDE3CF" stroke-width="2.4" stroke-linecap="round"><circle cx="20" cy="20" r="13"/><circle cx="20" cy="20" r="4" fill="#EDE3CF"/><path d="M20 2v8M20 30v8M2 20h8M30 20h8"/></svg><span data-en="BATTLE">BATALLA</span><small data-en="Go out and fight the horde">Sal a combatir a la horda</small></button>
  <button class="ir" id="irTienda" style="--g:3deg"><i class="tex"></i><svg viewBox="0 0 40 40" fill="none" stroke="#EDE3CF" stroke-width="2.4" stroke-linejoin="round"><path d="M5 15h30v19H5z"/><path d="M3 9h34v6H3z"/><path d="M17 21h6"/></svg><span data-en="SHOP">TIENDA</span><small data-en="Weapons, ammo and supplies">Armas, munición y suministros</small></button>
 </div>
@@ -4133,7 +4133,8 @@ let UNI=null;const uniOn=()=>ETAPA1&&!!window.CAMP&&!!CAMP.estado;
 function cuaSync(){UNI=null;if(!uniOn())return false;const e=CAMP.hayCamp()&&CAMP.estado();document.body.classList.add('uni');if(!e)return false;UNI=e;if(!heroe)heroe=HEROES.find(x=>x.id===e.heroe)||HEROES[0];dia=e.dia;sum=e.rac;vida=e.salud;infec=Math.min(INF_MAX,e.inf);return true}
 function uniBotones(){if(!uniOn())return;const b=$('irBatalla'),t=$('irTienda');
  b.querySelector('span').innerHTML=dual('LA PUERTA','THE DOOR');const I=CAMP.mesaInfo&&CAMP.mesaInfo(),q=$('irPel');b.querySelector('small').innerHTML=I&&I.mapas>1?dual('Salir al mapa '+I.mapa,'Out to map '+I.mapa):dual('Salir al mapa','Out to the map');
- if(q)q.innerHTML=`<span><b>${dual('PELOTÓN','PLATOON')}</b><small class="${I&&I.faltan?'poco':''}">${I?dual('Salen','Going')+' '+I.van+'/'+I.max:''}</small>${I&&(I.toca||I.arma)?`<em>${I.toca?'!':'▲'}</em>`:''}</span>`;
+ if(q)q.innerHTML=`<span><b>${dual('PELOTÓN','PLATOON')}</b><small class="${I&&(I.faltan||I.mal)?'poco':''}">${I?dual('Salen','Going')+' '+I.van+'/'+I.max+(I.mal?' · '+I.mal+' '+dual('al rojo','in the red'):''):''}</small>${I&&(I.toca||I.arma)?`<em>${I.toca?'!':'▲'}</em>`:''}</span>`;
+ {const d=$('irDesc');if(d){d.classList.toggle('urge',infec>=INF_MAX-1);d.innerHTML=`<b>${dual('DESCANSAR','REST')}</b><small>${dual('1 día · baja la infección','1 day · infection drops')}</small>`}}
  t.querySelector('span').innerHTML=dual('INTENDENTE','QUARTERMASTER');t.querySelector('small').innerHTML=dual('Armas, cartas y raciones','Weapons, cards and rations')}
 function pantalla(id){
  // telón negro corto entre pantallas
@@ -4223,7 +4224,8 @@ function medirCuartel(){
  if(ultimoDia!==heroe?.id+dia){ultimoDia=heroe?.id+dia;$('burbuja').classList.remove('regalo');if(!eclDice()&&!regaloDelDia())hablaCompanero()}
  // círculos pintados en cuartel.jpg (2576×1449): centros en x 734 y 1850, y 725, radio 221 (se usa 212)
  const f=cover(2576,1449),r=212*f.k;
- {const q=$('irPel');if(q){const x0=f.x+1080*f.k,w0=373*f.k,y1=f.y+418*f.k,su=x0<0||x0+w0>W||y1<96;q.classList.toggle('suelto',su);Object.assign(q.style,su?{left:'50%',transform:'translateX(-50%)',top:'auto',bottom:'64px',width:'auto',height:'auto'}:{left:x0+'px',transform:'none',top:Math.max(0,f.y+30*f.k)+'px',bottom:'auto',width:w0+'px',height:y1-Math.max(0,f.y+30*f.k)+'px'})}}
+ {const q=$('irPel');if(q){const x0=f.x+1080*f.k,w0=373*f.k,y1=f.y+418*f.k,su=x0<0||x0+w0>W||y1<96;q.classList.toggle('suelto',su);Object.assign(q.style,su?{left:'36%',transform:'translateX(-50%)',top:'auto',bottom:'34px',width:'auto',height:'auto'}:{left:x0+'px',transform:'none',top:Math.max(0,f.y+30*f.k)+'px',bottom:'auto',width:w0+'px',height:y1-Math.max(0,f.y+30*f.k)+'px'})}}
+ {const q=$('irDesc'),su=$('irPel').classList.contains('suelto');if(q)Object.assign(q.style,su?{left:'64%',top:'auto',bottom:'34px',transform:'translateX(-50%)'}:{left:f.x+1292*f.k+'px',top:f.y+1010*f.k+'px',bottom:'auto',transform:''})}
  let pts=[[f.x+734*f.k,f.y+725*f.k],[f.x+1850*f.k,f.y+725*f.k]],d=r*2;
  const L=$('linea'),conL=L.style.display!=='none';L.style.top='';let ocupa=medirRadio(f);
  if(pts[0][0]-r<0||pts[1][0]+r>W){ // pantalla angosta: los círculos van apilados y empiezan debajo de la barra y de la línea del eclipse
@@ -4984,6 +4986,7 @@ $('reinicio').addEventListener('click',e=>{if(e.target.id==='reinicio')$('reinic
 
 $('cHoja').onclick=()=>abrirHoja();$('cLib').onclick=()=>abrirLibreta();$('chipC').onclick=()=>{if(uniOn()){irA('salaPel');return}abrirHoja()};
 $('servicio').addEventListener('click',e=>{if(e.target.id==='servicio')$('servicio').classList.remove('on')});
+$('irDesc').onclick=()=>{if(campYendo||!uniOn())return;sVuelta();CAMP.pideDesc()};
 $('irPel').onclick=()=>{sVuelta();irA('salaPel')};
 $('irBatalla').onclick=async()=>{if(uniOn()){if(campYendo)return;campYendo=1;sDesliz();try{await corte(()=>CAMP.salirMapa())}finally{campYendo=0}return}if(camp().noche)campAmanece();await pantalla(null);pintarEstado();accion(prepararDia)};
 $('irTienda').onclick=()=>{if(uniOn()){CAMP.abrirSala('tienda');return}if(eclCerrada()){const b=$('irTienda');b.classList.remove('no');void b.offsetWidth;b.classList.add('no');sfx('ui-no',()=>ruido(.15,300,200,.3));const q=J.ecl.dia+ECL_DURA-dia;
