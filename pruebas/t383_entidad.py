@@ -19,8 +19,8 @@ async def main():
             chk(t+'aparece con su sonido',await pg.evaluate("_sfxLog.includes('z-ent-aparece')&&!_sfxLog.includes('z-entidad-aparece')"))
             q=await pg.evaluate("(async()=>{_sfxLog.length=0;const z=CAMP.vivos().find(z=>z.jefe);CAMP.C.quien=CAMP.C.mesa[0];await CAMP.golpe(z,6,'bala');CAMP.C.quien=null;return _sfxLog.slice()})()")
             chk(t+'al pegarle ya no suena a zombi','z-ent-herido' in q and not any(x.startswith('z-herido') or x.startswith('zv-') for x in q),q)
-            q=await pg.evaluate("(()=>{const e=()=>document.querySelector('.ft.z.jefe').getAnimations({subtree:false}).find(a=>a.animationName==='entFlo'),f=a=>getComputedStyle(document.querySelector('.ft.z.jefe')).translate;const a=f();CAMP.pintar();return [a,f()]})()")
-            n=lambda s:[float(x.replace('px','')) for x in (s if s!='none' else '0px').split()]+[0,0];chk(t+'al repintar el glitch sigue donde iba',all(abs(x-y)<4 for x,y in zip(n(q[0])[:2],n(q[1])[:2])),q)
+            q=await pg.evaluate("(()=>{const e=()=>document.querySelector('.ft.z.jefe').getAnimations({subtree:false}).find(a=>a.animationName==='entFlo'),f=a=>getComputedStyle(document.querySelector('.ft.z.jefe')).translate;const t=()=>{const q=document.querySelector('.ft.z.jefe').getAnimations({subtree:false})[0],m=q.effect.getComputedTiming(),d=m.duration;return [((((q.currentTime-m.delay)%d)+d)%d),d,performance.now()]};const a=t();CAMP.pintar();const b=t(),x=Math.abs(((b[0]-a[0]-(b[2]-a[2]))%a[1]+a[1])%a[1]);return [Math.min(x,a[1]-x),a,b]})()")
+            chk(t+'al repintar el glitch sigue donde iba',q[0]<120,q);print(t,q)
             await pg.evaluate("CAMP.P.plantel.forEach(s=>s.hp=s.hpMax=90);_sfxLog.length=0;document.querySelector('[data-a=fin]').click()");
             for i in range(45):
                 await pg.wait_for_timeout(700);await pg.evaluate("(()=>{const b=[...document.querySelectorAll('#camp button')].find(b=>/^(LISTO|DONE)/.test(b.textContent));if(b)b.click()})()")
