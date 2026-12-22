@@ -12,7 +12,7 @@ PON="""async(o)=>{CAMP.turbo=true;CAMP.arena();const A=CAMP.ARN.cfg;A.tab='zombi
  const mk=([n,hp,a])=>{const z=CAMP.zom(n);z.hp=z.max=hp;z.atq=a;z.quema=0;return z};window.G=o.gs.map(g=>g.map(mk));C.grupos=G.slice();C.olas=[C.grupos,o.olas?[o.olas.map(mk)]:[]];C.ola=1;if(o.olas)CAMP.T.ola2=2;
  P.plantel.forEach(s=>{s.car=null;s.pr=[];s.hp=s.hpMax=8});CAMP.C.mesa.forEach(u=>{});while(C.cola.length)await CAMP.entra(C.cola.shift());P.ident={};for(const k in CAMP.REGLA)CAMP.REGLA[k]=()=>false;C.mesa.sort((a,b)=>a.pos-b.pos);C.grupos=G.map(g=>g.slice()).filter(g=>g.length);C.olas[0]=C.grupos;C.guiaB=0;
  C.mesa.forEach(u=>{u.usado=false;u.blind=0;if(u.cl!=='tirador')u.oculto=false;else u.oculto=true});G.flat().forEach(z=>{z.prov=0;z.supr=0;z.marca=0;z.quema=0});for(const k in o.herido||{})C.mesa.find(u=>u.pos===+k).s.hp=o.herido[k];
- C.mando=3;C.mando0=3;C.muni=o.muni||60;C.mano=(o.mano||[]).slice();C.tr=[];C.sel=null;C.msg='';C.mazo=(o.mazo||[]).slice();C.desc=[];P.sin={};CAMP.turbo=false;CAMP.pintar();return [C.mesa.map(u=>[u.cl,u.pos,u.s.hp]),C.grupos.map(g=>g.length)]}"""
+ C.zVis={};G.flat().forEach(z=>{z.vioR=0;C.zVis[z.id]=1});C.mando=3;C.mando0=3;C.muni=o.muni||60;C.mano=(o.mano||[]).slice();C.tr=[];C.sel=null;C.msg='';C.mazo=(o.mazo||[]).slice();C.desc=[];P.sin={};CAMP.turbo=false;CAMP.pintar();return [C.mesa.map(u=>[u.cl,u.pos,u.s.hp]),C.grupos.map(g=>g.length)]}"""
 LIB="""window.gU=n=>{const m=/^(.*?)(\\d?)$/.exec(n);return CAMP.C.mesa.findIndex(u=>u.cl===m[1]&&(m[2]===''||u.pos===+m[2]))};window.gC=e=>{if(!e)return null;const r=e.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]};
 window.gEl=(t,x)=>{if(t==='z'){const z=x==='prov'?CAMP.vivos().filter(z=>z.prov>0)[1]:G[x[0]][x[1]];return document.querySelector(`.cZ [data-a="z"][data-id="${z.id}"]`)}if(t==='u')return [...document.querySelectorAll('.cS [data-a="u"]')].find(e=>+e.dataset.i===gU(x));const M=CAMP.C.mano;if(t==='w')x=M.findIndex(k=>(CAMP.CARTAS[k].base||k).startsWith(x==='arma'?'garand':x)||k.startsWith(x==='arma'?'garand':x));else x=M.findIndex(k=>k===x||k.startsWith(x+'+'));return document.querySelector(`.cMano .ct[data-i="${x}"]`)};
 window.gP=(t,x)=>gC(gEl(t,x));window.gQ=()=>!!CAMP.C&&!CAMP.ocupado&&!CAMP.C.turnoZ;window.gE=()=>CAMP.C?JSON.stringify({z:CAMP.C.grupos.map(g=>g.map(z=>[z.hp,z.quema||0,z.supr||0,z.marca||0,z.prov||0])),u:CAMP.C.mesa.map(u=>[u.cl,u.s.hp,(u.blind||0)+(u.fijo||0),u.oculto?1:0,u.gran]),m:CAMP.C.mando,b:CAMP.C.muni,k:CAMP.C.mano}):'fin'"""
@@ -52,6 +52,8 @@ async def uno(p,o,sem):
             if not q:E.append('sin carta '+p[2]);break
             q[1]=min(q[1],650);des=[640,350] if t is None else await ev("([t,x])=>gP(t,x)",['w' if t=='arma' or p[2].startswith('ac_') else 'u' if isinstance(t,str) and t!='prov' else 'z',t]);await arrastra(q,des)
         elif a=='ataca':await arrastra(await ev("x=>gP('u',x)",p[2]),await ev("([t,x])=>gP(t,x)",['z',p[3]]))
+        elif a=='reparte':   # apuntar entre dos zombis de la misma agrupación
+            q1=await ev("([t,x])=>gP(t,x)",['z',p[3]]);q2=await ev("([t,x])=>gP(t,x)",['z',p[4]]);await arrastra(await ev("x=>gP('u',x)",p[2]),[(q1[0]+q2[0])/2,(q1[1]+q2[1])/2])
         elif a=='cura':   # se cura tocando: primero al que cura y luego al herido (arrastrarlo lo cambia de puesto)
             for x in p[2:4]:await va(await ev("x=>gP('u',x)",x),.5);await pg.mouse.down();await esp(.1);await pg.mouse.up();await esp(.5)
         elif a=='fin':

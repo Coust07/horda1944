@@ -18,10 +18,10 @@ async def main():
             return await ev("(async()=>{const C=CAMP.C;"+js+"})()")
         # --- el catálogo
         await ev("CAMP.turbo=false;CAMP.arena()");r=await ev("({t:CAMP.caTodas().length,s:CAMP.caSolas(),mal:CAMP.COMBOS.filter(c=>c.k.concat(c.q||[]).some(k=>!CAMP.CARTAS[k])).map(c=>c.n),m:CAMP.mazoHe('fusilero').length})")
-        chk('94 cartas, 17 en el inicial y todos los combos usan cartas que existen',r['t']==94 and r['m']==17 and not r['mal'],r);print('sin combo',len(r['s']),r['s'])
+        chk('102 cartas, 17 en el inicial y todos los combos usan cartas que existen',r['t']==102 and r['m']==17 and not r['mal'],r);print('sin combo',len(r['s']),r['s'])
         await ev("document.querySelector('[data-a=caAb]').click()");await pg.wait_for_timeout(300)
-        chk('salen todas con su dibujo',await ev("document.querySelectorAll('.caG .caI .ct').length")==94)
-        for t,n in (('fuego',10),('arti',11),('emb',16),('fortin',17),('asalto',20),('sin',20)):
+        chk('salen todas con su dibujo',await ev("document.querySelectorAll('.caG .caI .ct').length")==102)
+        for t,n in (('fuego',11),('arti',11),('emb',16),('fortin',19),('asalto',25),('sin',20)):
             await ev(f"document.querySelector('[data-a=caT][data-id2={t}]').click()");chk('familia '+t,await ev("document.querySelectorAll('.caG .caI').length")==n)
         await ev("document.querySelector('[data-a=caT][data-id2=combos]').click()");chk('salen los combos',await ev("document.querySelectorAll('[data-sc=ca] .caB').length")==await ev("CAMP.COMBOS.length"))
         r=await ev("(()=>{const mal=[];CAMP.COMBOS.forEach((c,i)=>{CAMP.ARN.cfg.mz=null;CAMP.ARN.cfg.pri=[];CAMP.ARN.vc.t='combos';CAMP.pintar();document.querySelector(`[data-sc=ca] [data-a=caP][data-id2=\"${i}\"]`).click();const A=CAMP.ARN.cfg;if(!c.k.every(k=>A.mz.includes(k))||A.pri.length!==c.k.length||(c.h&&A.he!==c.h))mal.push(c.n)});return mal})()");chk('PROBARLO mete las cartas de cada combo',not r,r)
@@ -42,7 +42,7 @@ async def main():
         r=await j("await J('zonabatida');await J('browning',0);const a=V();await J('garand',0);return [a,V()[0]-a[0]]",he='fusilero');r2=await j("await J('garand',0);return V()[0]",he='fusilero');chk('Zona batida: el Garand sube de 4 a 7 contra un suprimido',r2==4 and r[1]==7,[r,r2])
         r=await j("await J('springfield',0);return V()[0]");r2=await j("await J('cobertura',0);await J('marcado',0);await J('springfield',0);return V()[0]");chk('Tiro al suprimido: 6 → 11',r==6 and r2==11,[r,r2])
         r=await j("const d0=C.mesa.filter(u=>u.pos<3).map(u=>CAMP.danoVer(u).d);await J('carguen');return [d0,C.mesa.filter(u=>u.pos<3).map(u=>CAMP.danoVer(u).d)]");chk('¡A la carga!: +2 al frente',all(y-x==2 for x,y in zip(*r)),r)
-        r=await j("C.mando=2;C.muni=0;await J('sincuartel');await J('impetu');const m=C.mando;G[0].hp=3;await J('rematar',0);return [m,C.mando,C.muni,G[0].hp]");chk('Cadena de bajas: regresa 1 de Mando y da 10',r[1]==r[0]+1 and r[2]==10 and r[3]<=0,r)
+        r=await j("CAMP.P.plantel.forEach(s=>{s.pr=[];s.car=null});C.mando=2;C.muni=0;await J('sincuartel');await J('impetu');const m=C.mando;G[0].hp=3;await J('rematar',0);return [m,C.mando,C.muni,G[0].hp]");chk('Cadena de bajas: regresa 1 de Mando y da 10',r[1]==r[0]+1 and r[2]==10 and r[3]<=0,r)
         r=await j("await J('hacha',0);return V()[0]");r2=await j("await J('petardos');const a=V()[0];await J('hacha',0);return V()[0]-a");chk('Al herido, el hacha: 3 → 6',r==3 and r2==6,[r,r2])
         r=await j("C.mando0=C.mando;await J('luger',0);return V()[0]");r2=await j("C.mando0=C.mando;await J('cubierto');await J('luger',0);return V()[0]");chk('Orden y Luger: 3 → 6',r==3 and r2==6,[r,r2])
         r=await j("C.mano=['garand','ac_mira','ac_espe','ac_carg'];for(let i=0;i<3;i++)await CAMP.jugarCarta(1,{w:0});const m=C.muni;await CAMP.jugarCarta(0,{z:G[0]});return [V()[0],m-C.muni]",he='fusilero');chk('Arma completa: el Garand pega 12 y otros 12 con 10 de munición',r==[24,10],r)
