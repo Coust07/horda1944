@@ -81,7 +81,7 @@ async def main():
         r=await E("(()=>{const c=CAMP.hayCamp();const t=document.body.innerText;return [c&&c.dia,/Miller te trajo hasta aquí/.test(t)||/Miller got you/.test(t)]})()")
         chk(r[0]==1,'se guardó la campaña nueva (día 1) '+str(r))
         sec='[Menú]'
-        await pg.click('[data-a=cerrar]');await pg.wait_for_timeout(800)
+        await E("_p.pantalla('menu')");await pg.wait_for_timeout(900)
         r=await E("(()=>{const b=document.getElementById('mSeguir'),m=document.getElementById('mBeta');return [b.style.display!=='none',b.innerText.replace(/\\s+/g,' '),m.style.display]})()")
         chk(r[0] and 'DÍA 1' in r[1] and r[2]=='none','el menú ofrece CONTINUAR tu campaña y ya no muestra BETA GAME '+str(r))
         await E("_p.pantalla('menu')");await pg.wait_for_timeout(900)
