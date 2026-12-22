@@ -976,12 +976,12 @@ body.dAlt .c.ene .dorso{background-image:url(dorso.jpg);box-shadow:none}
  <div class="caja">
   <h1>NO MAN'S <span>DOOR</span><em>1944</em></h1>
   <div class="sub" data-en="NOBODY LEAVES WITHOUT HIS NAME">NADIE SE VA SIN SU NOMBRE</div>
-  <div class="btns"><button class="btnG rojo" id="mSeguir" style="display:none"></button><button class="btnG rojo" id="mJugar" data-en="PLAY">JUGAR</button><button class="btnG" id="mBeta" data-en="BETA GAME&lt;small&gt;NEW&lt;/small&gt;">BETA GAME<small>NUEVO</small></button><button class="btnG" id="mBeta2" data-en="BETA 2&lt;small&gt;DECK&lt;/small&gt;">BETA 2<small>BARAJA</small></button><button class="btnG" id="mOpc" data-en="OPTIONS">OPCIONES</button></div>
+  <div class="btns"><button class="btnG rojo" id="mSeguir" style="display:none"></button><button class="btnG rojo" id="mJugar" data-en="PLAY">JUGAR</button><button class="btnG" id="mBeta" data-en="BETA GAME&lt;small&gt;NEW&lt;/small&gt;">BETA GAME<small>NUEVO</small></button><button class="btnG" id="mBeta2" data-en="BETA 2&lt;small&gt;TEST&lt;/small&gt;">BETA 2<small>PRUEBAS</small></button><button class="btnG" id="mOpc" data-en="OPTIONS">OPCIONES</button></div>
  </div>
 </div>
 <div id="opciones">
  <h3 data-en="OPTIONS">OPCIONES</h3>
- <div class="fila"><button class="btnG" id="mSon">SONIDO: SÍ</button><button class="btnG" id="mMus">MÚSICA: SÍ</button></div>
+ <div class="fila"><button class="btnG" id="mSon">SONIDO: SÍ</button><button class="btnG" id="mMus">MÚSICA: SÍ</button><button class="btnG" id="mRef">REFLEJOS: SÍ</button></div>
  <div class="idiomas menu"><button class="bIdioma" data-l="en">ENGLISH</button><button class="bIdioma" data-l="es">ESPAÑOL</button></div>
  <h4 data-en="CUSTOMIZE YOUR DECK · CARD BACK">PERSONALIZA TU MAZO · REVERSO</h4>
  <div id="dorsos"></div>
@@ -1283,7 +1283,7 @@ function ruido(dur,f0,f1,g=.25){
 }
 // Audios de ElevenLabs (carpetas sfx/ y voz/). Si un archivo no está, suena el respaldo hecho con código.
 const SON_ARMA={'La última carga de Muro':'arma-granada','M1 Garand':'arma-garand','Colt M1911':'arma-colt','Colt de mando':'arma-colt','Thompson':'arma-thompson','Springfield M1903':'arma-springfield','Granada Mk 2':'arma-granada','Cuchillo M3':'arma-cuchillo','Fusil BAR M1918':'arma-bar','Carabina M1':'arma-carabina','Browning M1919':'arma-browning','Escopeta M1897':'arma-escopeta','Kar 98k con mira':'arma-kar98k','Lanzallamas M2':'arma-lanzallamas','Escopeta Ithaca 37':'arma-ithaca','Revólver M1917':'arma-revolver','Luger capturada':'arma-luger','Subfusil M3':'arma-m3','MG 42 capturada':'arma-mg42','Rifle antitanque':'arma-antitanque','Bayoneta':'arma-bayoneta','Hacha de trinchera':'arma-hacha','Katana':'arma-katana','Motosierra':'arma-motosierra'};
-const AUD={},VOL={'ui-no':.6,'ui-tecla':.35,'ui-roce':.3,'ui-ficha':.55,'z-entidad-aparece':.9,'z-entidad-ataca':.9,'z-entidad-muere':.9,'z-herido-1':.42,'z-herido-2':.4,'z-herido-3':.42,'z-herido-4':.42,'z-zancudo-aparece':0.75,'z-zancudo-ataca':0.7,'z-zancudo-muere':0.75,'z-sacristan-aparece':0.75,'z-sacristan-ataca':0.8,'z-sacristan-muere':0.8,'z-trapero-aparece':0.85,'z-trapero-ataca':0.85,'z-trapero-muere':0.8,'z-gemelos-aparece':0.8,'z-gemelos-ataca':0.8,'z-gemelos-muere':0.85,'z-remendado-aparece':0.85,'z-remendado-ataca':0.75,'z-remendado-muere':0.75,'z-cero-aparece':0.9,'z-cero-ataca':0.7,'z-cero-muere':0.9,fumar:.8,trago:.8,apostar:.7,repartir:.6,'dados-agitar':.7,'dados-tirar':.75,'arma-garand':.9,'arma-colt':.85,'arma-thompson':.85,'arma-springfield':.95,'arma-granada':.9,'arma-cuchillo':.9,sacar:.7,voltear:.6,caer:.7,barajar:.8,golpe:.85,grunido:.7,muere:.8,zarpazo:.9,medalla:.5,telefono:.6,descolgar:.8,sello:.8,'arma-bar':.85,'arma-browning':.8,'arma-escopeta':.9,'arma-kar98k':.95,'arma-lanzallamas':.8,'arma-humo':.7,'arma-bengala':.9,'z-corneta':.75,'z-silbato':.7,'z-perro-grunido':.75,'z-perro-ladra':.8,'z-camillero':.8,'z-tanquista':.8,'arma-revolver':.9,'arma-luger':.85,'arma-m3':.85,'arma-mg42':.85,'arma-antitanque':1,'arma-bayoneta':.9,'arma-hacha':.9,'arma-katana':.9,'arma-motosierra':.8,'z-payaso-risa-1':.9,'z-payaso-risa-2':.9};
+const AUD={},VOL={"zv-comun-herido": 0.55, "zv-pesado-herido": 0.55, "zv-agil-herido": 0.55, "zv-mujer-herido": 0.55, "zv-toxico-herido": 0.55, "zv-relig-herido": 0.55, "zv-perro-herido": 0.55, "zv-ratas-herido": 0.55, "zv-mula-herido": 0.55, "z-carne": 0.5, "z-carne-pesada": 0.55,'mam-hueso':1,'mam-metal':.85,'mam-aire':.45,'mam-aire-3':.6,'mam-final':.95,'mam-latido':.8,'mam-para':.9,'ui-no':.6,'ui-tecla':.35,'ui-roce':.3,'ui-ficha':.55,'z-entidad-aparece':.9,'z-entidad-ataca':.9,'z-entidad-muere':.9,'z-herido-1':.42,'z-herido-2':.4,'z-herido-3':.42,'z-herido-4':.42,'z-zancudo-aparece':0.75,'z-zancudo-ataca':0.7,'z-zancudo-muere':0.75,'z-sacristan-aparece':0.75,'z-sacristan-ataca':0.8,'z-sacristan-muere':0.8,'z-trapero-aparece':0.85,'z-trapero-ataca':0.85,'z-trapero-muere':0.8,'z-gemelos-aparece':0.8,'z-gemelos-ataca':0.8,'z-gemelos-muere':0.85,'z-remendado-aparece':0.85,'z-remendado-ataca':0.75,'z-remendado-muere':0.75,'z-cero-aparece':0.9,'z-cero-ataca':0.7,'z-cero-muere':0.9,fumar:.8,trago:.8,apostar:.7,repartir:.6,'dados-agitar':.7,'dados-tirar':.75,'arma-garand':.9,'arma-colt':.85,'arma-thompson':.85,'arma-springfield':.95,'arma-granada':.9,'arma-cuchillo':.9,sacar:.7,voltear:.6,caer:.7,barajar:.8,golpe:.85,grunido:.7,muere:.8,zarpazo:.9,medalla:.5,telefono:.6,descolgar:.8,sello:.8,'arma-bar':.85,'arma-browning':.8,'arma-escopeta':.9,'arma-kar98k':.95,'arma-lanzallamas':.8,'arma-humo':.7,'arma-bengala':.9,'z-corneta':.75,'z-silbato':.7,'z-perro-grunido':.75,'z-perro-ladra':.8,'z-camillero':.8,'z-tanquista':.8,'arma-revolver':.9,'arma-luger':.85,'arma-m3':.85,'arma-mg42':.85,'arma-antitanque':1,'arma-bayoneta':.9,'arma-hacha':.9,'arma-katana':.9,'arma-motosierra':.8,'z-payaso-risa-1':.9,'z-payaso-risa-2':.9};
 // 13-dic: audios largos (fogata, historias) que se bajan completos a memoria antes de usarse; en el cel tardaban en llegar y las frases se cortaban
 const VOZ_BLOB={},VOZ_BAJANDO={};
 function precargaVoz(src){if(VOZ_BLOB[src]||VOZ_BAJANDO[src])return VOZ_BAJANDO[src];return VOZ_BAJANDO[src]=fetch(src).then(r=>r.ok?r.blob():null).then(b=>{if(b){VOZ_BLOB[src]=URL.createObjectURL(b);for(const k in AUD)if(k.split('#')[0]===src)delete AUD[k]}}).catch(()=>{}).finally(()=>{delete VOZ_BAJANDO[src]})}
@@ -1310,7 +1310,7 @@ function paqSuena(tm,vol,rate){if(!sonido)return null;paqCarga();if(!PAQ)return 
   s.start(0,tm[0],tm[1]-tm[0]);return s}catch(e){return null}}
 addEventListener('pointerdown',paqCarga,{once:true});
 // sonidos con varias versiones (20-dic): suena una al azar y nunca la misma dos veces seguidas
-const SFX_VAR={'arma-bengala':4,'arma-granada':4,'arma-molotov':4,'z-entidad-aparece':2,'z-entidad-ataca':2,'z-entidad-muere':2,'ui-no':2,'ui-tecla':6,'ui-roce':4,'ui-ficha':4},SFX_ULT={};
+const SFX_VAR={"zv-comun-aparece": 4, "zv-comun-ataca": 4, "zv-comun-herido": 4, "zv-comun-muere": 4, "zv-pesado-aparece": 4, "zv-pesado-ataca": 4, "zv-pesado-herido": 4, "zv-pesado-muere": 4, "zv-agil-aparece": 4, "zv-agil-ataca": 4, "zv-agil-herido": 4, "zv-agil-muere": 4, "zv-mujer-aparece": 4, "zv-mujer-ataca": 4, "zv-mujer-herido": 4, "zv-mujer-muere": 4, "zv-toxico-aparece": 4, "zv-toxico-ataca": 4, "zv-toxico-herido": 4, "zv-toxico-muere": 4, "zv-relig-aparece": 4, "zv-relig-ataca": 4, "zv-relig-herido": 4, "zv-relig-muere": 4, "zv-perro-aparece": 4, "zv-perro-ataca": 4, "zv-perro-herido": 4, "zv-perro-muere": 4, "zv-ratas-aparece": 4, "zv-ratas-ataca": 4, "zv-ratas-herido": 4, "zv-ratas-muere": 4, "zv-mula-aparece": 4, "zv-mula-ataca": 4, "zv-mula-herido": 4, "zv-mula-muere": 4, "z-carne": 4, "z-carne-pesada": 4,'arma-bengala':4,'arma-granada':4,'arma-molotov':4,'z-entidad-aparece':2,'z-entidad-ataca':2,'z-entidad-muere':2,'ui-no':2,'ui-tecla':6,'ui-roce':4,'ui-ficha':4,'mam-hueso':4,'mam-metal':2,'mam-aire':2},SFX_ULT={};
 function sfxVar(n){const k=SFX_VAR[n];if(!k)return n;let i;do{i=1+Math.floor(Math.random()*k)}while(k>1&&i===SFX_ULT[n]);SFX_ULT[n]=i;return n+'-'+i}
 const sfx=(n0,respaldo,rate)=>{const n=sfxVar(n0),v=VOL[n]??VOL[n0]??.8,tm=SFX_P[n],a=tm?paqSuena(tm,v,rate):audio('sfx/'+n+'.mp3',v,respaldo);if(window._sfxLog)window._sfxLog.push(n0);
  if(!a&&tm&&respaldo)respaldo();
@@ -1323,6 +1323,8 @@ const SON_Z={
  ataca:['zarpazo','z-ataque-1','z-ataque-2','z-ataque-3'],
  propio:{'Aullador':'z-aullido','Corredor':'z-corredor','Bruto':'z-bruto','Enfermera infectada':'z-enfermera','Corneta':'z-corneta','Adiestrador':'z-silbato','Perro infectado':'z-perro-ladra','Tanquista infectado':'z-tanquista','Camillero infectado':'z-camillero'}};
 const SON_JEFE=['zancudo','sacristan','trapero','gemelos','remendado','cero'];
+// voces por familia (21-dic, 152 sonidos nuevos de ElevenLabs): cada zombi suena según cómo es; los que no están en la lista son «comun»
+const ZV_FAM={"Bruto": "pesado", "Sargento infectado": "pesado", "Oficial infectado": "pesado", "Tanquista infectado": "pesado", "Paracaidista infectado": "pesado", "Artillero blindado": "pesado", "Portaescudos infectado": "pesado", "El Carnicero": "pesado", "El Buzo": "pesado", "La Barricada": "pesado", "La Marea": "pesado", "Centinela": "pesado", "Centinela ciego": "pesado", "Usurero": "pesado", "El Portero": "pesado", "Alambrado": "pesado", "Encadenados": "pesado", "El Pánico": "pesado", "El Obús": "pesado", "El Reflector": "pesado", "Corredor": "agil", "Emboscador": "agil", "Ladrón de botas": "agil", "Cortacables": "agil", "Cavador": "agil", "Francotirador infectado": "agil", "Comando infectado": "agil", "Payasito": "agil", "Dinamitero": "agil", "Carroñero": "agil", "El Tamborilero": "agil", "Enfermera infectada": "mujer", "La Sirena": "mujer", "La Comadrona": "mujer", "Gaseado": "toxico", "Portador": "toxico", "Médico infectado": "toxico", "Experimento fugado": "toxico", "El Huésped": "toxico", "Capellán infectado": "relig", "Monaguillo": "relig", "Penitente": "relig", "El Impenitente": "relig", "Enterrador": "relig", "El Notario": "relig", "El Coro": "relig", "El Susurrador": "relig", "La Interferencia": "relig", "Perro infectado": "perro", "Ratas de trinchera": "ratas", "Madre de ratas": "ratas", "Mula de carga": "mula"},zvFam=n=>ZV_FAM[n]||(n?'comun':null);
 const SON_JEFE_NO={}; // aquí van los que salgan mal mientras se regraban ('jefe-momento':1): usan el sonido común
 const ultZ={};
 function sonZ(momento,z){
@@ -1330,6 +1332,8 @@ function sonZ(momento,z){
  if(z&&z.anom)return sfx(`z-${z.anom}-${momento}`,()=>ruido(.3,200,60,.4),.97+Math.random()*.06);
  {const j=z&&(z.jefe||(z.gemelo?'gemelos':''));if(j&&SON_JEFE.includes(j)&&!SON_JEFE_NO[j+'-'+momento])return sfx(`z-${j}-${momento}`,()=>sonZ(momento,null),.97+Math.random()*.06)}
  if(z&&(z.entidad||z.eco))return sfx(momento==='aparece'?'z-entidad-rasga':momento==='muere'?'z-espejo-muere':'z-espejo-ataca',null,z.eco?1.25:.8);
+ {const fm=z&&!z.payaso&&!z.payasito&&!z.mula0&&zvFam(z.n);if(fm&&!(momento==='aparece'&&SON_Z.propio[z.n]&&Math.random()<.35))return sfx(`zv-${fm}-${momento}`,null,.95+Math.random()*.1)}
+ if(momento==='herido')return sfx('z-herido-'+(1+(Math.random()*4|0)),null,.92+Math.random()*.16);
  if(momento==='aparece'&&z&&SON_Z.propio[z.n])n=SON_Z.propio[z.n];
  else if(momento==='ataca'&&z&&z.n==='Bruto')n='z-ataque-3';
  else if(momento==='ataca'&&z&&z.n==='Perro infectado')n='z-perro-grunido';
@@ -1844,7 +1848,8 @@ function tramoFx(src,tm,vol=.8){const a=audio(`${src}#t=${tm[0]},${tm[1]}`,vol);
 let tGrr=0;function grunidoDem(z){const T0=FOG.t['dem-grr'];if(!sonido||!z||!T0[z.anom+'-g1']||Date.now()<tDemTxt||performance.now()-tGrr<900||vozActual&&!vozActual.paused&&!vozActual.ended)return false;
  tGrr=performance.now();let i;do{i=1+(Math.random()*3|0)}while(i===ultCharla['grr'+z.anom]);ultCharla['grr'+z.anom]=i;return !!tramoFx('voz/dem-grr.mp3',T0[z.anom+'-g'+i],.85)}
 // el zombi herido que sigue en pie se queja (los perros, la mula, el Payaso y la Entidad tienen lo suyo)
-let tQuej=0,ultQuej=0;function quejidoZ(z){if(!z||z.mula||z.payaso||z.payasito||z.entidad||z.eco||z.reflejo||/Perro/.test(z.n||'')||performance.now()-tQuej<450||(window._quej??Math.random())>.6)return false;
+let tQuej=0,ultQuej=0;function quejidoZ(z){if(!z||z.payaso||z.payasito||z.entidad||z.eco||z.reflejo||performance.now()-tQuej<450||(window._quej??Math.random())>.6)return false;
+ if(!z.jefe&&!z.anom){tQuej=performance.now();return !!sfx(`zv-${zvFam(z.n)}-herido`,null,.94+Math.random()*.12)}
  tQuej=performance.now();let i;do{i=1+(Math.random()*4|0)}while(i===ultQuej);ultQuej=i;const g=z.n==='Bruto'||z.jefe?.82:z.n==='Enfermera infectada'?1.14:.92+Math.random()*.16;return !!sfx('z-herido-'+i,null,g)}
 function vozPrimeraVez(z){const f=(VE_ANOM[heroe.id]||{})[z.anom];if(!f||!sonido||estado!=='combate')return;
  lineaVoz(`voz/${heroe.id}-ve-${z.anom}.mp3`,heroe.img,tr(heroe.nom).toUpperCase(),dual(f[0],f[1]),6000)}
@@ -3689,7 +3694,9 @@ function agachar(nivel=.6,seg=.5){if(!musDuck)return;const t=ac.currentTime,g=mu
 // los navegadores no dejan sonar nada hasta el primer toque
 addEventListener('pointerdown',()=>{try{musCtx();if(ac.state==='suspended')ac.resume()}catch(e){}if(musQuiere&&!musAct&&!RAD.suena)sonarMus(musQuiere)},{capture:true});
 const pintarMus=()=>{$('bMus').classList.toggle('on',musica);$('mMus').textContent=dual('MÚSICA: '+(musica?'SÍ':'NO'),'MUSIC: '+(musica?'ON':'OFF'))};
-const pintarSon=()=>{$('bSon').classList.toggle('on',sonido);$('mSon').textContent=dual('SONIDO: '+(sonido?'SÍ':'NO'),'SOUND: '+(sonido?'ON':'OFF'))};
+// reflejos: el aro que se cierra en los golpes especiales de los jefes (campana.js lo lee de horda1944_reflejos)
+const refLee=()=>{try{return localStorage.getItem('horda1944_reflejos')!=='0'}catch(e){return true}},pintarRef=()=>{const s=refLee();$('mRef').textContent=dual('REFLEJOS: '+(s?'SÍ':'NO'),'REFLEXES: '+(s?'ON':'OFF'))};
+const pintarSon=()=>{pintarRef();$('bSon').classList.toggle('on',sonido);$('mSon').textContent=dual('SONIDO: '+(sonido?'SÍ':'NO'),'SOUND: '+(sonido?'ON':'OFF'))};
 const pintarVel=()=>{$('bVel').innerHTML=`<span class="lg">${dual('Velocidad','Speed')} </span>`+(vel===1?'1':vel===.5?'½':'¼')+'×'};
 const cambiarMus=()=>{musica=!musica;try{localStorage.setItem('horda1944_musica',musica?'1':'0')}catch(e){}pintarMus();sonarMus(musQuiere);pintarRadio()};
 $('bMus').onclick=cambiarMus;$('mMus').onclick=cambiarMus;pintarMus();
@@ -4803,6 +4810,7 @@ $('mSeguir').onclick=async()=>{if(ETAPA1){if(window.CAMP&&CAMP.hayCamp&&CAMP.hay
  if(d.pelea){try{await pantalla(null);pintarEstado();window._sinGuardar=true;await accion(()=>retomarPelea(d.pelea));window._sinGuardar=false;guardarPelea();return}
   catch(er){console.error(er);window._sinGuardar=false;enes.forEach(e=>{e.k.e.remove();if(e.barra)e.barra.remove()});enes=[];ene=null;quitarSoldados();cargarPartida(d);estado='cuartel'}}
  await pantalla('cuartel')};
+$('mRef').onclick=()=>{try{localStorage.setItem('horda1944_reflejos',refLee()?'0':'1')}catch(e){}pintarRef()};
 $('mSon').onclick=()=>{sonido=!sonido;pintarSon();sonarMus(musQuiere);ambCamp(pantallaAct);pintarRadio()};
 // ---------- Opciones: reverso del mazo (se guarda en el navegador) ----------
 const DORSOS=[['clasico','Clásico','Classic'],['farol','Farol','Lantern'],['mascara','Máscara de gas','Gas mask'],['alas','Alas','Wings'],['luna','Luna roja','Red moon'],['calavera','Sargento','Sergeant'],['estrella','Estrella','Star'],['mexico','México','Mexico']];
@@ -5353,13 +5361,8 @@ window.HORDA={union:ETAPA1,irLugar:d=>irLugar(d),lugarN:d=>{const i=LUGARES.inde
 </script>
 <script src="campana.js"></script>
 <script>
-// BETA 2 (20-dic-2026): la campaña con la pelea de baraja. Se entra y se sale recargando con o sin ?beta2; cada una guarda su propia partida.
-// v0.99.47: se queda prendida en el navegador (no solo en la URL) hasta que tocas SALIR DE BETA 2
-(function(){const b=document.getElementById('mBeta2');if(!b)return;let ls=null;try{ls=localStorage.getItem('nmd1944_b2')}catch(e){}
- const en=/[?&]beta2/.test(location.search)||(ls==='1'&&!/[?&]prueba/.test(location.search));
- if(en){b.innerHTML='SALIR DE BETA 2';b.setAttribute('data-en','LEAVE BETA 2')}
- b.addEventListener('click',()=>{try{if(en)localStorage.removeItem('nmd1944_b2');else localStorage.setItem('nmd1944_b2','1')}catch(e){}
-  const q=new URLSearchParams(location.search);if(en)q.delete('beta2');else q.set('beta2','');const t=q.toString().replace(/=(&|$)/g,'$1');location.search=t?'?'+t:''})})();
+// BETA 2 (21-dic-2026): campo de pruebas. Escoges jefe y pelotón y peleas; no toca tu campaña (vive en campana.js, arAbre)
+(function(){const b=document.getElementById('mBeta2');if(b)b.addEventListener('click',()=>{if(window.CAMP&&CAMP.arena)CAMP.arena()})})();
 </script>
 </body>
 </html>
