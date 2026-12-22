@@ -30,7 +30,7 @@ body.uni #cReini,body.uni #cHoja,body.uni #amuletos,body.uni #amuTip{display:non
 #irPel span{display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 12px;background:rgba(14,11,9,.88);border:1px solid #6d6038;border-radius:3px;transform:rotate(1.5deg);box-shadow:0 4px 12px rgba(0,0,0,.6);white-space:nowrap;position:relative}
 #irPel b{font:400 12px 'Allerta Stencil',Oswald,sans-serif;letter-spacing:.14em}#irPel small{font:400 11px 'Courier Prime',monospace;color:#cbbf9f}#irPel small.poco{color:#ffb35c}
 #irPel em{position:absolute;right:-9px;top:-11px;min-width:20px;height:20px;border-radius:10px;background:#c4301c;color:#fff;font:700 13px/20px Oswald,sans-serif;text-align:center;font-style:normal;box-shadow:0 2px 6px rgba(0,0,0,.6)}
-#irPel:hover span,#irDesc:hover{border-color:#d9b45a}#irDesc{position:absolute;z-index:1;display:none;flex-direction:column;align-items:center;gap:1px;padding:6px 14px;background:rgba(14,11,9,.88);border:1px solid #6d6038;border-radius:3px;color:#EDE3CF;cursor:pointer;transform:translate(-50%,-50%) rotate(-1.2deg);box-shadow:0 4px 12px rgba(0,0,0,.6);white-space:nowrap;-webkit-tap-highlight-color:transparent}body.uni #irDesc{display:flex}#irPel span{flex:none}#irDesc b{font:400 12px 'Allerta Stencil',Oswald,sans-serif;letter-spacing:.14em}#irDesc small{font:400 11px 'Courier Prime',monospace;color:#cbbf9f}#irDesc.urge{border-color:#d23a26}#irDesc.urge small{color:#ffb6a8}#irPel.suelto{height:auto!important}#salaRadio{background-image:url(fondo-radio.png)}#salaEnf{background-image:url(fondo-enfermeria.png)}#salaHom{background-image:url(fondo-homenaje.png)}
+#irPel:hover span,#irDesc:hover{border-color:#d9b45a}#irDesc{position:absolute;z-index:1;display:none;flex-direction:column;align-items:center;gap:1px;padding:6px 14px;background:rgba(14,11,9,.88);border:1px solid #6d6038;border-radius:3px;color:#EDE3CF;cursor:pointer;transform:translate(-50%,-50%) rotate(-1.2deg);box-shadow:0 4px 12px rgba(0,0,0,.6);white-space:nowrap;-webkit-tap-highlight-color:transparent}body.uni #irDesc{display:flex}#irPel span{flex:none}#irDesc b{font:400 12px 'Allerta Stencil',Oswald,sans-serif;letter-spacing:.14em}#irDesc small{font:400 11px 'Courier Prime',monospace;color:#cbbf9f}#irDesc.urge{border-color:#d23a26}#irDesc.urge small{color:#ffb6a8}#irPel.suelto{height:auto!important}#irFog{position:absolute;z-index:2;display:none;align-items:center;gap:9px;padding:5px 14px 5px 6px;background:rgba(24,13,7,.94);border:1px solid #c9701f;border-radius:3px;color:#EDE3CF;cursor:pointer;text-align:left;white-space:nowrap;box-shadow:0 0 22px rgba(255,140,40,.32),0 4px 12px rgba(0,0,0,.6);-webkit-tap-highlight-color:transparent}body.uni #irFog.on{display:flex}#irFog i{flex:none;width:38px;height:38px;border-radius:50%;background:#222 center 18%/cover;border:2px solid #c9701f}#irFog span{display:flex;flex-direction:column}#irFog b{font:400 12px 'Allerta Stencil',Oswald,sans-serif;letter-spacing:.14em;color:#f0b46a}#irFog small{font:400 12px 'Courier Prime',monospace;color:#EDE3CF}#irFog:hover{border-color:#ffb060}body.uni .camp .dormir{display:none!important}#salaRadio{background-image:url(fondo-radio.png)}#salaEnf{background-image:url(fondo-enfermeria.png)}#salaHom{background-image:url(fondo-homenaje.png)}
 </style>
 </head>
 <body>
@@ -1010,7 +1010,7 @@ body.dAlt .c.ene .dorso{background-image:url(dorso.jpg);box-shadow:none}
  <div id="amuletos"></div><div id="amuTip"></div><div id="cuaAviso"></div>
  <div id="linea"></div>
  <div class="arriba"><div class="chip" id="chipC"><i></i><div><b>—</b><small data-en="HEALTH —">SALUD —</small></div></div><div class="sum"><span class="lg" data-en="SUPPLIES">SUMINISTROS</span><span class="co" data-en="SUP">SUM</span> <b class="nSumC">60</b></div><div class="sum calMini" onclick="calVer()" role="button"><i class="calIco"></i><span class="calTx"><b class="calN">18</b><small class="calM">JUN</small></span><b class="nDia" hidden>1</b></div><div class="chip infec"></div><span style="flex:1"></span><button class="btnG" id="cLib" data-en="LOGBOOK">LIBRETA</button><button class="btnG" id="cHoja" data-en="SERVICE RECORD">HOJA DE SERVICIO</button><button class="btnG" id="cReini" data-en="RESTART">REINICIAR</button><button class="btnG" id="cMenu" data-en="MENU">MENÚ</button></div>
- <button id="irPel" type="button"></button><button id="irDesc" type="button"></button>
+ <button id="irPel" type="button"></button><button id="irDesc" type="button"></button><button id="irFog" type="button"></button>
  <button class="ir" id="irBatalla" style="--g:-4deg"><i class="tex"></i><svg viewBox="0 0 40 40" fill="none" stroke="#EDE3CF" stroke-width="2.4" stroke-linecap="round"><circle cx="20" cy="20" r="13"/><circle cx="20" cy="20" r="4" fill="#EDE3CF"/><path d="M20 2v8M20 30v8M2 20h8M30 20h8"/></svg><span data-en="BATTLE">BATALLA</span><small data-en="Go out and fight the horde">Sal a combatir a la horda</small></button>
  <button class="ir" id="irTienda" style="--g:3deg"><i class="tex"></i><svg viewBox="0 0 40 40" fill="none" stroke="#EDE3CF" stroke-width="2.4" stroke-linejoin="round"><path d="M5 15h30v19H5z"/><path d="M3 9h34v6H3z"/><path d="M17 21h6"/></svg><span data-en="SHOP">TIENDA</span><small data-en="Weapons, ammo and supplies">Armas, munición y suministros</small></button>
 </div>
@@ -1042,6 +1042,7 @@ body.dAlt .c.ene .dorso{background-image:url(dorso.jpg);box-shadow:none}
 
 <script src="i18n.js"></script>
 <script src="fogata.js"></script>
+<script src="cam1-fogata.js"></script>
 <script>
 {
 const TIPO={mun:{c:'#C29A2E',n:'Munición'},arma:{c:'#A3432F',n:'Arma'},orden:{c:'#24405A',n:'Orden'},fort:{c:'#4B5330',n:'Fortificación'}};
@@ -4131,14 +4132,17 @@ let heroe=null,elegido=-1,folEls=[];
 // BATALLA pasa a ser LA PUERTA (tu pelotón, el cuartel de la beta y SALIR al mapa) y TIENDA abre al Intendente de la campaña.
 let UNI=null;const uniOn=()=>ETAPA1&&!!window.CAMP&&!!CAMP.estado;
 function cuaSync(){UNI=null;if(!uniOn())return false;const e=CAMP.hayCamp()&&CAMP.estado();document.body.classList.add('uni');if(!e)return false;UNI=e;if(!heroe)heroe=HEROES.find(x=>x.id===e.heroe)||HEROES[0];dia=e.dia;sum=e.rac;vida=e.salud;infec=Math.min(INF_MAX,e.inf);return true}
-function uniBotones(){if(!uniOn())return;const b=$('irBatalla'),t=$('irTienda');
+// hoy alguien del pelotón quiere platicar (CAMP.fogQuien): la fogata está encendida; si ya platicaron, sigue encendida hasta mañana
+const uniQ=()=>UNI&&CAMP.fogQuien?CAMP.fogQuien():null;
+function uniNoche(){if(!uniOn()||!heroe||!CAMP.fogQuien)return;const c=camp(),q=uniQ();c.pend=q?'u':0;c.noche=q||CAMP.fogHoy()?1:0;const b=$('irFog');if(b){b.classList.toggle('on',!!q);if(q)b.innerHTML=`<i style="background-image:url(${q.img})"></i><span><b>${dual('LA FOGATA','THE CAMPFIRE')}</b><small>${dual(`${q.nom} te hace un lugar`,`${q.nom} makes room for you`)}</small></span>`}}
+function uniBotones(){if(!uniOn())return;uniNoche();const b=$('irBatalla'),t=$('irTienda');
  b.querySelector('span').innerHTML=dual('LA PUERTA','THE DOOR');const I=CAMP.mesaInfo&&CAMP.mesaInfo(),q=$('irPel');b.querySelector('small').innerHTML=I&&I.mapas>1?dual('Salir al mapa '+I.mapa,'Out to map '+I.mapa):dual('Salir al mapa','Out to the map');
  if(q)q.innerHTML=`<span><b>${dual('PELOTÓN','PLATOON')}</b><small class="${I&&(I.faltan||I.mal)?'poco':''}">${I?dual('Salen','Going')+' '+I.van+'/'+I.max+(I.mal?' · '+I.mal+' '+dual('al rojo','in the red'):''):''}</small>${I&&(I.toca||I.arma)?`<em>${I.toca?'!':'▲'}</em>`:''}</span>`;
  {const d=$('irDesc');if(d){d.classList.toggle('urge',infec>=INF_MAX-1);d.innerHTML=`<b>${dual('DESCANSAR','REST')}</b><small>${dual('1 día · baja la infección','1 day · infection drops')}</small>`}}
  t.querySelector('span').innerHTML=dual('INTENDENTE','QUARTERMASTER');t.querySelector('small').innerHTML=dual('Armas, cartas y raciones','Weapons, cards and rations')}
 function pantalla(id){
  // telón negro corto entre pantallas
- if(id==='cuartel'&&uniOn()){cuaSync();uniBotones()}
+ if(id==='cuartel'&&uniOn()){cuaSync();uniBotones()}else if(id==='fogata'||id==='juego')uniNoche();
  const t=$('telon');if(uniOn())t.style.zIndex=5600;t.classList.add('on');
  return new Promise(r=>setTimeout(()=>{
   if(uniOn()&&CAMP.mesaCierra)CAMP.mesaCierra();
@@ -4225,6 +4229,7 @@ function medirCuartel(){
  // círculos pintados en cuartel.jpg (2576×1449): centros en x 734 y 1850, y 725, radio 221 (se usa 212)
  const f=cover(2576,1449),r=212*f.k;
  {const q=$('irPel');if(q){const x0=f.x+1080*f.k,w0=373*f.k,y1=f.y+418*f.k,su=x0<0||x0+w0>W||y1<96;q.classList.toggle('suelto',su);Object.assign(q.style,su?{left:'36%',transform:'translateX(-50%)',top:'auto',bottom:'34px',width:'auto',height:'auto'}:{left:x0+'px',transform:'none',top:Math.max(0,f.y+30*f.k)+'px',bottom:'auto',width:w0+'px',height:y1-Math.max(0,f.y+30*f.k)+'px'})}}
+ {const q=$('irFog'),su=$('irPel').classList.contains('suelto');if(q)Object.assign(q.style,su?{left:'50%',top:'auto',bottom:'84px',transform:'translateX(-50%)'}:{left:f.x+1292*f.k+'px',top:f.y+1140*f.k+'px',bottom:'auto',transform:'translate(-50%,-50%)'})}
  {const q=$('irDesc'),su=$('irPel').classList.contains('suelto');if(q)Object.assign(q.style,su?{left:'64%',top:'auto',bottom:'34px',transform:'translateX(-50%)'}:{left:f.x+1292*f.k+'px',top:f.y+1010*f.k+'px',bottom:'auto',transform:''})}
  let pts=[[f.x+734*f.k,f.y+725*f.k],[f.x+1850*f.k,f.y+725*f.k]],d=r*2;
  const L=$('linea'),conL=L.style.display!=='none';L.style.top='';let ocupa=medirRadio(f);
@@ -4232,7 +4237,7 @@ function medirCuartel(){
   if(conL){L.style.top=ocupa+8+'px';ocupa=L.getBoundingClientRect().bottom}
   const top=Math.max(110,ocupa+12),bot=H-130;d=Math.max(90,Math.min(W*.56,(bot-top-20)/2));const c=(top+bot)/2;pts=[[W/2,c-d/2-10],[W/2,c+d/2+10]]}
  else if(conL){const bb=document.querySelector('#cuartel .arriba').getBoundingClientRect().bottom;if(L.getBoundingClientRect().top<bb+6)L.style.top=bb+8+'px'} // barra en dos renglones: la línea del eclipse baja
- {const cn=camp().noche;$('cuartel').classList.toggle('noche',!!cn);const cs=$('cNoche').style;cs.setProperty('--lx',(f.x+780*f.k)/W*100+'%');cs.setProperty('--ly',(f.y+115*f.k)/H*100+'%')}
+ {const cn=camp().noche&&!uniOn();$('cuartel').classList.toggle('noche',!!cn);const cs=$('cNoche').style;cs.setProperty('--lx',(f.x+780*f.k)/W*100+'%');cs.setProperty('--ly',(f.y+115*f.k)/H*100+'%')}
  pintarCierre();
  {const fl=$('cuartel').querySelector('.flecha[data-dir="1"]'),am=$('amuletos');pintarAmuletos();  // los amuletos cuelgan bajo la flecha de la derecha
   if(fl&&am){const q=fl.getBoundingClientRect();if(q.width)Object.assign(am.style,{left:q.left+q.width/2+'px',top:q.bottom+8+'px',maxHeight:Math.max(40,H-q.bottom-16)+'px'})}}
@@ -4288,17 +4293,17 @@ function campDia(){const c=camp();if(c.dia===dia)return c;c.dia=dia;if(c.racD!==
  c.h=hay?{t:window._hallazgoT||azarDe(Object.keys(HALLAZGOS)),p:Math.random()*CAMP_SUELO.length|0,g:Math.round(Math.random()*50-25),n:azarDe(NAIPES)[0]}:null;
  const g=campGente();c.m=g.length&&(window._mesa??Math.random())<.5?azarDe(g).k:null;return c}
 function campNota(el,t){const p=el.querySelector('.campPie');p.textContent=t;p.classList.remove('nueva');void p.offsetWidth;p.classList.add('nueva')}
-function campBarra(id){const el=$(id),c=camp(),noche=!!c.noche,comp=companero&&!companero.muerto&&FOG.h[companero.id]?companero:null,am=c.am||0;
+function campBarra(id){const el=$(id),c=camp(),noche=!!c.noche&&!uniOn(),comp=companero&&!companero.muerto&&FOG.h[companero.id]?companero:null,am=c.am||0;
  el.querySelector('.campBar').innerHTML=`<span class="lugar">${dual(...LUGAR_N[id])}</span><div class="sum"><span>${noche?dual('NOCHE','NIGHT'):dual('DÍA','DAY')}</span> <b>${noche?Math.max(1,dia-1):dia}</b></div><div class="sum"><span class="lg">${dual('SUMINISTROS','SUPPLIES')}</span><span class="co">${dual('SUM','SUP')}</span> <b class="nSumC">${sum}</b></div><div class="sum"><span>${dual('CIGARROS','SMOKES')}</span> <b class="cg">${c.cigs}</b></div>${c.vino?`<div class="sum"><span>${dual('VINO','WINE')}</span> <b class="cg">${c.vino}</b></div>`:''}${c.manga?`<div class="sum"><span>${dual('EN LA MANGA','UP YOUR SLEEVE')}</span> <b class="cg">${c.manga}</b></div>`:''}${comp&&(c.fn||am)?`<div class="sum amis"><span>${dual('AMISTAD','FRIENDSHIP')}</span> <span class="am"><em style="width:${Math.min(100,am/FOG_MAX*100)}%"></em></span> <b class="cg">${am}/${FOG_MAX}</b></div>`:''}`;}
 function medirCamp(id){
- const el=$(id),c=campDia(),f=cover(2576,1449),capa=el.querySelector('.campCapa'),noche=!!c.noche;
+ const el=$(id),c=campDia(),f=cover(2576,1449),capa=el.querySelector('.campCapa'),noche=!!c.noche||(id==='juego'&&uniOn()&&CAMP.lampara&&CAMP.lampara());
  const P=([x,y],mx=56,my=70)=>[Math.min(W-mx,Math.max(mx,f.x+x*f.k)),Math.min(H-my,Math.max(my+24,f.y+y*f.k))];
  el.classList.toggle('noche',noche);
  const comp=companero&&!companero.muerto&&FOG.h[companero.id]?companero:null,am=c.am||0;
  campBarra(id);
  el.querySelector('.dormir').textContent=dual('DORMIR HASTA EL AMANECER','SLEEP UNTIL DAWN');
- const gente=campGente(),d=Math.round(Math.max(54,Math.min(118,190*f.k)));
- const sent=(p,q)=>{const [x,y]=P(q,d/2+8,d/2+22);return `<div class="sent" data-k="${p.k}" style="left:${x}px;top:${y}px;--d:${d}px"><i style="background-image:url(${(id==='fogata'&&p.fimg)||p.img})"></i><b>${esc(p.nom)}</b>${noche&&id==='fogata'?`<u class="${p.k==='c'?'c':''}"><em style="width:${Math.min(100,p.k==='c'?am/FOG_MAX*100:(p.am||0)/FOG_MAX_S*100)}%"></em></u>`:''}</div>`};
+ const uq=id==='fogata'?uniQ():null,gente=id==='fogata'&&uniOn()&&CAMP.fogGente?CAMP.fogGente():campGente(),d=Math.round(Math.max(54,Math.min(118,190*f.k)));
+ const sent=(p,q)=>{const [x,y]=P(q,d/2+8,d/2+22);return `<div class="sent" data-k="${p.k}" style="left:${x}px;top:${y}px;--d:${d}px"><i style="background-image:url(${(id==='fogata'&&p.fimg)||p.img})"></i><b>${esc(p.nom)}</b>${noche&&id==='fogata'?`<u class="${p.k==='c'?'c':''}"><em style="width:${p.pct!=null?p.pct:Math.min(100,p.k==='c'?am/FOG_MAX*100:(p.am||0)/FOG_MAX_S*100)}%"></em></u>`:''}</div>`};
  let h='',pie='';el.classList.remove('invita');
  if(id==='fogata'){
   const [fx,fy]=P(CAMP_FUEGO,0,0);h+=`<div class="lumbre" style="left:${fx}px;top:${fy}px;width:${1100*f.k}px;height:${1100*f.k}px"></div>`;
@@ -4307,6 +4312,8 @@ function medirCamp(id){
     pie=dual('Esta noche nadie tiene cara larga. Todos están junto al fuego.','Nobody has a long face tonight. Everyone is by the fire.')}
    else if(c.pend==='h'&&comp){el.classList.add('invita');el.querySelector('.sentarse').textContent=dual('ESCUCHAR SU HISTORIA','HEAR HIS STORY');
     pie=dual(`${gente[0].nom} se queda mirando el fuego. Parece que quiere contarte algo.`,`${gente[0].nom} keeps staring at the fire. Looks like he wants to tell you something.`)}
+   else if(uq){el.classList.add('invita');el.querySelector('.sentarse').textContent=dual('SENTARTE JUNTO AL FUEGO','SIT BY THE FIRE');
+    pie=dual(`${uq.nom} te hace un lugar junto al fuego.`,`${uq.nom} makes room for you by the fire.`)}
    else if(c.pend&&comp){el.classList.add('invita');el.querySelector('.sentarse').textContent=dual('SENTARTE JUNTO AL FUEGO','SIT BY THE FIRE');
     pie=dual(`${gente[0].nom} te hace un lugar junto al fuego.`,`${gente[0].nom} makes room for you by the fire.`)}
    else pie=intFogata()||favFogata()||comentFogata()||(c.platico===dia?dual('La plática terminó. El fuego sigue encendido.','The talk is over. The fire is still burning.'):ahi.length?dual('El fuego está encendido. Aquí por fin se puede respirar.','The fire is lit. Out here you can finally breathe.'):dual('El fuego está encendido, pero no hay nadie más.','The fire is lit, but nobody else is here.'))}
@@ -4369,13 +4376,26 @@ function fogLinea(p,texto,tm,clase=''){
 const fogDice=(p,k)=>{const t=p.tx(k);return fogLinea(p,'“'+dual(t[1],t[0])+'”',sonido?p.tm(k):null)};
 function fogElige(o){
  return new Promise(ok=>{const box=$('fogata').querySelector('.fogOps');
-  box.innerHTML=`<small>${dual('¿QUÉ LE DICES?','WHAT DO YOU SAY?')}</small>`+[o.a,o.b].map((x,i)=>`<button class="fogOp${x[2]?' acc':''}" data-i="${i}">${esc(x[2]?dual(x[1],x[0]):'“'+dual(x[1],x[0])+'”')}</button>`).join('');
+  box.innerHTML=`<small>${dual('¿QUÉ LE DICES?','WHAT DO YOU SAY?')}</small>`+(o.L||[o.a,o.b]).map((x,i)=>`<button class="fogOp${x[2]?' acc':''}" data-i="${i}">${esc(x[2]?dual(x[1],x[0]):'“'+dual(x[1],x[0])+'”')}</button>`).join('');
   box.classList.add('on');box.querySelectorAll('.fogOp').forEach(b=>b.onclick=()=>{box.classList.remove('on');box.innerHTML='';sVuelta();ok(+b.dataset.i)})})}
 function fogSuma(k,n,ancho){const t=$('fogata').querySelector(`.sent[data-k="${k}"]`);if(!t)return;const m=document.createElement('span');m.className='mas';m.textContent='+'+n+' '+dual('AMISTAD','FRIENDSHIP');t.appendChild(m);setTimeout(()=>m.remove(),2100);
  const em=t.querySelector('u em');if(em)em.style.width=Math.min(100,ancho)+'%'}
 let fogHablando=false;
+// 22-dic · las pláticas del mapa 1 de Sánchez (CAM1): momentos con 3 respuestas, sus líneas fijas con voz y un cierre
+async function platicaUni(){const q=uniQ();if(!q||fogHablando)return;fogHablando=true;const c=camp(),el=$('fogata'),F=CAM1.fogata[q.f],R=[],mx=F.pasos.length*2;let am=0,hecha=false;
+ const yo={k:'yo',img:imgFog(heroe),nom:'Sánchez'},dicho=(p,x,cl)=>{const a=Object.keys(CAM1.t).find(k=>CAM1.t[k][x]),t=CAM1.x[x];return fogLinea({...p,src:`voz/${a}.mp3`},'“'+dual(t[1],t[0])+'”',sonido?CAM1.t[a][x]:null,cl)},
+ linea=async x=>{if(typeof x!=='string'){if(x.sfx)audio(x.sfx,.8);await fogLinea({...q,nom:''},dual(x.ac[1],x.ac[0]),null,'acc');return dormir(x.sfx?900:250)}
+  /^s\d+$/.test(x)?await dicho(yo,x,'tu'):await dicho(q,x);await dormir(200)};
+ el.classList.remove('invita');el.classList.add('platica');ambFuego(.32);const tit=(i,p)=>el.querySelector('.fogTit').textContent=q.nom.toUpperCase()+(i<0?'':(F.pasos.length>1?` ${i+1}/${F.pasos.length}`:'')+' · '+dual(p.t[1],p.t[0]).toUpperCase());
+ try{tit(-1);await Promise.all([dormir(700),fogListo()]);
+  for(let i=0;i<F.pasos.length;i++){const p=F.pasos[i];tit(i,p);for(const x of p.l)await linea(x);
+   const e=await fogElige({L:p.op.map(o=>[o.t[0],o.t[1],o.acc])}),o=p.op[e];R.push(e);await fogLinea(yo,o.acc?dual(o.t[1],o.t[0]):'“'+dual(o.t[1],o.t[0])+'”',null,'tu'+(o.acc?' acc':''));
+   am+=o.p;fogSuma(q.k,o.p,am/mx*100);for(const x of o.r)await linea(x);if(i<F.pasos.length-1)await dormir(500)}
+  for(const x of F.cierre)await linea(x);hecha=true;await dormir(700);
+ }finally{fogHablando=false;fogTeclas=null;el.classList.remove('platica');el.querySelector('.fogDlg').className='fogDlg';el.querySelectorAll('.sent').forEach(x=>x.classList.remove('habla'));
+  if(hecha){CAMP.fogFin(q.f,R,am);c.platico=dia}uniNoche();if(pantallaAct==='fogata'){medirCamp('fogata');ambCamp('fogata')}}}
 async function platicaFogata(){
- const c=camp();if(fogHablando||!c.noche||!c.pend)return;if(c.pend==='v')return platicaVictoria();if(c.pend==='h')return historiaFogata();if(!companero||companero.muerto)return;fogHablando=true;
+ const c=camp();if(fogHablando||!c.noche||!c.pend)return;if(c.pend==='u')return platicaUni();if(c.pend==='v')return platicaVictoria();if(c.pend==='h')return historiaFogata();if(!companero||companero.muerto)return;fogHablando=true;
  const el=$('fogata'),k=(c.fn||0)+1,p=fogComp(),o=FOG.op[companero.id][k-1],yo={k:'yo',img:imgFog(heroe),nom:tr(heroe.nom)};
  el.classList.remove('invita');el.classList.add('platica');el.querySelector('.fogTit').textContent=`${dual('PLÁTICA','TALK')} ${k}/${FOG_NOCHES} · ${dual(o.t[1],o.t[0]).toUpperCase()}`;ambFuego(.32);
  try{
@@ -4806,7 +4826,7 @@ async function mjDados(){const M=MJ,c=camp(),nom=M.q.nom.toUpperCase(),tu=M.tira
    if(s===punto){gana=true;pre=dual(`REPITE EL ${punto}`,`MAKES THE ${punto}`);break}if(s===7){gana=false;pre=dual('SIETE ANTES DEL PUNTO','SEVEN OUT');break}}}
  const yo=tu?gana:!gana;mjFin(yo?'gana':'pierde',{b,pre,k:k||(yo?'j_ganas':'j_gana')})}
 // lo que se va a oír en la fogata esta noche: se baja a memoria al llegar (también al cargar una partida de noche)
-function fogPrecarga(){if(!heroe||!J.camp||!J.camp.noche||!companero||companero.muerto)return Promise.resolve();const k=histParte();
+function fogPrecarga(){if(uniQ()){const q=uniQ().f;return Promise.all([precargaVoz('voz/cam1-sanchez.mp3'),precargaVoz(`voz/cam1-${q==='miller'||q==='viejo'?q:'soldados'}.mp3`)])}if(!heroe||!J.camp||!J.camp.noche||!companero||companero.muerto)return Promise.resolve();const k=histParte();
  return Promise.all([precargaVoz(`voz/fog-${companero.id}.mp3`),escuadron.length?precargaVoz('voz/fog-soldados.mp3'):0,k?precargaVoz(`voz/hist-${companero.id}-${k}.mp3`):0])}
 // antes de empezar a hablar espera a que el audio esté listo (máximo 5 s; si no llega, sigue y la voz entra cuando cargue)
 const fogListo=()=>sonido?Promise.race([fogPrecarga(),dormir(5000)]):Promise.resolve();
@@ -4988,6 +5008,7 @@ $('cHoja').onclick=()=>abrirHoja();$('cLib').onclick=()=>abrirLibreta();$('chipC
 $('servicio').addEventListener('click',e=>{if(e.target.id==='servicio')$('servicio').classList.remove('on')});
 $('irDesc').onclick=()=>{if(campYendo||!uniOn())return;sVuelta();CAMP.pideDesc()};
 $('irPel').onclick=()=>{sVuelta();irA('salaPel')};
+$('irFog').onclick=()=>{sVuelta();irA('fogata')};
 $('irBatalla').onclick=async()=>{if(uniOn()){if(campYendo)return;campYendo=1;sDesliz();try{await corte(()=>CAMP.salirMapa())}finally{campYendo=0}return}if(camp().noche)campAmanece();await pantalla(null);pintarEstado();accion(prepararDia)};
 $('irTienda').onclick=()=>{if(uniOn()){CAMP.abrirSala('tienda');return}if(eclCerrada()){const b=$('irTienda');b.classList.remove('no');void b.offsetWidth;b.classList.add('no');sfx('ui-no',()=>ruido(.15,300,200,.3));const q=J.ecl.dia+ECL_DURA-dia;
   avisoEn('cuaAviso',dual(`CERRADO · El Intendente bajó la cortina por el Eclipse. Abre en ${q} ${q>1?'días':'día'}.`,`CLOSED · The Quartermaster pulled the shutter for the Eclipse. He opens in ${q} day${q>1?'s':''}.`),3600);return}
@@ -5100,6 +5121,14 @@ async function prologoJuego(){
    f.style.visibility='';requestAnimationFrame(()=>f.style.opacity=1);await dormir(500);try{f.contentWindow.postMessage({nmd:'prologo-sigue'},'*')}catch(er){}return}
   if(e.data.nmd==='prologo-fin'){removeEventListener('message',on);ok()}};addEventListener('message',on)});
  f.style.opacity=0;await new Promise(r=>setTimeout(r,650));f.remove()}
+// 22-dic · los cómics de la campaña (comic-mapa1/…): se abren desde un toque, traen su música y avisan al terminar
+async function comicMapa(src,mapa,hoja){
+ try{const r=await fetch(src.split('?')[0],{method:'HEAD',cache:'no-store'});if(!r.ok)return false}catch(e){return false}
+ if(musAct){fundirMus(musAct,1.2);musAct=null}ambFuego(0);try{if(vozActual)vozActual.pause()}catch(e){}
+ const f=document.createElement('iframe');f.id='comicF';f.title=dual('Cómic','Comic');f.allow='autoplay; fullscreen';f.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:9000;background:#000;opacity:0;transition:opacity .6s';
+ f.src=src;f.onload=()=>{try{f.contentWindow.focus()}catch(e){}};document.body.appendChild(f);requestAnimationFrame(()=>f.style.opacity=1);
+ await new Promise(ok=>{const on=e=>{if(e.source!==f.contentWindow||!e.data||e.data.nmd!=='comic-fin')return;if(e.data.mapa!==mapa||e.data.hoja!==hoja)return;removeEventListener('message',on);ok()};addEventListener('message',on)});
+ setTimeout(()=>{f.style.opacity=0;setTimeout(()=>f.remove(),650)},350);return true}
 // plática 7: al darte la moneda negra, tu héroe le pregunta su nombre
 async function nombreIntendente(){const v=$('vend'),b=v.querySelector('b'),im=v.querySelector('i'),q=heroe&&COMP_NOMBRE[heroe.id];if(!q||!tienda.classList.contains('on'))return;
  const lb=b.innerHTML,ib=im.style.backgroundImage,espera=L=>new Promise(r=>setTimeout(r,(L[2][1]-L[2][0])*1000+700));
@@ -5375,7 +5404,7 @@ medir();mazo=SET.slice();for(let i=mazo.length-1;i>0;i--){const j=Math.random()*
 pintarMazo();
 horda=barajaHorda();pintarHorda();
 // lo que la BETA (campana.js; antes beta.js) puede leer del juego base: solo lectura, no cambia nada de aquí
-window.HORDA={union:ETAPA1,irLugar:d=>irLugar(d),irA:id=>irA(id),corte:f=>corte(f),mesa:()=>pantalla('cuartel'),enMesa:()=>pantallaAct==='cuartel',lugarN:d=>{const i=LUGARES.indexOf(pantallaAct),n=LUGAR_N[LUGARES[(i+d+LUGARES.length)%LUGARES.length]]||['',''];return [n[0].replace('MESA DE JUEGO','MESA'),n[1].replace('CARD TABLE','TABLE')]},alCerrar:()=>{pintarSeguir();if(pantallaAct==='cuartel'&&uniOn()&&$('cuartel').classList.contains('on')){cuaSync();uniBotones();medirCuartel()}},MARCOS,marcoLibre,marcoDe,marcoSel:()=>marcoSel,FILO,RAR,VENTA,C_MUN10,C_MUN20,C_CUCHILLO,C_COLT,C_REAB,ARMA_HEROE,ZOMBIS,HEROES,OBJ,SON_ARMA,ARTE,DEMONIOS,lineaDem,frente,frenteEne,esc,sfx,sonZ,sonarMus,sDesliz,sGolpe,sVuelta,voz,vozTramo,precargaVoz,VE_ANOM,vozLibre:()=>!(vozActual&&!vozActual.paused&&!vozActual.ended)};
+window.HORDA={comic:(s,m,h)=>comicMapa(s,m,h),union:ETAPA1,irLugar:d=>irLugar(d),irA:id=>irA(id),corte:f=>corte(f),mesa:()=>pantalla('cuartel'),enMesa:()=>pantallaAct==='cuartel',lugarN:d=>{const i=LUGARES.indexOf(pantallaAct),n=LUGAR_N[LUGARES[(i+d+LUGARES.length)%LUGARES.length]]||['',''];return [n[0].replace('MESA DE JUEGO','MESA'),n[1].replace('CARD TABLE','TABLE')]},alCerrar:()=>{pintarSeguir();if(pantallaAct==='cuartel'&&uniOn()&&$('cuartel').classList.contains('on')){cuaSync();uniBotones();medirCuartel()}},MARCOS,marcoLibre,marcoDe,marcoSel:()=>marcoSel,FILO,RAR,VENTA,C_MUN10,C_MUN20,C_CUCHILLO,C_COLT,C_REAB,ARMA_HEROE,ZOMBIS,HEROES,OBJ,SON_ARMA,ARTE,DEMONIOS,lineaDem,frente,frenteEne,esc,sfx,sonZ,sonarMus,sDesliz,sGolpe,sVuelta,voz,vozTramo,precargaVoz,VE_ANOM,vozLibre:()=>!(vozActual&&!vozActual.paused&&!vozActual.ended)};
 }
 </script>
 <script src="campana.js"></script>

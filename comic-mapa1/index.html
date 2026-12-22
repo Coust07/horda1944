@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Mapa 1 en cómic</title>
+<meta name="claude:search" content="Cómic animado del mapa 1 de No Man's Door 1944, en 3 hojas de papel con viñetas numeradas: el sueño, la playa de las placas y la lluvia de placas. La cámara entra a cada viñeta, el arte se mueve en capas y los globos se escriben con voz y música. Se avanza con Siguiente; hay botones de hoja, idioma y personajes vivos o caídos. Motion comic, novela gráfica interactiva.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/patrick-hand@5/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/courier-prime@5/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/black-ops-one@5/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/bangers@5/index.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#000;overflow:hidden;font-family:'Courier Prime','Courier New',monospace;color:#eee;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+#pagina{position:fixed;left:0;top:0;transform-origin:0 0;background:#d8ccb0;
+  background-image:radial-gradient(rgba(80,50,20,.18) 1px,transparent 1.4px);background-size:6px 6px;box-shadow:0 30px 80px rgba(0,0,0,.8)}
+.vin{position:absolute;overflow:hidden;background:#111 center/cover;outline:6px solid #0b0b0b}
+.vin .n{position:absolute;left:10px;bottom:8px;font:700 18px 'Courier Prime';color:#ffffff66}
+#titulo{position:absolute;left:0;right:0;top:-58px;text-align:center;font:400 30px 'Black Ops One',sans-serif;letter-spacing:.06em;color:#e9e0cc}
+
+#vivo{position:fixed;inset:0;opacity:0;pointer-events:none;transition:opacity .35s}
+#vivo.on{opacity:1;pointer-events:auto}
+#escena{position:absolute;overflow:hidden;background:#000}
+.capa{position:absolute;will-change:transform}
+.capa>img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.capa .eclipse{position:absolute;width:22%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;
+  background:radial-gradient(circle,rgba(255,150,60,0) 32%,rgba(255,120,40,.55) 40%,rgba(255,60,20,.18) 55%,transparent 72%);mix-blend-mode:screen;animation:latido 3.2s ease-in-out infinite}
+@keyframes latido{0%,100%{opacity:.55}50%{opacity:1}}
+.capa .sombra{position:absolute;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(ellipse,rgba(0,0,0,.6),transparent 70%)}
+canvas.ceniza{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#vineta{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 45%,rgba(0,0,0,.65) 100%)}
+#blanco,#negro{position:absolute;inset:0;pointer-events:none;opacity:0}
+#blanco{background:#fff}#negro{background:#000}
+
+.globo{position:absolute;z-index:6;background:#fbf8ef;color:#111;border:3px solid #000;border-radius:50%/42%;padding:1em 1.4em;
+  font:clamp(16px,1.8vw,25px)/1.15 'Patrick Hand',cursive;text-align:center;
+  transform:scale(.2);opacity:0;transition:transform .3s cubic-bezier(.3,1.6,.5,1),opacity .18s;filter:drop-shadow(3px 4px 0 rgba(0,0,0,.55))}
+.globo.on{transform:scale(1);opacity:1}
+.globo.susurro{border-style:dashed}
+.globo.tel{border-radius:6px;background:#efe9d2;font-style:italic;letter-spacing:.02em;box-shadow:0 0 0 3px #efe9d2,0 0 0 6px #000}
+.globo.grito{background:transparent;border:none;border-radius:0;padding:1.5em 2.2em;filter:drop-shadow(3px 4px 0 rgba(0,0,0,.55));
+  font:clamp(24px,3vw,46px)/1 'Bangers','Impact',sans-serif;letter-spacing:.05em;color:#111;transform:scale(.2) rotate(-3deg)}
+.globo.grito.on{transform:scale(1) rotate(-3deg)}
+.globo.grito{max-width:min(48vw,640px)}
+.globo.grito>svg.rafaga{position:absolute;inset:-6px;width:calc(100% + 12px);height:calc(100% + 12px);z-index:-1;overflow:visible}
+.globo.grito #gtxt{position:relative}
+.globo.onomato{background:transparent;border:none;padding:0;filter:none;color:#f3e7c9;
+  font:clamp(34px,5.2vw,78px)/1 'Bangers','Impact',sans-serif;letter-spacing:.06em;-webkit-text-stroke:3px #000;paint-order:stroke fill;
+  text-shadow:4px 5px 0 #000;transform:scale(.3) rotate(-10deg)}
+.globo.onomato.on{transform:scale(1) rotate(-8deg);animation:rii .09s linear infinite}
+@keyframes rii{0%{translate:0 0}25%{translate:2px -1px}50%{translate:-2px 1px}75%{translate:1px 2px}}
+#colaSvg{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5;opacity:0;transition:opacity .15s;filter:drop-shadow(3px 4px 0 rgba(0,0,0,.55))}
+.cartela{position:absolute;z-index:6;background:#e9dcb4;color:#111;border:3px solid #000;padding:.45em .8em;font:clamp(14px,1.45vw,22px)/1.2 'Patrick Hand',cursive;opacity:0;transform:translateY(8px);transition:all .35s;filter:drop-shadow(3px 4px 0 rgba(0,0,0,.6))}
+.cartela.on{opacity:1;transform:none}
+
+.btn{position:fixed;z-index:20;font:700 clamp(12px,1.3vw,16px) 'Courier Prime',monospace;letter-spacing:.22em;color:#1a1208;background:#e6d8b6;border:2px solid #000;padding:.7em 1.3em;cursor:pointer;box-shadow:3px 3px 0 #000}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #000}
+#sig{right:max(18px,env(safe-area-inset-right));bottom:16px;display:none}
+#auto{right:calc(max(18px,env(safe-area-inset-right)) + 118px);top:12px;display:none;background:transparent;color:#e6d8b6;border-color:#e6d8b688;box-shadow:none;padding:.45em .9em}
+#auto.off{opacity:.45;text-decoration:line-through}
+#saltar{right:max(18px,env(safe-area-inset-right));top:12px;display:none;background:transparent;color:#e6d8b6;border-color:#e6d8b6;box-shadow:none;padding:.45em .9em}
+#panel{position:fixed;left:max(12px,env(safe-area-inset-left));top:10px;z-index:21;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#panel select,#panel button{font:700 12px 'Courier Prime',monospace;letter-spacing:.08em;background:#111c;color:#e6d8b6;border:1px solid #e6d8b688;padding:.45em .5em}
+#toca{position:fixed;left:0;right:0;bottom:max(8px,2vh);text-align:center;font:700 14px 'Courier Prime',monospace;letter-spacing:.3em;color:#e6d8b6;animation:parp 1.6s infinite;z-index:5}
+@keyframes parp{50%{opacity:.25}}
+#cargando{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#000;z-index:30;font:700 13px 'Courier Prime';letter-spacing:.3em;color:#e6d8b6}
+#girar{position:fixed;inset:0;z-index:40;background:#000;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#e6d8b6;font:700 14px 'Courier Prime';letter-spacing:.3em;text-align:center}
+#girar div{font-size:64px;animation:gira 2s ease-in-out infinite}
+@keyframes gira{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
+@media (orientation:portrait) and (max-width:820px) and (pointer:coarse){#girar{display:flex}}
+.capa .brillo{position:absolute;width:26%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;mix-blend-mode:screen;
+  background:radial-gradient(circle,rgba(255,200,120,.55),rgba(255,140,50,.18) 35%,transparent 68%)}
+.capa .brillo.lampara{animation:titila 2.6s infinite}.capa .brillo.vela{width:20%;animation:titila 1.3s infinite}
+.capa .brillo.fuego{width:44%;background:radial-gradient(circle,rgba(255,170,70,.6),rgba(255,90,20,.22) 38%,transparent 70%);animation:titila .7s infinite}
+@keyframes titila{0%,100%{opacity:.75}20%{opacity:1}45%{opacity:.6}70%{opacity:.95}}
+.capa .ojo{position:absolute;width:3.2%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;mix-blend-mode:screen;
+  background:radial-gradient(circle,rgba(255,220,120,.95),rgba(255,120,30,.5) 40%,transparent 70%);animation:latido 1.6s ease-in-out infinite}
+.capa .fogonazo{position:absolute;width:30%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;mix-blend-mode:screen;opacity:0;
+  background:radial-gradient(circle,rgba(255,240,200,1),rgba(255,160,60,.5) 30%,transparent 70%)}
+
+/* lo nuevo del mapa 1 */
+#pagina.pasar{transition:none}
+.vin.falta{display:none}
+.globo.demonio{background:#160c08;color:#f1ddb0;border-color:#c9a24a;filter:drop-shadow(3px 4px 0 rgba(0,0,0,.7));letter-spacing:.015em}
+.globo.demonio.gigante{font-size:clamp(20px,2.4vw,34px);border-width:4px}
+.globo.grito{border-width:5px;font-weight:700;font-size:clamp(18px,2vw,29px)}
+.globo.fuera{border-style:dashed}
+#nombre{position:absolute;z-index:7;font:700 clamp(11px,1vw,14px) 'Courier Prime',monospace;letter-spacing:.2em;background:#e6d8b6;color:#1a1208;border:2px solid #000;padding:.2em .7em;opacity:0;transition:opacity .2s;pointer-events:none}
+#nombre.on{opacity:1}
+#brilla{position:absolute;width:46%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;mix-blend-mode:screen;background:radial-gradient(circle,rgba(255,178,84,.72),rgba(230,130,50,.3) 34%,transparent 68%);animation:titila 2.6s infinite}
+canvas#lluvia{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#sombraEsc{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity 1.6s}
+#fin{position:fixed;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;gap:20px;background:#000;z-index:25;text-align:center;padding:20px}
+#fin h2{font:400 clamp(26px,5vw,56px)/1.05 'Black Ops One',sans-serif;color:#e9e0cc;letter-spacing:.04em}
+#fin p{font:700 clamp(13px,1.5vw,17px)/1.5 'Courier Prime',monospace;color:#cfc4a8;max-width:46ch}
+#fin div{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}#fin .btn{position:static;min-height:44px}
+#panel{gap:8px}#panel button{min-height:36px;cursor:pointer}#panel button.on{background:#e6d8b6;color:#1a1208}
+html.enJuego #panel{display:none}
+@media (prefers-reduced-motion:reduce){.capa .eclipse,.capa .brillo,#toca{animation:none!important}}
+</style>
+</head>
+<body>
+<div id="girar"><div>⟲</div><p id="girarTxt">GIRA TU CELULAR</p></div>
+<div id="cargando">CARGANDO…</div>
+<div id="pagina"><div id="titulo">EL SUEÑO</div></div>
+<div id="toca">TOCA PARA EMPEZAR</div>
+<div id="vivo">
+  <div id="escena"><canvas class="ceniza" id="cen1"></canvas><canvas id="lluvia"></canvas><canvas class="ceniza" id="cen2"></canvas><div id="sombraEsc"></div><div id="vineta"></div><div id="blanco"></div><div id="negro"></div></div>
+  <div class="cartela" id="cartela"></div>
+  <svg id="colaSvg"><path id="colaP" fill="#fbf8ef" stroke="#000" stroke-width="3" stroke-linejoin="round"/></svg>
+  <div class="globo" id="globo"><span id="gtxt"></span></div><div id="nombre"></div>
+</div>
+<div id="panel"><button id="h1">HOJA 1</button><button id="h2">HOJA 2</button><button id="h3">HOJA 3</button><button id="idioma">EN</button><button id="bMil">MILLER VIVO</button><button id="bVie">EL VIEJO VIVO</button></div>
+<button class="btn" id="saltar">SALTAR</button><button class="btn" id="auto">AUTO ▶</button><button class="btn" id="sig">SIGUIENTE ›</button>
+<div id="fin"><h2 id="finT"></h2><p id="finP"></p><div><button class="btn" id="otra">VER OTRA VEZ</button><button class="btn" id="sigHoja">HOJA 2 ›</button></div></div>
+<script>
+{
+const $=id=>document.getElementById(id),U=s=>s;
+// ===== 1. MONTAJE: capas de cada viñeta en % (l, t, w, h), k = cuánto se mueve =====
+const ESC={"t1": [{"id": "f", "src": "t1-fondo.jpg", "l": -3.5, "t": -3.498, "w": 107.0, "h": 107.0, "k": [0.45, 0.35], "brilla": [62, 42]}, {"id": "viejo", "src": "t1-viejo.webp", "l": 10.982, "t": 4.52, "w": 99.0, "h": 99.0, "k": [1.0, 0.8], "anim": "respira2"}, {"id": "taza", "src": "t1-taza.webp", "l": 52.849, "t": 52.457, "w": 10.761, "h": 20.0, "k": [1.0, 0.8], "anim": "taza"}], "s1": [{"id": "f", "src": "s1-fondo.jpg", "l": -3.5, "t": -3.498, "w": 107.0, "h": 107.0, "k": [0.45, 0.35], "luz": [5.6, 38.5, "lampara"]}, {"id": "manos", "src": "s1-manos.webp", "l": -2.134, "t": 19.111, "w": 92.0, "h": 92.0, "k": [1.0, 0.7], "anim": "suben"}, {"id": "piso", "src": "s1-piso.webp", "l": -4.0, "t": -5.861, "w": 108.0, "h": 108.0, "k": [1.9, 1.0]}], "s2": [{"id": "f", "src": "s2-fondo.jpg", "l": -3.5, "t": -3.498, "w": 107.0, "h": 107.0, "k": [0.45, 0.35], "luz": [14.6, 52, "lampara"]}, {"id": "mam", "src": "s2-mammon.webp", "l": 28.245, "t": 3.451, "w": 50.264, "h": 95.818, "k": [0.9, 0.7], "anim": "flota"}, {"id": "cobija", "src": "s2-cobija.webp", "l": -3.5, "t": -4.861, "w": 107.0, "h": 107.0, "k": [1.7, 1.0]}, {"id": "agarre", "src": "s2-manos.webp", "l": 0.0, "t": 7.66, "w": 100.0, "h": 100.0, "k": [2.4, 1.5], "anim": "agarre"}], "s3": [{"id": "f", "src": "s3-fondo.jpg", "l": -3.5, "t": -3.498, "w": 107.0, "h": 107.0, "k": [0.45, 0.35]}, {"id": "lata", "src": "s3-lata.webp", "l": 0.427, "t": -1.104, "w": 102.0, "h": 102.0, "k": [1.0, 0.8]}, {"id": "placas", "src": "s3-placas.webp", "l": -8.0, "t": -13.112, "w": 116.0, "h": 116.0, "k": [2.3, 1.4], "anim": "cuelgan"}], "s4": [{"id": "f", "src": "s2-fondo.jpg", "l": -3.5, "t": -3.498, "w": 107.0, "h": 107.0, "k": [0.45, 0.35], "luz": [14.6, 52, "lampara"]}, {"id": "cobija", "src": "s2-cobija.webp", "l": -3.5, "t": -4.861, "w": 107.0, "h": 107.0, "k": [0.9, 0.6]}, {"id": "sanchez", "src": "s4-sanchez.webp", "l": -10.292, "t": 6.59, "w": 99.0, "h": 99.0, "k": [1.8, 1.1], "anim": "respira2"}, {"id": "blanca", "src": "s4-placa.webp", "l": 63, "t": 62, "w": 15, "h": 29.5, "k": [2.2, 1.4], "op": 0}], "a1": [{"id": "f", "src": "a1-fondo.jpg", "l": -3.5, "t": -3.498, "w": 107.0, "h": 107.0, "k": [0.45, 0.35], "eclipse": [65.4, 14.8]}, {"id": "viejo", "src": "a1-viejo.webp", "l": -3.804, "t": 25.714, "w": 66.0, "h": 66.0, "k": [1.3, 0.9], "anim": "llega"}, {"id": "sanchez", "src": "a1-sanchez.webp", "l": 19.637, "t": 26.311, "w": 57.0, "h": 57.0, "k": [0.9, 0.6], "anim": "llega"}, {"id": "placas", "src": "a1-placas.webp", "l": -5.0, "t": -4.41, "w": 110.0, "h": 110.0, "k": [2.1, 1.3]}], "a2": [{"id": "f", "src": "a2-fondo.jpg", "l": -25.233, "t": -12.698, "w": 140.0, "h": 140.0, "k": [0.45, 0.35], "eclipse": [65.4, 14.8]}, {"id": "miller", "src": "a2-miller.webp", "l": 4.336, "t": 8.689, "w": 93.0, "h": 93.0, "k": [1.1, 0.8], "anim": "respira2"}, {"id": "placas", "src": "a1-placas.webp", "l": -7.0, "t": -5.994, "w": 114.0, "h": 114.0, "k": [2.2, 1.3]}], "a3": [{"id": "f", "src": "a3-fondo.jpg", "l": -3.5, "t": -3.498, "w": 107.0, "h": 107.0, "k": [0.45, 0.35], "eclipse": [50, 10.5]}, {"id": "mam", "src": "a3-mammon.webp", "l": 2.0, "t": 7.52, "w": 96.0, "h": 96.0, "k": [1.0, 0.8], "anim": "sale"}, {"id": "monton", "src": "a3-monton.webp", "l": -4.0, "t": -5.17, "w": 108.0, "h": 108.0, "k": [1.9, 1.2]}, {"id": "sanchez", "src": "a3-sanchez.webp", "l": -9.705, "t": 19.041, "w": 90.0, "h": 90.0, "k": [2.6, 1.5], "anim": "retrocede"}], "a4": [{"id": "f", "src": "a4-fondo.jpg", "l": -7.0, "t": -6.995, "w": 114.0, "h": 114.0, "k": [0.45, 0.35]}, {"id": "sanchez", "src": "a4-sanchez.webp", "l": -8.134, "t": 7.387, "w": 104.0, "h": 104.0, "k": [1.2, 0.9], "anim": "respira2"}, {"id": "placas", "src": "a4-placas.webp", "l": -10.37, "t": -14.148, "w": 124.0, "h": 124.0, "k": [2.5, 1.5], "anim": "cuelgan"}], "d1": [{"id": "f", "src": "a3-fondo.jpg", "l": -3.5, "t": -3.498, "w": 107.0, "h": 107.0, "k": [0.45, 0.35], "eclipse": [50, 10.5]}, {"id": "mam", "src": "d1-mammon.webp", "l": 1.5, "t": 3.92, "w": 97.0, "h": 97.0, "k": [1.0, 0.8], "anim": "rompe"}, {"id": "placa", "src": "d1-placa.webp", "l": 17.5, "t": 25, "w": 56, "h": 50.23, "k": [2.0, 1.4], "op": 0}], "d2": [{"id": "f", "src": "d2-fondo.jpg", "l": -3.5, "t": -3.498, "w": 107.0, "h": 107.0, "k": [0.45, 0.35], "eclipse": [50.5, 15.6]}, {"id": "peloton", "src": "d2-peloton.webp", "l": 7.686, "t": 36.963, "w": 54.0, "h": 54.0, "k": [0.8, 0.6]}, {"id": "viejo", "src": "d2-viejo.webp", "l": 40.295, "t": 28.323, "w": 64.0, "h": 64.0, "k": [1.1, 0.8], "anim": "respira2"}, {"id": "placas", "src": "a1-placas.webp", "l": -4.5, "t": -4.1, "w": 109.0, "h": 109.0, "k": [2.1, 1.3]}], "d3": [{"id": "f", "src": "d3-fondo.jpg", "l": -4.429, "t": -6.625, "w": 116.0, "h": 116.0, "k": [0.45, 0.35], "eclipse": [50.5, 15.6]}, {"id": "sanchez", "src": "d3-sanchez.webp", "l": 4.115, "t": 7.798, "w": 88.0, "h": 88.0, "k": [1.1, 0.8], "anim": "respira2"}, {"id": "placas", "src": "a1-placas.webp", "l": -6.0, "t": -1.579, "w": 112.0, "h": 112.0, "k": [2.2, 1.3]}]};
+const DENTRO=new Set(['t1','s1','s2','s3','s4']);   // adentro del búnker cae polvo, no ceniza
+const LLUVIA=[[0,0,71,63],[77,0,141,156],[224,0,141,160],[371,0,74,60],[451,0,152,71],[609,0,61,101],[676,0,39,42]];
+
+// ===== 2. OPCIONES (?hoja=1|2|3 &l=es|en &miller=0 &viejo=0 &juego=1) =====
+const QS=new URLSearchParams(location.search),JUEGO=QS.get('juego')==='1';
+let L=QS.get('l')==='en'?'en':'es',MILLER=QS.get('miller')!=='0',VIEJO=QS.get('viejo')!=='0';
+let HOJA=+(QS.get('hoja')||(location.hash.match(/^#hoja-([123])$/)||[])[1]||1);if(![1,2,3].includes(HOJA))HOJA=1;
+const t=o=>o[L],DEM=G=>/demonio/.test(G.estilo||'');
+
+// ===== 3. TEXTOS =====
+const Q=(es,en)=>({es,en}),MAM=Q('MAMMON','MAMMON'),DES=Q('???','???'),SAN=Q('SÁNCHEZ','SÁNCHEZ'),MIL=Q('MILLER','MILLER'),VIE=Q('EL VIEJO','THE OLD MAN');
+const UI={toca:Q('TOCA PARA EMPEZAR','TAP TO START'),sig:Q('SIGUIENTE ›','NEXT ›'),saltar:Q('SALTAR','SKIP'),otra:Q('VER OTRA VEZ','WATCH AGAIN'),gira:Q('GIRA TU CELULAR','ROTATE YOUR PHONE'),carga:Q('CARGANDO…','LOADING…')};
+
+// ===== 4. GUION: 3 hojas; cada golpe es un SIGUIENTE =====
+// golpe: globo + quien + ancla (de dónde sale la voz) + lugar (dónde va el globo) + voz + hab (segundos que tarda en escribirse)
+//        pausa (ms sin texto) · accion · mus (tramo de la canción) · sfx
+const V='audio/v-';
+function guion(h){return {
+1:{titulo:Q('EL SUEÑO','THE DREAM'),pie:Q('La primera noche en el búnker','The first night in the bunker'),
+ ...(VIEJO?{R:{t1:[40,40,745,419],s1:[815,40,745,419],s2:[40,489,1520,855],s3:[40,1374,745,419],s4:[815,1374,745,419]},PH:1833}
+        :{R:{s1:[40,40,745,419],s2:[815,40,745,419],s3:[40,489,745,419],s4:[815,489,745,419]},PH:948}),v:[
+ ...(VIEJO?[{v:'t1',entra:{mus:'cajita'},golpes:[
+   {pausa:900},
+   {globo:Q('Miller. Kaminski. …Buenas noches, viejo.','Miller. Kaminski. …Night, old man.'),quien:Q('SÁNCHEZ, DESDE LA PUERTA','SÁNCHEZ, FROM THE DOOR'),ancla:[.995,.36],lugar:[.83,.17],voz:V+'t1-sanchez.mp3',espera:250},
+   {pausa:2800,accion:'cae',mus:'golpe'},
+   {globo:Q('…Se me resbaló. Estas manos ya están viejas.','…Slipped. These old hands.'),quien:VIE,estilo:'susurro',ancla:[.575,.255],lugar:[.26,.26],voz:V+'t1-viejo.mp3',espera:1500}]}]:[]),
+ {v:'s1',entra:{...(VIEJO?{}:{mus:'inicio'}),accion:'suben'},golpes:[
+   {pausa:3300},
+   {globo:Q('Tantos nombres… ¿y los cargas gratis?','All these names… and you carry them for free?'),quien:DES,estilo:'demonio',ancla:[.50,.80],lugar:[.70,.20],voz:V+'s1-mammon.mp3',hab:3.4,espera:200},
+   {globo:Q('¿Qué…? ¿Quién anda ahí? …¿Miller? ¡Miller!','What—?! Who’s there? …Miller? Miller!'),quien:SAN,ancla:[.255,.40],lugar:[.40,.17],voz:V+'s1-sanchez-b.mp3',espera:1100},
+   {globo:Q('Él no te oye.','He can’t hear you.'),quien:DES,estilo:'demonio',ancla:[.50,.80],lugar:[.70,.20],voz:V+'s1-mammon-b.mp3',hab:2.0,espera:700}]},
+ {v:'s2',golpes:[
+   {pausa:1200},
+   {globo:Q('Dios santo… ¡¿Qué demonios eres?!','Jesus Christ… What the hell are you?!'),quien:SAN,ancla:'pov',voz:V+'s2-sanchez-a.mp3',accion:'agarra',espera:700},
+   {globo:Q('He tenido muchos nombres. Pronto te vas a aprender uno.','I’ve had many names. You’ll learn one soon enough.'),quien:DES,estilo:'demonio',ancla:[.455,.27],lugar:[.20,.22],voz:V+'s2-mammon-a.mp3',hab:5.7,espera:300},
+   {globo:Q('¡¿Qué?! No. No, no, no… Estoy dormido. Sigo dormido.','What?! No. No, no, no… I’m asleep. I’m still asleep.'),quien:SAN,ancla:'pov',voz:V+'s2-sanchez-b.mp3',accion:'brinca',espera:500},
+   {globo:Q('Sí. Por ahí entré.','You are. That’s how I got in.'),quien:DES,estilo:'demonio',ancla:[.455,.27],lugar:[.20,.22],voz:V+'s2-mammon-b.mp3',hab:3.4,accion:'inclina',espera:900},
+   {globo:Q('¿Por qué no me puedo mover? …¡Aléjate de mí!','Why can’t I move? …Get away from me!'),quien:SAN,ancla:'pov',voz:V+'s2-sanchez-c.mp3',accion:'brinca',espera:900},
+   {globo:Q('Pesan, ¿verdad?','They’re heavy, aren’t they?'),quien:DES,estilo:'demonio',ancla:[.455,.27],lugar:[.20,.22],voz:V+'s2-mammon-pesan.mp3',hab:1.9,espera:500},
+   {globo:Q('Son… son mis hombres.','They’re… they’re my men.'),quien:SAN,estilo:'susurro',ancla:'pov',voz:V+'s2-sanchez-1b.mp3',espera:1700},
+   {globo:Q('Eran. Ahora nomás son tinta. Dámelos, y por fin vas a dormir.','They were. Now they’re just ink. Give them to me, and you’ll finally sleep.'),quien:DES,estilo:'demonio',ancla:[.455,.27],lugar:[.20,.22],voz:V+'s2-mammon-2.mp3',hab:5.4,espera:0},
+   {globo:Q('No necesito dormir. Necesito acordarme.','I don’t need sleep. I need to remember.'),quien:SAN,ancla:'pov',voz:V+'s2-sanchez-2.mp3'},
+   {globo:Q('Entonces cuéntame de uno. El que sea. ¿Cómo era?','Then tell me about one. Any one. What did he look like?'),quien:DES,estilo:'demonio',ancla:[.455,.27],lugar:[.20,.22],voz:V+'s2-mammon-3.mp3',hab:4.4,espera:0},
+   {pausa:2600,mus:'cajita',accion:'apaga'},
+   {globo:Q('…Pecas. Uno de ellos tenía pecas.','…Freckles. One of them had freckles.'),quien:SAN,estilo:'susurro',ancla:'pov',voz:V+'s2-sanchez-3.mp3',espera:1500},
+   {globo:Q('Uno de ellos.','One of them.'),quien:DES,estilo:'demonio',ancla:[.455,.27],lugar:[.20,.24],voz:V+'s2-mammon-4.mp3',hab:1.2,espera:900,accion:'cerca'}]},
+ {v:'s3',entra:{mus:'inicio'},golpes:[
+   {globo:Q('Ah… aquí hay uno debajo del papel. A este lo escondiste. ¿Por qué, Pancho?','Oh… there’s one under the paper. You hid this one. Why, Pancho?'),quien:DES,estilo:'demonio',ancla:[.955,.36],lugar:[.80,.73],voz:V+'s3-mammon-1.mp3',hab:4.9,espera:0},
+   {globo:Q('Ese no lo toques.','Don’t touch that one.'),quien:SAN,ancla:'pov',voz:V+'s3-sanchez-1.mp3'},
+   {globo:Q('Así que ese es el que duele.','So that’s the one that hurts.'),quien:DES,estilo:'demonio',ancla:[.955,.36],lugar:[.80,.73],voz:V+'s3-mammon-2.mp3',hab:2.1,espera:300},
+   {pausa:2400},
+   {globo:Q('No soy Pancho. Me llamo Grimaldo Sánchez. Y no te vas a llevar ni uno.','It ain’t Pancho. My name is Grimaldo Sánchez. And you’re not getting a single one.'),quien:SAN,ancla:'pov',voz:V+'s3-sanchez-2.mp3',accion:'tiembla'}]},
+ {v:'s4',salida:'fin',golpes:[
+   {pausa:900},
+   {globo:Q('Grimaldo… Sánchez. …Gracias. Ya tengo el tuyo.','Grimaldo… Sánchez. …Thank you. Now I have yours.'),quien:Q('???, MUY CERCA','???, VERY CLOSE'),estilo:'demonio fuera',ancla:null,pos:[.60,.17],voz:V+'s4-mammon.mp3',hab:5.4,espera:900},
+   {globo:Q('Me llamo… Me llamo…','My name is… My name is…'),quien:SAN,estilo:'susurro',ancla:[.475,.25],lugar:[.68,.30],voz:V+'s4-sanchez.mp3',espera:900},
+   ...(MILLER?[{globo:Q('¿Está bien, Pancho?','You okay, Pancho?'),quien:Q('MILLER, DESDE EL OTRO CATRE','MILLER, FROM THE OTHER COT'),ancla:[.995,.62],lugar:[.80,.45],voz:V+'s4-miller.mp3',espera:1100}]:[]),
+   ...(MILLER&&VIEJO?[{globo:Q('…Así no se llama, muchacho.','…That ain’t his name, kid.'),quien:Q('EL VIEJO, EN VOZ BAJA','THE OLD MAN, UNDER HIS BREATH'),estilo:'susurro',ancla:[.995,.80],lugar:[.80,.68],voz:V+'s4-viejo.mp3',espera:2400}]:[]),
+   {globo:Q('Había algo aquí. Ahí mero.','There was something here. Right there.'),quien:SAN,ancla:[.475,.25],lugar:[.68,.30],voz:V+'s4-sanchez-b.mp3',espera:700},
+   ...(MILLER?[{globo:Q('No hay nadie, sargento. Fue una pesadilla.','There’s nobody there, Sarge. Just a bad dream.'),quien:MIL,ancla:[.995,.62],lugar:[.80,.45],voz:V+'s4-miller-b.mp3',espera:900}]:[]),
+   {pausa:1000,mus:'calla'},{pausa:4200,accion:'tintin'}]}]},
+2:{titulo:Q('LA PLAYA DE LAS PLACAS','THE BEACH OF TAGS'),pie:Q('Antes de la pelea','Before the fight'),
+ R:{a1:[40,40,745,419],a2:[815,40,745,419],a3:[40,489,745,419],a4:[815,489,745,419]},PH:948,v:[
+ {v:'a1',entra:{mus:'playa',sfx:['audio/p-pasos.mp3',.5],amb:['audio/p-infierno.mp3',.35,true]},golpes:[{pausa:3000},{pausa:1000,sfx:['audio/mam-metal-1.mp3',.6]},
+   ...(VIEJO?[{globo:Q('¿Oye eso, sargento? Como si alguien contara monedas.','Hear that, Sergeant? Like somebody counting coins.'),quien:VIE,ancla:[.285,.40],lugar:[.155,.66],voz:V+'a1-viejo.mp3',espera:1500}]:[])]},
+ {v:'a2',entra:{sfx:['audio/mam-metal-2.mp3',.6]},golpes:[
+   MILLER?{globo:Q('Sargento… está en blanco. Todas están en blanco.','Sarge… it’s blank. They’re all blank.'),quien:MIL,ancla:[.475,.27],lugar:[.20,.17],voz:V+'a2-miller.mp3',mus:'baja',espera:900}
+         :{globo:Q('Está en blanco… Todas están en blanco.','It’s blank… They’re all blank.'),quien:SAN,ancla:[.475,.27],lugar:[.20,.17],mus:'baja'},
+   {globo:Q('…Como esta.','…Like this one.'),quien:SAN,estilo:'susurro',ancla:MILLER?[.995,.58]:[.475,.27],lugar:MILLER?[.82,.42]:[.20,.17],voz:V+'a2-sanchez.mp3',espera:1700}]},
+ {v:'a3',entra:{mus:'mammon',accion:'sale',sfx:['audio/z-hurtador-aparece.mp3',.8]},golpes:[
+   {pausa:2300},
+   ...(MILLER?[{globo:Q('Sargento… ¡¿qué demonios es esa cosa?!','Sarge… what the hell is that thing?!'),quien:MIL,ancla:[.003,.80],lugar:[.17,.60],voz:V+'a3-miller.mp3',espera:300}]:[]),
+   {globo:Q('Tú… No. Tú estabas en mi sueño. …¡¿Eres real?!','You… No. You were in my dream. …You’re real?!'),quien:SAN,ancla:[.245,.40],lugar:[.42,.72],voz:V+'a3-sanchez-a.mp3',accion:'retrocede',espera:900},
+   {globo:Q('Los sueños no se quedan con nada, Pancho. Yo sí.','Dreams don’t keep things, Pancho. I do.'),quien:DES,estilo:'demonio',ancla:[.545,.27],lugar:[.80,.17],voz:V+'a3-mammon-a.mp3',hab:5.1,espera:500},
+   {globo:Q('¡Atrás de mí! ¡Todos!','Get behind me! All of you!'),quien:SAN,estilo:'grito',ancla:[.245,.40],lugar:[.42,.72],voz:V+'a3-sanchez-b.mp3',accion:'brinca',espera:400},
+   {globo:Q('Viniste, Pancho. Y me trajiste más.','You came, Pancho. And you brought me more.'),quien:DES,estilo:'demonio gigante',ancla:[.545,.27],lugar:[.80,.15],voz:V+'a3-mammon.mp3',hab:3.3,espera:500}]},
+ {v:'a4',salida:'fin',golpes:[
+   {pausa:900},
+   {globo:Q('Ya te dije mi nombre una vez. Lo quiero de vuelta.','I told you my name once. I want it back.'),quien:SAN,ancla:[.595,.66],lugar:[.80,.42],voz:V+'a4-sanchez.mp3',espera:900},
+   ...(VIEJO?[{globo:Q('Pues vaya por él. Yo voy atrás de usted.','Then go get it. I’m right behind you.'),quien:Q('EL VIEJO, ATRÁS','THE OLD MAN, BEHIND HIM'),ancla:[.004,.60],lugar:[.20,.26],voz:V+'a4-viejo.mp3',espera:1700}]:[])]}]},
+3:{titulo:Q('LA LLUVIA DE PLACAS','THE RAIN OF TAGS'),pie:Q('Después de vencer a Mammon','After beating Mammon'),
+ R:{d1:[40,40,745,419],d2:[815,40,745,419],d3:[40,489,1520,855]},PH:1384,v:[
+ {v:'d1',entra:{mus:'climax',accion:'rompe',sfx:['audio/z-hurtador-muere.mp3',.8],amb:['audio/p-infierno.mp3',.25,true]},golpes:[{pausa:3900},{pausa:4200,mus:'cajita',accion:'placa',sfx:['audio/mam-metal-1.mp3',.8]}]},
+ {v:'d2',entra:{sfx:['audio/mam-metal-2.mp3',.4]},golpes:[{pausa:2600},...(VIEJO?[
+   ...(MILLER?[{globo:Q('¿Encontró algo, viejo?','Find something, old man?'),quien:MIL,ancla:[.515,.535],lugar:[.42,.27],voz:V+'d2-miller.mp3',espera:300}]:[]),
+   {pausa:2600,accion:'alViejo'},
+   ...(MILLER?[{globo:Q('…Nada. Otra en blanco.','…Nothing. Another blank one.'),quien:VIE,ancla:[.70,.37],lugar:[.46,.20],voz:V+'d2-viejo.mp3',espera:2400}]:[])]:[{pausa:2400}])]},
+ {v:'d3',entra:{mus:'trompeta'},salida:'fin',golpes:[
+   {pausa:2300},
+   {globo:Q('Recogí todas las placas que pude cargar. Alguien las va a leer. Lo juro.','I picked up every tag I could carry. Somebody’s gonna read them. I swear it.'),quien:Q('SÁNCHEZ, POR LA RADIO','SÁNCHEZ, ON THE RADIO'),ancla:[.475,.34],lugar:[.24,.20],voz:V+'d3-sanchez.mp3',espera:3600}]}]}
+}[h];}
+
+// ===== 5. AUDIO =====
+let AC=null,BUF={},amb=null;
+
+let crudos={};
+const SONACC={cae:'audio/taza-cae.mp3',tintin:'audio/mam-metal-1.mp3'};   // sonidos que dispara una acción: también hay que bajarlos
+async function bajar(h){const A=new Set(['audio/m-last-coin.mp3']);for(const v of guion(h).v){const E=v.entra||{};for(const g of [...v.golpes,E]){if(g.voz)A.add(g.voz);if(g.sfx)A.add(g.sfx[0]);if(g.amb)A.add(g.amb[0]);if(SONACC[g.accion])A.add(SONACC[g.accion]);}}
+  await Promise.all([...A].map(async a=>{if(crudos[a])return;try{const r=await fetch(a);if(r.ok)crudos[a]=await r.arrayBuffer();}catch(e){}}));}
+async function decodificar(){for(const a in crudos){if(BUF[a])continue;try{BUF[a]=await AC.decodeAudioData(crudos[a].slice(0));}catch(e){}}}
+function sonar(a,g=1,loop=false){if(!AC||!BUF[a])return null;const s=AC.createBufferSource(),v=AC.createGain();s.buffer=BUF[a];s.loop=loop;v.gain.value=g;s.connect(v).connect(AC.destination);s.start();return {s,v,dur:BUF[a].duration};}
+function ambiente(a,g,loop){if(amb&&amb.a===a){amb.n.v.gain.linearRampToValueAtTime(g,AC.currentTime+1);return;}
+  if(amb){const o=amb.n;o.v.gain.linearRampToValueAtTime(0,AC.currentTime+1.2);setTimeout(()=>{try{o.s.stop()}catch(e){}},1300);}
+  const n=sonar(a,0,loop);if(!n){amb=null;return;}n.v.gain.linearRampToValueAtTime(g,AC.currentTime+1.2);amb={a,n};}
+function callarAmb(){if(amb){const o=amb.n;o.v.gain.linearRampToValueAtTime(0,AC.currentTime+.8);setTimeout(()=>{try{o.s.stop()}catch(e){}},900);amb=null;}}
+
+// «The Last Coin» por tramos: [desde, vuelve a, hasta, volumen, entrada]. La canción va a 60 por minuto y los golpes caen en .48
+const TRAMO={inicio:[0,4.48,20.48,.5,.6],golpe:[3.38,4.48,20.48,.5,.05],cajita:[112.45,0,126,.62,.25],playa:[32.44,32.48,48.48,.55,.12],mammon:[63.7,64.48,80.48,.6,.3],climax:[96.42,96.48,112.48,.7,.03],trompeta:[126.35,128.48,144.48,.5,.5]};
+let mus=null,musBase=.5;
+function musVol(g,s){if(!mus)return;const p=mus.v.gain,now=AC.currentTime;p.cancelScheduledValues(now);p.setValueAtTime(p.value,now);p.linearRampToValueAtTime(g,now+s);}
+function musPara(s=1){if(!mus)return;const m=mus;musVol(0,s);setTimeout(()=>{try{m.s.stop()}catch(e){}},s*1000+80);mus=null;}
+function musica(n){if(n==='calla'){musPara(1.4);return;}if(n==='baja'){musBase=.22;musVol(musBase,.8);return;}
+  const b=BUF['audio/m-last-coin.mp3'],T=TRAMO[n];if(!b||!T)return;musPara(n==='climax'?.05:.7);
+  const s=AC.createBufferSource(),v=AC.createGain();s.buffer=b;if(T[1]){s.loop=true;s.loopStart=T[1];s.loopEnd=T[2];}
+  v.gain.value=0;s.connect(v).connect(AC.destination);if(T[1])s.start(0,T[0]);else s.start(0,T[0],T[2]-T[0]);mus={s,v};musBase=T[3];musVol(musBase,T[4]);}
+let AUTO=true,autoT=null;
+function programar(ms){clearTimeout(autoT);if(AUTO)autoT=setTimeout(()=>{autoT=null;avanzar(true);},ms);}
+let vozAct=null;function callarVoz(){if(vozAct){const o=vozAct;vozAct=null;try{const p=o.v.gain,n=AC.currentTime;p.setValueAtTime(p.value,n);p.linearRampToValueAtTime(0,n+.45);o.s.stop(n+.5)}catch(e){}}}   // se apaga suave: el eco de Mammon no se corta en seco
+
+// ===== 6. LA PÁGINA =====
+const PW=1600;let PH=948,R={};const pag=$('pagina');
+function ponHoja(h){HOJA=h;const g=guion(h);R=g.R;PH=g.PH;pag.style.width=PW+'px';pag.style.height=PH+'px';
+  pag.querySelectorAll('.vin').forEach(e=>e.remove());let n=0;
+  for(const k in R){const [x,y,w,hh]=R[k],d=document.createElement('div');d.className='vin';d.id='p'+k;Object.assign(d.style,{left:x+'px',top:y+'px',width:w+'px',height:hh+'px'});
+    const src=k==='a2'&&!MILLER?'a2b':k==='d2'&&!VIEJO?'d2b':k==='a1'&&!VIEJO?'a1b':k;d.style.backgroundImage=`url(${src}-plana.jpg)`;
+    const s=document.createElement('span');s.className='n';s.textContent=++n;d.append(s);pag.append(d);}
+  textos();ponPag(tfPagina());}
+function tfPagina(){const arr=JUEGO?14:54,s=Math.min(innerWidth*.92/PW,(innerHeight-arr-40)/(PH+66),innerHeight*.8/PH);return {s,x:(innerWidth-PW*s)/2,y:Math.max(arr+62*s,(innerHeight-PH*s)/2)};}
+function tfVineta(k){const [x,y,w,h]=R[k],s=Math.max(innerWidth/w,innerHeight/h);return {s,x:(innerWidth-w*s)/2-x*s,y:(innerHeight-h*s)/2-y*s};}
+const css=o=>`translate(${o.x}px,${o.y}px) scale(${o.s})`;
+let tfActual=null;
+function ponPag(o){tfActual=o;pag.style.transform=css(o);}
+function moverPag(a,b,ms,medio){return new Promise(r=>{const W2=innerWidth/2,H2=innerHeight/2;
+  const ca=[(W2-a.x)/a.s,(H2-a.y)/a.s],cb=[(W2-b.x)/b.s,(H2-b.y)/b.s],la=Math.log(a.s),lb=Math.log(b.s),dip=medio?.42:0,t0=performance.now();
+  const ease=u=>u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;
+  (function f(now){let u=Math.min(1,(now-t0)/ms),e=ease(u);
+    const s=Math.exp(la+(lb-la)*e)*(1-dip*Math.sin(Math.PI*e)),cx=ca[0]+(cb[0]-ca[0])*e,cy=ca[1]+(cb[1]-ca[1])*e;
+    pag.style.transform=css({s,x:W2-cx*s,y:H2-cy*s});if(u<1)requestAnimationFrame(f);else{ponPag(b);r();}})(t0);});}
+
+
+
+// ===== 7. ESCENA VIVA =====
+const esc=$('escena');let EW=0,EH=0,EX=0,EY=0;
+function medir(){const a=16/9;EW=innerWidth;EH=EW/a;if(EH<innerHeight){EH=innerHeight;EW=EH*a;}EX=(innerWidth-EW)/2;EY=(innerHeight-EH)/2;
+  Object.assign(esc.style,{left:EX+'px',top:EY+'px',width:EW+'px',height:EH+'px'});
+  for(const c of document.querySelectorAll('canvas.ceniza,#lluvia')){c.width=Math.round(EW*(c.id==='lluvia'?1:.6));c.height=Math.round(EH*(c.id==='lluvia'?1:.6));}}
+const aPant=(px,py)=>[EX+px*EW,EY+py*EH];
+let capas=[],vAct=null,A={};          // A = cuándo empezó cada acción de la viñeta
+function armar(v){for(const c of capas)c.el.remove();capas=[];A={};$('sombraEsc').style.opacity=0;esc.getAnimations().forEach(a=>a.cancel());
+  for(const Lc0 of ESC[v]){let Lc=Lc0;if(Lc.id==='viejo'&&!VIEJO)continue;if(Lc.id==='miller'&&!MILLER)Lc={...Lc,src:'a2-sanchez.webp'};
+    const d=document.createElement('div');d.className='capa';d.id='c_'+Lc.id;Object.assign(d.style,{left:Lc.l+'%',top:Lc.t+'%',width:Lc.w+'%',height:Lc.h+'%'});
+    const im=document.createElement('img');im.src=Lc.src;im.alt='';d.append(im);
+    if(Lc.eclipse){const e=document.createElement('div');e.className='eclipse';e.style.left=Lc.eclipse[0]+'%';e.style.top=Lc.eclipse[1]+'%';d.append(e);}
+    if(Lc.luz){const b=document.createElement('div');b.className='brillo '+Lc.luz[2];b.style.left=Lc.luz[0]+'%';b.style.top=Lc.luz[1]+'%';d.append(b);}
+    if(Lc.brilla){const b=document.createElement('div');b.id='brilla';b.style.left=Lc.brilla[0]+'%';b.style.top=Lc.brilla[1]+'%';d.append(b);}
+    if(Lc.op===0)d.style.opacity=0;
+    esc.insertBefore(d,Lc.id==='f'?$('cen1'):Lc.id==='placa'?$('cen2'):$('lluvia'));capas.push({el:d,L:Lc});}
+  $('lluvia').style.display=v==='d1'?'':'none';vAct=v;t0v=performance.now();}
+let mx=0,my=0,tx=0,ty=0,sep=0,sepObj=0,t0v=0,temblor=0;
+addEventListener('pointermove',e=>{tx=(e.clientX/innerWidth-.5)*2;ty=(e.clientY/innerHeight-.5)*2;});
+function giro(e){if(e.gamma==null)return;tx=Math.max(-1,Math.min(1,e.gamma/18));ty=Math.max(-1,Math.min(1,(e.beta-35)/18));}
+const sal=u=>1-Math.pow(1-Math.max(0,Math.min(1,u)),3),sua=u=>{u=Math.max(0,Math.min(1,u));return u*u*(3-2*u)};
+const des=(k,d=0)=>A[k]?(performance.now()-A[k])/1000-d:-1;   // segundos desde la acción k
+function cuadro(now){const tt=now/1000;
+  mx+=(tx-mx)*.06;my+=(ty-my)*.06;sep+=(sepObj-sep)*.05;temblor*=.93;
+  const dx=mx+Math.sin(tt*.37)*.35,dy=my+Math.sin(tt*.29+1)*.25,shx=(Math.random()-.5)*temblor,shy=(Math.random()-.5)*temblor;
+  for(const {el,L:Lc} of capas){let x=-dx*Lc.k[0]*sep+shx*Lc.k[0],y=-dy*Lc.k[1]*sep+shy*Lc.k[1],s=1,r=0,org='50% 50%';
+    switch(Lc.anim){
+     case'respira2':y+=Math.sin(tt*1.25)*.25*sep;break;
+     case'suben':y+=36*(1-sal(des('suben',.4)/4.2))+Math.sin(tt*2.1)*.5*sep;r=Math.sin(tt*1.7)*.25*sep;break;
+     case'flota':{const c=sua(des('inclina')/12),z=sua(des('cerca')/1.8);y+=Math.sin(tt*1.5)*.7*sep-2*c;s=1+.13*c+.07*z;org='50% 45%';break;}
+     case'taza':{const q=Math.max(0,des('cae'));y+=217*q*q;r=43*q;el.style.visibility=q>1.1?'hidden':'';break;}
+     case'agarre':{const u=A.agarra?sal(des('agarra')/.38):0,b=A.apaga?sua(des('apaga')/2.6):0;y+=62*(1-u)+62*b+Math.sin(tt*31)*.16*u*sep;x+=Math.sin(tt*37+1)*.10*u*sep;el.style.visibility=u>0&&b<1?'':'hidden';break;}
+     case'retrocede':{const u=A.retrocede?sal(des('retrocede')/1.0):0;x+=-46*(1-u);y+=10*(1-u)+Math.sin(tt*2.4)*.35*sep;s=.86+.14*u;org='35% 100%';el.style.visibility=u>0?'':'hidden';break;}
+     case'cuelgan':r=Math.sin(tt*1.35)*1.3*sep;org='50% 0%';break;
+     case'llega':{const p=sal(des('_',0)/2.2);y+=2.4*(1-p)-(p<1?Math.abs(Math.sin(tt*3.4))*.35:0);s=1.05-.05*p;org='50% 90%';break;}
+     case'sale':y+=46*(1-sal(des('sale',.7)/2.6))+Math.sin(tt*1.3)*.5*sep;break;
+     case'rompe':{const u=des('rompe');s=.84+.16*sal(u/1.4)+.02*Math.max(0,u);el.style.opacity=Math.min(u>2.9?Math.max(0,1-(u-2.9)):1,A.placa?Math.max(0,1-des('placa')/.45):1);break;}}
+    if(Lc.id==='blanca'){const u=des('tintin');el.style.opacity=u>0?1:0;const q=Math.max(0,u-.25),c=.55;y+=q<c?-118*(1-(q/c)*(q/c)):q<c+.3?-60*(q-c)*(c+.3-q)*4:0;r=q<c?-150*(1-q/c)-16:q<c+.3?-16+(q-c)*(c+.3-q)*260:-16;}
+    if(Lc.id==='placa'){const u=des('placa');el.style.opacity=u>0?1:0;const c=.42;y+=u<c?-175*(1-(u/c)*(u/c)):u<c+.34?-130*(u-c)*(c+.34-u)*2:Math.sin((u-c)*1.5)*.9;r=u<c?-34*(1-u/c)-3:-3+Math.sin((u-c)*7)*5*Math.exp(-(u-c)*2.1);s=1+.02*Math.max(0,u-c)*Math.min(1,1/(1+(u-c)*.25));org='58% 50%';}
+    if(vAct==='d2'){const u=sua(des('alViejo')/3.5);x-=u*(Lc.id==='f'?3:Lc.id==='viejo'?9:6);s*=1+u*(Lc.id==='f'?.03:.08);}
+    el.style.transformOrigin=org;el.style.transform=`translate(${x}%,${y}%) rotate(${r}deg) scale(${s})`;}
+  if(vAct)ceniza(tt);if(vAct==='d1')llueve(des('rompe'));
+  requestAnimationFrame(cuadro);}
+// la lluvia de placas (d1): por código, con placas del dibujo
+const IL=new Image();IL.src='d1-lluvia.webp';
+const GOTAS=Array.from({length:44},(_,i)=>({p:LLUVIA[i%7],x:Math.random(),y:Math.random(),s:i<34?.35+Math.random()*.5:1.2+Math.random()*.9,r:Math.random()*6,w:(Math.random()-.5)*5}));
+function llueve(u){const c=$('lluvia'),g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);if(u<0||!IL.width)return;const k=c.width/1920,Hh=c.height;
+  const cae=A.placa?Math.max(0,1-des('placa')/3):1;g.globalAlpha=Math.min(1,u*2)*(.35+.65*cae);
+  for(const o of GOTAS){const v=(.42+.34*Math.sqrt(o.s)),y=((o.y+v*u)%1.5-.25)*Hh;g.setTransform(1,0,0,1,(o.x-mx*.012*o.s*sep)*c.width,y);g.rotate(o.r+o.w*u);g.scale(o.s*k,o.s*k);g.drawImage(IL,...o.p,-o.p[2]/2,-o.p[3]/2,o.p[2],o.p[3]);}
+  g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;}
+// ceniza y brasas
+function hacer(n,c){const a=[];for(let i=0;i<n;i++)a.push({x:Math.random(),y:Math.random(),r:(c?1.6:.6)+Math.random()*(c?2.4:1.2),v:(c?.035:.015)+Math.random()*.02,f:Math.random()*6,b:Math.random()<.12});return a;}
+const P1=hacer(110,false),P2=hacer(26,true);
+function pinta(cv,P,tt,c){const g=cv.getContext('2d'),W=cv.width,Hh=cv.height,k=W/1600;g.clearRect(0,0,W,Hh);
+  const dentro=DENTRO.has(vAct);
+  for(const p of P){p.y+=p.v*.016*(dentro?.4:1);p.x+=(.006+Math.sin(tt*.8+p.f)*.004)*.016*(c?2:1);if(p.y>1.05){p.y=-.05;p.x=Math.random();}if(p.x>1.05)p.x=-.05;
+    const x=(p.x-mx*(c?.025:.008)*sep)*W,y=p.y*Hh;g.beginPath();g.arc(x,y,p.r*k*(c?2:1),0,7);
+    if(p.b&&!dentro){const fl=.55+.45*Math.sin(tt*6+p.f);g.fillStyle=`rgba(255,${120+60*fl|0},50,${.75*fl})`;g.shadowColor='#ff6a20';g.shadowBlur=8*k;}
+    else{g.fillStyle=`rgba(190,180,170,${dentro?.25:.55})`;g.shadowBlur=0;}g.fill();}g.shadowBlur=0;}
+function ceniza(tt){if(sep<.02)return;pinta($('cen1'),P1,tt,false);pinta($('cen2'),P2,tt,true);}
+
+
+
+// ===== 8. GLOBOS =====
+let escribiendo=null,txtCompleto='';
+const esc_=x=>x.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+function pintaTxt(s,i){$('gtxt').innerHTML=esc_(s.slice(0,i))+'<span style="opacity:0">'+esc_(s.slice(i))+'</span>';}
+function escribir(s,dur){txtCompleto=s;let i=0;clearInterval(escribiendo);pintaTxt(s,0);
+  const paso=Math.max(18,Math.min(60,(dur?dur*850:s.length*35)/s.length));
+  escribiendo=setInterval(()=>{pintaTxt(s,++i);if(i>=s.length){clearInterval(escribiendo);escribiendo=null;}},paso);}
+function quitarGlobo(){$('globo').className='globo';{const v=$('globo').querySelector('svg.rafaga');if(v)v.remove();}$('colaSvg').style.opacity=0;}
+function mostrarGlobo(G){const g=$('globo');{const v=g.querySelector('svg.rafaga');if(v)v.remove();}g.className='globo'+(G.estilo?' '+G.estilo:'');g.style.width='';$('gtxt').textContent=t(G.globo);
+  const w=(G.estilo==='grito'||G.estilo==='onomato')?null:Math.min(innerWidth*(G.ancla==='pov'?.46:.32),G.ancla==='pov'?560:400);if(w)g.style.width=w+'px';
+  const gw=g.offsetWidth,gh=g.offsetHeight;let gx,gy,punta=null;
+  if(G.ancla==='pov'){gx=(innerWidth-gw)/2;gy=innerHeight-gh-Math.max(70,innerHeight*.16);punta=[innerWidth/2+gw*.12,innerHeight+40];}
+  else if(G.ancla&&G.lugar){const [ax,ay]=aPant(G.ancla[0],G.ancla[1]);punta=[ax,ay-10];const [lx,ly]=aPant(G.lugar[0],G.lugar[1]);
+    gx=Math.max(12,Math.min(innerWidth-gw-12,lx-gw/2));gy=Math.max(54,Math.min(innerHeight-gh-80,ly-gh/2));}
+  else if(G.ancla){const [ax,ay]=aPant(G.ancla[0],G.ancla[1]);punta=[ax,ay-6];
+    gy=ay-gh-innerHeight*.12;gx=ax-gw/2;
+    if(gy<54){const sep=Math.max(70,EW*.10);gy=Math.max(54,ay-gh*.5);gx=ax>innerWidth*.5?ax-gw-sep:ax+sep;
+      if(gx+gw>innerWidth-12||gx<12){gx=ax>innerWidth*.5?ax+sep:ax-gw-sep;}}
+    gx=Math.max(12,Math.min(innerWidth-gw-12,gx));gy=Math.max(54,Math.min(innerHeight-gh-80,gy));}
+  else{const [px,py]=G.pos;gx=Math.max(12,Math.min(innerWidth-gw-12,EX+px*EW));gy=Math.max(54,EY+py*EH);}
+  g.style.left=gx+'px';g.style.top=gy+'px';
+  const vieja=g.querySelector('svg.rafaga');if(vieja)vieja.remove();
+  if(G.estilo==='grito'){const n=22,pts=[];for(let i=0;i<n;i++){const a=i/n*Math.PI*2,r=i%2?.80+Math.random()*.06:1+Math.random()*.08;pts.push([50+Math.cos(a)*50*r,50+Math.sin(a)*50*r]);}
+    const sv=document.createElementNS('http://www.w3.org/2000/svg','svg');sv.setAttribute('class','rafaga');sv.setAttribute('viewBox','-6 -6 112 112');sv.setAttribute('preserveAspectRatio','none');
+    sv.innerHTML='<polygon points="'+pts.map(p=>p.join(',')).join(' ')+'" fill="#fff" stroke="#000" stroke-width="2.6" stroke-linejoin="miter" vector-effect="non-scaling-stroke" style="stroke-width:4px"/>';g.prepend(sv);}
+  requestAnimationFrame(()=>g.classList.add('on'));
+  if(punta){const cx=gx+gw/2,cy=gy+gh/2,a0=Math.atan2((punta[1]-cy)/(gh/2),(punta[0]-cx)/(gw/2));
+    const bx=cx+Math.cos(a0)*gw/2*.80,by=cy+Math.sin(a0)*gh/2*.80;
+    const ang=Math.atan2(punta[1]-by,punta[0]-bx)+Math.PI/2,b=Math.max(8,gw*.03);
+    $('colaP').setAttribute('fill',DEM(G)?'#160c08':'#fbf8ef');$('colaP').setAttribute('stroke',DEM(G)?'#c9a24a':'#000');
+    $('colaP').setAttribute('d',G.estilo==='tel'
+      ?`M${bx+Math.cos(ang)*b} ${by+Math.sin(ang)*b} L${(bx*2+punta[0])/3+12} ${(by*2+punta[1])/3} L${(bx+punta[0]*2)/3-10} ${(by+punta[1]*2)/3-4} L${punta[0]} ${punta[1]} L${(bx+punta[0]*2)/3-22} ${(by+punta[1]*2)/3-14} L${(bx*2+punta[0])/3-6} ${(by*2+punta[1])/3-12} L${bx-Math.cos(ang)*b} ${by-Math.sin(ang)*b} Z`
+      :`M${bx+Math.cos(ang)*b} ${by+Math.sin(ang)*b} Q${(bx+punta[0])/2} ${(by+punta[1])/2-8} ${punta[0]} ${punta[1]} L${bx-Math.cos(ang)*b} ${by-Math.sin(ang)*b} Z`);
+    setTimeout(()=>$('colaSvg').style.opacity=1,140);}
+  let dur=null;if(G.voz){callarVoz();vozAct=sonar(G.voz,1);dur=vozAct&&vozAct.dur;
+    musVol(musBase*.38,.3);
+    const yo=vozAct;
+    if(!vozAct){musVol(musBase,.8);programar(Math.max(G.espera||0,1600+t(G.globo).length*45))}else if(G.hab){setTimeout(()=>{if(vozAct===yo||!vozAct)musVol(musBase,1)},G.hab*1000);programar(G.hab*1000+800+(G.espera??900));}
+    else vozAct.s.onended=()=>{if(vozAct!==yo)return;musVol(musBase,.8);programar(G.espera??900);};}
+  else programar(G.estilo==='onomato'?2900:1600+t(G.globo).length*45);
+  escribir(t(G.globo),G.hab||dur);}
+function cartela(c){const el=$('cartela');el.textContent=t(c);programar(1400+t(c).length*55);el.style.right=Math.max(16,innerWidth-(EX+EW)+16)+'px';el.style.top=Math.max(58,EY+EH*.08)+'px';el.style.maxWidth=Math.min(innerWidth*.34,460)+'px';el.classList.add('on');}
+
+
+function ponNombre(G){const n=$('nombre');n.className='';if(!G.quien||G.ancla==='pov'&&false)return;n.textContent=t(G.quien);const r=$('globo');const x=parseFloat(r.style.left),y=parseFloat(r.style.top);
+  n.style.left=x+Math.min(26,r.offsetWidth*.08)+'px';n.style.top=y-n.offsetHeight*.72+'px';n.classList.add('on');}
+
+// ===== 9. ACCIONES =====
+const ya=k=>{A[k]=performance.now()};
+const ACC={cae(){ya('cae');setTimeout(()=>{sonar('audio/taza-cae.mp3',.95);temblor=.5},930)},suben(){ya('suben')},inclina(){ya('inclina')},sale(){ya('sale');temblor=0;setTimeout(()=>temblor=1.6,750)},alViejo(){ya('alViejo')},
+ apaga(){ya('apaga');$('sombraEsc').style.opacity=.34},cerca(){$('sombraEsc').style.opacity=.16;ya('cerca')},agarra(){ya('agarra');ACC.brinca()},retrocede(){ya('retrocede');ACC.brinca()},brinca(){temblor=2.1;setTimeout(()=>temblor=1.4,320);setTimeout(()=>temblor=1,900)},tintin(){ya('tintin');setTimeout(()=>sonar('audio/mam-metal-1.mp3',.95),780)},
+ tiembla(){temblor=1.5;setTimeout(()=>temblor=1.2,1400);setTimeout(()=>temblor=1,2900)},
+ rompe(){ya('rompe');temblor=3;$('blanco').animate([{opacity:.95},{opacity:0}],{duration:500,fill:'forwards'})},placa(){ya('placa');setTimeout(()=>{temblor=1.6},420);$('sombraEsc').style.opacity=.3}};
+
+// ===== 10. FLUJO =====
+let G=null,iv=0,ig=-1,ocupado=false,dentro=false,turno=0;
+const duerme=ms=>new Promise(r=>setTimeout(r,ms));
+async function entrarVineta(i,primera){const yo=++turno,Vn=G.v[i];iv=i;ig=-1;ocupado=true;quitar();
+  const a=primera?tfPagina():tfActual;await moverPag(a,tfVineta(Vn.v),primera?1300:1500,!primera);if(yo!==turno)return;
+  armar(Vn.v);sep=0;sepObj=0;ya('_');await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));$('negro').getAnimations().forEach(x=>x.cancel());$('negro').style.opacity=0;
+  const E=Vn.entra||{};if(E.mus)musica(E.mus);if(E.amb)ambiente(...E.amb);if(E.sfx)sonar(...E.sfx);if(E.accion)ACC[E.accion]();
+  $('vivo').classList.add('on');sepObj=1;await duerme(700);if(yo!==turno)return;ocupado=false;avanzar(true);}
+function quitar(){quitarGlobo();$('nombre').className='';$('cartela').classList.remove('on');}
+function avanzar(auto){if(ocupado||!dentro)return;if(!auto)clearTimeout(autoT);
+  if(escribiendo&&!auto){clearInterval(escribiendo);escribiendo=null;pintaTxt(txtCompleto,txtCompleto.length);return;}
+  if(escribiendo){clearInterval(escribiendo);escribiendo=null;}
+  const Vn=G.v[iv];ig++;if(ig>=Vn.golpes.length){salirVineta();return;}
+  const g=Vn.golpes[ig],yo=turno;quitar();if(!auto){callarVoz();musVol(musBase,.6);}
+  if(g.mus)musica(g.mus);if(g.sfx)sonar(...g.sfx);if(g.accion)ACC[g.accion]();
+  if(g.globo)setTimeout(()=>{if(yo!==turno||G.v[iv].golpes[ig]!==g)return;mostrarGlobo(g);ponNombre(g);},120);
+  else if(AUTO)programar(g.pausa);}
+async function salirVineta(){const yo=++turno;ocupado=true;clearTimeout(autoT);callarVoz();musVol(musBase,.6);quitar();const Vn=G.v[iv];
+  if(Vn.salida==='fin'){$('negro').animate([{opacity:0},{opacity:1}],{duration:1300,fill:'forwards'});callarAmb();musPara(1.6);await duerme(1500);if(yo!==turno)return;termina();return;}
+  sepObj=0;await duerme(380);if(yo!==turno)return;ponPag(tfVineta(Vn.v));$('vivo').classList.remove('on');await duerme(380);if(yo!==turno)return;entrarVineta(iv+1);}
+const NOTA={1:Q('Aquí el juego sigue: Sánchez despierta, y su carta ya dice «Pancho».','The game goes on here: Sánchez wakes up, and his card now reads “Pancho.”'),2:Q('Aquí empieza la pelea con Mammon.','The fight with Mammon starts here.'),3:Q('Aquí el juego regresa al búnker. Su carta vuelve a decir «Grimaldo Sánchez».','The game returns to the bunker. His card reads “Grimaldo Sánchez” again.')};
+let aviso=false;
+function termina(){dentro=false;for(const b of ['sig','auto','saltar'])$(b).style.display='none';
+  if(JUEGO){if(aviso)return;aviso=true;try{parent.postMessage({nmd:'comic-fin',mapa:1,hoja:HOJA},'*')}catch(e){}return;}
+  $('finT').textContent=t(guion(HOJA).titulo);$('finP').textContent=t(NOTA[HOJA]);$('sigHoja').style.display=HOJA<3?'':'none';$('sigHoja').textContent=t(Q('HOJA ','PAGE '))+(HOJA+1)+' ›';$('otra').textContent=t(UI.otra);
+  $('vivo').classList.remove('on');$('fin').style.display='flex';$('fin').animate([{opacity:0},{opacity:1}],{duration:700});}
+async function empezar(){if(dentro)return;dentro=true;ocupado=true;$('toca').style.display='none';$('panel').style.display='none';$('fin').style.display='none';
+  if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
+  if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission)DeviceOrientationEvent.requestPermission().then(r=>{if(r==='granted')addEventListener('deviceorientation',giro);}).catch(()=>{});else addEventListener('deviceorientation',giro);
+  await listo;await decodificar();G=guion(HOJA);AUTO=true;$('auto').classList.remove('off');for(const b of ['sig','auto','saltar'])$(b).style.display='block';entrarVineta(0,true);}
+let listo=Promise.resolve();
+function prepara(h){$('cargando').style.display='flex';const imgs=[];for(const v of guion(h).v)for(const Lc of ESC[v.v])imgs.push(Lc.src);if(!MILLER)imgs.push('a2-sanchez.webp');
+  listo=Promise.all([bajar(h),...[...new Set(imgs)].map(src=>new Promise(r=>{const i=new Image();i.onload=()=>(i.decode?i.decode():Promise.resolve()).then(r,r);i.onerror=r;i.src=src;}))]).then(()=>{$('cargando').style.display='none';});return listo;}
+function verHoja(h){turno++;clearTimeout(autoT);callarVoz();musPara(.3);if(AC)callarAmb();dentro=false;ocupado=false;aviso=false;$('fin').style.display='none';$('vivo').classList.remove('on');ponHoja(h);$('toca').style.display='';$('panel').style.display='';if(!JUEGO)try{history.replaceState(null,'','#hoja-'+h)}catch(e){}prepara(h);}
+
+// ===== 11. CONTROLES =====
+function textos(){const g=guion(HOJA);$('titulo').textContent=t(g.titulo);$('toca').textContent=t(UI.toca);$('sig').textContent=t(UI.sig);$('saltar').textContent=t(UI.saltar);$('girarTxt').textContent=t(UI.gira);$('cargando').textContent=t(UI.carga);
+  document.documentElement.lang=L;[1,2,3].forEach(h=>{const b=$('h'+h);b.textContent=t(Q('HOJA ','PAGE '))+h;b.classList.toggle('on',h===HOJA)});
+  $('idioma').textContent=L==='es'?'EN':'ES';$('bMil').textContent='MILLER '+(MILLER?t(Q('VIVO','ALIVE')):t(Q('CAYÓ','FELL')));$('bVie').textContent=t(Q('EL VIEJO ','THE OLD MAN '))+(VIEJO?t(Q('VIVO','ALIVE')):t(Q('CAYÓ','FELL')));}
+[1,2,3].forEach(h=>$('h'+h).onclick=()=>verHoja(h));
+$('idioma').onclick=()=>{L=L==='es'?'en':'es';textos();};
+$('bMil').onclick=()=>{MILLER=!MILLER;verHoja(HOJA);};$('bVie').onclick=()=>{VIEJO=!VIEJO;verHoja(HOJA);};
+document.body.addEventListener('click',e=>{if(e.target.closest('.btn,#panel,#fin'))return;if(!dentro)empezar();else if(e.target.closest('#vivo'))avanzar();});
+$('sig').onclick=()=>avanzar();
+$('auto').onclick=()=>{AUTO=!AUTO;$('auto').classList.toggle('off',!AUTO);if(AUTO&&!escribiendo&&!ocupado&&!vozAct)programar(800);else if(!AUTO)clearTimeout(autoT);};
+$('saltar').onclick=()=>{turno++;clearTimeout(autoT);callarVoz();callarAmb();musPara(.5);quitar();$('negro').animate([{opacity:0},{opacity:1}],{duration:400,fill:'forwards'});setTimeout(termina,450);};
+$('sigHoja').onclick=()=>{verHoja(HOJA+1);empezar();};$('otra').onclick=()=>{verHoja(HOJA);empezar();};
+addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key===' '||e.key==='Enter'){if(e.target.closest&&e.target.closest('button'))return;e.preventDefault();dentro?avanzar():empezar();}});
+addEventListener('resize',()=>{medir();ponPag(dentro&&G?tfVineta(G.v[iv].v):tfPagina());});
+if(JUEGO)document.documentElement.classList.add('enJuego');
+// ?plana=s1 deja la viñeta quieta y sin globos: así se sacaron las *-plana.jpg de la página de papel
+if(QS.get('plana')){medir();armar(QS.get('plana'));if(vAct==='d1')A.rompe=performance.now()-900;A._=1;for(const i of ['pagina','panel','toca','cargando','vineta','sig','auto','saltar','cen1','cen2'])$(i).style.display='none';$('vivo').classList.add('on');requestAnimationFrame(cuadro);}
+else{medir();ponHoja(HOJA);requestAnimationFrame(cuadro);prepara(HOJA).then(()=>{if(JUEGO)empezar();});}
+}
+</script>
+</body>
+</html>
