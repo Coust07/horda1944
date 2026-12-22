@@ -807,7 +807,7 @@ const CLAVE_V='nmd1944_campana',CLAVE_N='nmd1944_campana_nv',CLAVE=NV?CLAVE_N:CL
 (function(){if(location.search.includes('prueba'))return;try{const raw=localStorage.getItem(CLAVE_V);if(!raw||localStorage.getItem(CLAVE_N))return;const p=JSON.parse(raw);if(!p||!Array.isArray(p.mazo))return;
  const esNv=p.base!=null?!!p.base:!p.mazo.some(k=>CARTAS[k]&&CARTAS[k].t==='mun');if(esNv){localStorage.setItem(CLAVE_N,raw);localStorage.removeItem(CLAVE_V)}}catch(e){}})();
 // LETRERO DE VERSIÓN en la esquina (v0.98): SUBIR ESTE NÚMERO EN CADA COMMIT. Dice también qué base está corriendo.
-const VERSION='0.99.87';
+const VERSION='0.99.88';
 const verTxt=()=>{let b=NV?(SIN_ADMIN?['base nueva','new base']:['base nueva + administración','new base + admin']):['base anterior','old base'];try{b=D(b[0],b[1])}catch(e){b=b[0]}return 'v'+VERSION+' · '+b};
 function verPon(){try{if(document.getElementById('nmdVer'))return;const e=document.createElement('div');e.id='nmdVer';e.textContent=verTxt();
  let ch=false;try{ch=Math.min(screen.width,screen.height)<600}catch(e2){}
@@ -1793,7 +1793,7 @@ async function dmRondaX(){const r=C.ronda;
  const l=vivos().find(esLeg);if(l&&r>=2&&r%T.legCada===0&&legN()<T.legMax){const f=vivos().filter(x=>!x.jefe&&!x.refl&&!JO_Z[x.n]),nom=f.length?elige(f).n:elige(pozo(2).filter(x=>!(ZC[x]||{}).cad));const c=dmCopia(l,nom,'refl');
    if(c){aviso(D(`Legión se mira en ${esc(c.nom||c.n)} y sale otro igual: un Reflejo. Mientras tenga Reflejos, tus golpes le hacen la mitad.`,`Legion looks into ${esc(c.nom||c.n)} and an identical one steps out: a Reflection. While he has Reflections, your hits deal half.`));pintar();if(!turbo){splat(c.id,D('REFLEJO','REFLECTION'),'txt');await espera(700)}}}
  const e=vivos().find(esEnt);if(e&&r>=2&&r%T.entCada===0&&ecoN()<T.entMax){const c=dmCopia(e,'Eco','eco');
-   if(c){aviso(D(`La Entidad se desdobla: deja un Eco. Cada Eco vivo le suma 1 a su golpe (${ecoN()}).`,`The Entity splits: she leaves an Echo. Every living Echo adds 1 to her blow (${ecoN()}).`));pintar();if(!turbo){splat(c.id,D('ECO','ECHO'),'txt');await espera(700)}}}}
+   if(c){aviso(D(`La Entidad se desdobla: deja un Eco. Cada Eco vivo le suma 1 a su golpe (${ecoN()}).`,`The Entity splits: she leaves an Echo. Every living Echo adds 1 to her blow (${ecoN()}).`));pintar();if(!turbo){sfxS('z-ent-eco');splat(c.id,D('ECO','ECHO'),'txt');await espera(700)}}}}
 
 const esHer=z=>!!(z&&z.jefe&&z.anom==='heraldo'&&z.hp>0);
 function dmPresenta(jz){if(turbo)return;if(jz.anom==='entidad')return entPresenta(jz);aviso(D('Yo anuncio lo que viene. Siempre lo he anunciado. Mira hacia arriba.','I announce what is coming. I always have. Look up.'),1)}
@@ -2179,7 +2179,7 @@ function prepararPelea(n,tipo,noche){gxLimpia();const resEntra=resCubre();const 
  C.inf=baraja(todos.slice()).slice(0,k).map(z=>z.id);if(amu('perro'))todos.forEach(z=>{const q=kz(z);if((q.infil||q.cava||q.entierra||q.embos||z.ocu||z.tierra)&&!C.inf.includes(z.id))C.inf.push(z.id)});if(T.expPaga&&tipo!=='emb')todos.forEach(z=>{if(P.ident&&P.ident[z.n]&&!C.inf.includes(z.id))C.inf.push(z.id)});
  C.infTx=exLinea(todos.some(z=>C.inf.includes(z.id))?'informe':'informe_nada');if(MAPA.ciego&&tipo!=='emb'&&tipo!=='jefe')C.ciegoTx=exLinea('ciegas');MAPA.ciego=false;exSuena(C.ciegoTx||(C.infTx&&C.infTx.k==='informe_nada'?C.infTx:null));
  if(tipo==='rescate'&&hayCama())C.resc=recluta(PESO_RESCATE);
- if(tipo==='jefe')son(()=>sonarMus(multi()&&mapaN()>1?(demDef().anom==='entidad'?'entidad':'dem-'+demDef().anom):'jefe'));else if(T.musMapa&&multi()&&tipo!=='oculto'){MAPA.mus=null;son(()=>sonarMus('pelea-'+Math.min(5,mapaN())))}if(tipo==='oculto')joIni(n);C.presenta=tipo==='jefe';
+ if(tipo==='jefe')son(()=>sonarMus(multi()&&mapaN()>1?(demDef().anom==='entidad'?'entidad':'dem-'+demDef().anom):'jefe'));else if(T.musMapa&&multi()&&tipo!=='oculto'){MAPA.mus=null;son(()=>sonarMus('pelea-'+Math.min(5,mapaN())))}if(tipo==='oculto')joIni(n);C.presenta=tipo==='jefe';if(tipo==='jefe'&&demDef().anom==='entidad')entViva();
  C.todos=todos.concat(C.olas.slice(1).flat(2)).map(z=>z.n);
  if(arOn())arIni();if(tipo==='emb'||arOn()){fase='pelea';return empezar()}
  fase='informe';pintar()}
@@ -2250,7 +2250,7 @@ async function nuevaRonda(){if(T.pactos)pacRonda();C.ronda++;C.mando=Math.max(1,
  const tope=Math.max(1,T.mano-(C.menos||0)-desmN()+(C.ronda===1&&prLinea()?1:0));C.menos=0;while(C.mano.length<tope){if(!C.mazo.length){if(!C.desc.length)break;C.mazo=baraja(C.desc);C.desc=[]}C.mano.push(C.mazo.pop())}
  if(T.menor&&CARTAS['menor_'+(P.heroe||'fusilero')])C.mano.push('menor_'+(P.heroe||'fusilero'));
  if(esH('medico')&&C.ronda>1){const q=enPie().filter(u=>u.s.hp<u.s.hpMax).sort((a,b)=>a.s.hp/a.s.hpMax-b.s.hp/b.s.hpMax)[0];if(q){q.s.hp++;const qi='u'+q.s.id;if(!turbo)setTimeout(()=>splat(qi,'+1','cura'),500)}}
- if(window.CAMP&&window.CAMP.alRonda)window.CAMP.alRonda();llegan(C.grupos);furReparte();if(T.trampas&&await trNuevos())return;if(T.doctrinas&&await docNuevos())return;if(C.ronda===1&&FXK())sfxS(C.tipo==='jefe'?'z-'+(demDef().anom||'hurtador')+'-aparece':C.jo?JO[C.jo].sfx:'grunido');if(C.ronda===1&&amu('baraja'))robar(2);if(C.ronda===1&&C.evMando){C.mando+=C.evMando;C.mando0=C.mando}
+ if(window.CAMP&&window.CAMP.alRonda)window.CAMP.alRonda();llegan(C.grupos);furReparte();if(T.trampas&&await trNuevos())return;if(T.doctrinas&&await docNuevos())return;if(C.ronda===1&&FXK())sfxS(C.tipo==='jefe'?'z-'+(demDef().anom==='entidad'?'ent':demDef().anom||'hurtador')+'-aparece':C.jo?JO[C.jo].sfx:'grunido');if(C.ronda===1&&amu('baraja'))robar(2);if(C.ronda===1&&C.evMando){C.mando+=C.evMando;C.mando0=C.mando}
  for(let i=0,k=C.ronda===1?T.entra1:1;i<k&&C.cola.length;i++)await entra(C.cola.shift());
  alumbra();
  await fasRonda();if(!C||P.fin)return;
@@ -3417,6 +3417,16 @@ css.textContent=`
 .mamNom{position:absolute;left:0;top:0;z-index:4;font:400 1.25em 'Allerta Stencil',Oswald,sans-serif;letter-spacing:.08em;color:#ffe9a8;white-space:nowrap;text-shadow:0 .08em 0 #000,0 0 .5em #e8a02a;background:rgba(14,9,4,.85);padding:.12em .5em;border:.06em solid #e8c25a}
 @media (prefers-reduced-motion:reduce){#camp .agoE,#camp .ft.agon .bd.vid{animation:none}}
 .ola{position:absolute;border-radius:50%;pointer-events:none;z-index:2;will-change:transform,opacity}.ola1{background:radial-gradient(closest-side,transparent 79%,rgba(255,246,222,.9) 88%,rgba(255,206,120,.55) 93%,transparent 100%)}.ola2{background:radial-gradient(closest-side,transparent 58%,rgba(150,122,82,.45) 80%,rgba(84,66,42,.7) 92%,transparent 100%)}.ola3{background:radial-gradient(closest-side,transparent 72%,rgba(255,232,186,.35) 90%,transparent 100%)}
+#camp .ft.z.entV{animation:entSaltoC 3.2s infinite}
+@keyframes entSaltoC{0%,8%,15%,46%,54%,78%,84%,100%{translate:0 0;filter:none}9%{translate:-.3em .1em;filter:contrast(1.25) saturate(1.4)}11%{translate:.36em -.13em;filter:hue-rotate(40deg)}13%{translate:-.17em .04em;filter:brightness(1.12)}47%{translate:.24em .17em;filter:contrast(1.2)}50%{translate:-.27em -.1em;filter:hue-rotate(-60deg) saturate(1.6)}52%{translate:.14em 0;filter:brightness(.85)}79%{translate:.1em -.27em;filter:contrast(1.3) grayscale(.5)}82%{translate:-.14em .14em}}
+#camp .entG{position:absolute;inset:0 0 39.5% 0;overflow:hidden;border-radius:.55em .55em 0 0;pointer-events:none;z-index:0}#camp .entG i{position:absolute;inset:0;background:50% 0/auto 100% no-repeat}
+#camp .entG .a{mix-blend-mode:screen;filter:sepia(1) hue-rotate(-50deg) saturate(4) brightness(.8);opacity:.2;animation:entAC 1.9s ease-in-out infinite alternate}
+#camp .entG .b{mix-blend-mode:screen;filter:sepia(1) hue-rotate(150deg) saturate(3) brightness(.8);opacity:.17;animation:entBC 2.6s ease-in-out infinite alternate}
+#camp .entG .c{opacity:0;animation:entCC 2.4s steps(1) infinite}
+@keyframes entAC{0%{transform:translate(-.4em,.08em) scale(1.02)}100%{transform:translate(.36em,-.1em) scale(1.05)}}
+@keyframes entBC{0%{transform:translate(.45em,.1em) scale(1.04)}100%{transform:translate(-.42em,-.08em) scale(1.01)}}
+@keyframes entCC{0%,100%{opacity:0;clip-path:inset(0);transform:none}18%{opacity:1;clip-path:inset(16% 0 68% 0);transform:translateX(-.9em)}21%{opacity:1;clip-path:inset(36% 0 48% 0);transform:translateX(1em)}24%{opacity:0}62%{opacity:1;clip-path:inset(6% 0 82% 0);transform:translateX(.8em)}65%{opacity:1;clip-path:inset(28% 0 58% 0);transform:translateX(-.7em)}68%{opacity:0}}
+@media (prefers-reduced-motion:reduce){#camp .ft.z.entV,#camp .entG i{animation:none}}
 #camp .olaG{position:fixed;pointer-events:none;z-index:0;background:center/100% 100% no-repeat;filter:drop-shadow(0 0 .6em rgba(0,0,0,.7));transform:scale(1,.46);opacity:0;animation:olaG 4.2s ease-out both}@keyframes olaG{0%{opacity:0;transform:scale(.4,.18)}4%{opacity:1;transform:scale(1,.46)}60%{opacity:.85}100%{opacity:0;transform:scale(1,.46)}}
 .aroB,.aroC{position:absolute;border-radius:50%;pointer-events:none;box-sizing:border-box;transform:translate(-50%,-50%);z-index:5}.aroB{border:.22em solid rgba(255,233,168,.75);box-shadow:0 0 0 .12em rgba(0,0,0,.7),inset 0 0 0 .12em rgba(0,0,0,.6)}.aroC{border:.34em solid #ffe9a8;box-shadow:0 0 .7em rgba(255,190,70,.9),0 0 0 .1em rgba(0,0,0,.6)}
 .aroB.ya{border-color:#8cff6e;box-shadow:0 0 1.3em rgba(120,255,90,.85),0 0 0 .12em rgba(0,0,0,.7)}.aroC.ya{border-color:#c9ffb4}.aroC.si,.aroB.si{border-color:#fff;box-shadow:0 0 1.6em #8cff6e}.aroC.no,.aroB.no{border-color:#7a7468;box-shadow:0 0 0 .1em rgba(0,0,0,.6);opacity:.6}
@@ -4532,8 +4542,9 @@ function formaAtras(id){const s=P.plantel.find(x=>x.id===id);if(!C||!s||!SOLO_AT
  const o=C.orden.map(i=>P.plantel.find(x=>x.id===i)).filter(x=>x&&x.id!==id&&C.form[x.id]>=3&&!SOLO_ATRAS[x.cl]).sort((a,b)=>(ATRAS[a.cl]?1:0)-(ATRAS[b.cl]?1:0))[0];if(o){const q=C.form[o.id];C.form[o.id]=C.form[id];C.form[id]=q}}
 // voces de zombi: nunca dos encimadas (una ráfaga a tres zombis no suena a coro)
 let vozUlt=0;
-function vozZ(mom,z){if(turbo||!FXK())return;const t=performance.now();if(t-vozUlt<150)return;vozUlt=t;
- try{if(mom==='herido'&&z&&!z.jefe&&H.sonZ)return void H.sonZ('herido',{n:z.n});
+function vozZ(mom,z){if(turbo||!FXK())return;const t=performance.now();if(t-vozUlt<(mom==='herido'&&esEntZ(z)?420:150))return;vozUlt=t;
+ try{if(esEntZ(z))return void H.sfx(z.eco||z.n==='Eco'?'z-ent-eco':'z-ent-'+mom,null,(z.eco&&mom==='muere'?.78:.97)+Math.random()*.06);
+  if(mom==='herido'&&z&&!z.jefe&&H.sonZ)return void H.sonZ('herido',{n:z.n});
   if(mom==='herido')return void H.sfx('z-herido-'+(1+rnd(4)),null,(z&&(z.jefe||z.elite)?.78:.92)+Math.random()*.16);
   if(z&&z.jefe)return void H.sfx('z-'+(z.anom||'hurtador')+'-'+mom,null,1);
   if(z&&z.n==='El Remendado')return void H.sfx('z-remendado-'+mom,null,1);
@@ -4747,7 +4758,7 @@ function cartaBase(o,img){const tenia=Object.prototype.hasOwnProperty.call(ARTE,
  try{const h=frente(o);if(o.rzc&&h.indexOf('url(marco.jpg)')<0)return h.replace(/(<div style="position:absolute;inset:0;background:[^"]*"><\/div>)/,'$1<div style="position:absolute;inset:0;border-radius:40px;background:'+o.rzc+';mix-blend-mode:color;opacity:.6"></div>');return o.tinte?h.replace(/(url\(marco\.jpg\)[^"]*?filter:)[^"]*"/,'$1'+o.tinte+'"'):h}catch(e){return ''}finally{if(img){if(tenia)ARTE[o.n]=v;else delete ARTE[o.n]}}}
 function objCarta(k){const c=CARTAS[k],b=c.base||k,rz=c.t==='arma'?(c.leg?'leg':c.rar||'com'):c.t==='trampa'&&c.rar?c.rar:null,ra=c.t==='arma'||(c.t==='trampa'&&c.rar)?(c.leg?'rlg':c.rar==='poc'?'rpc':c.rar==='rar'?'rra':c.rar==='epi'?'rep':c.mej?'rar':'com'):null;return {n:D(...c.n),t:c.t==='acc'?'acc':c.t==='mun'?'mun':c.t==='arma'?'arma':c.t==='escudo'?'fort':c.t==='trampa'?'trampa':'orden',cura:c.t==='cura',r:ra||(c.mej?'rar':c.t==='mun'?'bas':b==='todos'||b==='trazadora'?'poc':'com'),v:c.t==='mun'?'+'+c.v:String(c.mun||''),x:kwX(D(...c.x))+(T.doctrinas&&T.parque&&QUEMA_X[b]?`<i style="display:block;margin-top:4px;font-style:normal;color:#2e7d32"><b>${D('Al quemarla:','When burned:')}</b> ${D(...QUEMA_X[b])}</i>`:''),a:'',doc:T.doctrinas&&docDe(k)?{n:docTx(k),c:DOC_N[docDe(k)][2]}:null,d:(c.d||0)+(c.fusI?c.fusI.d:0),ag:b==='sacos'?3:0,holo:!!c.mej&&!c.pac,tinte:rz&&T.rareza?RZ_F[rz]:null,rzc:rz&&T.rareza?RZ_C[rz]||null:null}}
 function cartaZ(z){const b=ZOMBIS.find(c=>c.n===z.n)||{},sabe=z.jefe||z.elite||P.reac[z.n];
- try{return frenteEne({n:z.nom||z.n,a:b.a||'',id:b.id||'',r:b.r,img:z.img,vida:z.max,atq:z.atq,med:b.med||0,jefe:z.jefe?'x':0,elite:!!z.elite,x:sabe&&z.x?kwX(D(...(z.xc||z.x))):D('Todavía no sabes cómo reacciona. Lo anotarás cuando lo veas.','You don\'t know how it reacts yet. You\'ll note it down when you see it.')})}catch(e){return ''}}
+ try{return frenteEne({n:z.nom||z.n,a:b.a||'',id:b.id||'',r:b.r,img:zArte(z),entidad:z.anom==='entidad',vida:z.max,atq:z.atq,med:b.med||0,jefe:z.jefe?'x':0,elite:!!z.elite,x:sabe&&z.x?kwX(D(...(z.xc||z.x))):D('Todavía no sabes cómo reacciona. Lo anotarás cuando lo veas.','You don\'t know how it reacts yet. You\'ll note it down when you see it.')})}catch(e){return ''}}
 // ---------- rangos con color y parche ----------
 const RG_COL={E:'#8f8c80',D:'#4f9a3a',C:'#2f6fd0',B:'#8a3fd0',A:'#d9a520',S:'#cf3420'},RG_OSC={E:'#34332e',D:'#1c3a16',C:'#122c56',B:'#351856',A:'#57400a',S:'#560f08'},RG_NOM={E:['gris','grey'],D:['verde','green'],C:['azul','blue'],B:['morado','purple'],A:['dorado','gold'],S:['rojo','red']};
 const RG_F={E:RZ_F.com,D:RZ_F.poc,C:RZ_F.rar,B:RZ_F.epi,A:RZ_F.leg,S:'saturate(2.1) brightness(1.08) contrast(1.12)'};
@@ -4939,7 +4950,17 @@ const cz2=(z,va,gi)=>{const t=DEM_N.test(z.n||'')||z.dm?'dem':z.jefe?'jef':z.eli
   it=`<i class="zInt zTip${!cs.length?' tu':''}" data-t="${esc(D('Este turno va por ','This turn it goes for ')+nm)}"><s class="zGa"></s>${f?`<u style="background-image:url(${f})"></u>`:`<u class="q">?</u>`}</i>`}
   else if(C&&kz(z).mula&&z.hp>0){const n=Math.max(1,T.mulaRondas-(z.rondas||0));it=`<i class="zInt zTip zCta${n<=1?' ya':''}" data-t="${esc(n<=1?D('Este turno se desboca sobre tu frente','This turn it stampedes over your front'):D(`Se desboca en ${n} turnos`,`Stampedes in ${n} turns`))}"><s class="zHer"></s><u class="q">${n}</u></i>`}}catch(e){}
  return {t,h:`<span class="zMarco"></span>${emb}${it}`}};
-function fichaZ(z,va,gi){va=va===true;const c2=CZ2?cz2(z,va,gi):null;return `<div class="ft z zn${c2?' cz2 zt-'+c2.t:''}${dsgCls(z)} ${z.jefe?'jefe':''} ${z.elite?'eli':''} ${z.prov>0?'prov':''} ${z.quema>0?'arde':''} ${va?'cuela':''} ${z.tierra||z.ocu?'tierra':''} ${alFondo(z)?'fon':''} ${z.alto?'tbAlto':''}" data-a="z" data-id="${z.id}" style="background-image:url(${z.img})${zBpN(z)}">${desg(z)}${z.quema>0?`<span class="zArd"><i class="l1"></i><i class="l2"></i><i class="l3"></i></span>`:''}${c2?c2.h:''}<b>${esc(nomZ(z))}</b>${z.doble?'<i class="mk">×2</i>':z.marca?`<i class="mk">+${z.marca===2?2:3}</i>`:''}<span class="zp">${estZ(z,va)}</span><span class="bd atq ${z.supr||(z.prov>0&&z.humo)?'baja':''}">${atqZ(z)}</span><span class="bd vid ${z.hp<z.max?'her':''}">${Math.max(0,z.hp)}</span></div>`}
+// ---------- LA ENTIDAD VIVA (etapa 164, 21-dic). Raúl: «el sonido de la Entidad tiene que ser diferente y la carta se tiene que mover» ----------
+// su ilustración animada se carga al empezar su pelea; mientras llega se ve la foto quieta. Encima lleva el MISMO glitch de su carta del juego base
+// (index.html: entSalto, entA, entB, entC): brinca, se le separan los colores y se corta en tiras
+const ENT_VIVA='z-entidad-viva.webp',ENTV={ok:0,im:null},esEntZ=z=>!!z&&(z.anom==='entidad'||z.eco||z.n==='Eco');
+function entViva(){if(turbo)return;if(!ENTV.im){const im=ENTV.im=new Image();im.onload=()=>{ENTV.ok=1;if(C&&!ocupado)pintar()};im.onerror=()=>{ENTV.im=null};im.src=ENT_VIVA}}
+const zArte=z=>ENTV.ok&&esEntZ(z)?ENT_VIVA:z.img;
+// pintar() rehace la carta: el retraso negativo hace que el glitch siga donde iba
+const entT=(n,d)=>`animation-delay:-${Math.round((performance.now()+(d||0))%n)}ms`;
+const entCop=z=>{if(turbo||!esEntZ(z)||z.hp<=0)return '';const f=`background-image:url(${zArte(z)})`,d=z.eco?1300:0;return `<span class="entG">${[['a',3800],['b',5200],['c',2400]].map(q=>`<i class="${q[0]}" style="${f};${entT(q[1],d)}"></i>`).join('')}</span>`};
+const entFlo=z=>turbo||!esEntZ(z)?'':';'+entT(3200,z.eco?1300:0);
+function fichaZ(z,va,gi){va=va===true;const c2=CZ2?cz2(z,va,gi):null;return `<div class="ft z zn${c2?' cz2 zt-'+c2.t:''}${dsgCls(z)} ${z.jefe?'jefe':''} ${z.elite?'eli':''} ${z.prov>0?'prov':''} ${z.quema>0?'arde':''} ${va?'cuela':''} ${z.tierra||z.ocu?'tierra':''} ${alFondo(z)?'fon':''} ${z.alto?'tbAlto':''}${!turbo&&esEntZ(z)?' entV':''}" data-a="z" data-id="${z.id}" style="background-image:url(${zArte(z)})${zBpN(z)}${entFlo(z)}">${entCop(z)}${desg(z)}${z.quema>0?`<span class="zArd"><i class="l1"></i><i class="l2"></i><i class="l3"></i></span>`:''}${c2?c2.h:''}<b>${esc(nomZ(z))}</b>${z.doble?'<i class="mk">×2</i>':z.marca?`<i class="mk">+${z.marca===2?2:3}</i>`:''}<span class="zp">${estZ(z,va)}</span><span class="bd atq ${z.supr||(z.prov>0&&z.humo)?'baja':''}">${atqZ(z)}</span><span class="bd vid ${z.hp<z.max?'her':''}">${Math.max(0,z.hp)}</span></div>`}
 function cartaHTML(k,i,n){const c=CARTAS[k],sel=C.sel&&C.sel.t==='c'&&C.sel.i===i,no=(c.m&&C.mando<prCostoVer(c))||(c.mun&&C.muni<c.mun),nth=C.mano.slice(0,i).filter(x=>x===k).length,off=i-(n-1)/2;
  return `<div class="ct t-${c.t} ${c.leg?'leg':c.rar?'r-'+c.rar:''} ${sel?'sel':''} ${no?'no':''} ${n>5?'muchas':''} ${c.pac?'pac':''} ${c.fusI?'fus fus'+c.fus.length:''} ${c.t==='arma'&&C.sel&&C.sel.t==='c'&&C.sel.i!==i&&CARTAS[C.mano[C.sel.i]]&&CARTAS[C.mano[C.sel.i]].t==='acc'&&fusVale(C.mano[C.sel.i],k)===true?'fusOk':''}" data-a="c" data-i="${i}" data-id="k-${k}-${nth}" style="--r:${(off*3.2).toFixed(1)}deg;--y:${(off*off*.2).toFixed(2)}em;z-index:${sel?30:10+i}">${cartaBase(objCarta(k),c.img)}${fusSlots(k,i)}${c.pac?`<i class="pacSello">${(PAC_DEM[PAC[c.pac].dem]||{}).i||''}</i>`:''}${c.t==='orden'||c.t==='trampa'?`<i class="cm">${c.m}</i>`:''}${T.parque&&c.t!=='mun'&&!c.menor?(sel&&!C.turnoZ?`<i class="pq qsel ${T.doctrinas&&QUEMA_X[c.base||k]?'qf':''}" data-a="quema">${D('QUEMAR','BURN')} +${parqueDe(k)}</i>`:`<i class="pq ${T.doctrinas&&QUEMA_X[c.base||k]?'qf':''}">+${parqueDe(k)}</i>`):''}</div>`}
 function barraTop(extra){const atr=P.dia-T.meta*mapaN();
