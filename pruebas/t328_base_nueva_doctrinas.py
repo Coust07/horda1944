@@ -75,7 +75,7 @@ async def main():
         await abre('http://localhost:8766/index.html?prueba&nueva');ids=await ev(GRUPO)
         r=await juega('pedirfuego',"{z:CAMP.vivos().find(z=>z.id===%r)}"%ids[0]);sen=await ev("CAMP.enPie().some(u=>u.cl==='senalero')")
         r=await ev(f"""(async ids=>{{const C=CAMP.C;C.ronda++;await CAMP.docInicio();return CAMP.vivos().filter(z=>ids.includes(z.id)).map(z=>z.hp)}})({ids!r})""")
-        chk('Pedir fuego: cae al empezar tu turno (5 con Señalero, 3 sin)',all(h==(15 if sen else 17) for h in r),(r,sen))
+        chk('Pedir fuego: cae al empezar tu turno (6 con Señalero, 4 sin)',all(h==(14 if sen else 16) for h in r),(r,sen))
         await abre('http://localhost:8766/index.html?prueba&nueva');await ev("CAMP.vivos().forEach(z=>{z.hp=z.max=20})")
         await juega('barrera');r=await ev("""(async()=>{const C=CAMP.C,L=CAMP.vivos();C.ronda++;await CAMP.docInicio();const a=L.map(z=>z.hp);C.ronda++;await CAMP.docInicio();const b=L.map(z=>z.hp);C.ronda++;await CAMP.docInicio();const c=L.map(z=>z.hp);return {a,b,c}})()""")
         chk('Barrera rodante: 2 a todos dos turnos seguidos y se acaba',all(x==18 for x in r['a']) and all(x==16 for x in r['b']) and r['c']==r['b'],r)

@@ -93,7 +93,7 @@ async def main():
         await ev("(()=>{const C=CAMP.C;CAMP.turbo=false;C.turnoZ=false;C.sel=null;C.mano=['garand','thompson','springfield','ac_mira','ac_carg','cuchillo'];CAMP.pintar()})()");await pg.wait_for_timeout(500)
         r=await ev("""(()=>{const q=i=>[...document.querySelectorAll('.cMano .ct[data-i="'+i+'"] .fsl b')].map(b=>b.className.trim());return {g:q(0),t:q(1),s:q(2),a:q(3),c:q(5)}})()""")
         chk('el Garand enseña 3 casilleros que sí le quedan',r['g']==['ok','ok','ok'],r);chk('Thompson: sin mira; Springfield: ya la trae y sin cargador',r['t']==['no','ok','ok'] and r['s']==['nat','ok','no'],r)
-        chk('el accesorio no lleva casilleros y el cuchillo los lleva apagados',r['a']==[] and r['c']==['no','no','no'],r)
+        chk('el accesorio no lleva casilleros y el cuchillo acepta los tres (filo, trapo, correa)',r['a']==[] and r['c']==['ok','ok','ok'],r)
         await pg.click('.cMano .ct[data-i="3"]',force=True);await pg.wait_for_timeout(350)
         r=await ev("""({ok:[...document.querySelectorAll('.cMano .ct.fusOk')].map(e=>+e.dataset.i),cual:[...document.querySelectorAll('.cMano .fsl b.cual')].map(b=>b.dataset.s)})""")
         chk('con la mira elegida, se marca el Garand (y solo él)',r['ok']==[0] and r['cual']==['mira'],r)

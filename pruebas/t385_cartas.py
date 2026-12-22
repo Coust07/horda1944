@@ -18,10 +18,10 @@ async def main():
             return await ev("(async()=>{const C=CAMP.C;"+js+"})()")
         # --- el catálogo
         await ev("CAMP.turbo=false;CAMP.arena()");r=await ev("({t:CAMP.caTodas().length,s:CAMP.caSolas(),mal:CAMP.COMBOS.filter(c=>c.k.concat(c.q||[]).some(k=>!CAMP.CARTAS[k])).map(c=>c.n),m:CAMP.mazoHe('fusilero').length})")
-        chk('88 cartas, 17 en el inicial y todos los combos usan cartas que existen',r['t']==88 and r['m']==17 and not r['mal'],r);print('sin combo',len(r['s']),r['s'])
+        chk('94 cartas, 17 en el inicial y todos los combos usan cartas que existen',r['t']==94 and r['m']==17 and not r['mal'],r);print('sin combo',len(r['s']),r['s'])
         await ev("document.querySelector('[data-a=caAb]').click()");await pg.wait_for_timeout(300)
-        chk('salen las 88 con su dibujo',await ev("document.querySelectorAll('.caG .caI .ct').length")==88)
-        for t,n in (('fuego',10),('arti',11),('emb',16),('fortin',17),('asalto',20),('sin',14)):
+        chk('salen todas con su dibujo',await ev("document.querySelectorAll('.caG .caI .ct').length")==94)
+        for t,n in (('fuego',10),('arti',11),('emb',16),('fortin',17),('asalto',20),('sin',20)):
             await ev(f"document.querySelector('[data-a=caT][data-id2={t}]').click()");chk('familia '+t,await ev("document.querySelectorAll('.caG .caI').length")==n)
         await ev("document.querySelector('[data-a=caT][data-id2=combos]').click()");chk('salen los combos',await ev("document.querySelectorAll('[data-sc=ca] .caB').length")==await ev("CAMP.COMBOS.length"))
         r=await ev("(()=>{const mal=[];CAMP.COMBOS.forEach((c,i)=>{CAMP.ARN.cfg.mz=null;CAMP.ARN.cfg.pri=[];CAMP.ARN.vc.t='combos';CAMP.pintar();document.querySelector(`[data-sc=ca] [data-a=caP][data-id2=\"${i}\"]`).click();const A=CAMP.ARN.cfg;if(!c.k.every(k=>A.mz.includes(k))||A.pri.length!==c.k.length||(c.h&&A.he!==c.h))mal.push(c.n)});return mal})()");chk('PROBARLO mete las cartas de cada combo',not r,r)
@@ -35,7 +35,7 @@ async def main():
         r=await j("await J('molotov',0);await J('tr_bidon');await J('reguero');G[0].hp=1;const a=[G[1].hp,G[2].hp];await CAMP.golpe(G[0],5,'bala');return [a,[G[1].hp,G[2].hp]]");chk('Reacción en cadena: el Bidón da 3 de fuego',r[1][0]==r[0][0]-3 and r[1][1]==r[0][1]-3,r)
         r=await j("G[0].quema=2;const a=CAMP.atqZ?CAMP.atqZ(G[0]):null;await J('humonegro');await J('zanja');return [a,CAMP.atqZ?CAMP.atqZ(G[0]):null,C.humoN,C.zanja]");chk('Llegan quemados: el que arde pega 1 menos',r[2]==1 and r[3]==1 and (r[0] is None or r[1]==r[0]-1),r)
         r=await j("await J('doblecarga');await J('crater');await J('granada',0);return [V(),G.map(z=>z.supr)]");chk('Carga completa: 4 → 6 y pegan menos',r[0]==[6,6,6] and all(x>=1 for x in r[1]),r)
-        r=await j("await J('pedirfuego',0);const a=V();await CAMP.finRonda();return [a,V()]",sq=['zapador','escopetero','ametrallador','senalero','capellan']);r2=await j("await J('pedirfuego',0);await CAMP.finRonda();return V()",sq=['zapador','zapador','zapador','capellan','capellan']);chk('Fuego a la orden: 5 con Señalero, 3 sin él',min(r[1])>=5 and min(r2)==3,[r,r2])
+        r=await j("await J('pedirfuego',0);const a=V();await CAMP.finRonda();return [a,V()]",sq=['zapador','escopetero','ametrallador','senalero','capellan']);r2=await j("await J('pedirfuego',0);await CAMP.finRonda();return V()",sq=['zapador','zapador','zapador','capellan','capellan']);chk('Fuego a la orden: 6 con Señalero, 4 sin él',min(r[1])>=6 and min(r2)==4,[r,r2])
         r=await j("await J('marcado',0);await J('gracia');return [V(),G[0].marca]");chk('Tiro de gracia: 3 o más y sigue marcado',r[0][0]>=3 and r[0][1]==0 and r[1]>0,r)
         r=await j("await J('contragolpe',0);const a=V();await J('cubierto');await J('contragolpe',0);return [a,V(),C.mesa.filter(u=>u.pos<3).map(u=>u.blind+u.fijo)]");chk('El muro pega: 0 → 6 a los tres',r[0]==[0,0,0] and r[1]==[6,6,6],r)
         r=await j("await J('firmes');await J('atrincherarse');G.forEach(z=>z.atq=0);await CAMP.finRonda();const a=V();C.mando=9;await J('contragolpe',0);return V().map((x,i)=>x-a[i])");chk('De aquí no me muevo: el Blindaje sigue a la otra ronda',r==[6,6,6],r)
