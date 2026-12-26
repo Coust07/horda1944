@@ -44,27 +44,27 @@ async def main():
         await pelea('combate');await combatir();await ev("DADOS.D.u[2].hp=0");await g.click('[data-dd="retira"]');await w(300);t=await ev("document.querySelector('#dd [data-dd=retira]').textContent");chk('la bandera pide confirmar',t=='¿SEGURO?',t)
         await g.click('[data-dd="retira"]');await w(1500);r=await ev("({fase:CAMP.fase,dia:CAMP.P.dia,fin:CAMP.P.fin,dd:!!document.getElementById('dd'),nota:(CAMP.P.nota||[]).join(' '),v:CAMP.P.plantel.filter(s=>!s.caido).length})")
         chk('retirarse te regresa al búnker, pasa el día y nadie muere',r['fase']=='bunker' and r['dia']==2 and not r['fin'] and not r['dd'] and r['v']==6 and 'retiraste' in r['nota'],r)
-        # ---- 6. cae el pelotón entero: se pierde la partida (Raúl, 24-dic 20:43)
+        # ---- 6. cae el pelotón entero: desde la v0.99.160 despiertan en el búnker (Raúl, 26-dic 03:29; antes, 24-dic 20:43, se perdía la partida). Lo demás va en t441
         await pelea('combate');await combatir();await acaba("D.u.forEach(u=>u.hp=0)")
         r=await ev("({fase:CAMP.fase,fin:CAMP.P.fin,salud:CAMP.P.salud,dd:!!document.getElementById('dd')})")
-        chk('si cae el pelotón entero se pierde la partida',r['fin']=='caiste' and r['fase']=='fin' and r['salud']==0 and not r['dd'],r)
+        chk('si cae el pelotón entero ya no se pierde la partida: despiertan en el búnker con 1 de vida',not r['fin'] and r['fase']=='bunker' and r['salud']==1 and not r['dd'],r)
         # ---- 7. muere un soldado; muere el sargento
         await pelea('combate');await combatir();await acaba("D.u[1].hp=0;D.u[1].muerto=1;D.z.forEach(z=>z.hp=0)")
         r=await ev("({fase:CAMP.fase,caido:CAMP.P.plantel.find(s=>s.id==="+str(pl[0][0])+").caido,bajas:CAMP.P.stats.bajas})");chk('el que se muere en los dados queda muerto en la campaña',r['fase']=='premio' and r['caido'] and r['bajas']==1,r)
-        await pelea('combate');await combatir();await acaba("D.u[0].hp=0;D.u[0].muerto=1;D.z.forEach(z=>z.hp=0)");r=await ev("[CAMP.P.fin,CAMP.fase]");chk('si muere el sargento se acaba la partida',r[0]=='caiste',r)
+        await pelea('combate');await combatir();await acaba("D.u[0].hp=0;D.u[0].muerto=1;D.z.forEach(z=>z.hp=0)");r=await ev("[CAMP.P.fin,CAMP.fase,CAMP.P.salud]");chk('si muere el sargento tampoco se acaba: despiertan en el búnker',not r[0] and r[1]=='bunker' and r[2]==1,r)
         # ---- 8. élite: escoges 1 de 3 · tienda con cartas de dados
         r=await pelea('elite');chk('la élite trae a su élite',any(z in ['Centinela ciego','Madre de ratas'] or True for z in r['dd']['Z']) and len(r['dd']['Z'])>=1,r['dd']);await combatir();await acaba("D.z.forEach(z=>z.hp=0)")
         r=await ev("CAMP.P.premio&&CAMP.P.premio.botin");chk('élite: escoges 1 de 3 cartas',r and r[0]['t']=='cartas' and len(r[0]['ks'])==3 and all(k.startswith('d_') for k in r[0]['ks']),r);await g.screenshot(path='/tmp/t418-elite.png')
         r=await ev("(()=>{CAMP.turbo=true;const P=CAMP.P;P.premio=null;P.legado=[];CAMP.regresar();P.toca=null;P.rac=20;const T0=P.tienda,n=P.mazo.length;CAMP.turbo=false;CAMP.pintar();return {k:T0.k,k2:T0.k2,n}})()")
         chk('el Intendente vende dos cartas de dados',r['k'].startswith('d_') and r['k2'] and r['k2'].startswith('d_') and r['k']!=r['k2'],r);n0=r['n'];await ev("document.querySelectorAll('.cModal [data-a]').forEach(e=>{if(/amuNo|noabre/.test(e.dataset.a))e.click()})");await w(300)
         await g.click('[data-a="tienda"]');await w(500);await g.screenshot(path='/tmp/t418-tienda.png');await g.click('[data-a="tCompra"]');await w(500);r=await ev("[CAMP.P.mazo.length,CAMP.P.rac]");chk('comprar una carta cuesta 4 raciones y entra a la baraja',r==[n0+1,16],r)
-        # ---- 9. el jefe: Mammon solo, y a la mitad rompe su carta
+        # ---- 9. el jefe: Mammon solo, y en su tercera parte rompe su carta
         r=await pelea('jefe');chk('el jefe del mapa 1 es Mammon, solo',r['dd']['Z']==['Mammon'],r['dd']);h=await ev("document.querySelector('#camp').innerText");chk('su informe ya no trae las reglas del combate viejo','roba el nombre' not in h and 'rompe su carta' in h,h[:500])
-        await combatir();await ev("(async()=>{const D=DADOS.D,z=D.z[0],u=D.u.find(x=>x.id===D.ord[D.i]);await DADOS._.hiereZ(z,z.hp-Math.floor(z.max/2)+3,'bala',{u});DADOS._.pasa()})()")
+        await combatir();await ev("(async()=>{const D=DADOS.D,z=D.z[0],u=D.u.find(x=>x.id===D.ord[D.i]);z.et=2;z.trae=null;z.robR=D.ronda;await DADOS._.hiereZ(z,z.hp,'bala',{u});DADOS._.pasa()})()")
         try:
             await g.wait_for_function("document.querySelector('#dd .mamS')&&DADOS.D.z[0].sue===1",timeout=30000);ok=True
         except Exception as e:ok=False
-        chk('a la mitad de su vida Mammon rompe su carta y sale',ok);await w(1500);await g.screenshot(path='/tmp/t418-mammon.png')
+        chk('al entrar a su tercera parte Mammon rompe su carta y sale (v0.99.162; antes era a la mitad de su vida)',ok);await w(1500);await g.screenshot(path='/tmp/t418-mammon.png')
         r=await ev("(()=>{const c=document.querySelector('#dd .mamS'),g=c.getContext('2d'),d=g.getImageData(0,0,c.width,c.height).data;let n=0;for(let i=3;i<d.length;i+=40)if(d[i]>200)n++;return [n,document.querySelector('#dd .ddC.z').className]})()");chk('se ve su cuerpo y su ficha queda de letrero',r[0]>300 and 'suelto' in r[1],r)
         await g.wait_for_function("DADOS.D&&(DADOS.D.fin||("+TURNO+"))",timeout=120000);await ev("(()=>{const D=DADOS.D;D.u.forEach(u=>{if(!u.muerto&&u.hp<=0)u.hp=5})})()")
         await ev("(async()=>{const D=DADOS.D,z=D.z[0],u=D.u.find(x=>x.hp>0);await DADOS._.hiereZ(z,999,'bala',{u,cri:1});DADOS._.pasa()})()");await g.wait_for_function("DADOS.D&&DADOS.D.fin",timeout=60000);await w(2600);r=await ev("document.querySelectorAll('#dd .mamS').length");await g.click('[data-dd="sigueC"]');await w(1500)

@@ -327,3 +327,52 @@
 .zo .foso{position:absolute;right:7%;top:26%;padding:.12em .55em .05em;font:400 .68em var(--st);letter-spacing:.06em;color:#eadfc7;background:#1c1710e6;border:.08em solid #81755a;border-radius:.25em;pointer-events:none}
 /* la ventana de escoger carta (Canal abierto, Carta marcada): con un montón grande los botones se quedan a la vista */
 #dd .ddS.pk .pkb{position:sticky;bottom:-1.6em;z-index:5;padding:.9em 0 .7em;background:linear-gradient(#ecdcb400,#ecdcb4f5 38%)}
+
+/* v0.99.155 · la tierra que arde y el muro de fuego en la mesa; la habilidad que le arrancaron */
+.zo .foso.ard{top:39%;color:#ffd9a0;border-color:#c9701f;background:#2a1206e6}
+.zo .foso.ard.mu{top:52%}
+#dd .ddC .hb s.arr{opacity:.28;filter:grayscale(1);outline:.08em solid #b23;outline-offset:-.08em}
+/* 26-dic · la fila preferida en la ficha de la pelea (la figurita del búnker) */
+.ddC .gp{position:absolute;left:50%;top:-.62em;transform:translateX(-50%);z-index:4;display:flex;gap:.1em;align-items:flex-start;padding:.14em .2em .12em;background:rgba(10,9,6,.9);border:1px solid #6a5a2a;border-radius:.22em;pointer-events:none;font-style:normal}
+/* arriba, porque abajo la tapa la mano de cartas; si además trae sus revividas, esas suben */
+.ddC:has(>.gp) .rv{top:-1.75em}
+.ddC .gp u{display:block;width:.46em;height:.46em;background:rgba(255,244,220,.3);text-decoration:none}
+.ddC .gp u.r{margin-top:.32em}
+.ddC .gp u.y{background:#ffd23a}
+.ddC .gp u.m{background:#e0362b}
+.ddC .gp.on{border-color:#ffd23a;box-shadow:0 0 .55em rgba(255,210,58,.9)}
+.ddC .gp.mal{border-color:#e0362b;box-shadow:0 0 .55em rgba(224,54,43,.9)}
+/* 26-dic · Raúl: «sí dicen qué cartas son épicas, poco comunes y así, pero tienes que ponerlas de otro color, eso ya se manejaba». La carta entera toma el color de su rareza
+   (los de siempre: verde poco común, azul rara, morado épica, dorado legendaria); la común se queda como estaba */
+#dd .ddA:has(>var.rz.poc){border-color:#3fa02f;background:linear-gradient(#17401a,#171a1c 44%)}
+#dd .ddA:has(>var.rz.rar){border-color:#3f7fe0;background:linear-gradient(#142c58,#171a1c 44%)}
+#dd .ddA:has(>var.rz.epi){border-color:#9a4be0;background:linear-gradient(#361a58,#171a1c 44%)}
+#dd .ddA:has(>var.rz.leg){border-color:#e6b422;background:linear-gradient(#4a380a,#171a1c 44%)}
+#dd .ddA:has(>var.rz.poc)>b{color:#c4f2b4}
+#dd .ddA:has(>var.rz.rar)>b{color:#bcd6ff}
+#dd .ddA:has(>var.rz.epi)>b{color:#dfc2ff}
+#dd .ddA:has(>var.rz.leg)>b{color:#ffe49a}
+
+/* v0.99.159 · el turno extra en la fila, el plan que deja ver el Ojo de Abaddon y la carta con pacto */
+#dd .fl .tn.xt{outline:.12em solid #ffd23a;outline-offset:-.06em}
+#dd .fl .tn.xt b{background:#ffd23a;color:#1a1408}
+.ddC .ojo{position:absolute;left:50%;top:-1.3em;transform:translateX(-50%);z-index:5;white-space:nowrap;max-width:190%;overflow:hidden;text-overflow:ellipsis;font:400 .56em/1.55 var(--st);font-style:normal;letter-spacing:.02em;padding:0 .55em;color:#ffe9b8;background:#32184aee;border:1px solid #9a6bd0;border-radius:.25em;pointer-events:none}
+#dd .ddA.pac{box-shadow:inset 0 0 0 .09em #b3271a,0 0 .5em rgba(179,39,26,.55)}
+#dd .ddA.pac>b{color:#ffb9a8}
+
+/* v0.99.160 · letrero al pasar el mouse sobre un símbolo */
+#ddTip{position:fixed;left:0;top:0;z-index:9000;max-width:23em;padding:.5em .75em .58em;background:#202622;color:#EADFC7;border:.08em solid #81755A;border-radius:.28em;box-shadow:0 .35em 1.1em #000b;font:500 1em/1.32 'Source Sans 3',sans-serif;letter-spacing:.005em;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .1s}
+#ddTip.on{opacity:1;visibility:visible}
+#ddTip>b:first-child{display:block;margin-bottom:.12em;font:400 .98em/1.2 var(--st);letter-spacing:.07em;color:#fff}
+#ddTip b{font-weight:700;color:#fff}#ddTip i{font-style:normal;font-weight:600;color:#cbbf9d}#ddTip b i{color:inherit;font-weight:inherit}
+#ddTip small{display:block;margin-top:.3em;font-size:.9em;color:#a59b80}#ddTip .li{color:#b9d08a}#ddTip em{font-style:normal;color:#a59b80}
+@media (prefers-reduced-motion:reduce){#ddTip{transition:none}}
+
+/* v0.99.162 · Mammon en 3 partes: las rayas de los tercios en su vida y las cartas que le giran alrededor */
+#dd .ddC .pg{position:relative}#dd .ddC .pg u{position:absolute;top:0;bottom:0;width:.07em;background:#EADFC7;opacity:.85}
+#dd .ddC .mOrb{position:absolute;left:50%;top:40%;width:0;height:0;pointer-events:none}
+#dd .ddC .mOrb b{position:absolute;left:0;top:0;animation:mOrbX 3s ease-in-out infinite alternate,mOrbZ 6s step-end infinite;animation-delay:var(--d),var(--d)}
+#dd .ddC .mOrb b i{position:absolute;left:calc(-1.3em*var(--k));top:calc(-1.85em*var(--k));width:calc(2.6em*var(--k));height:calc(3.7em*var(--k));border-radius:.16em;background:#1a1410 center/cover no-repeat;box-shadow:0 0 0 .07em #EADFC7,0 .2em .5em rgba(0,0,0,.8);animation:mOrbY 3s ease-in-out infinite alternate;animation-delay:calc(var(--d) - 1.5s)}
+@keyframes mOrbX{from{transform:translateX(calc(-5.3em*var(--k)))}to{transform:translateX(calc(5.3em*var(--k)))}}
+@keyframes mOrbY{from{transform:translateY(calc(-1.3em*var(--k))) scale(.72);filter:brightness(.45)}to{transform:translateY(calc(1.3em*var(--k))) scale(1.06);filter:brightness(1.05)}}
+@keyframes mOrbZ{0%{z-index:7}50%{z-index:-1}}

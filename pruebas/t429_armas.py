@@ -56,11 +56,11 @@ async def main():
         # ============ 7. el Intendente vende 2 ============
         await ev("(()=>{const P=CAMP.P;P.fuera=false;P.rac=30;P.tienda=null;CAMP.wpArm().length=0;CAMP.turbo=false;CAMP.pintar()})()");await w(400);await g.click('[data-a="tienda"]');await w(500)
         t=await ev("(()=>{const B=[...document.querySelectorAll('.wpT [data-a=wpCompra]')];return {n:B.length,tx:B.map(e=>e.innerText.replace(/\\s+/g,' ')),th:(document.querySelector('.wpTh')||{}).innerText||'',w:CAMP.P.tienda.w.map(w=>[w.rg,w.tp,CAMP.wpPrecio(w),CAMP.wpMod(w)]),img:B.map(e=>getComputedStyle(e.querySelector('i')).backgroundImage.includes('c-'))}})()")
-        chk('el Intendente enseña el ARMERO DEL BÚNKER con 2 a la venta: modelo, rango, tipo, rareza, bono, para quién y su precio en raciones',t['n']==2 and 'ARMERO' in t['th'] and all(str(x[2])+' raciones' in t['tx'][i] and x[3] in t['tx'][i] and f'Rango {x[0]} · Tipo {x[1]} · Común' in t['tx'][i] and 'de daño' in t['tx'][i] for i,x in enumerate(t['w'])) and all(t['img']) and all(x[2]==(4 if x[0]=='E' else 6) for x in t['w']),t)
+        chk('el Intendente enseña el ARMERO DEL BÚNKER con 2 a la venta: modelo, rango, tipo, rareza, bono, para quién y su precio en raciones',t['n']==2 and 'ARMERO' in t['th'] and all(t['tx'][i].rstrip().endswith(str(x[2])) and x[3] in t['tx'][i] and f'Rango {x[0]} · Tipo {x[1]} · Común' in t['tx'][i] and 'de daño' in t['tx'][i] for i,x in enumerate(t['w'])) and all(t['img']) and all(x[2]==(4 if x[0]=='E' else 6) for x in t['w']),t)
         await g.screenshot(path='/tmp/t429-intendente.png')
         await g.click('.wpT [data-a="wpCompra"][data-i="0"]');await w(500)
-        t2=await ev("(()=>{const B=[...document.querySelectorAll('.wpT [data-a=wpCompra]')];return [CAMP.P.rac,CAMP.wpArm().length,B[0].disabled,B[0].innerText.includes('Vendida'),B[1].disabled]})()")
-        chk('compras una: baja las raciones, se va al armero y ya no se puede comprar otra vez',t2==[30-t['w'][0][2],1,True,True,False],t2)
+        t2=await ev("(()=>{const B=[...document.querySelectorAll('.wpT [data-a=wpCompra]')],w=CAMP.P.tienda.w[0];return [CAMP.P.rac,CAMP.wpArm().some(x=>x.id===w.id)||!!CAMP.wpTrae(w)?1:0,B[0].disabled,B[0].innerText.includes('Vendida'),B[1].disabled]})()")
+        chk('compras una: baja las raciones, se va al armero (o se la pone sola el de su familia, desde la v0.99.159) y ya no se puede comprar otra vez',t2==[30-t['w'][0][2],1,True,True,False],t2)
         await ev("document.querySelector('[data-a=tX]').click()");await w(300)
         # ============ 8. la élite suelta una ============
         await ev("(async()=>{const P=CAMP.P;P.fuera=true;const n=P.mapa.N.find(x=>x.t==='combate');CAMP.turbo=false;await CAMP.prepararPelea(n,'elite',false)})()");await w(600)
@@ -70,8 +70,8 @@ async def main():
         for _ in range(8):
             if await ev("!!document.querySelector('.vf-wp')"):break
             await ev("(()=>{const q=s=>document.querySelector(s);const a=q('[data-a=b3s][data-i=\"0\"]');if(a&&!q('.sel[data-a=b3s]')){a.click();return}for(const s of ['[data-a=amuSi]','[data-a=b3][data-i]','[data-a=ascsel][data-i=\"0\"]','[data-a=asc]','[data-a=bts][data-i=\"1\"]:not(.sel)','[data-a=botin]']){const e=q(s);if(e&&!e.disabled){e.click();return}}})()");await w(900)
-        t=await ev("(()=>{const e=document.querySelector('.vf-wp'),R=CAMP.P.premio||{};return [e?e.innerText.replace(/\\s+/g,' '):'',R.wp?[R.wp.rg,R.wp.rar,CAMP.wpMod(R.wp)]:null,CAMP.wpArm().length]})()")
-        chk('al ganarle a una élite sale un arma de rango D que no es común, se guarda en el armero y la victoria lo dice',t[1] is not None and t[1][0]=='D' and t[1][1]!='com' and t[2]==n0+1 and 'Arma encontrada' in t[0] and t[1][2] in t[0] and 'armero' in t[0],t)
+        t=await ev("(()=>{const e=document.querySelector('.vf-wp'),R=CAMP.P.premio||{};return [e?e.innerText.replace(/\\s+/g,' '):'',R.wp?[R.wp.rg,R.wp.rar,CAMP.wpMod(R.wp)]:null,R.wp&&(CAMP.wpArm().some(x=>x.id===R.wp.id)||!!CAMP.wpTrae(R.wp))?1:0]})()")
+        chk('al ganarle a una élite sale un arma de rango D que no es común, se guarda en el armero (o se la pone sola quien la puede usar) y la victoria lo dice',t[1] is not None and t[1][0]=='D' and t[1][1]!='com' and t[2]==1 and 'Arma encontrada' in t[0] and t[1][2] in t[0] and ('armero' in t[0] or 'Se la puso' in t[0]),t)
         if await ev("!!document.querySelector('.vf-wp')"):
             await ev("document.querySelector('.vf-wp').scrollIntoView({block:'center'})");await w(400);await g.screenshot(path='/tmp/t429-victoria.png')
         chk('sin errores de página en la partida suelta',E==[],E)

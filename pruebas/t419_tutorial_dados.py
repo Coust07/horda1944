@@ -66,12 +66,12 @@ async def main():
         # ---- en la pelea, el botón ? la abre en lo que tienes enfrente
         await pelea();await g.wait_for_function(TURNO,timeout=90000);await w(400);u=await ev("(()=>{const D=DADOS.D,u=D.u.find(x=>x.id===D.ord[D.i]);return {cor:u.cor,img:u.img}})()")
         await g.click('#dd [data-dd="reg"]');await w(500);r=await ev(G);chk('sin nada escogido abre en Turnos, con tu fila de verdad y el que va',r['p']=='turnos' and r['fila'][0].endswith(u['cor']+'*') and u['cor'] in r['mc'] and r['vo']=='Volver al juego',r);await g.click('#dd .ddGC .gvo');await w(300)
-        await g.click('#dd .bs [data-dd="acc"]');await w(300);x=await ev("(()=>{const D=DADOS.D,A=DADOS._,u=D.u.find(q=>q.id===D.ord[D.i]),a=D.sel.a;return {b:a.b,n:a.n,k:a.k,cor:u.cor}})()")
+        await g.click('#dd .bs [data-dd="acc"]');await w(300);x=await ev("(()=>{const D=DADOS.D,A=DADOS._,u=D.u.find(q=>q.id===(D.xtA||D.ord[D.i])),a=D.sel.a;return {b:a.b,n:a.n,k:a.k,cor:u.cor}})()")
         await g.click('#dd [data-dd="reg"]');await w(500);r=await ev(G);await g.screenshot(path='/tmp/t419-guia-pelea.png')
         if x['k']=='atq':
             ca=int(''.join(ch for ch in r['mc'].split()[0] if ch.isdigit()) or 0);chk('con un ataque escogido abre en Dados, con el bono de ese soldado y el escudo de ese enemigo (aunque ahorita no alcance a nadie)',r['p']=='dados' and f"+ {x['b']} de bono" in r['cj'] and x['cor'] in r['tx'] and x['n'] in r['tx'] and ('te sirve' in r['tx'] or 'le serviría' in r['tx']) and ca>=8 and str(ca) in r['cj'],[r,x])
         else:chk('con un ataque escogido abre en Dados',r['p'] in ('dados','turnos','cartas'),[r,x])
         await g.click('#dd .ddGC .gvo');await w(300);r=await ev("[!!(DADOS.D.sel&&DADOS.D.sel.a),!!document.querySelector('#dd .ddGC')]");chk('«Volver al juego» te deja con lo mismo escogido',r==[True,False],r)
-        r=await ev("(()=>{const D=DADOS.D,A=DADOS._,u=D.u.find(q=>q.id===D.ord[D.i]),c=A.copia('botiq');D.mano.push(c);D.sel={a:A.acDe(u,c),c,no:''};DADOS.guia();return 1})()");await w(400);r=await ev(G);chk('con una carta escogida abre en Cartas, con esa carta en el marco',r['p']=='cartas' and r['grande']=='Botiquín',r);await ev("DADOS.guiaCierra();DADOS.finCamp('retira')");await w(800)
+        r=await ev("(()=>{const D=DADOS.D,A=DADOS._,u=D.u.find(q=>q.id===(D.xtA||D.ord[D.i])),c=A.copia('botiq');D.mano.push(c);D.sel={a:A.acDe(u,c),c,no:''};DADOS.guia();return 1})()");await w(400);r=await ev(G);chk('con una carta escogida abre en Cartas, con esa carta en el marco',r['p']=='cartas' and r['grande']=='Botiquín',r);await ev("DADOS.guiaCierra();DADOS.finCamp('retira')");await w(800)
         chk('sin errores',not E,E);await b.close();print('t419:',OK,'OK',MAL,'MAL')
 asyncio.run(main())

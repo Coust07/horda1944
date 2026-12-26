@@ -1043,6 +1043,7 @@ body.dAlt .c.ene .dorso{background-image:url(dorso.jpg);box-shadow:none}
 <script src="i18n.js"></script>
 <script src="fogata.js"></script>
 <script src="cam1-fogata.js"></script>
+<script src="cam2-fogata.js"></script>
 <script src="frases-combate.js"></script>
 <script src="biografias.js"></script>
 <script src="mammon-suelto.js"></script>
@@ -4147,7 +4148,7 @@ let UNI=null;const uniOn=()=>ETAPA1&&!!window.CAMP&&!!CAMP.estado;
 function cuaSync(){UNI=null;if(!uniOn())return false;const e=CAMP.hayCamp()&&CAMP.estado();document.body.classList.add('uni');if(!e)return false;UNI=e;if(!heroe)heroe=HEROES.find(x=>x.id===e.heroe)||HEROES[0];dia=e.dia;sum=e.rac;vida=e.salud;infec=Math.min(INF_MAX,e.inf);return true}
 // hoy alguien del pelotón quiere platicar (CAMP.fogQuien): la fogata está encendida; si ya platicaron, sigue encendida hasta mañana
 const uniQ=()=>UNI&&CAMP.fogQuien?CAMP.fogQuien():null;
-function uniNoche(){if(!uniOn()||!heroe||!CAMP.fogQuien)return;const c=camp(),q=uniQ();c.pend=q?'u':0;c.noche=q||CAMP.fogHoy()?1:0;const b=$('irFog');if(b){b.classList.toggle('on',!!q);if(q)b.innerHTML=`<i style="background-image:url(${q.img})"></i><span><b>${dual('LA FOGATA','THE CAMPFIRE')}</b><small>${dual(`${q.nom} te hace un lugar`,`${q.nom} makes room for you`)}</small></span>`}}
+function uniNoche(){if(!uniOn()||!heroe||!CAMP.fogQuien)return;const c=camp(),q=uniQ();c.pend=q?'u':0;c.noche=q||CAMP.fogHoy()?1:0;const b=$('irFog');if(b){b.classList.toggle('on',!!q);if(q)b.innerHTML=`<i style="background-image:url(${q.fimg||q.img})"></i><span><b>${dual('LA FOGATA','THE CAMPFIRE')}</b><small>${q.f==='mesa'?dual('Todos en la única mesa','Everyone at the only table'):dual(`${q.nom} te hace un lugar`,`${q.nom} makes room for you`)}</small></span>`}}
 function uniBotones(){if(!uniOn())return;uniNoche();const b=$('irBatalla'),t=$('irTienda');
  b.querySelector('span').innerHTML=dual('LA PUERTA','THE DOOR');const I=CAMP.mesaInfo&&CAMP.mesaInfo(),q=$('irPel');b.querySelector('small').innerHTML=I&&I.mapas>1?dual('Salir al mapa '+I.mapa,'Out to map '+I.mapa):dual('Salir al mapa','Out to the map');
  if(q)q.innerHTML=`<span><b>${dual('PELOTÓN','PLATOON')}</b><small class="${I&&(I.faltan||I.mal)?'poco':''}">${I?dual('Salen','Going')+' '+I.van+'/'+I.max+(I.mal?' · '+I.mal+' '+dual('al rojo','in the red'):''):''}</small>${I&&(I.toca||I.arma)?`<em>${I.toca?'!':'▲'}</em>`:''}</span>`;
@@ -4326,7 +4327,7 @@ function medirCamp(id){
    else if(c.pend==='h'&&comp){el.classList.add('invita');el.querySelector('.sentarse').textContent=dual('ESCUCHAR SU HISTORIA','HEAR HIS STORY');
     pie=dual(`${gente[0].nom} se queda mirando el fuego. Parece que quiere contarte algo.`,`${gente[0].nom} keeps staring at the fire. Looks like he wants to tell you something.`)}
    else if(uq){el.classList.add('invita');el.querySelector('.sentarse').textContent=dual('SENTARTE JUNTO AL FUEGO','SIT BY THE FIRE');
-    pie=dual(`${uq.nom} te hace un lugar junto al fuego.`,`${uq.nom} makes room for you by the fire.`)}
+    pie=uq.f==='mesa'?dual('Esta noche todos se amontonan en la única mesa.','Tonight everyone squeezes around the only table.'):dual(`${uq.nom} te hace un lugar junto al fuego.`,`${uq.nom} makes room for you by the fire.`)}
    else if(c.pend&&comp){el.classList.add('invita');el.querySelector('.sentarse').textContent=dual('SENTARTE JUNTO AL FUEGO','SIT BY THE FIRE');
     pie=dual(`${gente[0].nom} te hace un lugar junto al fuego.`,`${gente[0].nom} makes room for you by the fire.`)}
    else pie=intFogata()||favFogata()||comentFogata()||(c.platico===dia?dual('La plática terminó. El fuego sigue encendido.','The talk is over. The fire is still burning.'):ahi.length?dual('El fuego está encendido. Aquí por fin se puede respirar.','The fire is lit. Out here you can finally breathe.'):dual('El fuego está encendido, pero no hay nadie más.','The fire is lit, but nobody else is here.'))}
@@ -4372,7 +4373,7 @@ let fogTeclas=null;
 // una línea en el cuadro de diálogo: suena su tramo y el texto se escribe; un toque completa el texto y otro la salta
 function fogLinea(p,texto,tm,clase=''){
  return new Promise(ok=>{const el=$('fogata'),d=el.querySelector('.fogDlg'),sp=d.querySelector('.dice');
-  d.className='fogDlg on '+clase;d.querySelector('i').style.backgroundImage=`url(${p.img})`;d.querySelector('.quien').textContent=p.nom.toUpperCase();
+  d.className='fogDlg on '+clase;d.querySelector('i').style.backgroundImage=`url(${p.fimg||p.img})`;d.querySelector('.quien').textContent=p.nom.toUpperCase();
   el.querySelectorAll('.sent').forEach(x=>x.classList.toggle('habla',x.dataset.k===p.k));
   sp.className='dice'+(clase.includes('acc')?' acc':'');const tk=sp._tk=(sp._tk||0)+1;sp.textContent='';let i=0,escrito=false;
   const esc1=()=>{if(sp._tk!==tk)return;if(i>=texto.length){escrito=true;return}sp.textContent+=texto[i++];setTimeout(esc1,22/vel)};esc1();
@@ -4395,18 +4396,26 @@ function fogSuma(k,n,ancho){const t=$('fogata').querySelector(`.sent[data-k="${k
  const em=t.querySelector('u em');if(em)em.style.width=Math.min(100,ancho)+'%'}
 let fogHablando=false;
 // 22-dic · las pláticas del mapa 1 de Sánchez (CAM1): momentos con 3 respuestas, sus líneas fijas con voz y un cierre
-async function platicaUni(){const q=uniQ();if(!q||fogHablando)return;fogHablando=true;const c=camp(),el=$('fogata'),F=CAM1.fogata[q.f],R=[],mx=F.pasos.length*2;let am=0,hecha=false;
- const yo={k:'yo',img:imgFog(heroe),nom:'Sánchez'},dicho=(p,x,cl)=>{const a=Object.keys(CAM1.t).find(k=>CAM1.t[k][x]),t=CAM1.x[x];return fogLinea({...p,src:`voz/${a}.mp3`},'“'+dual(t[1],t[0])+'”',sonido?CAM1.t[a][x]:null,cl)},
- linea=async x=>{if(typeof x!=='string'){if(x.sfx)audio(x.sfx,.8);await fogLinea({...q,nom:''},dual(x.ac[1],x.ac[0]),null,'acc');return dormir(x.sfx?900:250)}
-  /^s\d+$/.test(x)?await dicho(yo,x,'tu'):await dicho(q,x);await dormir(200)};
+async function platicaUni(){const q=uniQ();if(!q||fogHablando)return;fogHablando=true;const K=q.cam===2&&typeof CAM2!=='undefined'?CAM2:CAM1,mesa=q.f==='mesa',c=camp(),el=$('fogata'),F=mesa?null:K.fogata[q.f],R=[],mx=mesa?1:F.pasos.length*2,G=mesa?CAMP.mesaGente():[];let am=0,hecha=false;
+ const yo={k:'yo',img:imgFog(heroe),nom:'Sánchez'},arch=x=>Object.keys(K.t).find(k=>K.t[k][x]),dicho=(p,x,cl)=>{const a=arch(x),t=K.x[x];return fogLinea({...p,src:`voz/${a}.mp3`},'“'+dual(t[1],t[0])+'”',sonido?K.t[a][x]:null,cl)},
+ // quién dice cada línea: las s… son de Sánchez; en la mesa, por su archivo (Miller, El Viejo) o por la tabla de la mesa (los demás)
+ de=x=>{if(/^s\d+$/.test(x))return yo;if(!mesa)return q;const a=arch(x)||'',f=a.endsWith('miller')?'miller':a.endsWith('viejo')?'viejo':Object.keys(K.mesa.come).find(w=>K.mesa.come[w]===x||K.mesa.pide[w]===x);return G.find(g=>g.f===f)||{...q,nom:''}},
+ linea=async x=>{if(typeof x!=='string'){if(x.si){if(CAMP.cmSi(x.si))for(const y of x.l)await linea(y);return}if(x.sfx)audio(x.sfx,.8);await fogLinea({...q,nom:''},dual(x.ac[1],x.ac[0]),null,'acc');return dormir(x.sfx?900:250)}
+  const p=de(x);await dicho(p,x,p===yo?'tu':'');await dormir(200)},
+ // las respuestas: solo las que tocan (si), se guarda su número de siempre, y Sánchez la dice en voz alta (26-dic)
+ elige=async ops=>{const V=ops.map((o,i)=>[o,i]).filter(v=>CAMP.cmSi(v[0].si)),e=await fogElige({L:V.map(v=>[v[0].t[0],v[0].t[1],v[0].acc])}),o=V[e][0];R.push(V[e][1]);
+  if(o.v)await dicho(yo,o.v,'tu');else{if(o.sfx)audio(o.sfx,.8);await fogLinea(yo,o.acc?dual(o.t[1],o.t[0]):'“'+dual(o.t[1],o.t[0])+'”',null,'tu'+(o.acc?' acc':''))}return o};
  el.classList.remove('invita');el.classList.add('platica');ambFuego(.32);const tit=(i,p)=>el.querySelector('.fogTit').textContent=q.nom.toUpperCase()+(i<0?'':(F.pasos.length>1?` ${i+1}/${F.pasos.length}`:'')+' · '+dual(p.t[1],p.t[0]).toUpperCase());
  try{tit(-1);await Promise.all([dormir(700),fogListo()]);
-  for(let i=0;i<F.pasos.length;i++){const p=F.pasos[i];tit(i,p);for(const x of p.l)await linea(x);
-   const e=await fogElige({L:p.op.map(o=>[o.t[0],o.t[1],o.acc])}),o=p.op[e];R.push(e);await fogLinea(yo,o.acc?dual(o.t[1],o.t[0]):'“'+dual(o.t[1],o.t[0])+'”',null,'tu'+(o.acc?' acc':''));
-   am+=o.p;fogSuma(q.k,o.p,am/mx*100);for(const x of o.r)await linea(x);if(i<F.pasos.length-1)await dormir(500)}
-  for(const x of F.cierre)await linea(x);hecha=true;await dormir(700);
+  if(mesa){const M=K.mesa,viv=G.map(g=>g.f),P1=Object.keys(M.pide).filter(w=>viv.includes(w)),pr=P1[Math.floor(Math.random()*P1.length)];el.querySelector('.fogTit').textContent=dual(M.tit[1],M.tit[0]).toUpperCase();await linea(M.ac);if(pr)await linea(M.pide[pr]);
+   // contesta cada quien; el que preguntó, casi al final, y El Viejo al último
+   for(const w of M.orden.filter(w=>viv.includes(w)&&M.come[w]&&w!==pr&&w!=='viejo').concat(pr&&pr!=='viejo'&&M.come[pr]?[pr]:[]).concat(viv.includes('viejo')?['viejo']:[]))await linea(M.come[w]);
+   if(CAMP.mesaFalta())await linea(M.falta);const o=await elige(M.op);am+=o.p;for(const x of o.r)await linea(x)}
+  else{for(let i=0;i<F.pasos.length;i++){const p=F.pasos[i];tit(i,p);for(const x of p.l)await linea(x);
+   const o=await elige(p.op);am+=o.p;fogSuma(q.k,o.p,am/mx*100);for(const x of o.r)await linea(x);if(i<F.pasos.length-1)await dormir(500)}
+  for(const x of F.cierre)await linea(x)}hecha=true;await dormir(700);
  }finally{fogHablando=false;fogTeclas=null;el.classList.remove('platica');el.querySelector('.fogDlg').className='fogDlg';el.querySelectorAll('.sent').forEach(x=>x.classList.remove('habla'));
-  if(hecha){CAMP.fogFin(q.f,R,am);c.platico=dia}uniNoche();if(pantallaAct==='fogata'){medirCamp('fogata');ambCamp('fogata')}}}
+  if(hecha){CAMP.fogFin(q.f,R,am,q.cam);c.platico=dia}uniNoche();if(pantallaAct==='fogata'){medirCamp('fogata');ambCamp('fogata')}}}
 async function platicaFogata(){
  const c=camp();if(fogHablando||!c.noche||!c.pend)return;if(c.pend==='u')return platicaUni();if(c.pend==='v')return platicaVictoria();if(c.pend==='h')return historiaFogata();if(!companero||companero.muerto)return;fogHablando=true;
  const el=$('fogata'),k=(c.fn||0)+1,p=fogComp(),o=FOG.op[companero.id][k-1],yo={k:'yo',img:imgFog(heroe),nom:tr(heroe.nom)};
@@ -5138,10 +5147,11 @@ async function prologoJuego(){
 async function comicMapa(src,mapa,hoja){
  try{const r=await fetch(src.split('?')[0],{method:'HEAD',cache:'no-store'});if(!r.ok)return false}catch(e){return false}
  if(musAct){fundirMus(musAct,1.2);musAct=null}ambFuego(0);try{if(vozActual)vozActual.pause()}catch(e){}
+ if(RAD.suena||RAD.src){RAD.cmc=1;radioCallar()}
  const f=document.createElement('iframe');f.id='comicF';f.title=dual('Cómic','Comic');f.allow='autoplay; fullscreen';f.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:9000;background:#000;opacity:0;transition:opacity .6s';
  f.src=src;f.onload=()=>{try{f.contentWindow.focus()}catch(e){}};document.body.appendChild(f);requestAnimationFrame(()=>f.style.opacity=1);
  await new Promise(ok=>{const on=e=>{if(e.source!==f.contentWindow||!e.data||e.data.nmd!=='comic-fin')return;if(e.data.mapa!==mapa||e.data.hoja!==hoja)return;removeEventListener('message',on);ok()};addEventListener('message',on)});
- setTimeout(()=>{f.style.opacity=0;setTimeout(()=>f.remove(),650)},350);return true}
+ setTimeout(()=>{f.style.opacity=0;setTimeout(()=>f.remove(),650)},350);setTimeout(()=>{try{if(RAD.cmc&&!$('comicF')){RAD.cmc=0;sonarMus(musQuiere)}}catch(e){}},1150);return true}
 // plática 7: al darte la moneda negra, tu héroe le pregunta su nombre
 async function nombreIntendente(){const v=$('vend'),b=v.querySelector('b'),im=v.querySelector('i'),q=heroe&&COMP_NOMBRE[heroe.id];if(!q||!tienda.classList.contains('on'))return;
  const lb=b.innerHTML,ib=im.style.backgroundImage,espera=L=>new Promise(r=>setTimeout(r,(L[2][1]-L[2][0])*1000+700));

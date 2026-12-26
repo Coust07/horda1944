@@ -59,7 +59,7 @@ async def main():
                 R.append(o)
             chk(R and R[-1]==q,('los cierra y se muere' if q=='3' else 'con 20 los abre y se levanta')+' '+''.join(sorted(set(R))));await w(900);chk(await ev("!!DADOS.D.u.find(q=>q.n==='Miller').muerto")==(q=='3'),'queda como debe');await ev("DADOS.D.z.forEach(z=>{z.est.ator=1})");await libre()
         # una pelea dura completa en RÁPIDO: la juega el bot y las tiradas tensas las toca un dedo
-        await ev("DADOS._;document.querySelector('[data-dd=fuera]')?.click();0");await ev("(()=>{DADOS.modo(1);DADOS.empieza(DADOS.azar(2));window._b=0;window._o=0;(async()=>{const A=DADOS._;while(DADOS.D&&!DADOS.D.fin){await new Promise(r=>setTimeout(r,25));if(DADOS.ocup||DADOS.D.ini)continue;const D=DADOS.D,u=D.u.find(q=>q.id===D.ord[D.i]);if(!u||u.hp<=0)continue;const o=A.opciones(u)[0];if(o)await A.usa(u,o,o.f);else await A.pasa()}window._b=1})()})()");oj=0;vi=0
+        await ev("DADOS._;document.querySelector('[data-dd=fuera]')?.click();0");await ev("(()=>{DADOS.modo(1);DADOS.empieza(DADOS.azar(2));window._b=0;window._o=0;(async()=>{const A=DADOS._;while(DADOS.D&&!DADOS.D.fin){await new Promise(r=>setTimeout(r,25));if(DADOS.ocup||DADOS.D.ini)continue;const D=DADOS.D,u=D.u.find(q=>q.id===(D.xtA||D.ord[D.i]));if(!u||u.hp<=0)continue;const o=A.opciones(u)[0];if(o)await A.usa(u,o,o.f);else await A.pasa()}window._b=1})()})()");oj=0;vi=0
         for k in range(1500):
             await w(100);q=await ev("[window._b,!!document.querySelector('.ddOj'),!!document.querySelector('#ddLz.me')]")
             if q[0]:break

@@ -322,7 +322,7 @@ S Se mete en ti|15|SAB|3d6|necrótico|1|1|sus,dre|5
 S Todas las caras|14|SAB|2d8|psíquico|2|f|mie|5
 M 1,1
 L 2|1,3
-@Mammon|z-hurtador.jpg|Demonio · mapa 1|17|12d12|9|24,13,21,18,16,21|13|jefe,pavor
+@Mammon|z-hurtador.jpg|Demonio · mapa 1|17|10d12|9|24,13,21,18,16,21|13|jefe,pavor
 A Garra de deuda|8|2d6+5|filo|1|rob
 A Puño de monedas|8|2d8+5|golpe|0|der:17:FUE
 S Onda del cobro|13|DES|3d6|golpe|2|t|der|5
