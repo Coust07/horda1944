@@ -168,6 +168,9 @@ M 1,1
 A Pluma envenenada|6|2d6+3|veneno|1|env:13:CON
 S Interés|14|SAB|2d8|necrótico|2|1|dre|4
 S Embargo|14|SAB||psíquico|2|2|emb|5
+@El Trapichero|z-trapichero.jpg|Muerto mediano|13|5d8|9|10,16,14,14,12,16|2|
+A Naipe con filo|4|1d8+3|filo|1|
+S Te la cambia|12|SAB||psíquico|2|1|cam|4
 @Portaescudos infectado|z-portaescudos.png|Muerto mediano|19|7d8|6|18,8,17,7,10,6|3|
 A Golpe de escudo|6|1d8+4|golpe|0|der:14:FUE
 S Aplasta contra el muro|14|FUE|2d8+4|golpe|0|1|pre,atu|5
@@ -374,7 +377,7 @@ const DD_EST={
  der:['DERRIBADO','De cerca le pegan con ventaja. Pararse le cuesta su acción rápida.',''],pre:['APRESADO','No puede cambiar de fila y pierde 1d6 PG al empezar su turno. Se suelta con su rápida.',''],cie:['CEGADO','Ataca con desventaja y le pegan con ventaja. Dura un turno.',''],
  san:['SANGRA','Pierde 1d4 PG al empezar cada turno, hasta que lo curen.','x'],aci:['ÁCIDO','Tiene menos CA hasta que lo curen.','x'],que:['SE QUEMA','Pierde 1d6 PG al empezar cada turno.','DES'],
  atu:['ATURDIDO','No tiene acción este turno, solo su rápida. Le pegan con ventaja.',''],len:['LENTO','En su turno usa la acción o la rápida, no las dos.',''],mar:['MARCADO','Todos le pegan con ventaja. Dura un turno.',''],mal:['MALDITO','Resta 1d4 a sus ataques y a sus salvaciones.','SAB'],sus:['OYE VOCES','En su turno le pega a un compañero.','']};
-const DD_EFE=Object.assign({rob:['','pierde 3 cartuchos'],tra:['','se le traba el arma: hay que recargar'],sac:['','lo saca de su puesto: cambia de fila'],dre:['','sus PG máximos bajan la mitad del daño'],chu:['','el que muerde recupera la mitad del daño'],lle:['','se lleva de tu mano la última carta que robaste. Si lo matas, regresa'],emb:['','te embarga una carta de la mano: no la puedes jugar mientras él viva']},{});
+const DD_EFE=Object.assign({rob:['','pierde 3 cartuchos'],tra:['','se le traba el arma: hay que recargar'],sac:['','lo saca de su puesto: cambia de fila'],dre:['','sus PG máximos bajan la mitad del daño'],chu:['','el que muerde recupera la mitad del daño'],lle:['','se lleva de tu mano la última carta que robaste. Si lo matas, regresa'],emb:['','te embarga una carta de la mano: no la puedes jugar mientras él viva'],cam:['','te cambia una carta de la mano por otra al azar de tu baraja; la tuya vuelve a tu montón. La carta marcada no la toca']},{});
 const DD_RAS={
  ag:['Aguante de muerto','Si el daño lo deja en 0, tira CON contra 5 + el daño. Si la pasa, queda con 1 PG. No le sirve contra un crítico, el fuego ni una explosión.'],sangriento:['Sangriento','Con la mitad de sus PG o menos, ataca con ventaja.'],
  bajo:['A ras del suelo','Dispararle desde lejos o en medio es con desventaja.'],cuela:['Se cuela','Si te faltan soldados al frente, ataca a los de atrás.'],salto:['Va por los de atrás','La línea del frente no lo detiene.'],
@@ -421,6 +424,24 @@ const DD_H=[
   {id:'colt',n:'Colt 1911',k:'atq',b:5,d:'1d8+2',t:'bala',al:1,cg:7,x:'Pistola. De lejos tira con desventaja.'},
   {id:'vend',n:'Vendar',k:'cura',d:'1d6+1',a:'u',caido:1,x:'Cura un poco y levanta a un caído.'},
   {id:'pun0',n:'Puñetazo',k:'atq',b:3,d:'1d4+1',t:'golpe',al:0,x:'Cuerpo a cuerpo. No gasta balas.'}]}];
+// CAMPAÑA (v0.99.137): las 3 familias que faltaban en dados. Sus cartas viven en dados-cartas.js. No entran al pelotón fijo de la BETA 2
+const DD_H2=[
+ {n:'Novak',cl:'Granadero',img:'s-granadero.jpg',fila:1,ca:13,pg:32,vel:9,at:[13,15,14,11,12,12],son:'arma-carabina',bg:6,bm:4,ac:[
+  {id:'carab',n:'Carabina M1',k:'atq',b:6,d:'1d8+3',t:'bala',al:2,cg:15,x:'Carabina. Llega a cualquier zona.'},
+  {id:'gran0',n:'Granada de mano',k:'sal',d:'2d6',t:'expl',al:2,cd:13,at:'DES',us:2,x:'A toda una zona. DES para la mitad. Trae 2 por pelea.'},
+  {id:'cuch',n:'Cuchillo',k:'atq',b:4,d:'1d6+2',t:'filo',al:0,son:'arma-cuchillo',x:'Cuerpo a cuerpo. No gasta balas.'}]},
+ {n:'Haskell',cl:'Lanzallamas',img:'s-lanzallamas.jpg',fila:0,ca:14,pg:38,vel:9,at:[15,12,16,10,12,11],son:'arma-colt',bg:5,bm:6,ac:[
+  {id:'lanz0',n:'Lanzallamas M2',k:'atq',b:6,d:'2d6+2',t:'fuego',al:0,cg:5,son:'arma-lanzallamas',x:'Solo CERCA. Gasta tanque.'},
+  {id:'colt0',n:'Colt 1911',k:'atq',b:5,d:'1d8+2',t:'bala',al:1,x:'Pistola. De lejos tira con desventaja.'}]},
+ {n:'Whitaker',cl:'Ametrallador',img:'s-ametrallador.jpg',fila:1,ca:14,pg:36,vel:9,at:[16,13,15,10,12,11],son:'arma-bar',bg:6,bm:5,ac:[
+  {id:'bar0',n:'BAR M1918',k:'atq',b:6,d:'1d10+4',t:'bala',al:2,cg:5,x:'Fusil automático. Llega a cualquier zona.'},
+  {id:'cul0',n:'Culatazo',k:'atq',b:5,d:'1d6+3',t:'golpe',al:0,x:'Cuerpo a cuerpo. No gasta balas.'}]}];
+// la plantilla de cada familia por su nombre, y qué plantilla le toca a cada familia de la campaña
+const DD_HT={};DD_H.concat(DD_H2).forEach(h=>DD_HT[h.n]=h);
+const DD_FCL={tirador:'Kaminski',escopetero:'Dupree',zapador:'El Viejo',senalero:'Miller',camillero:'Luján',granadero:'Novak',lanzallamas:'Haskell',ametrallador:'Whitaker'};
+const DD_CLASE={'Sánchez':'GENERAL','Kaminski':'TIRADOR','Dupree':'ESCOPETERO','El Viejo':'ZAPADOR','Miller':'SEÑALERO','Luján':'SANITARIO','Novak':'GRANADERO','Haskell':'LANZALLAMAS','Whitaker':'AMETRALLADOR'};
+// en la campaña las cartas son de la familia, no de la persona: el rótulo dice TIRADOR en vez de Kaminski
+let DD_CAMP=0;const DD_ROT=n=>DD_CAMP?DD_CLASE[n]||n:n;
 // LE DUELE y LE RESBALA (v0.99.133, del documento de cartas y enemigos): nombre|le duele (la mitad más)|le resbala (la mitad). b bala · f filo · g golpe · e explosión · q fuego · s sagrado
 // Los 5 grandes no llevan nada. El enjambre ya traía lo suyo (el doble y la mitad): aquí nomás se apunta para que salga en su ficha.
 const DD_DR_TX=`Caminante|q|
@@ -462,6 +483,7 @@ Pagador|g|
 Cortacables|g|
 Ladrón de botas|b|
 Usurero|q|
+El Trapichero||
 Portaescudos infectado|e|b
 Furriel infectado|e|
 Francotirador infectado|e|

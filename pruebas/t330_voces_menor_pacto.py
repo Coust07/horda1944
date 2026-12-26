@@ -10,7 +10,7 @@ def dur(f):return float(subprocess.run(['ffprobe','-v','error','-show_entries','
 async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch();pg=await b.new_page(viewport=dict(width=1280,height=720));errs=[];pg.on('pageerror',lambda e:errs.append(str(e)[:300]));ev=pg.evaluate
-        await pg.goto('http://localhost:8766/index.html?nueva');await pg.wait_for_timeout(1600)
+        await pg.goto('http://localhost:8766/index.html?nueva&clasico');await pg.wait_for_timeout(1600)
         await ev("localStorage.removeItem('nmd1944_campana');document.getElementById('intro')&&document.getElementById('intro').classList.remove('on');CAMP.abrir()");await pg.wait_for_timeout(300)
         r=await ev("({ht:CAMP.HE_T,pt:CAMP.PAC_T})")
         for h in ['fusilero','medico','demoliciones','francotirador']:

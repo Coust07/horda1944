@@ -10,7 +10,7 @@ def chk(c,t):
 async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch();c=await b.new_context(viewport=dict(width=1280,height=720));g=await c.new_page();E=[];g.on('pageerror',lambda e:E.append(str(e)[:300]));await c.add_init_script("try{localStorage.setItem('horda1944_idioma','es')}catch(e){}")
-        await g.goto('http://localhost:8766/index.html',wait_until='domcontentloaded');await g.wait_for_timeout(2300);await g.mouse.click(640,360);await g.wait_for_timeout(900);await g.evaluate("CAMP.T.cm1=0");ev=g.evaluate;w=g.wait_for_timeout
+        await g.goto('http://localhost:8766/index.html?clasico',wait_until='domcontentloaded');await g.wait_for_timeout(2300);await g.mouse.click(640,360);await g.wait_for_timeout(900);await g.evaluate("CAMP.T.cm1=0");ev=g.evaluate;w=g.wait_for_timeout
         async def hasta(js,ms=9000):
             for _ in range(ms//150):
                 if await ev(js):return True

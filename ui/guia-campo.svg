@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1672 941" width="1672" height="941">
+<defs><radialGradient id="v" cx="50%" cy="45%" r="75%"><stop offset="0" stop-color="#fff" stop-opacity=".035"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></radialGradient></defs>
+<polygon points="129,8 1543,8 1567,32 1567,905 1543,929 129,929 105,905 105,32" fill="#202622" stroke="#81755A" stroke-width="5" stroke-linejoin="miter"/>
+<polygon points="129,8 1543,8 1567,32 1567,905 1543,929 129,929 105,905 105,32" fill="url(#v)"/>
+<polygon points="136,19 1536,19 1556,39 1556,898 1536,918 136,918 116,898 116,39" fill="none" stroke="#81755A" stroke-opacity=".45" stroke-width="1.5"/>
+<line x1="171" y1="58" x2="560" y2="58" stroke="#81755A" stroke-width="2" stroke-opacity="1"/>
+<line x1="1112" y1="58" x2="1455" y2="58" stroke="#81755A" stroke-width="2" stroke-opacity="1"/>
+<polygon points="1491,23 1532,23 1542,33 1542,71 1532,81 1491,81 1481,71 1481,33" fill="#343B31" stroke="#81755A" stroke-width="2"/>
+<polygon points="194,110 488,110 506,128 506,181 176,181 176,128" fill="#343B31" stroke="#81755A" stroke-width="2"/>
+<polygon points="540,110 811,110 829,128 829,181 522,181 522,128" fill="#343B31" stroke="#81755A" stroke-width="2"/>
+<polygon points="864,110 1133,110 1151,128 1151,181 846,181 846,128" fill="#343B31" stroke="#81755A" stroke-width="2"/>
+<polygon points="1185,110 1477,110 1495,128 1495,181 1167,181 1167,128" fill="#343B31" stroke="#81755A" stroke-width="2"/>
+<line x1="130" y1="181" x2="1540" y2="181" stroke="#81755A" stroke-width="2" stroke-opacity="1"/>
+<line x1="168" y1="291" x2="1127" y2="291" stroke="#81755A" stroke-width="2" stroke-opacity="1"/>
+<polygon points="180,451 1114,451 1130,467 1130,604 1114,620 180,620 164,604 164,467" fill="#343B31" stroke="#81755A" stroke-width="2"/>
+<polygon points="1182,216 1491,216 1505,230 1505,609 1491,623 1182,623 1168,609 1168,230" fill="#1a1f1b" stroke="#81755A" stroke-width="5"/>
+<polygon points="1188,226 1485,226 1495,236 1495,603 1485,613 1188,613 1178,603 1178,236" fill="none" stroke="#81755A" stroke-opacity=".55" stroke-width="1.5"/>
+<line x1="168" y1="649" x2="1505" y2="649" stroke="#81755A" stroke-width="2" stroke-opacity="1"/>
+<polygon points="181,674 804,674 818,688 818,776 804,790 181,790 167,776 167,688" fill="#343B31" stroke="#81755A" stroke-width="2"/>
+<polygon points="867,674 1490,674 1504,688 1504,776 1490,790 867,790 853,776 853,688" fill="#343B31" stroke="#81755A" stroke-width="2"/>
+<line x1="157" y1="862" x2="601" y2="862" stroke="#81755A" stroke-width="2" stroke-opacity="1"/>
+<line x1="1071" y1="862" x2="1515" y2="862" stroke="#81755A" stroke-width="2" stroke-opacity="1"/>
+<polygon points="645,826 1028,826 1042,840 1042,885 1028,899 645,899 631,885 631,840" fill="#3c4436" stroke="#81755A" stroke-width="2.5"/>
+</svg>

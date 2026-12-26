@@ -15,7 +15,7 @@ async def main():
         b=await p.chromium.launch()
         for nom,vw,vh in (('compu',1276,677),('cel',844,390)):
             pg=await b.new_page(viewport=dict(width=vw,height=vh));errs=[];pg.on('pageerror',lambda e:errs.append(str(e)[:300]));ev=pg.evaluate
-            await pg.goto('http://localhost:8766/index.html?nueva');await pg.wait_for_timeout(1500)
+            await pg.goto('http://localhost:8766/index.html?nueva&clasico');await pg.wait_for_timeout(1500)
             await ev("localStorage.removeItem('nmd1944_campana');localStorage.removeItem('nmd1944_campana_nv');document.getElementById('intro')&&document.getElementById('intro').classList.remove('on');CAMP.abrir()");await pg.wait_for_timeout(300)
             sid=await ev(PREP);await pg.wait_for_timeout(1200)
             r=await ev("""(()=>{const st=document.querySelector('#camp .ascSt'),r=st&&st.getBoundingClientRect(),cs=[...document.querySelectorAll('#camp button.ascC')];
