@@ -125,11 +125,15 @@ async def main():
             for a,z_,es,en in L[nom]:
                 n+=1
                 if not(0<a<z_<=dur+.05 and es and en):mal.append([nom,a,z_,dur])
-        chk('están las 19 frases en sus 8 archivos (Mammon 5 y los 7 demonios menores 2 cada uno), con subtítulo en español e inglés',n==19 and not mal and len(L['Mammon'])==5 and all(len(v)==2 for q,v in L.items() if q!='Mammon'),[n,mal])
+        chk('están las 21 frases en sus 9 archivos (Mammon 5; los 7 demonios menores y El Sacristán, 2 cada uno), con subtítulo en español e inglés',n==21 and len(K)==9 and not mal and len(L['Mammon'])==5 and 'El Sacristán' in L and all(len(v)==2 for q,v in L.items() if q!='Mammon'),[n,mal])
         chk('ninguna frase dice que murieron ni que están en el infierno',not any(re.search(r'\b(dead|died|hell|muert|infierno|murieron)\b',es+' '+en,re.I) for v in L.values() for a,z_,es,en in v))
         # --- el despertar apunta el mapa del jefe
         r=await ev("(async()=>{"+NUEVA+"const n=P.mapa.N.find(x=>x.t==='jefe');CAMP.turbo=true;P.salD={rac:P.rac,mazo:P.mazo.slice()};await CAMP.prepararPelea(n,'jefe',false);CAMP.despertar();return CAMP.P.despDe})()")
         chk('caer contra el jefe apunta de qué mapa era (j:1), para que Mammon lo diga',r=={'j:1':1},r)
+        # --- v0.99.164: caer en una guarida apunta a quién fue (demonio menor o jefe oculto), y a la siguiente él te reconoce
+        for pre,clave,nom,k in (("n.dm='El Notario';",'d:El Notario','El Notario','notario'),("delete n.dm;n.jo='sacristan';",'o:sacristan','El Sacristán','sacristan')):
+            r=await ev("(async()=>{"+NUEVA+"const n=Object.assign({},P.mapa.N.find(x=>x.t==='combate'),{t:'oculto'});"+pre+"CAMP.turbo=true;P.salD={rac:P.rac,mazo:P.mazo.slice()};await CAMP.prepararPelea(n,'oculto',false);const Z=(CAMP.C.dd||{}).Z;CAMP.despertar();const de=Object.assign({},CAMP.P.despDe);CAMP.P.fuera=true;await CAMP.prepararPelea(n,'oculto',false);return {Z,de,q:CAMP.vuelveCual()}})()")
+            chk(f'caer contra {nom} queda apuntado ({clave}) y en la siguiente pelea contra él le toca su primera frase',r['Z']==[nom] and r['de']=={clave:1} and r['q'] and r['q']['n']==nom and r['q']['k']==k and r['q']['i']==0,r)
         chk('sin errores de JavaScript',not E,E[:3])
         await b.close()
     print(f'\n{OK} bien, {MAL} mal')
