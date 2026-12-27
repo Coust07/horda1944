@@ -82,10 +82,6 @@ async def main():
         await g.screenshot(path='/tmp/t428-expediente.png')
         chk('sin errores de página en el juego unido',E2==[],E2)
         await g.close()
-        # ============ 6. con ?prueba se queda como antes ============
-        g,E3=await abre(c,'http://localhost:8766/index.html?prueba');ev=g.evaluate
-        r=await ev("(()=>{"+MK+"const s=mk('tirador','E',1);CAMP.P.plantel.push(s);s.xp=99;const n=[];CAMP.ascenso(s,n,false);const a=[s.rg,s.nv||1,CAMP.xpNec(s)];const h=CAMP.ddSold(mk('tirador','D',3));return [CAMP.T.niveles,a,h?[h.ca,h.at.join()]:null]})()")
-        chk('con ?prueba los niveles se apagan: 99 de experiencia no sube a nadie y la ficha queda como la plantilla',r[0]==0 and r[1][:2]==['E',1] and r[1][2] in (0,100) and (r[2] is None or r[2]==[14,'10,18,13,12,15,13']),r)
         await b.close()
     print(f'\n{OK} ok, {MAL} mal');return MAL
 import sys;sys.exit(1 if asyncio.run(main()) else 0)

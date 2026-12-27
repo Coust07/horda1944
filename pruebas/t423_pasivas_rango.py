@@ -67,8 +67,5 @@ async def main():
         r=await caso("da(K,['cabeza','madrugador'],2);K.h.pr[0].n='A la cabeza';K.h.pr[0].x='Contra un enemigo con la vida completa hace 4 más.';A.sim(false);const n0=D.log.length;const T={t:10,m:0,L:[]};A.persD(K,bs,cam,T);A.persD(K,bs,cam,{t:10,m:0,L:[]});const l=D.log.slice(n0).map(q=>q[0]);return [l,A.persTx(K)]")
         chk('la primera vez que una pasiva se nota lo dice (una sola vez), y sale en su ficha de la pelea',len(r[0])==1 and 'Kaminski · A la cabeza' in r[0][0] and 'SUS PASIVAS DE RANGO' in r[1] and 'A la cabeza ×2' in r[1],r)
         chk('sin errores',not E,E)
-        g2=await c.new_page();E2=[];g2.on('pageerror',lambda e:E2.append(str(e)[:300]));await g2.goto('http://localhost:8766/index.html?clasico',wait_until='domcontentloaded');await g2.wait_for_timeout(1800)
-        r=await g2.evaluate("(()=>{document.getElementById('intro')&&document.getElementById('intro').classList.remove('on');CAMP.abrir();return [CAMP.PR.cabeza.x[0],CAMP.T.dados]})()")
-        chk('con ?clasico el búnker dice lo de antes','hace 2 más' in r[0] and r[1]==0 and not E2,[r,E2])
         await b.close();print('t423:',OK,'OK',MAL,'MAL')
 asyncio.run(main())

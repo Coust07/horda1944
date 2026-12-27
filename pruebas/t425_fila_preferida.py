@@ -49,8 +49,5 @@ async def main():
         r=await ev("(()=>{const D=DADOS.D,u=D.u.find(x=>x.n==='Kaminski'),b=document.querySelector('#dd [data-dd=fila]');return [u.fila,DADOS._.enSuya(u),b&&b.innerText.replace(/\\s+/g,' ')]})()")
         chk('se pasa al frente, ya está en su fila, y el botón de regreso avisa que atrás es su fila mala',r[0]==0 and r[1] is True and 'fila mala' in r[2],r)
         chk('sin errores',not E,E)
-        g2=await c.new_page();E2=[];g2.on('pageerror',lambda e:E2.append(str(e)[:300]));await g2.goto('http://localhost:8766/index.html?clasico',wait_until='domcontentloaded');await g2.wait_for_timeout(1800)
-        r=await g2.evaluate("(()=>{document.getElementById('intro')&&document.getElementById('intro').classList.remove('on');CAMP.abrir();CAMP.T.elige5=0;CAMP.turbo=true;CAMP.nueva();const k=CAMP.P.plantel.find(s=>s.cl==='escopetero'),d=document.createElement('div');d.innerHTML=CAMP.insFicha(k);const t=d.innerText;d.innerHTML=CAMP.cartaS(k);return [t.includes('Puesto preferido'),t.includes('Fila preferida'),d.innerText.includes('de bala a uno'),CAMP.T.dados]})()")
-        chk('con ?clasico todo como antes: puesto preferido y la carta de siempre',r==[True,False,True,0] and not E2,[r,E2])
         await b.close();print('t425:',OK,'OK',MAL,'MAL')
 asyncio.run(main())

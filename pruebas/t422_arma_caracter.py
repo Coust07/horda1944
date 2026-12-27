@@ -58,9 +58,5 @@ async def main():
         chk('su ficha del búnker dice con qué pelea: PG, CA, sus ataques con el arma ya sumada, la infección y su carácter en números de dados',all(q in r[0] for q in ['En la pelea','PG · CA','Springfield 1903 · Rango D · Tipo 2 · Común: +4','1d10+8','infección: −2','Recibe 3 más de cada golpe de 10 o más']) and 'Daño base' not in r[0] and 'Todavía no cuenta' not in r[0],r[0][:500])
         chk('con la infección en 7 o más, la habilidad que le bloquea deja de contar también en dados',r[1] is None and r[2]==2,r[1:])
         chk('sin errores',not E,E)
-        # ================= en clásico, todo como antes =================
-        g2=await c.new_page();E2=[];g2.on('pageerror',lambda e:E2.append(str(e)[:300]));await g2.goto('http://localhost:8766/index.html?clasico',wait_until='domcontentloaded');await g2.wait_for_timeout(1800)
-        r=await g2.evaluate("(()=>{document.getElementById('intro')&&document.getElementById('intro').classList.remove('on');CAMP.abrir();CAMP.T.elige5=0;CAMP.turbo=true;CAMP.nueva();const P=CAMP.P,k=P.plantel.find(s=>s.cl==='tirador');k.arma=3;k.rg='C';k.car='temerario';k.carV=1;const d=document.createElement('div');d.innerHTML=CAMP.insFicha(k);return [CAMP.CARACTER.temerario.x[0],d.innerText.includes('Daño base'),d.innerText.includes('En la pelea'),CAMP.T.dados]})()")
-        chk('con ?clasico el búnker dice los números de antes y la ficha es la de antes','+3 de daño' in r[0] and r[1] and not r[2] and r[3]==0 and not E2,[r,E2])
         await b.close();print('t422:',OK,'OK',MAL,'MAL')
 asyncio.run(main())

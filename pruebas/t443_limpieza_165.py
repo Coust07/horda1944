@@ -77,10 +77,11 @@ async def main():
             if r and not r['esp']:ok=True;break
         chk('en cuanto llega, el mapa sale solo y ya con casillas a tinta y nubes del arte',ok and r['cas'] and r['nb'] and r['tinta'] and r['vis']=='visible' and r['falta']==0,r)
         await g.screenshot(path='/tmp/t443-listo.png');chk('sin errores (espera del mapa)',not E,E[:3]);await c.close()
-        # 2) lo normal (arte en la compu): al llegar al mapa ya estaba pedido desde que abrió el juego, no hay espera
+        # 2) lo normal (arte en la compu). v0.99.170: el arte del mapa ya NO se pide al abrir el juego (eran 55 MB que estorbaban a la primera pantalla);
+        #    se pide al llegar al mapa (o antes, en el búnker, por la cola lenta: ver t445) y el mapa sale en cuanto llega
         c,g,E,n=await con();await g.wait_for_timeout(2600);r0=await g.evaluate("[CAMP.casOn(),!!CAMP.ARTE_N.nb]")
-        chk('el arte del mapa se pide desde que abre el juego, antes de entrar al mapa',r0==[True,True] and n['cas']>=17 and n['nb']>=1,[r0,n])
-        await g.evaluate(MAPA);await g.wait_for_timeout(500);r=await g.evaluate(VISTA);chk('con el arte ya en mano el mapa sale de una, sin espera',bool(r) and not r['esp'] and r['cas'] and r['tinta'],r);await c.close()
+        chk('el arte del mapa ya no se pide desde que abre el juego',r0==[False,False] and n['cas']==0 and n['nb']==0,[r0,n])
+        await g.evaluate("CAMP.mapaPre()");await g.wait_for_timeout(1500);await g.evaluate(MAPA);await g.wait_for_timeout(500);r=await g.evaluate(VISTA);chk('con el arte ya en mano el mapa sale de una, sin espera',bool(r) and not r['esp'] and r['cas'] and r['tinta'],r);await c.close()
         # 3) una imagen falla la primera vez: se vuelve a pedir sola
         c,g,E,n=await con(falla=lambda u,n:('cas-ini' in u and n['cas']<=17) or ('niebla' in u and n['nb']<=1));await g.evaluate(MAPA);await g.wait_for_timeout(600);r=await g.evaluate(VISTA)
         chk('si una imagen falla, el mapa espera (no cae al dibujo de antes)',bool(r) and r['esp'] and r['falta']==3,r)

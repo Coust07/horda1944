@@ -84,9 +84,5 @@ async def main():
         r=await ev("(()=>{"+NUEVA+"CAMP.turbo=false;P.fuera=false;CAMP.guardar();return P.mazo.length})()");await g.reload(wait_until='domcontentloaded');await w(1800);r2=await ev("(()=>{document.getElementById('intro')&&document.getElementById('intro').classList.remove('on');CAMP.abrir();return [CAMP.P.mazo.length,CAMP.P.mazo.every(k=>k.startsWith('d_')),CAMP.P.ddV]})()");chk('la baraja de dados se guarda y vuelve igual',r2[0]==r and r2[1] and r2[2]==1,[r,r2])
         # ---- 13. el bot juega campañas completas sin errores
         r=await ev("(async()=>{CAMP.T.elige5=0;CAMP.T.ddBotRet=1;const o=[];for(let i=0;i<6;i++){CAMP.turbo=true;CAMP.nueva();let e=null;try{await CAMP.auto(600)}catch(x){e=String(x&&x.stack||x).slice(0,300)}o.push([CAMP.P.fin,CAMP.P.mapa.n,CAMP.P.stats.ddPeleas||0,e])}CAMP.turbo=false;return o})()");chk('6 campañas del bot, de principio a fin, sin errores',all(x[3] is None and x[0] and x[2]>=2 for x in r),r)
-        # ---- 14. el combate viejo sigue ahí con ?clasico
-        await g.goto('http://localhost:8766/index.html?clasico',wait_until='domcontentloaded');await w(1800)
-        r=await ev("(async()=>{document.getElementById('intro')&&document.getElementById('intro').classList.remove('on');CAMP.abrir();CAMP.T.elige5=0;CAMP.turbo=true;CAMP.nueva();const P=CAMP.P;P.fuera=true;const n=P.mapa.N.find(x=>x.t==='combate');await CAMP.prepararPelea(n,'combate',false);await CAMP.empezar();return {d:CAMP.T.dados,dd:!!CAMP.C.dd,mesa:CAMP.C.mesa.length,mano:CAMP.C.mano.length,cl:P.mazo.some(k=>!k.startsWith('d_'))}})()")
-        chk('con ?clasico la campaña pelea como antes',r['d']==0 and not r['dd'] and r['mesa']>=1 and r['mano']>=4 and r['cl'],r)
         chk('sin errores',not E,E);await b.close();print('t418:',OK,'OK',MAL,'MAL')
 asyncio.run(main())

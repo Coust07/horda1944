@@ -50,8 +50,5 @@ async def main():
         r=await caso("da(K,['cazalideres']);K.h.pr[0].n='Cazalíderes';K.h.pr.push({k:'rematador',n:'Rematador',x:'+6',nv:1,t:'r'},{k:'cabeza',n:'A la cabeza',x:'+4',nv:1});return A.persTx(K)")
         chk('en su ficha de la pelea salen aparte: su pasiva de clase, su rasgo de veterano y sus pasivas de rango',r.index('SU PASIVA DE CLASE')<r.index('SU RASGO DE VETERANO')<r.index('SUS PASIVAS DE RANGO') and 'Cazalíderes' in r and 'Rematador' in r,r)
         chk('sin errores',not E,E)
-        g2=await c.new_page();E2=[];g2.on('pageerror',lambda e:E2.append(str(e)[:300]));await g2.goto('http://localhost:8766/index.html?clasico',wait_until='domcontentloaded');await g2.wait_for_timeout(1800)
-        r=await g2.evaluate("(()=>{document.getElementById('intro')&&document.getElementById('intro').classList.remove('on');CAMP.abrir();return [CAMP.PASIVAS_C.tirador[1][2][0],CAMP.RASGOS.racha.x[0],CAMP.RASGOS.rematador.x[0],CAMP.T.dados]})()")
-        chk('con ?clasico el búnker dice lo de antes','Daño doble' in r[0] and 'recibe 2' in r[1] and '+3 de daño' in r[2] and r[3]==0 and not E2,[r,E2])
         await b.close();print('t424:',OK,'OK',MAL,'MAL')
 asyncio.run(main())

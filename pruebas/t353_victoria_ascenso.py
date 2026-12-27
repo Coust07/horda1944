@@ -7,15 +7,14 @@ def chk(c,t):
     global ok,mal
     if c: ok+=1;print('OK ',t)
     else: mal+=1;print('MAL',t)
-PREP="""(async()=>{CAMP.turbo=true;CAMP.nueva();const P=CAMP.P;const n=P.mapa.N.find(x=>x.t==='combate');await CAMP.prepararPelea(n,'combate',false);await CAMP.empezar();
- CAMP.vivos().forEach(z=>z.hp=0);CAMP.C.olas=[];CAMP.C.ola=9;await CAMP.ganar();CAMP.turbo=false;const R=P.premio;R.rec3=null;R.recluta=null;R.recOk=1;R.botin=null;R.elige3=null;
+PREP="""(async()=>{CAMP.turbo=true;CAMP.nueva();const P=CAMP.P;const n=P.mapa.N.find(x=>x.t==='combate');await CAMP.prepararPelea(n,'combate',false);await (async()=>{const P=CAMP.P,C=CAMP.C,hp0={},ord=C.orden.map(id=>P.plantel.find(s=>s.id===id)).filter(s=>s&&!s.caido&&s.hp>0);ord.forEach(s=>hp0[s.id]=s.hp);C.mesa=ord.map(s=>({s,cl:s.cl,pos:C.form[s.id],grave:0}));C.cola=[];await CAMP.ddFin({fin:'gana',ronda:3,bajas:0,u:[{sid:'h',n:'h',hp:P.salud,max:P.saludMax,muerto:0,rev:0,bj:[0,0,0]}].concat(ord.map(s=>({sid:s.id,n:s.nom,hp:s.hp,max:s.hpMax,muerto:0,rev:0,bj:[0,0,0]}))),z:[]},hp0)})();CAMP.turbo=false;const R=P.premio;R.rec3=null;R.recluta=null;R.recOk=1;R.botin=null;R.elige3=null;
  const s=P.plantel.find(x=>x.cl==='senalero');s.pas=null;P.asc=[s.id];CAMP.pintar();return s.id})()"""
 async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch()
         for nom,vw,vh in (('compu',1276,677),('cel',844,390)):
             pg=await b.new_page(viewport=dict(width=vw,height=vh));errs=[];pg.on('pageerror',lambda e:errs.append(str(e)[:300]));ev=pg.evaluate
-            await pg.goto('http://localhost:8766/index.html?nueva&clasico');await pg.wait_for_timeout(1500)
+            await pg.goto('http://localhost:8766/index.html');await pg.wait_for_timeout(1500)
             await ev("localStorage.removeItem('nmd1944_campana');localStorage.removeItem('nmd1944_campana_nv');document.getElementById('intro')&&document.getElementById('intro').classList.remove('on');CAMP.abrir()");await pg.wait_for_timeout(300)
             sid=await ev(PREP);await pg.wait_for_timeout(1200)
             r=await ev("""(()=>{const st=document.querySelector('#camp .ascSt'),r=st&&st.getBoundingClientRect(),cs=[...document.querySelectorAll('#camp button.ascC')];

@@ -105,10 +105,6 @@ async def main():
         chk('ya en D3 y con 320 puntos sube a tipo 3: gasta 300 y su arma queda en +7','D3'==a[0] and a[1]==20 and '+7 de daño' in a[2] and 'Tipo 3' in a[2],a)
         chk('sin errores de página en el juego unido',E2==[],E2)
         await g.close()
-        # ============ 10. con ?prueba sigue el nivel de arma de antes ============
-        g,E3=await abre(c,'http://localhost:8766/index.html?prueba');ev=g.evaluate
-        r=await ev("(()=>{const s=CAMP.P.plantel.find(x=>!CAMP.esStaff(x));return [CAMP.T.armaRT,s.wp||null,CAMP.wpDe(s),s.arma]})()")
-        chk('con ?prueba las armas con rango se apagan y nadie recibe una',r==[0,None,None,1],r)
         await b.close()
     print(f'\n{OK} ok, {MAL} mal');return MAL
 import sys;sys.exit(1 if asyncio.run(main()) else 0)

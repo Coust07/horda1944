@@ -63,8 +63,5 @@ async def main():
         r=await ev("(()=>{const d=document.createElement('div');d.innerHTML=CAMP.ddAyuda();const t=d.innerText;return [/Reserva: además de los 5 que salen/.test(t),/Bengala verde: con un Señalero en la salida pides relevo/.test(t),/la acomodas gratis en el informe/.test(t),/Puesto preferido:/.test(t),/Conviene llevar:/.test(t)]})()")
         chk('las reglas de dados ya explican la reserva, la bengala verde y que la formación se acomoda en el informe',r==[True,True,True,False,False],r)
         chk('sin errores',not E,E)
-        g2=await c.new_page();E2=[];g2.on('pageerror',lambda e:E2.append(str(e)[:300]));await g2.goto('http://localhost:8766/index.html?clasico',wait_until='domcontentloaded');await g2.wait_for_timeout(1800)
-        r=await g2.evaluate("(()=>{document.getElementById('intro')&&document.getElementById('intro').classList.remove('on');CAMP.abrir();CAMP.T.elige5=0;CAMP.turbo=true;CAMP.nueva();const k=CAMP.P.plantel.find(s=>s.cl==='tirador');k.gp=4;k.gm=0;const d=document.createElement('div'),cl=p=>{d.innerHTML=CAMP.gpTag(k,p);const i=d.querySelector('i.gp');return i.classList.contains('on')?'on':i.classList.contains('mal')?'mal':'-'};return [[0,1,2,3,4].map(cl),CAMP.T.dados,[0,1,2,3,4].map(p=>CAMP.gpVale(k,p)?'on':CAMP.gpMal(k,p)?'mal':'-')]})()")
-        chk('con ?clasico la figurita sigue yendo por puesto, como antes',r[0]==r[2] and r[0].count('mal')==1 and r[1]==0 and not E2,[r,E2])
         await b.close();print('t426:',OK,'OK',MAL,'MAL')
 asyncio.run(main())

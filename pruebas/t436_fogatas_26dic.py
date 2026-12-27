@@ -9,7 +9,7 @@ def chk(n,c,d=''):
     global OK,MAL
     if c:OK+=1;print('OK ',n)
     else:MAL+=1;print('MAL',n,'::',str(d)[:900])
-M='/home/claude/mazo/';URL=sys.argv[1] if len(sys.argv)>1 else 'http://localhost:8766/index.html?clasico'
+M='/home/claude/mazo/';URL=sys.argv[1] if len(sys.argv)>1 else 'http://localhost:8766/index.html'
 def datos(f,nom):
     s=open(M+f,encoding='utf8').read();i=s.index('const '+nom+'=')+len(nom)+7;return json.JSONDecoder().raw_decode(s[i:])[0]
 def dur(f):

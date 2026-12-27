@@ -37,9 +37,5 @@ async def main():
         r=await ev("(async()=>{"+INI+"const a=3;const e=P.mapa.N.find(x=>x.t==='elite');await CAMP.prepararPelea(e,'elite',false);const b=CAMP.C.dd.Z.slice();const j=P.mapa.N.find(x=>x.t==='jefe');await CAMP.prepararPelea(j,'jefe',false);return [a,b.length,!e.dd,CAMP.C.dd.Z]})()")
         chk('élite y jefe siguen igual (Mammon solo)',2<=r[1]<=6 and r[2] and r[3]==['Mammon'],r)
         chk('sin errores',not E,E)
-        # ---- en clásico el lente sigue contando la horda de antes
-        g2=await c.new_page();E2=[];g2.on('pageerror',lambda e:E2.append(str(e)[:300]));await g2.goto('http://localhost:8766/index.html?clasico',wait_until='domcontentloaded');await g2.wait_for_timeout(1800)
-        r=await g2.evaluate("(()=>{document.getElementById('intro')&&document.getElementById('intro').classList.remove('on');"+INI+"P.binos=3;const n=N[0];return [CAMP.detNodo(n),!n.dd,CAMP.T.dados]})()")
-        chk('con ?clasico el lente cuenta zombis como antes y no guarda nada nuevo en la casilla',re.match(r'^\d+ zombis$',r[0]) and r[1] and r[2]==0 and not E2,[r,E2])
         await b.close();print('t421:',OK,'OK',MAL,'MAL')
 asyncio.run(main())

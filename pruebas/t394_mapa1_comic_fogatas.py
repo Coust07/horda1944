@@ -9,7 +9,7 @@ def chk(c,t):
 async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(args=['--autoplay-policy=no-user-gesture-required']);c=await b.new_context(viewport=dict(width=1280,height=720));g=await c.new_page();E=[];g.on('pageerror',lambda e:E.append(str(e)[:300]));F4=[];g.on('response',lambda r:r.status>=400 and ('cam1' in r.url or 'comic-mapa1' in r.url) and F4.append(r.url));V=[];g.on('request',lambda r:'voz/cam1' in r.url and V.append(r.url));await c.add_init_script("try{localStorage.setItem('horda1944_idioma','es')}catch(e){}")
-        await g.goto('http://localhost:8766/index.html?clasico',wait_until='domcontentloaded');await g.wait_for_timeout(2300);await g.mouse.click(640,360);await g.wait_for_timeout(900);ev=g.evaluate;w=g.wait_for_timeout
+        await g.goto('http://localhost:8766/index.html',wait_until='domcontentloaded');await g.wait_for_timeout(2300);await g.mouse.click(640,360);await g.wait_for_timeout(900);ev=g.evaluate;w=g.wait_for_timeout
         async def hasta(js,ms=12000):
             for _ in range(ms//150):
                 if await ev(js):return True
@@ -68,9 +68,8 @@ async def main():
         await ev("CAMP.P.cf.lujan={r:[2],am:1,d:3};(()=>{const P=CAMP.P,j=P.mapa.N.find(n=>n.t==='jefe');P.pos=P.mapa.E.find(e=>e[1]===j.id)[0];P.limpios.push(P.pos);P.mapa.ab=0;P.rac=9})()")
         r=await ev("(()=>{CAMP.P.luego=0;return CAMP.cmLujan(false)})()");chk(r and 'Grimaldo' in await ev("document.getElementById('cmGlo').textContent"),'Luján dice bajito «Grimaldo Sánchez» antes de Mammon');chk(not await ev("CAMP.cmLujan(false)"),'una sola vez')
         await ev("CAMP.P.plantel.find(s=>s.nom==='El Viejo').caido=1;CAMP.irA('jefe')&&0");u=await comic();chk('hoja=2' in u and 'miller=1&viejo=0' in u,'entrar con Mammon abre la hoja 2; El Viejo ya cayó: viejo=0');await w(900);chk(await ev("CAMP.fase")=='informe' and await ev("CAMP.C.tipo")=='jefe','luego empieza la pelea')
-        await ev("(async()=>{CAMP.turbo=true;await CAMP.empezar();CAMP.turbo=false;CAMP.pintar()})()");print(await hasta("document.querySelector('.ft.h b')",6000),await ev("[CAMP.fase,CAMP.modal&&CAMP.modal.t,document.getElementById('camp').className,document.getElementById('camp').innerText.slice(0,300)]"));await g.screenshot(path='/tmp/t394.png');chk('Pancho' in await ev("(document.querySelector('.ft.h b')||{}).textContent||''"),'en la pelea su carta también dice «Pancho»')
         # --- hoja 3 ---
-        await ev("CAMP.ganar()&&0");u=await comic();chk('hoja=3' in u,'vencerlo abre la hoja 3');await w(700);chk(await ev("CAMP.fase")=='entre' and not await ev("CAMP.cmPancho()"),'después su carta vuelve a decir Grimaldo Sánchez')
+        await ev("(async()=>{const P=CAMP.P,C=CAMP.C,hp0={},ord=C.orden.map(id=>P.plantel.find(s=>s.id===id)).filter(s=>s&&!s.caido&&s.hp>0);ord.forEach(s=>hp0[s.id]=s.hp);C.mesa=ord.map(s=>({s,cl:s.cl,pos:C.form[s.id],grave:0}));C.cola=[];await CAMP.ddFin({fin:'gana',ronda:3,bajas:0,u:[{sid:'h',n:'h',hp:P.salud,max:P.saludMax,muerto:0,rev:0,bj:[0,0,0]}].concat(ord.map(s=>({sid:s.id,n:s.nom,hp:s.hp,max:s.hpMax,muerto:0,rev:0,bj:[0,0,0]}))),z:[]},hp0)})()&&0");u=await comic();chk('hoja=3' in u,'vencerlo abre la hoja 3');await w(700);chk(await ev("CAMP.fase")=='entre' and not await ev("CAMP.cmPancho()"),'después su carta vuelve a decir Grimaldo Sánchez')
         await g.click('[data-a=otroMapa]');await w(1500);chk(await ev("CAMP.P.mapa.n")==2 and await ev("document.getElementById('comicF')")is None,'el mapa 2 abre sin repetir cómic')
         # --- la lámpara de Miller y lo que regresa después ---
         chk(not await ev("CAMP.lampara()"),'con Miller vivo la lámpara no está fija');await ev("CAMP.P.plantel.find(s=>s.nom==='Thomas Miller').caido=2;CAMP.P.cfD=0;CAMP.cmDia();0");await ev("CAMP.P.cf.kaminski=CAMP.P.cf.dupree=CAMP.P.cf.lujan={r:[1],am:1,d:2};HORDA.irA('juego')");await w(1200)

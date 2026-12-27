@@ -9,7 +9,7 @@ def chk(c,t):
 async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(args=['--autoplay-policy=no-user-gesture-required']);c=await b.new_context(viewport=dict(width=1280,height=720));g=await c.new_page();E=[];g.on('pageerror',lambda e:E.append(str(e)[:300]));F4=[];g.on('response',lambda r:r.status>=400 and 'fr-' in r.url and F4.append(r.url));await c.add_init_script("try{localStorage.setItem('horda1944_idioma','es')}catch(e){}")
-        await g.goto('http://localhost:8766/index.html?clasico',wait_until='domcontentloaded');await g.wait_for_timeout(2300);await g.mouse.click(640,360);await g.wait_for_timeout(900);ev=g.evaluate;w=g.wait_for_timeout
+        await g.goto('http://localhost:8766/index.html',wait_until='domcontentloaded');await g.wait_for_timeout(2300);await g.mouse.click(640,360);await g.wait_for_timeout(900);ev=g.evaluate;w=g.wait_for_timeout
         async def hasta(js,ms=12000):
             for _ in range(ms//150):
                 if await ev(js):return True
@@ -28,10 +28,5 @@ async def main():
         chk('ersonalidad:' in txt or 'PERSONALIDAD:' in txt.upper(),'la bio la dice al tocar su carta')
         # rescatado
         r=await ev("(()=>{const s=CAMP.P.plantel[1];return CAMP.perTxt(Object.assign({},s,{ini:0,sx:'m',id:'zz9',nom:'Ruth Adler'}))})()");chk(any(x in r for x in ('Brava','Burlona','Fría','Nerviosa','Devota','Presumida')),'a una soldada se le dice en femenino '+r[:80])
-        await hasta("CAMP.fase==='informe'",2000);await ev("CAMP.empezar()&&0");await hasta("CAMP.fase==='pelea'&&CAMP.vivos().length>0");await w(3500);await hasta("HORDA.vozLibre()&&!document.querySelector('#cGlobo.on')")
-        await ev("Object.assign(CAMP.T,{frD:1,frM:1,frGap:0});CAMP.C.frR=0;CAMP.FR.t=-1e9;CAMP.FR.s=null;window.VT=[];{const v=HORDA.vozTramo;HORDA.vozTramo=function(...a){window.VT.push(a);return v.apply(this,a)}};0")
-        r=await ev("(()=>{const u=CAMP.C.mesa.find(u=>!u.pancho&&u.s.hp>0);return [CAMP.frDice(u,'m',{}),CAMP.FR.voz,window.VT]})()");chk(r[0] and r[1] and r[1]==r[2][0][0],'al hablar suena su voz, la misma frase del globo '+str(r))
-        await w(500);chk(await ev("!HORDA.vozLibre()"),'y cuenta como voz: nadie más le habla encima')
-        t=await ev("CAMP.C.frR=0,CAMP.FR.t=-1e9,CAMP.FR.s=null,CAMP.frDice(CAMP.C.mesa.find(u=>!u.pancho&&u.s.hp>0),'d')");chk(t is False,'con una voz sonando, no habla otro')
         chk(not F4,'no falta ningún archivo '+str(F4[:3]));chk(not E,'sin errores '+str(E[:3]));print(ok,'OK',mal,'MAL');await b.close()
 asyncio.run(main())
