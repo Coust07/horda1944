@@ -106,12 +106,30 @@ function soltar(ev){const d=MV.d;if(!d){if(MV.t&&MV.h!=null)hov(null,0);return}i
  const b=blanco(d,x,y);deja();if(!b)A().suena('voltear');b?juegala(d,b):vuelve(d)}
 function gestos(R){if(R._ma)return;R._ma=1;
  R.addEventListener('click',e=>{if(!pasa1&&performance.now()<noCl){e.stopPropagation();e.preventDefault()}},true);
- R.addEventListener('pointerdown',ev=>{const t=ev.button===0&&ev.isPrimary!==false&&!tapado()&&ev.target.closest('.mn .mc>.ddA');if(!t||t.dataset.sal||t._fija||MV.d)return;const c=DADOS.D.mano.find(q=>q.i===+t.dataset.c);if(!c)return;MV.d={c,el:t,x0:ev.clientX,y0:ev.clientY,x:ev.clientX,y:ev.clientY,t:ev.pointerType!=='mouse',id:ev.pointerId};try{t.releasePointerCapture(ev.pointerId)}catch(e){}hov(t.dataset.c,MV.d.t)});}
-const mvMueve=ev=>{const R=DADOS.raiz;if(!R||!DADOS.D)return;const d=MV.d,x=ev.clientX,y=ev.clientY;if(!d){if(ev.pointerType==='mouse'&&ev.target.closest){if(ev.target.closest('#dd .ddP')&&!tapado())hov(bajo(x,y),0);else if(MV.h!=null)hov(null,0)}return}
+ R.addEventListener('pointerdown',ev=>{const t=ev.button===0&&ev.isPrimary!==false&&!tapado()&&ev.target.closest('.mn .mc>.ddA');if(!t||t.dataset.sal||t._fija||MV.d)return;const c=DADOS.D.mano.find(q=>q.i===+t.dataset.c);if(!c)return;MV.d={c,el:t,x0:ev.clientX,y0:ev.clientY,x:ev.clientX,y:ev.clientY,t:ev.pointerType!=='mouse',id:ev.pointerId};try{t.releasePointerCapture(ev.pointerId)}catch(e){}hov(t.dataset.c,MV.d.t)});
+ R.addEventListener('pointerdown',ev=>{if(ev.button!==0||ev.isPrimary===false||tapado()||MV.d||MS.d)return;const t=ev.target.closest('.ddP .ddC.u');if(!t||t.classList.contains('ko'))return;const D=DADOS.D,u=D&&!D.fin&&!D.ini&&D.u.find(q=>String(q.id)===t.dataset.id);if(!u||u.hp<=0)return;MS.d={u,el:t,x0:ev.clientX,y0:ev.clientY,id:ev.pointerId,t:ev.pointerType!=='mouse'};try{t.releasePointerCapture(ev.pointerId)}catch(e){}});}
+const mvMueve=ev=>{const R=DADOS.raiz;if(!R||!DADOS.D||MS.d&&MS.d.mov)return;const d=MV.d,x=ev.clientX,y=ev.clientY;if(!d){if(ev.pointerType==='mouse'&&ev.target.closest){if(ev.target.closest('#dd .ddP')&&!tapado())hov(bajo(x,y),0);else if(MV.h!=null)hov(null,0)}return}
  if(ev.pointerId!==d.id)return;if(tapado()){deja();return vuelve(d)}if(d.mov)return mueve(d,x,y);
  const dx=x-d.x0,dy=y-d.y0,sube=d.t?dy<-12&&-dy>Math.abs(dx)*.5:Math.hypot(dx,dy)>8&&dy<Math.abs(dx)*.6+5;if(sube)return saca(d,x,y);
  const c=bajo(x,y);if(c&&c!==d.el.dataset.c){const e=enMano().find(q=>q.dataset.c===c);d.el=e;d.c=DADOS.D.mano.find(q=>q.i===+c);d.x0=x;d.y0=y}if(c)hov(c,d.t)};
 addEventListener('pointermove',mvMueve);addEventListener('pointerup',ev=>{if(!MV.d||ev.pointerId===MV.d.id)soltar(ev)});addEventListener('pointercancel',ev=>{if(MV.d&&ev.pointerId===MV.d.id)soltar(null)});document.addEventListener('mouseleave',()=>{if(!MV.d)hov(null,0)});
+// ---------- MOVER A UN SOLDADO CON LA FLECHA AZUL (v0.99.171, Raúl 26-dic 22:59: «regresa la flecha para cambiarlos de posición, nomás con el color azul que tenía») ----------
+// Agarras a un soldado del tablero y jalas: sale la flecha azul. Al centro es el FRENTE; a los lados, ATRÁS. Soltarla del otro lado hace lo mismo que el botón
+// IR AL FRENTE / IR ATRÁS (su RÁPIDA, en su turno) o, con «Cambio de frente», lo mismo que tocarlo. No decide nada: aquí solo se hace el clic de siempre.
+const MS={d:null};
+const msLado=(u,x)=>{const P=ddP();if(!P)return false;const r=P.getBoundingClientRect(),q=(x-r.left)/r.width;return u.fila?q>.35&&q<.65:q<.36||q>.64};   // ¿ya está del otro lado? (el frente va al centro)
+function msNo(u){const D=DADOS.D,R=DADOS.raiz;if(DADOS.ocup)return 'Espera a que termine.';if(D.cfr)return '';if(quien()!==u)return 'Solo se mueve en su turno.';
+ if(u.est.pre)return 'Está apresado: no se mueve.';if(u.fila&&u.est.mie)return 'Está aterrado: no pasa al frente.';const b=R.querySelector('[data-dd="fila"]');if(!b)return 'Ahorita no puede cambiar de fila.';
+ if(b.disabled)return u.rap?'Ya usó su RÁPIDA en este turno.':'No hay con quién cambiar de fila.';return ''}
+function msEt(t,x,y,ok){const R=DADOS.raiz;if(!R)return;let n=R.querySelector('.ddMvL');if(!t){if(n)n.remove();return}if(!n){n=document.createElement('div');n.className='ddMvL';R.append(n)}n.textContent=t;n.classList.toggle('ok',!!ok);const w=n.offsetWidth/2+6;n.style.left=lim(x,w,innerWidth-w)+'px';n.style.top=Math.max(34,y-EMP()*2.4)+'px'}
+function msMueve(d,x,y){if(!d.el.isConnected){const e=DADOS.raiz.querySelector(`.ddP .ddC[data-id="${d.u.id}"]`);if(e){d.el=e;FL.el=e}}FL.tx=x;FL.ty=y;d.ok=!d.no&&msLado(d.u,x)&&Math.hypot(x-d.x0,y-d.y0)>d.el.offsetWidth*.7;FL.fijo=d.ok?1:0;if(flE)flE.classList.toggle('fijo',!!d.ok);msEt(d.no||(d.u.fila?'AL FRENTE':'ATRÁS'),x,y,d.ok)}
+function msSaca(d,x,y){d.mov=1;d.no=msNo(d.u);flAbre(d.el,x,y);flE.classList.add('azul');const P=ddP();if(P)P.classList.add('mvS');A().son('alza');msMueve(d,x,y)}
+function msDeja(){const d=MS.d;MS.d=null;flCierra();if(flE)flE.classList.remove('azul');msEt('');const P=ddP();if(P)P.classList.remove('mvS');return d}
+function msSuelta(ev){const d=MS.d;if(!d)return;if(!d.mov){MS.d=null;return}noCl=performance.now()+90;msDeja();if(!ev||!DADOS.D||tapado())return;
+ if(d.no){letrero(d.no,d.el);A().suena('voltear');return}if(!d.ok)return;const D=DADOS.D,R=DADOS.raiz;
+ if(D.cfr){if(D.sel&&!D.sel.no)D.sel=null;const e=R.querySelector(`.ddP .ddC[data-id="${d.u.id}"]`);if(e)clic(e);return}const b=R.querySelector('[data-dd="fila"]');if(b&&!b.disabled&&quien()===d.u)clic(b)}
+addEventListener('pointermove',ev=>{const d=MS.d;if(!d||ev.pointerId!==d.id)return;if(!DADOS.D||tapado()){msDeja();return}const x=ev.clientX,y=ev.clientY;if(d.mov)return msMueve(d,x,y);if(Math.hypot(x-d.x0,y-d.y0)>(d.t?14:9))msSaca(d,x,y)});
+addEventListener('pointerup',ev=>{if(MS.d&&ev.pointerId===MS.d.id)msSuelta(ev)});addEventListener('pointercancel',ev=>{if(MS.d&&ev.pointerId===MS.d.id)msSuelta(null)});
 // ---------- el pfff ----------
 const imgs={},trae=s=>imgs[s]||(imgs[s]=new Promise(r=>{const i=new Image;i.onload=()=>r(i);i.onerror=()=>r(null);i.src=s}));let RU=null;
 // ruido suave para que la carta se queme por pedazos y no en línea recta

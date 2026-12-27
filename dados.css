@@ -376,3 +376,9 @@
 @keyframes mOrbX{from{transform:translateX(calc(-5.3em*var(--k)))}to{transform:translateX(calc(5.3em*var(--k)))}}
 @keyframes mOrbY{from{transform:translateY(calc(-1.3em*var(--k))) scale(.72);filter:brightness(.45)}to{transform:translateY(calc(1.3em*var(--k))) scale(1.06);filter:brightness(1.05)}}
 @keyframes mOrbZ{0%{z-index:7}50%{z-index:-1}}
+
+/* v0.99.171 · mover a un soldado con la flecha azul (el azul que tenía en el combate de antes) */
+#ddFl.azul polygon,#ddFl.azul.fijo polygon{fill:#7fd0ff;stroke:#0b2a40}#ddFl.azul .anillo circle{stroke:#7fd0ff}
+#dd .ddMvL{position:absolute;z-index:66;pointer-events:none;transform:translate(-50%,-100%);padding:.3em .7em .22em;border:.08em solid #7fd0ff;border-radius:.2em;background:#0b2a40ee;color:#dff3ff;font:400 .74em var(--st);letter-spacing:.14em;white-space:nowrap;opacity:.85}
+#dd .ddMvL.ok{opacity:1;background:#12456a;box-shadow:0 0 .9em #7fd0ff88}
+#dd .ddP .ddC.u{touch-action:none}#dd .ddP.mvS,#dd .ddP.mvS .ddC{cursor:grabbing}
