@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="screen-orientation" content="landscape"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="No Man's Door 1944"><meta name="theme-color" content="#000000">
-<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icono-180.png"><link rel="icon" href="icono-192.png">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="nmd-180.png"><link rel="icon" href="nmd-192.png">
 <title>No Man's Door 1944 · prototipo</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Black+Ops+One&family=Courier+Prime:wght@400;700&family=Allerta+Stencil&family=Special+Elite&family=Cinzel:wght@700;900&family=Source+Sans+3:wght@400;600;700&family=Share+Tech+Mono&display=swap">
 <style>
@@ -982,7 +982,7 @@ body.dAlt .c.ene .dorso{background-image:url(dorso.jpg);box-shadow:none}
  <div class="caja">
   <h1>NO MAN'S <span>DOOR</span><em>1944</em></h1>
   <div class="sub" data-en="NOBODY LEAVES WITHOUT HIS NAME">NADIE SE VA SIN SU NOMBRE</div>
-  <div class="btns"><button class="btnG rojo" id="mSeguir" style="display:none"></button><button class="btnG rojo" id="mJugar" data-en="PLAY">JUGAR</button><button class="btnG" id="mBeta" data-en="BETA GAME&lt;small&gt;NEW&lt;/small&gt;">BETA GAME<small>NUEVO</small></button><button class="btnG" id="mBeta2" data-en="BETA 2&lt;small&gt;TEST&lt;/small&gt;">BETA 2<small>PRUEBAS</small></button><button class="btnG" id="mOpc" data-en="OPTIONS">OPCIONES</button></div>
+  <div class="btns"><button class="btnG rojo" id="mSeguir" style="display:none"></button><button class="btnG rojo" id="mJugar" data-en="PLAY">JUGAR</button><button class="btnG" id="mBeta" data-en="CAMPAIGN">CAMPAÑA</button><button class="btnG" id="mProbar" data-en="TEST ENEMIES">PROBAR ENEMIGOS</button><button class="btnG" id="mOpc" data-en="OPTIONS">OPCIONES</button></div>
  </div>
 </div>
 <div id="opciones">
@@ -3102,7 +3102,7 @@ async function ultimoJefe(z){
   const ya=dia>=J.ecl.dia;splash(dual('LA HORDA SE QUEDÓ QUIETA','THE HORDE WENT STILL'),dual('Ganaste… ¿verdad?','You won… right?'),ya?dual('El sol no va a volver solo.','The sun will not come back on its own.'):dual('Mañana el sol no va a salir.','Tomorrow the sun will not rise.'));
   aviso(ya?dual('Cayó el último jefe. Este Eclipse ya no se va hasta que lo termines.','The last boss fell. This Eclipse will not leave until you end it.'):dual('Cayó el último jefe. Mañana llega el Eclipse.','The last boss fell. The Eclipse comes tomorrow.'));return}
  await finalPartida(z)}
-const CREDITOS=[['HORDA 1944'],['DISEÑO Y DIRECCIÓN','DESIGN & DIRECTION','Raúl Muro'],['PROGRAMACIÓN','PROGRAMMING','Raúl Muro · con Claude'],['ILUSTRACIÓN','ILLUSTRATION','Raúl Muro · con Gemini'],
+const CREDITOS=[["NO MAN'S DOOR 1944"],['DISEÑO Y DIRECCIÓN','DESIGN & DIRECTION','Raúl Muro'],['PROGRAMACIÓN','PROGRAMMING','Raúl Muro · con Claude'],['ILUSTRACIÓN','ILLUSTRATION','Raúl Muro · con Gemini'],
  ['MÚSICA','MUSIC','Raúl Muro · con Suno'],['VOCES','VOICES','ElevenLabs'],['ESCRITO EN','WRITTEN IN','Zapopan, Jalisco'],['GRACIAS POR JUGAR','THANK YOU FOR PLAYING','']];
 // créditos → pantalla negra → "It's really the end?" con la silueta de la Entidad casi invisible → se desbloquea el Eclipse
 function rodarCreditos(){return new Promise(fin=>{
@@ -5432,8 +5432,10 @@ window.HORDA={get sonido(){return sonido},get ctxSon(){paqCarga();return ac},com
 </script>
 <script src="campana.js"></script>
 <script>
-// BETA 2 (21-dic-2026): campo de pruebas. Escoges jefe y pelotón y peleas; no toca tu campaña (vive en campana.js, arAbre)
-(function(){const b=document.getElementById('mBeta2');if(b)b.addEventListener('click',()=>{if(window.CAMP&&CAMP.arena)CAMP.arena()})})();
+// PROBAR ENEMIGOS (26-dic-2026): el único lugar de pruebas. Escoges enemigos, armas tu baraja y peleas; no toca tu campaña
+(function(){const b=document.getElementById('mProbar');if(b)b.addEventListener('click',()=>{if(window.CAMP&&CAMP.probar)CAMP.probar()})})();
+// lo que el teléfono enseña mientras suena el juego (isla del iPhone, pantalla de bloqueo): el nombre y el ícono de ahora
+(function(){try{if(!('mediaSession' in navigator)||!window.MediaMetadata)return;const pon=()=>{try{navigator.mediaSession.metadata=new MediaMetadata({title:"No Man's Door 1944",artist:'',album:'',artwork:[{src:'nmd-192.png',sizes:'192x192',type:'image/png'},{src:'nmd-512.png',sizes:'512x512',type:'image/png'}]})}catch(e){}};pon();addEventListener('pointerdown',pon,{once:true})}catch(e){}})();
 </script>
 </body>
 </html>

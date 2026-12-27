@@ -24,7 +24,7 @@ async def main():
         chk(r['a'] and r['mun']==7 and r['base']==0 and not r['n'],f'la base anterior guarda en su lugar, con sus 7 cartas de Munición {r}')
         # base nueva: no ve esa partida y guarda la suya
         await ir('?mudo');v1=await ev("document.getElementById('nmdVer').textContent")
-        chk(('base nueva' in v1 or 'new base' in v1) and 'admin' not in v1,f'SIN NADA en el link abre la base nueva: «{v1}»')
+        chk(v1.startswith('v0.99.') and 'base' not in v1 and 'admin' not in v1,f'SIN NADA en el link abre la base nueva: «{v1}»')
         chk(await ev("CAMP.T.trampas>0&&CAMP.T.pactos>0&&CAMP.T.doctrinas>0&&!!CAMP.T.cuartel&&!!CAMP.T.camBunker&&!CAMP.T.contrato&&!CAMP.T.reloj"),'y trae trampas, doctrinas, pactos y (desde v0.99.14) el cuartel; sin paga ni reloj')
         chk(await ev("CAMP.hayCamp()") is None,'con ?nueva no aparece la partida de la base anterior')
         await ev("CAMP.abrir();CAMP.nueva()");await pg.wait_for_timeout(400)
