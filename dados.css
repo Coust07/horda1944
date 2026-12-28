@@ -424,3 +424,18 @@
 .ba .bs:has(.ddB:nth-of-type(3)) .ddB:nth-of-type(1){grid-column:1/-1}
 #dd .ba .bs:has(.ddB:nth-of-type(3)) .ddB:nth-of-type(n+2){isolation:isolate;min-width:0;padding:0 .3em 0 .5em}
 .ba .bs:has(.ddB:nth-of-type(3)) .ddB:nth-of-type(n+2) i{z-index:-1;width:100%;border-radius:.25em;opacity:.34}
+/* v0.99.193 · la barra de vida de los enemigos: nombre, barra e iconos caben dentro de la abertura del marco, y la barra ya no se aplasta */
+.ddC .pg{flex:none}
+.ddC.z .im{height:58%}
+.ddC.z .pi{top:59.8%;bottom:6.4%;gap:.1em}
+.ddC.z .pi b{line-height:1.3}
+.ddC.z .pg{height:.4em}
+.ddC.z .hb{flex:none;margin-top:0;gap:.08em}
+.ddC.z .hb s{width:1.2em;height:1.2em}
+.ddC.z .hb s.le{width:auto;height:auto;font-size:.96em;line-height:1.25}
+/* los que traen estrellas (jefes): la fila empieza a la izquierda para que la gota de la vida no las tape; si son dos, van una sobre otra */
+.ddC.z .hb:has(.le){justify-content:flex-start;align-items:center;width:100%;box-sizing:border-box;padding-left:.27em}
+.ddC.z .hb s.le:has(+.le),.ddC.z .hb .le+.le{width:1em;font-size:.72em;line-height:.84;text-align:center}
+.ddC.z .hb s.le:has(+.le){align-self:flex-start}
+.ddC.z .hb .le+.le{align-self:flex-end;margin-left:-1.11em}
+.ddC.z .es{bottom:41.5%}
