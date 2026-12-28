@@ -403,3 +403,24 @@
 /* v0.99.188 · cuántas balas gasta la carta: una ficha de latón junto al dibujo */
 .ddA kbd.nbl{position:absolute;right:.62em;top:2.85em;min-width:1.5em;height:1.25em;padding:0 .2em 0 1.02em;box-sizing:border-box;display:flex;align-items:center;justify-content:center;border-radius:.22em;background:#14110bde;border:.07em solid #81755A;font:700 .8em/1 'Source Sans 3',sans-serif;color:#EADFC7;text-shadow:0 .06em .1em #000;pointer-events:auto;z-index:2}
 .ddA kbd.nbl::before{content:'';position:absolute;left:.3em;top:50%;width:.36em;height:.86em;transform:translateY(-50%);border-radius:.18em .18em .05em .05em;background:linear-gradient(#e7c873,#9a7424 62%,#5f4310)}
+/* v0.99.192 · el acomodo de los soldados: el frente en su recuadro, los de atrás más chicos y oscuros en los suyos */
+.fms{position:absolute;inset:0;pointer-events:none;transition:opacity .3s}
+.fm{position:absolute;z-index:9;box-sizing:border-box;border:.06em solid rgba(129,117,90,.9);border-radius:.3em;background:rgba(32,38,34,.5);font-style:normal;transition:left .55s cubic-bezier(.4,.1,.3,1),top .55s cubic-bezier(.4,.1,.3,1),width .55s cubic-bezier(.4,.1,.3,1),height .55s cubic-bezier(.4,.1,.3,1),opacity .3s}
+.fm.f{border-color:rgba(234,223,199,.6);background:rgba(73,81,61,.38)}
+.fm.no{opacity:0;transition:opacity .2s}
+.fm b{position:absolute;left:.5em;top:-.86em;padding:.1em .5em;font:400 .74em/1.15 var(--st);letter-spacing:.1em;white-space:nowrap;color:#EADFC7;background:#202622;border:.08em solid #81755A;border-radius:.2em}
+.ddP.gue .fms{opacity:0}
+.ddC.u.atr:not(.tu):not(.ap):not(.v1):not(.no):not(.ko):not(.caer):not(.ru)>.cu{filter:brightness(.78) saturate(.82)}
+.ddC.u.atr .mu0{font-size:.84em}
+.ddC.u.atr .q{font-size:.76em}
+.ddC.u.atr:has(>.gp) .rv{top:.58em}
+.ddC.u.atr .mu{top:27%}
+.ddC.u.atr .es{left:1%;right:1%}
+.ddC.u.atr .es i{font-size:.55em;letter-spacing:0}
+.ddC.u.atr.ko{transform:rotate(-7deg) translateY(.3em)}
+/* con 3 ataques base (camillero y granadero) la columna se subía sobre los soldados: el arma va arriba y los otros dos comparten renglón */
+.ba .bs:has(.ddB:nth-of-type(3)){display:grid;grid-template-columns:1fr 1fr}
+.ba .bs:has(.ddB:nth-of-type(3)) em{grid-column:1/-1;justify-self:start}
+.ba .bs:has(.ddB:nth-of-type(3)) .ddB:nth-of-type(1){grid-column:1/-1}
+#dd .ba .bs:has(.ddB:nth-of-type(3)) .ddB:nth-of-type(n+2){isolation:isolate;min-width:0;padding:0 .3em 0 .5em}
+.ba .bs:has(.ddB:nth-of-type(3)) .ddB:nth-of-type(n+2) i{z-index:-1;width:100%;border-radius:.25em;opacity:.34}
