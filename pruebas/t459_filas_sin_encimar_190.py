@@ -17,7 +17,7 @@ async def pelea(b,w_,h_):
     c=await b.new_context(viewport=dict(width=w_,height=h_));g=await c.new_page();E=[];g.on('pageerror',lambda e:E.append(str(e)[:300]))
     await c.add_init_script("try{localStorage.setItem('horda1944_idioma','es');localStorage.setItem('nmd_tuto','{\"todo\":1}');localStorage.setItem('nmd1944_parry_visto',JSON.stringify({n:2}))}catch(e){}")
     await g.goto(URL+'index.html',wait_until='domcontentloaded');await g.wait_for_timeout(1800)
-    await g.evaluate("document.querySelector('#intro').style.display='none';DADOS.abre();DADOS.ojos=0;DADOS.refl=0;DADOS.cfg.dif=1;DADOS.cfg.L=['Rezagado','Rezagado'];DADOS.pinta();0")
+    await g.evaluate("document.querySelector('#intro').style.display='none';DADOS.abre();DADOS.ojos=0;DADOS.refl=0;DADOS.cfg.dif=1;DADOS.cfg.L=['Rezagado','Rezagado'];DADOS.cfg.lug='ruinas';DADOS.pinta();0")
     await g.evaluate("DADOS.modo(1);0");await g.click('[data-dd=arma]');await g.wait_for_timeout(300);await g.click('[data-dd=va]')
     for _ in range(400):
         await g.wait_for_timeout(50)

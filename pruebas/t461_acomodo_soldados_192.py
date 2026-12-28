@@ -3,6 +3,7 @@
 #   1) el frente en su recuadro al centro; los de atrás más chicos y más oscuros, a los lados, en recuadros con su letrero ATRÁS;
 #   2) nada se tapa: ni las cartas entre ellas, ni el letrero con las marcas, ni la vida de los enemigos de CERCA, ni la columna ATAQUE BASE (también con 3 ataques);
 #   3) los recuadros siguen a los soldados cuando cambian de fila, y las reglas de frente y atrás NO cambian.
+# Desde la 0.99.194 la Trinchera tiene su propio acomodo (t463): aquí se pelea en las Ruinas, que sigue con el de siempre.
 # Corre contra :8766 (o el puerto que se le pase).
 import asyncio,os,re,sys,json
 from playwright.async_api import async_playwright
@@ -27,7 +28,7 @@ async def pelea(b,vp,L):
     c=await b.new_context(viewport=vp);g=await c.new_page();E=[];g.on('pageerror',lambda e:E.append(str(e)[:300]))
     await c.add_init_script("try{localStorage.setItem('horda1944_idioma','es');localStorage.setItem('nmd_tuto','{\"todo\":1}');localStorage.setItem('nmd1944_parry_visto',JSON.stringify({n:2}))}catch(e){}")
     await g.goto(URL+'index.html',wait_until='domcontentloaded');await g.wait_for_timeout(1800)
-    await g.evaluate("(L)=>{document.querySelector('#intro').style.display='none';DADOS.abre();DADOS.ojos=0;DADOS.refl=0;DADOS.cfg.dif=1;DADOS.cfg.L=L;DADOS.pinta()}",L)
+    await g.evaluate("(L)=>{document.querySelector('#intro').style.display='none';DADOS.abre();DADOS.ojos=0;DADOS.refl=0;DADOS.cfg.dif=1;DADOS.cfg.L=L;DADOS.cfg.lug='ruinas';DADOS.pinta()}",L)
     await g.evaluate("DADOS.modo(1);0");await g.click('[data-dd=arma]');await g.wait_for_timeout(300);await g.click('[data-dd=va]')
     for _ in range(600):
         await g.wait_for_timeout(50)
@@ -45,11 +46,11 @@ async def main():
                 await ev(PON,[kf,'Kaminski']);await w(950);R[kf]=await ev(MIDE)
             r=R[3]
             chk(f'{nom}: 3 y 3 · el frente sigue a 5.7×7.3 y los de atrás van más chicos (4.8×6.15), marcados como «atr»',all(abs(a[0]-5.7)<.12 and abs(a[1]-7.3)<.12 and not a[2] for a in r['fr']) and all(abs(a[0]-4.8)<.12 and abs(a[1]-6.147)<.12 and a[2] for a in r['at']),[r['fr'],r['at']])
-            chk(f'{nom}: tres recuadros: el del frente sin letrero y los dos de atrás con «ATRÁS»',r['caja']['vis']==[True,True,True] and r['caja']['let']==[None,'ATRÁS','ATRÁS'],r['caja'])
+            chk(f'{nom}: tres recuadros: el del frente sin letrero y los dos de atrás con «ATRÁS»',r['caja']['vis']==[True,True,True,False,False] and r['caja']['let'][:3]==[None,'ATRÁS','ATRÁS'],r['caja'])
             chk(f'{nom}: con cualquier reparto (de 1 a {n} al frente) cada soldado queda dentro de su recuadro, y el del frente no agarra a ninguno de atrás',all(v['caja']['frente'] and v['caja']['atras'] for v in R.values()),{k:v['caja'] for k,v in R.items() if not(v['caja']['frente'] and v['caja']['atras'])})
             chk(f'{nom}: los recuadros nunca se enciman entre ellos',not any(v['caja']['entre'] for v in R.values()),{k:v['caja'] for k,v in R.items()})
             chk(f'{nom}: ninguna carta de soldado se encima con otra, ni con los {n} al frente',not any(v['enc'] for v in R.values()),{k:v['enc'] for k,v in R.items()})
-            chk(f'{nom}: si no hay nadie atrás, sus recuadros no salen',R[n]['caja']['vis']==[True,False,False],R[n]['caja'])
+            chk(f'{nom}: si no hay nadie atrás, sus recuadros no salen',R[n]['caja']['vis']==[True]+[False]*4,R[n]['caja'])
             chk(f'{nom}: el letrero ATRÁS no tapa la marca de fila, el «?» ni el escudo',not any(v['let_'] for v in R.values()),{k:v['let_'] for k,v in R.items()})
             chk(f'{nom}: la vida de los 5 enemigos de CERCA se ve completa: ningún soldado la tapa',all(len(v['vid'])==5 and all(v['vid']) for v in R.values()),{k:v['vid'] for k,v in R.items()})
             chk(f'{nom}: nadie se mete al retrato, ni a ATAQUE BASE, ni al montón, ni se sale',all(not v['yo'] and not v['col'] and v['der']<=v['mon'] and v['izq']>=0 for v in R.values()),{k:[v['yo'],v['col'],round(v['der']),round(v['mon'])] for k,v in R.items()})

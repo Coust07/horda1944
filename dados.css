@@ -439,3 +439,14 @@
 .ddC.z .hb s.le:has(+.le){align-self:flex-start}
 .ddC.z .hb .le+.le{align-self:flex-end;margin-left:-1.11em}
 .ddC.z .es{bottom:41.5%}
+/* v0.99.194 · piloto: la Trinchera vista de más arriba (puesto alto y torre) y el enemigo que se sale de su carta para pegar (dados-salto.js) */
+.fm.to{border-color:transparent;background:none}.fm.to b{top:auto;bottom:-1.02em;left:50%;transform:translateX(-50%)}
+.ddP.alta:has(.or) .z0 span{transform:translateY(-2.15em)}
+#dd .ddM .rf.lu{right:auto;left:1.6em;color:#EADFC7;border-color:#81755A}
+.salC{position:absolute;inset:0;z-index:44;pointer-events:none}.salC .ddC{transition:none;cursor:default}
+.salF,.salW{position:absolute;inset:0}.salF{z-index:6}
+.salB{position:absolute;left:4%;right:4%;top:3%;height:58%;animation:ddRe 7s ease-in-out infinite alternate}
+.salY{position:absolute}.salY img{position:absolute;left:0;top:0;width:100%;height:100%;max-width:none}
+/* el aro del parry que se cierra salía corrido medio aro hacia arriba y a la izquierda: heredaba el «translate» de los aros de los eventos rápidos (.pA). Desde la 0.99.181 */
+.ddPy i{translate:none}
+.salX{position:absolute;overflow:visible;z-index:3}.salX path{fill:#ffe3cf;stroke:#5a0b07;stroke-width:2.6;stroke-linejoin:round;transform-box:fill-box;transform-origin:10% 0}
