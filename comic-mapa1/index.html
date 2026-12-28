@@ -97,6 +97,11 @@ canvas#lluvia{position:absolute;inset:0;width:100%;height:100%;pointer-events:no
 #panel{gap:8px}#panel button{min-height:36px;cursor:pointer}#panel button.on{background:#e6d8b6;color:#1a1208}
 html.enJuego #panel{display:none}
 @media (prefers-reduced-motion:reduce){.capa .eclipse,.capa .brillo,#toca{animation:none!important}}
+
+/* globos: el dibujo (globo+cola) va en el SVG; el div solo lleva el texto */
+.globo,.globo.demonio,.globo.susurro,.globo.fuera,.globo.demonio.gigante{background:none;border-color:transparent;filter:none}
+.globo.grito{filter:none;font-size:clamp(19px,2.5vw,42px);padding:1.25em 2.1em;transform:scale(.2) rotate(-2deg)}.globo.grito.on{transform:scale(1) rotate(-2deg)}
+#colaSvg{overflow:visible;transition:none;filter:none}#colaP{stroke-width:3;transform:scale(.2);transition:transform .3s cubic-bezier(.3,1.6,.5,1);filter:drop-shadow(3px 4px 0 rgba(0,0,0,.55))}#colaSvg.on #colaP{transform:none}
 </style>
 </head>
 <body>
@@ -117,8 +122,8 @@ html.enJuego #panel{display:none}
 {
 const $=id=>document.getElementById(id),U=s=>s;
 // ===== 1. MONTAJE: capas de cada viñeta en % (l, t, w, h), k = cuánto se mueve =====
-const ESC={"t1": [{"id": "f", "src": "t1-fondo.jpg", "l": -3.5, "t": -3.498, "w": 107.0, "h": 107.0, "k": [0.45, 0.35], "brilla": [62, 42]}, {"id": "viejo", "src": "t1-viejo.webp", "l": 10.982, "t": 4.52, "w": 99.0, "h": 99.0, "k": [1.0, 0.8], "anim": "respira2"}, {"id": "taza0", "src": "t1-taza0.webp", "l": 53.545, "t": 49.918, "w": 10.457, "h": 18.59, "k": [9.4, 4.2], "anim": "taza"}, {"id": "taza", "src": "t1-taza.webp", "l": 54.097, "t": 50.523, "w": 9.352, "h": 17.381, "k": [10.5, 4.5], "anim": "taza"}, {"id": "mano", "src": "t1-mano.webp", "l": 10.982, "t": 4.52, "w": 99.0, "h": 99.0, "k": [1.0, 0.8], "anim": "respira2"}], "s1": [{"id": "f", "src": "s1-fondo.jpg", "l": -3.5, "t": -3.498, "w": 107.0, "h": 107.0, "k": [0.45, 0.35], "luz": [5.6, 38.5, "lampara"]}, {"id": "manos", "src": "s1-manos.webp", "l": -2.134, "t": 19.111, "w": 92.0, "h": 92.0, "k": [1.0, 0.7], "anim": "suben"}, {"id": "piso", "src": "s1-piso.webp", "l": -4.0, "t": -5.861, "w": 108.0, "h": 108.0, "k": [1.9, 1.0]}], "s2": [{"id": "f", "src": "s2-fondo.jpg", "l": -3.5, "t": -3.498, "w": 107.0, "h": 107.0, "k": [0.45, 0.35], "luz": [14.6, 52, "lampara"]}, {"id": "mam", "src": "s2-mammon.webp", "l": 28.245, "t": 3.451, "w": 50.264, "h": 95.818, "k": [0.9, 0.7], "anim": "flota"}, {"id": "cobija", "src": "s2-cobija.webp", "l": -3.5, "t": -4.861, "w": 107.0, "h": 107.0, "k": [1.7, 1.0]}, {"id": "agarre", "src": "s2-manos.webp", "l": 0.0, "t": 7.66, "w": 100.0, "h": 100.0, "k": [2.4, 1.5], "anim": "agarre"}], "s3": [{"id": "f", "src": "s3-fondo.jpg", "l": -3.5, "t": -3.498, "w": 107.0, "h": 107.0, "k": [0.45, 0.35]}, {"id": "lata", "src": "s3-lata.webp", "l": 0.427, "t": -1.104, "w": 102.0, "h": 102.0, "k": [1.0, 0.8]}, {"id": "placas", "src": "s3-placas.webp", "l": -8.0, "t": -13.112, "w": 116.0, "h": 116.0, "k": [2.3, 1.4], "anim": "cuelgan"}], "s4": [{"id": "f", "src": "s2-fondo.jpg", "l": -3.5, "t": -3.498, "w": 107.0, "h": 107.0, "k": [0.45, 0.35], "luz": [14.6, 52, "lampara"]}, {"id": "cobija", "src": "s2-cobija.webp", "l": -3.5, "t": -4.861, "w": 107.0, "h": 107.0, "k": [0.9, 0.6]}, {"id": "sanchez", "src": "s4-sanchez.webp", "l": -10.292, "t": 6.59, "w": 99.0, "h": 99.0, "k": [1.8, 1.1], "anim": "respira2"}, {"id": "blanca", "src": "s4-placa.webp", "l": 68.6, "t": 73.8, "w": 7.5, "h": 14.75, "k": [2.2, 1.4], "op": 0}], "a1": [{"id": "f", "src": "a1-fondo.jpg", "l": -3.5, "t": -3.498, "w": 107.0, "h": 107.0, "k": [0.45, 0.35], "eclipse": [65.4, 14.8]}, {"id": "viejo", "src": "a1-viejo.webp", "l": -3.804, "t": 25.714, "w": 66.0, "h": 66.0, "k": [1.3, 0.9], "anim": "llega"}, {"id": "sanchez", "src": "a1-sanchez.webp", "l": 19.637, "t": 26.311, "w": 57.0, "h": 57.0, "k": [0.9, 0.6], "anim": "llega"}, {"id": "placas", "src": "a1-placas.webp", "l": -5.0, "t": -4.41, "w": 110.0, "h": 110.0, "k": [2.1, 1.3]}], "a2": [{"id": "f", "src": "a2-fondo.jpg", "l": -25.233, "t": -12.698, "w": 140.0, "h": 140.0, "k": [0.45, 0.35], "eclipse": [65.4, 14.8]}, {"id": "miller", "src": "a2-miller.webp", "l": 4.336, "t": 8.689, "w": 93.0, "h": 93.0, "k": [1.1, 0.8], "anim": "respira2"}, {"id": "placas", "src": "a1-placas.webp", "l": -7.0, "t": -5.994, "w": 114.0, "h": 114.0, "k": [2.2, 1.3]}], "a3": [{"id": "f", "src": "a3-fondo.jpg", "l": -3.5, "t": -3.498, "w": 107.0, "h": 107.0, "k": [0.45, 0.35], "eclipse": [50, 10.5]}, {"id": "mam", "src": "a3-mammon.webp", "l": 2.0, "t": 7.52, "w": 96.0, "h": 96.0, "k": [1.0, 0.8], "anim": "sale"}, {"id": "monton", "src": "a3-monton.webp", "l": -4.0, "t": -5.17, "w": 108.0, "h": 108.0, "k": [1.9, 1.2]}, {"id": "sanchez", "src": "a3-sanchez.webp", "l": -9.705, "t": 19.041, "w": 90.0, "h": 90.0, "k": [2.6, 1.5], "anim": "retrocede"}], "a4": [{"id": "f", "src": "a4-fondo.jpg", "l": -7.0, "t": -6.995, "w": 114.0, "h": 114.0, "k": [0.45, 0.35]}, {"id": "sanchez", "src": "a4-sanchez.webp", "l": -8.134, "t": 7.387, "w": 104.0, "h": 104.0, "k": [1.2, 0.9], "anim": "respira2"}, {"id": "placas", "src": "a4-placas.webp", "l": -10.37, "t": -14.148, "w": 124.0, "h": 124.0, "k": [2.5, 1.5], "anim": "cuelgan"}], "d1": [{"id": "f", "src": "a3-fondo.jpg", "l": -3.5, "t": -3.498, "w": 107.0, "h": 107.0, "k": [0.45, 0.35], "eclipse": [50, 10.5]}, {"id": "mam", "src": "d1-mammon.webp", "l": 1.5, "t": 3.92, "w": 97.0, "h": 97.0, "k": [1.0, 0.8], "anim": "rompe"}, {"id": "placa", "src": "d1-placa.webp", "l": 17.5, "t": 25, "w": 56, "h": 50.23, "k": [2.0, 1.4], "op": 0}], "d2": [{"id": "f", "src": "d2-fondo.jpg", "l": -3.5, "t": -3.498, "w": 107.0, "h": 107.0, "k": [0.45, 0.35], "eclipse": [50.5, 15.6]}, {"id": "peloton", "src": "d2-peloton.webp", "l": 7.686, "t": 36.963, "w": 54.0, "h": 54.0, "k": [0.8, 0.6]}, {"id": "viejo", "src": "d2-viejo.webp", "l": 40.295, "t": 28.323, "w": 64.0, "h": 64.0, "k": [1.1, 0.8], "anim": "respira2"}, {"id": "placas", "src": "a1-placas.webp", "l": -4.5, "t": -4.1, "w": 109.0, "h": 109.0, "k": [2.1, 1.3]}], "d3": [{"id": "f", "src": "d3-fondo.jpg", "l": -4.429, "t": -6.625, "w": 116.0, "h": 116.0, "k": [0.45, 0.35], "eclipse": [50.5, 15.6]}, {"id": "sanchez", "src": "d3-sanchez.webp", "l": 4.115, "t": 7.798, "w": 88.0, "h": 88.0, "k": [1.1, 0.8], "anim": "respira2"}, {"id": "placas", "src": "a1-placas.webp", "l": -6.0, "t": -1.579, "w": 112.0, "h": 112.0, "k": [2.2, 1.3]}]};
-const DENTRO=new Set(['t1','s1','s2','s3','s4']);   // adentro del búnker cae polvo, no ceniza
+const ESC={"t1": [{"id": "f", "src": "t1-fondo.jpg", "l": -3.5, "t": -3.498, "w": 107.0, "h": 107.0, "k": [0.45, 0.35], "brilla": [62, 42]}, {"id": "viejo", "src": "t1-viejo.webp", "l": 10.982, "t": 4.52, "w": 99.0, "h": 99.0, "k": [1.0, 0.8], "anim": "respira2"}, {"id": "taza0", "src": "t1-taza0.webp", "l": 53.545, "t": 49.918, "w": 10.457, "h": 18.59, "k": [9.4, 4.2], "anim": "taza"}, {"id": "taza", "src": "t1-taza.webp", "l": 54.097, "t": 50.523, "w": 9.352, "h": 17.381, "k": [10.5, 4.5], "anim": "taza"}, {"id": "mano", "src": "t1-mano.webp", "l": 10.982, "t": 4.52, "w": 99.0, "h": 99.0, "k": [1.0, 0.8], "anim": "respira2"}], "s1": [{"id": "f", "src": "s1-fondo.jpg", "l": -3.5, "t": -3.498, "w": 107.0, "h": 107.0, "k": [0.45, 0.35], "luz": [5.6, 38.5, "lampara"]}, {"id": "manos", "src": "s1-manos.webp", "l": -2.134, "t": 19.111, "w": 92.0, "h": 92.0, "k": [1.0, 0.7], "anim": "suben"}, {"id": "piso", "src": "s1-piso.webp", "l": -4.0, "t": -5.861, "w": 108.0, "h": 108.0, "k": [1.9, 1.0]}], "s2": [{"id": "f", "src": "s2-fondo.jpg", "l": -3.5, "t": -3.498, "w": 107.0, "h": 107.0, "k": [0.45, 0.35], "luz": [14.6, 52, "lampara"]}, {"id": "mam", "src": "s2-mammon.webp", "l": 28.245, "t": 3.451, "w": 50.264, "h": 95.818, "k": [0.9, 0.7], "anim": "flota"}, {"id": "cobija", "src": "s2-cobija.webp", "l": -3.5, "t": -4.861, "w": 107.0, "h": 107.0, "k": [1.7, 1.0]}, {"id": "agarre", "src": "s2-manos.webp", "l": 0.0, "t": 7.66, "w": 100.0, "h": 100.0, "k": [2.4, 1.5], "anim": "agarre"}], "s3": [{"id": "f", "src": "s3-fondo.jpg", "l": -3.5, "t": -3.498, "w": 107.0, "h": 107.0, "k": [0.45, 0.35]}, {"id": "lata", "src": "s3-lata.webp", "l": 0.427, "t": -1.104, "w": 102.0, "h": 102.0, "k": [1.0, 0.8]}, {"id": "placas", "src": "s3-placas.webp", "l": -8.0, "t": -13.112, "w": 116.0, "h": 116.0, "k": [2.3, 1.4], "anim": "cuelgan"}], "s4": [{"id": "f", "src": "s2-fondo.jpg", "l": -3.5, "t": -3.498, "w": 107.0, "h": 107.0, "k": [0.45, 0.35], "luz": [14.6, 52, "lampara"]}, {"id": "cobija", "src": "s2-cobija.webp", "l": -3.5, "t": -4.861, "w": 107.0, "h": 107.0, "k": [0.9, 0.6]}, {"id": "sanchez", "src": "s4-sanchez.webp", "l": -10.292, "t": 6.59, "w": 99.0, "h": 99.0, "k": [1.8, 1.1], "anim": "respira2"}, {"id": "blanca", "src": "s4-placa.webp", "l": 68.6, "t": 73.8, "w": 7.5, "h": 14.75, "k": [2.2, 1.4], "op": 0}], "n1": [{"id": "f", "src": "s2-fondo.jpg", "l": -3.5, "t": -3.498, "w": 107.0, "h": 107.0, "k": [0.45, 0.35], "luz": [14.6, 52, "lampara"], "anim": "oscuro"}, {"id": "int", "src": "l1-intendente.webp", "l": 27.294, "t": 32.529, "w": 78.0, "h": 78.0, "k": [0.6, 0.45], "anim": "prende", "luz": [60.8, 30.6, "lampara"]}, {"id": "sanchez", "src": "s4-sanchez.webp", "l": -16.839, "t": 5.66, "w": 102.0, "h": 102.0, "k": [1.8, 1.1], "anim": "respira2"}], "a1": [{"id": "f", "src": "a1-fondo.jpg", "l": -3.5, "t": -3.498, "w": 107.0, "h": 107.0, "k": [0.45, 0.35], "eclipse": [65.4, 14.8]}, {"id": "viejo", "src": "a1-viejo.webp", "l": -3.804, "t": 25.714, "w": 66.0, "h": 66.0, "k": [1.3, 0.9], "anim": "llega"}, {"id": "sanchez", "src": "a1-sanchez.webp", "l": 19.637, "t": 26.311, "w": 57.0, "h": 57.0, "k": [0.9, 0.6], "anim": "llega"}, {"id": "placas", "src": "a1-placas.webp", "l": -5.0, "t": -4.41, "w": 110.0, "h": 110.0, "k": [2.1, 1.3]}], "a2": [{"id": "f", "src": "a2-fondo.jpg", "l": -25.233, "t": -12.698, "w": 140.0, "h": 140.0, "k": [0.45, 0.35], "eclipse": [65.4, 14.8]}, {"id": "miller", "src": "a2-miller.webp", "l": 4.336, "t": 8.689, "w": 93.0, "h": 93.0, "k": [1.1, 0.8], "anim": "respira2"}, {"id": "placas", "src": "a1-placas.webp", "l": -7.0, "t": -5.994, "w": 114.0, "h": 114.0, "k": [2.2, 1.3]}], "a3": [{"id": "f", "src": "a3-fondo.jpg", "l": -3.5, "t": -3.498, "w": 107.0, "h": 107.0, "k": [0.45, 0.35], "eclipse": [50, 10.5]}, {"id": "mam", "src": "a3-mammon.webp", "l": 2.0, "t": 7.52, "w": 96.0, "h": 96.0, "k": [1.0, 0.8], "anim": "sale"}, {"id": "monton", "src": "a3-monton.webp", "l": -4.0, "t": -5.17, "w": 108.0, "h": 108.0, "k": [1.9, 1.2]}, {"id": "russo", "src": "ru-figura.webp", "l": -15.261, "t": 35.041, "w": 74.0, "h": 74.0, "k": [1.9, 1.2], "anim": "asusta"}, {"id": "sanchez", "src": "a3-sanchez.webp", "l": -9.705, "t": 19.041, "w": 90.0, "h": 90.0, "k": [2.6, 1.5], "anim": "retrocede"}], "a4": [{"id": "f", "src": "a4-fondo.jpg", "l": -7.0, "t": -6.995, "w": 114.0, "h": 114.0, "k": [0.45, 0.35]}, {"id": "sanchez", "src": "a4-sanchez.webp", "l": -8.134, "t": 7.387, "w": 104.0, "h": 104.0, "k": [1.2, 0.9], "anim": "respira2"}, {"id": "placas", "src": "a4-placas.webp", "l": -10.37, "t": -14.148, "w": 124.0, "h": 124.0, "k": [2.5, 1.5], "anim": "cuelgan"}], "d1": [{"id": "f", "src": "a3-fondo.jpg", "l": -3.5, "t": -3.498, "w": 107.0, "h": 107.0, "k": [0.45, 0.35], "eclipse": [50, 10.5]}, {"id": "mam", "src": "d1-mammon.webp", "l": 1.5, "t": 3.92, "w": 97.0, "h": 97.0, "k": [1.0, 0.8], "anim": "rompe"}, {"id": "placa", "src": "d1-placa.webp", "l": 17.5, "t": 25, "w": 56, "h": 50.23, "k": [2.0, 1.4], "op": 0}], "d2": [{"id": "f", "src": "d2-fondo.jpg", "l": -3.5, "t": -3.498, "w": 107.0, "h": 107.0, "k": [0.45, 0.35], "eclipse": [50.5, 15.6]}, {"id": "peloton", "src": "d2-peloton.webp", "l": 7.686, "t": 36.963, "w": 54.0, "h": 54.0, "k": [0.8, 0.6]}, {"id": "viejo", "src": "d2-viejo.webp", "l": 40.295, "t": 28.323, "w": 64.0, "h": 64.0, "k": [1.1, 0.8], "anim": "respira2"}, {"id": "placas", "src": "a1-placas.webp", "l": -4.5, "t": -4.1, "w": 109.0, "h": 109.0, "k": [2.1, 1.3]}], "d3": [{"id": "f", "src": "d3-fondo.jpg", "l": -4.429, "t": -6.625, "w": 116.0, "h": 116.0, "k": [0.45, 0.35], "eclipse": [50.5, 15.6]}, {"id": "sanchez", "src": "d3-sanchez.webp", "l": 4.115, "t": 7.798, "w": 88.0, "h": 88.0, "k": [1.1, 0.8], "anim": "respira2"}, {"id": "placas", "src": "a1-placas.webp", "l": -6.0, "t": -1.579, "w": 112.0, "h": 112.0, "k": [2.2, 1.3]}]};
+const DENTRO=new Set(['n1','t1','s1','s2','s3','s4']);   // adentro del búnker cae polvo, no ceniza
 const LLUVIA=[[0,0,71,63],[77,0,141,156],[224,0,141,160],[371,0,74,60],[451,0,152,71],[609,0,61,101],[676,0,39,42]];
 
 // ===== 2. OPCIONES (?hoja=1|2|3 &l=es|en &miller=0 &viejo=0 &juego=1) =====
@@ -128,7 +133,7 @@ let HOJA=+(QS.get('hoja')||(location.hash.match(/^#hoja-([123])$/)||[])[1]||1);i
 const t=o=>o[L],DEM=G=>/demonio/.test(G.estilo||'');
 
 // ===== 3. TEXTOS =====
-const Q=(es,en)=>({es,en}),MAM=Q('MAMMON','MAMMON'),DES=Q('???','???'),SAN=Q('SÁNCHEZ','SÁNCHEZ'),MIL=Q('MILLER','MILLER'),VIE=Q('EL VIEJO','THE OLD MAN');
+const Q=(es,en)=>({es,en}),MAM=Q('MAMMON','MAMMON'),DES=Q('???','???'),SAN=Q('SÁNCHEZ','SÁNCHEZ'),MIL=Q('MILLER','MILLER'),VIE=Q('EL VIEJO','THE OLD MAN'),RUS=Q('RUSSO','RUSSO'),INT=Q('EL INTENDENTE','THE QUARTERMASTER');
 const UI={toca:Q('TOCA PARA EMPEZAR','TAP TO START'),sig:Q('SIGUIENTE ›','NEXT ›'),saltar:Q('SALTAR','SKIP'),otra:Q('VER OTRA VEZ','WATCH AGAIN'),gira:Q('GIRA TU CELULAR','ROTATE YOUR PHONE'),carga:Q('CARGANDO…','LOADING…')};
 
 // ===== 4. GUION: 3 hojas; cada golpe es un SIGUIENTE =====
@@ -137,14 +142,8 @@ const UI={toca:Q('TOCA PARA EMPEZAR','TAP TO START'),sig:Q('SIGUIENTE ›','NEXT
 const V='audio/v-';
 function guion(h){return {
 1:{titulo:Q('EL SUEÑO','THE DREAM'),pie:Q('La primera noche en el búnker','The first night in the bunker'),
- ...(VIEJO?{R:{t1:[40,40,745,419],s1:[815,40,745,419],s2:[40,489,1520,855],s3:[40,1374,745,419],s4:[815,1374,745,419]},PH:1833}
-        :{R:{s1:[40,40,745,419],s2:[815,40,745,419],s3:[40,489,745,419],s4:[815,489,745,419]},PH:948}),v:[
- ...(VIEJO?[{v:'t1',entra:{mus:'cajita'},golpes:[
-   {pausa:900},
-   {globo:Q('Miller. Kaminski. …Buenas noches, viejo.','Miller. Kaminski. …Night, old man.'),quien:Q('SÁNCHEZ, DESDE LA PUERTA','SÁNCHEZ, FROM THE DOOR'),ancla:[.995,.36],lugar:[.83,.17],voz:V+'t1-sanchez.mp3',espera:250},
-   {pausa:2800,accion:'cae',mus:'golpe'},
-   {globo:Q('…Se me resbaló. Estas manos ya están viejas.','…Slipped. These old hands.'),quien:VIE,estilo:'susurro',ancla:[.575,.255],lugar:[.26,.26],voz:V+'t1-viejo.mp3',espera:1500}]}]:[]),
- {v:'s1',entra:{...(VIEJO?{}:{mus:'inicio'}),accion:'suben'},golpes:[
+ R:{s1:[40,40,745,419],s2:[815,40,745,419],s3:[40,489,745,419],s4:[815,489,745,419],n1:[40,938,1520,855]},PH:1833,v:[
+ {v:'s1',entra:{mus:'inicio',accion:'suben'},golpes:[
    {pausa:3300},
    {globo:Q('Tantos nombres… ¿y los cargas gratis?','All these names… and you carry them for free?'),quien:DES,estilo:'demonio',ancla:[.50,.80],lugar:[.70,.20],voz:V+'s1-mammon.mp3',hab:3.4,espera:200},
    {globo:Q('¿Qué…? ¿Quién anda ahí? …¿Miller? ¡Miller!','What—?! Who’s there? …Miller? Miller!'),quien:SAN,ancla:[.255,.40],lugar:[.40,.17],voz:V+'s1-sanchez-b.mp3',espera:1100},
@@ -170,7 +169,7 @@ function guion(h){return {
    {globo:Q('Así que ese es el que duele.','So that’s the one that hurts.'),quien:DES,estilo:'demonio',ancla:[.955,.36],lugar:[.80,.73],voz:V+'s3-mammon-2.mp3',hab:2.1,espera:300},
    {pausa:2400},
    {globo:Q('No soy Pancho. Me llamo Grimaldo Sánchez. Y no te vas a llevar ni uno.','It ain’t Pancho. My name is Grimaldo Sánchez. And you’re not getting a single one.'),quien:SAN,ancla:'pov',voz:V+'s3-sanchez-2.mp3',accion:'tiembla'}]},
- {v:'s4',salida:'fin',golpes:[
+ {v:'s4',golpes:[
    {pausa:900},
    {globo:Q('Grimaldo… Sánchez. …Gracias. Ya tengo el tuyo.','Grimaldo… Sánchez. …Thank you. Now I have yours.'),quien:Q('???, MUY CERCA','???, VERY CLOSE'),estilo:'demonio fuera',ancla:null,pos:[.60,.17],voz:V+'s4-mammon.mp3',hab:5.4,espera:900},
    {globo:Q('Me llamo… Me llamo…','My name is… My name is…'),quien:SAN,estilo:'susurro',ancla:[.475,.25],lugar:[.68,.30],voz:V+'s4-sanchez.mp3',espera:900},
@@ -178,7 +177,11 @@ function guion(h){return {
    ...(MILLER&&VIEJO?[{globo:Q('…Así no se llama, muchacho.','…That ain’t his name, kid.'),quien:Q('EL VIEJO, EN VOZ BAJA','THE OLD MAN, UNDER HIS BREATH'),estilo:'susurro',ancla:[.995,.80],lugar:[.80,.68],voz:V+'s4-viejo.mp3',espera:2400}]:[]),
    {globo:Q('Había algo aquí. Ahí mero.','There was something here. Right there.'),quien:SAN,ancla:[.475,.25],lugar:[.68,.30],voz:V+'s4-sanchez-b.mp3',espera:700},
    ...(MILLER?[{globo:Q('No hay nadie, sargento. Fue una pesadilla.','There’s nobody there, Sarge. Just a bad dream.'),quien:MIL,ancla:[.995,.62],lugar:[.80,.45],voz:V+'s4-miller-b.mp3',espera:900}]:[]),
-   {pausa:1000,mus:'calla'},{pausa:4200,accion:'tintin'}]}]},
+   {pausa:1000,mus:'calla'},{pausa:4200,accion:'tintin'}]},
+ {v:'n1',salida:'fin',golpes:[{pausa:1100},{pausa:1500,accion:'prende',mus:'cajita'},
+   {globo:Q('Te dije que no le dieras tu nombre.','I told you not to give it your name.'),quien:INT,estilo:'susurro',ancla:[.675,.46],lugar:[.69,.20],voz:'audio/n1-int.mp3',espera:900},
+   {globo:Q('…¿Qué me quitó?','…What did it take from me?'),quien:SAN,estilo:'susurro',ancla:[.41,.30],lugar:[.19,.24],voz:'audio/n1-san.mp3',espera:900},
+   {globo:Q('Lo único que ocupas para salir de aquí.','The only thing you need to get out of here.'),quien:INT,estilo:'susurro',ancla:[.675,.46],lugar:[.69,.20],voz:'audio/n1-int-b.mp3',espera:2600}]}]},
 2:{titulo:Q('LA PLAYA DE LAS PLACAS','THE BEACH OF TAGS'),pie:Q('Antes de la pelea','Before the fight'),
  R:{a1:[40,40,745,419],a2:[815,40,745,419],a3:[40,489,745,419],a4:[815,489,745,419]},PH:948,v:[
  {v:'a1',entra:{mus:'playa',sfx:['audio/p-pasos.mp3',.5],amb:['audio/p-infierno.mp3',.35,true]},golpes:[{pausa:3000},{pausa:1000,sfx:['audio/mam-metal-1.mp3',.6]},
@@ -186,10 +189,12 @@ function guion(h){return {
  {v:'a2',entra:{sfx:['audio/mam-metal-2.mp3',.6]},golpes:[
    MILLER?{globo:Q('Sargento… está en blanco. Todas están en blanco.','Sarge… it’s blank. They’re all blank.'),quien:MIL,ancla:[.475,.27],lugar:[.20,.17],voz:V+'a2-miller.mp3',mus:'baja',espera:900}
          :{globo:Q('Está en blanco… Todas están en blanco.','It’s blank… They’re all blank.'),quien:SAN,ancla:[.475,.27],lugar:[.20,.17],mus:'baja'},
-   {globo:Q('…Como esta.','…Like this one.'),quien:SAN,estilo:'susurro',ancla:MILLER?[.995,.58]:[.475,.27],lugar:MILLER?[.82,.42]:[.20,.17],voz:V+'a2-sanchez.mp3',espera:1700}]},
+   {globo:Q('…Como esta.','…Like this one.'),quien:SAN,estilo:'susurro',ancla:MILLER?[.995,.58]:[.475,.27],lugar:MILLER?[.82,.42]:[.20,.17],voz:V+'a2-sanchez.mp3',espera:1000},
+   {globo:Q('Son miles. …¿Y dónde están los hombres?','There’s thousands of them. …So where are the men?'),quien:RUS,estilo:'susurro',ancla:[.004,.62],lugar:[.18,.42],voz:'audio/ma2-rus.mp3',espera:1800}]},
  {v:'a3',entra:{mus:'mammon',accion:'sale',sfx:['audio/z-hurtador-aparece.mp3',.8]},golpes:[
    {pausa:2300},
    ...(MILLER?[{globo:Q('Sargento… ¡¿qué demonios es esa cosa?!','Sarge… what the hell is that thing?!'),quien:MIL,ancla:[.003,.80],lugar:[.17,.60],voz:V+'a3-miller.mp3',espera:300}]:[]),
+   {globo:Q('Dios mío… ¡los trae puestos! ¡Los trae puestos!','Oh God… it’s wearing them! It’s wearing them!'),quien:RUS,estilo:'grito',ancla:[.262,.50],lugar:[.56,.80],voz:'audio/ma3-rus.mp3',accion:'asusta',espera:400},
    {globo:Q('Tú… No. Tú estabas en mi sueño. …¡¿Eres real?!','You… No. You were in my dream. …You’re real?!'),quien:SAN,ancla:[.245,.40],lugar:[.42,.72],voz:V+'a3-sanchez-a.mp3',accion:'retrocede',espera:900},
    {globo:Q('Los sueños no se quedan con nada, Pancho. Yo sí.','Dreams don’t keep things, Pancho. I do.'),quien:DES,estilo:'demonio',ancla:[.545,.27],lugar:[.80,.17],voz:V+'a3-mammon-a.mp3',hab:5.1,espera:500},
    {globo:Q('¡Atrás de mí! ¡Todos!','Get behind me! All of you!'),quien:SAN,estilo:'grito',ancla:[.245,.40],lugar:[.42,.72],voz:V+'a3-sanchez-b.mp3',accion:'brinca',espera:400},
@@ -197,12 +202,16 @@ function guion(h){return {
  {v:'a4',salida:'fin',golpes:[
    {pausa:900},
    {globo:Q('Ya te dije mi nombre una vez. Lo quiero de vuelta.','I told you my name once. I want it back.'),quien:SAN,ancla:[.595,.66],lugar:[.80,.42],voz:V+'a4-sanchez.mp3',espera:900},
-   ...(VIEJO?[{globo:Q('Pues vaya por él. Yo voy atrás de usted.','Then go get it. I’m right behind you.'),quien:Q('EL VIEJO, ATRÁS','THE OLD MAN, BEHIND HIM'),ancla:[.004,.60],lugar:[.20,.26],voz:V+'a4-viejo.mp3',espera:1700}]:[])]}]},
+   ...(VIEJO?[{globo:Q('Pues vaya por él. Yo voy atrás de usted.','Then go get it. I’m right behind you.'),quien:Q('EL VIEJO, ATRÁS','THE OLD MAN, BEHIND HIM'),ancla:[.004,.60],lugar:[.20,.26],voz:V+'a4-viejo.mp3',espera:700}]:[]),
+   {globo:Q('¡Si le pegan, me grita, sargento! ¡Yo lo tengo!','You get hit, you yell for me, Sarge! I’ve got you!'),quien:Q('RUSSO, ATRÁS','RUSSO, BEHIND HIM'),ancla:[.004,.84],lugar:[.20,.60],voz:'audio/ma4-rus.mp3',espera:1500}]}]},
 3:{titulo:Q('LA LLUVIA DE PLACAS','THE RAIN OF TAGS'),pie:Q('Después de vencer a Mammon','After beating Mammon'),
  R:{d1:[40,40,745,419],d2:[815,40,745,419],d3:[40,489,1520,855]},PH:1384,v:[
- {v:'d1',entra:{mus:'climax',accion:'rompe',sfx:['audio/z-hurtador-muere.mp3',.8],amb:['audio/p-infierno.mp3',.25,true]},golpes:[{pausa:3900},{pausa:4200,mus:'cajita',accion:'placa',sfx:['audio/mam-metal-1.mp3',.8]}]},
- {v:'d2',entra:{sfx:['audio/mam-metal-2.mp3',.4]},golpes:[{pausa:2600},...(VIEJO?[
-   ...(MILLER?[{globo:Q('¿Encontró algo, viejo?','Find something, old man?'),quien:MIL,ancla:[.515,.535],lugar:[.42,.27],voz:V+'d2-miller.mp3',espera:300}]:[]),
+ {v:'d1',entra:{mus:'climax',accion:'rompe',sfx:['audio/z-hurtador-muere.mp3',.8],amb:['audio/p-infierno.mp3',.25,true]},golpes:[{pausa:3900},{pausa:2600,mus:'cajita',accion:'placa',sfx:['audio/mam-metal-1.mp3',.8]},
+   {globo:Q('Sargento… esta ya tiene letras. Sánchez. Grimaldo Sánchez. …¡Es usted! ¡Es usted, sargento!','Sarge… this one’s got letters. Sánchez. Grimaldo Sánchez. …It’s you! It’s you, Sarge!'),quien:RUS,ancla:[.004,.78],lugar:[.20,.24],voz:'audio/md1-rus.mp3',espera:900},
+   {globo:Q('Sánchez. …Grimaldo Sánchez.','Sánchez. …Grimaldo Sánchez.'),quien:SAN,estilo:'susurro',ancla:[.996,.84],lugar:[.83,.84],voz:'audio/r4-san.mp3',espera:2200}]},
+ {v:'d2',entra:{sfx:['audio/mam-metal-2.mp3',.4]},golpes:[{pausa:1800},
+   {globo:Q('Kowalski… Kowalski… Ándale, Ski, ¿dónde estás?','Kowalski… Kowalski… Come on, Ski, where are you?'),quien:RUS,ancla:[.447,.53],lugar:[.30,.24],voz:'audio/md2-rus.mp3',espera:1500},...(VIEJO?[
+   ...(MILLER?[{globo:Q('¿Encontró algo, viejo?','Find something, old man?'),quien:MIL,ancla:[.355,.50],lugar:[.36,.24],voz:V+'d2-miller.mp3',espera:300}]:[]),
    {pausa:2600,accion:'alViejo'},
    ...(MILLER?[{globo:Q('…Nada. Otra en blanco.','…Nothing. Another blank one.'),quien:VIE,ancla:[.70,.37],lugar:[.46,.20],voz:V+'d2-viejo.mp3',espera:2400}]:[])]:[{pausa:2400}])]},
  {v:'d3',entra:{mus:'trompeta'},salida:'fin',golpes:[
@@ -240,7 +249,7 @@ let vozAct=null;function callarVoz(){if(vozAct){const o=vozAct;vozAct=null;try{c
 // ===== 6. LA PÁGINA =====
 const PW=1600;let PH=948,R={};const pag=$('pagina');
 // cada viñeta del papel se ve como EMPIEZA; ya leída, como TERMINA. Así la cámara entra y sale sin que nadie aparezca o desaparezca de golpe
-const NOM=k=>k==='a2'&&!MILLER?'a2b':k==='d2'&&!VIEJO?'d2b':k==='a1'&&!VIEJO?'a1b':k,ANTES=new Set(['s1','a1','a1b','a3','d1']),FIN=new Set(['t1','s4','a3','d1']);
+const NOM=k=>k==='a2'&&!MILLER?'a2b':k==='d2'&&!VIEJO?'d2b':k==='a1'&&!VIEJO?'a1b':k,ANTES=new Set(['s1','n1','a1','a1b','a3','d1']),FIN=new Set(['t1','s4','a3','d1']);
 const foto=(k,leida)=>{const n=NOM(k);return n+(leida?(FIN.has(n)?'-fin':'-plana'):(ANTES.has(n)?'-antes':'-plana'))+'.jpg'};
 function ponHoja(h){HOJA=h;const g=guion(h);R=g.R;PH=g.PH;pag.style.width=PW+'px';pag.style.height=PH+'px';
   pag.querySelectorAll('.vin').forEach(e=>e.remove());let n=0;
@@ -248,6 +257,7 @@ function ponHoja(h){HOJA=h;const g=guion(h);R=g.R;PH=g.PH;pag.style.width=PW+'px
     d.style.backgroundImage=`url(${foto(k,0)})`;
     const s=document.createElement('span');s.className='n';s.textContent=++n;d.append(s);pag.append(d);}
   textos();ponPag(tfPagina());}
+const piso=x=>x+150>innerWidth-230?72:54;
 function tfPagina(){const arr=JUEGO?14:54,s=Math.min(innerWidth*.92/PW,(innerHeight-arr-40)/(PH+66),innerHeight*.8/PH);return {s,x:(innerWidth-PW*s)/2,y:Math.max(arr+62*s,(innerHeight-PH*s)/2)};}
 function tfVineta(k){const [x,y,w,h]=R[k],s=Math.max(innerWidth/w,innerHeight/h);return {s,x:(innerWidth-w*s)/2-x*s,y:(innerHeight-h*s)/2-y*s};}
 const css=o=>`translate(${o.x}px,${o.y}px) scale(${o.s})`;
@@ -289,6 +299,9 @@ function cuadro(now){const tt=now/1000;
   const dx=mx+Math.sin(tt*.37)*.35,dy=my+Math.sin(tt*.29+1)*.25,shx=(Math.random()-.5)*temblor,shy=(Math.random()-.5)*temblor;
   for(const {el,L:Lc} of capas){let x=-dx*Lc.k[0]*sep+shx*Lc.k[0],y=-dy*Lc.k[1]*sep+shy*Lc.k[1],s=1,r=0,org='50% 50%';
     switch(Lc.anim){
+     case'prende':{const u=sua(des('prende')/1.3);el.style.visibility=A.prende?'':'hidden';el.style.opacity=Math.min(1,u*2.2);el.style.filter='brightness('+(.15+.85*u).toFixed(3)+')';y+=Math.sin(tt*1.15)*.25*sep;break;}
+     case'oscuro':el.style.filter='brightness('+(.42+.36*sua(des('prende')/1.6)).toFixed(3)+')';break;
+     case'asusta':{const u=A.asusta?sal(des('asusta')/.45):0,v=sal(des('retrocede')/.8);x+=-42*(1-u)+15*v;y+=Math.sin(tt*2.6)*.25*sep;s=1-.10*v;el.style.visibility=u>0?'':'hidden';el.style.filter='brightness('+(1-.32*v).toFixed(3)+')';org='50% 100%';break;}
      case'respira2':y+=Math.sin(tt*1.25)*.25*sep;break;
      case'suben':y+=36*(1-sal(des('suben',.4)/4.2))+Math.sin(tt*2.1)*.5*sep;r=Math.sin(tt*1.7)*.25*sep;break;
      case'flota':{const c=sua(des('inclina')/12),z=sua(des('cerca')/1.8);y+=Math.sin(tt*1.5)*.7*sep-2*c;s=1+.13*c+.07*z;org='50% 45%';break;}
@@ -306,7 +319,7 @@ function cuadro(now){const tt=now/1000;
     if(vAct==='d2'){const u=sua(des('alViejo')/3.5);x-=u*(Lc.id==='f'?3:Lc.id==='viejo'?9:6);s*=1+u*(Lc.id==='f'?.03:.08);}
     el.style.transformOrigin=org;el.style.transform=`translate(${x}%,${y}%) rotate(${r}deg) scale(${s})`;}
   if(vAct)ceniza(tt);if(vAct==='d1')llueve(des('rompe'));
-  requestAnimationFrame(cuadro);}
+  cola();requestAnimationFrame(cuadro);}
 // la lluvia de placas (d1): por código, con placas del dibujo
 const IL=new Image();IL.src='d1-lluvia.webp';
 const GOTAS=Array.from({length:44},(_,i)=>({p:LLUVIA[i%7],x:Math.random(),y:Math.random(),s:i<34?.35+Math.random()*.5:1.2+Math.random()*.9,r:Math.random()*6,w:(Math.random()-.5)*5}));
@@ -328,39 +341,68 @@ function ceniza(tt){if(sep<.02)return;pinta($('cen1'),P1,tt,false);pinta($('cen2
 
 
 // ===== 8. GLOBOS =====
-let escribiendo=null,txtCompleto='';
+// CARAS: dónde está cada cara en pantalla. [quién, x0,y0,x1,y1, bocaX,bocaY] · S Sánchez, M Miller, V El Viejo, I el intendente, R Russo, X el que no dice su nombre
+// 'o' = algo que conviene no tapar (una mano, una lámpara), 'f' = no taparlo nunca. si/no: según lo que ya pasó en la viñeta; pl: el plano; z: [aumento, centroX, centroY] de la cámara cuando se midió
+const CARAS={"s1":[{"c":[["S",0.17,0.32,0.255,0.45,0.25,0.395],["X",0.3,0.6,0.6,0.82,0.45,0.7],["f",0.38,0.36,0.55,0.47]]}],"s2":[{"c":[["X",0.44,0.1,0.685,0.44,0.56,0.32],["o",0.1,0.46,0.16,0.62]]}],"s3":[{"c":[["f",0.17,0.08,0.6,0.72],["o",0.6,0.27,0.83,0.42],["o",0.52,0.76,0.71,0.87]]}],"s4":[{"c":[["S",0.34,0.13,0.51,0.49,0.485,0.41],["f",0.51,0.62,0.58,0.8]]}],"n1":[{"c":[["S",0.29,0.11,0.465,0.47,0.435,0.4],["f",0.46,0.63,0.545,0.8]]},{"c":[["S",0.29,0.11,0.465,0.47,0.435,0.4],["I",0.625,0.39,0.7,0.6,0.66,0.555],["o",0.715,0.39,0.8,0.67],["f",0.46,0.63,0.545,0.8]],"si":["prende"]}],"a1":[{"c":[["V",0.265,0.29,0.33,0.395,0.315,0.385],["S",0.46,0.29,0.5,0.38,0.48,0.37],["o",0.33,0.39,0.36,0.46]]}],"a2":[{"c":[["M",0.435,0.13,0.56,0.35,0.468,0.33],["f",0.34,0.31,0.4,0.5],["o",0.58,0,0.72,0.22]]}],"a3":[{"c":[["X",0.37,0.14,0.63,0.53,0.5,0.34]]},{"c":[["X",0.37,0.14,0.63,0.53,0.5,0.34],["R",0.2,0.37,0.29,0.55,0.262,0.52]],"si":["asusta"]},{"c":[["X",0.37,0.14,0.63,0.53,0.5,0.34],["S",0.165,0.27,0.265,0.42,0.225,0.385],["R",0.295,0.46,0.365,0.63,0.345,0.6]],"si":["retrocede"]}],"a4":[{"c":[["S",0.29,0.13,0.665,0.8,0.585,0.725]]}],"d1":[{"c":[["f",0.27,0.26,0.75,0.77]],"si":["placa"]}],"d2":[{"c":[["M",0.32,0.495,0.37,0.58,0.35,0.565],["R",0.42,0.505,0.465,0.585,0.435,0.565],["V",0.705,0.315,0.765,0.415,0.75,0.4],["o",0.75,0.44,0.8,0.55]]}],"d3":[{"c":[["S",0.405,0.18,0.49,0.35,0.468,0.325],["o",0.53,0.38,0.68,0.8]]}]};
+const quienEs=G=>{if(G.k)return G.k;const q=(G.quien&&G.quien.es)||'';for(const [n,k] of [['SÁNCHEZ','S'],['MILLER','M'],['EL VIEJO','V'],['EL INTENDENTE','I'],['RUSSO','R']])if(q.startsWith(n))return k;return 'X';};
+function carasAhora(){let r=null;const p=typeof PL==='undefined'?1:PL;for(const c of CARAS[vAct]||[]){if((c.pl||1)!==p)continue;if(c.si&&!c.si.every(k=>A[k]))continue;if(c.no&&c.no.some(k=>A[k]))continue;r=c;}return r||{c:[]};}
+let escribiendo=null,txtCompleto='',COLA=null;
 const esc_=x=>x.replace(/&/g,'&amp;').replace(/</g,'&lt;');
 function pintaTxt(s,i){$('gtxt').innerHTML=esc_(s.slice(0,i))+'<span style="opacity:0">'+esc_(s.slice(i))+'</span>';}
 function escribir(s,dur){txtCompleto=s;let i=0;clearInterval(escribiendo);pintaTxt(s,0);
   const paso=Math.max(18,Math.min(60,(dur?dur*850:s.length*35)/s.length));
   escribiendo=setInterval(()=>{pintaTxt(s,++i);if(i>=s.length){clearInterval(escribiendo);escribiendo=null;}},paso);}
-function quitarGlobo(){$('globo').className='globo';{const v=$('globo').querySelector('svg.rafaga');if(v)v.remove();}$('colaSvg').style.opacity=0;}
-function mostrarGlobo(G){const g=$('globo');{const v=g.querySelector('svg.rafaga');if(v)v.remove();}g.className='globo'+(G.estilo?' '+G.estilo:'');g.style.width='';$('gtxt').textContent=t(G.globo);
-  const w=(G.estilo==='grito'||G.estilo==='onomato')?null:Math.min(innerWidth*(G.ancla==='pov'?.46:.32),G.ancla==='pov'?560:400);if(w)g.style.width=w+'px';
-  const gw=g.offsetWidth,gh=g.offsetHeight;let gx,gy,punta=null;
-  if(G.ancla==='pov'){gx=(innerWidth-gw)/2;gy=innerHeight-gh-Math.max(70,innerHeight*.16);punta=[innerWidth/2+gw*.12,innerHeight+40];}
-  else if(G.ancla&&G.lugar){const [ax,ay]=aPant(G.ancla[0],G.ancla[1]);punta=[ax,ay-10];const [lx,ly]=aPant(G.lugar[0],G.lugar[1]);
-    gx=Math.max(12,Math.min(innerWidth-gw-12,lx-gw/2));gy=Math.max(54,Math.min(innerHeight-gh-80,ly-gh/2));}
-  else if(G.ancla){const [ax,ay]=aPant(G.ancla[0],G.ancla[1]);punta=[ax,ay-6];
-    gy=ay-gh-innerHeight*.12;gx=ax-gw/2;
-    if(gy<54){const sep=Math.max(70,EW*.10);gy=Math.max(54,ay-gh*.5);gx=ax>innerWidth*.5?ax-gw-sep:ax+sep;
-      if(gx+gw>innerWidth-12||gx<12){gx=ax>innerWidth*.5?ax+sep:ax-gw-sep;}}
-    gx=Math.max(12,Math.min(innerWidth-gw-12,gx));gy=Math.max(54,Math.min(innerHeight-gh-80,gy));}
-  else{const [px,py]=G.pos;gx=Math.max(12,Math.min(innerWidth-gw-12,EX+px*EW));gy=Math.max(54,EY+py*EH);}
-  g.style.left=gx+'px';g.style.top=gy+'px';
-  const vieja=g.querySelector('svg.rafaga');if(vieja)vieja.remove();
-  if(G.estilo==='grito'){const n=22,pts=[];for(let i=0;i<n;i++){const a=i/n*Math.PI*2,r=i%2?.80+Math.random()*.06:1+Math.random()*.08;pts.push([50+Math.cos(a)*50*r,50+Math.sin(a)*50*r]);}
-    const sv=document.createElementNS('http://www.w3.org/2000/svg','svg');sv.setAttribute('class','rafaga');sv.setAttribute('viewBox','-6 -6 112 112');sv.setAttribute('preserveAspectRatio','none');
-    sv.innerHTML='<polygon points="'+pts.map(p=>p.join(',')).join(' ')+'" fill="#fff" stroke="#000" stroke-width="2.6" stroke-linejoin="miter" vector-effect="non-scaling-stroke" style="stroke-width:4px"/>';g.prepend(sv);}
-  requestAnimationFrame(()=>g.classList.add('on'));
-  if(punta){const cx=gx+gw/2,cy=gy+gh/2,a0=Math.atan2((punta[1]-cy)/(gh/2),(punta[0]-cx)/(gw/2));
-    const bx=cx+Math.cos(a0)*gw/2*.80,by=cy+Math.sin(a0)*gh/2*.80;
-    const ang=Math.atan2(punta[1]-by,punta[0]-bx)+Math.PI/2,b=Math.max(8,gw*.03);
-    $('colaP').setAttribute('fill',DEM(G)?'#160c08':'#fbf8ef');$('colaP').setAttribute('stroke',DEM(G)?'#c9a24a':'#000');
-    $('colaP').setAttribute('d',G.estilo==='tel'
-      ?`M${bx+Math.cos(ang)*b} ${by+Math.sin(ang)*b} L${(bx*2+punta[0])/3+12} ${(by*2+punta[1])/3} L${(bx+punta[0]*2)/3-10} ${(by+punta[1]*2)/3-4} L${punta[0]} ${punta[1]} L${(bx+punta[0]*2)/3-22} ${(by+punta[1]*2)/3-14} L${(bx*2+punta[0])/3-6} ${(by*2+punta[1])/3-12} L${bx-Math.cos(ang)*b} ${by-Math.sin(ang)*b} Z`
-      :`M${bx+Math.cos(ang)*b} ${by+Math.sin(ang)*b} Q${(bx+punta[0])/2} ${(by+punta[1])/2-8} ${punta[0]} ${punta[1]} L${bx-Math.cos(ang)*b} ${by-Math.sin(ang)*b} Z`);
-    setTimeout(()=>$('colaSvg').style.opacity=1,140);}
+function quitarGlobo(){$('globo').className='globo';COLA=null;$('colaSvg').classList.remove('on');$('colaP').setAttribute('d','');}
+// hasta dónde llega la cola: a la orilla de la cabeza, apuntando a la boca, sin rayarle la cara
+function punta(cx,cy,q){if(!q.caja)return q.boca;const [x0,y0,x1,y1]=q.caja,ex=(x0+x1)/2,ey=(y0+y1)/2,rx=(x1-x0)/2+1,ry=(y1-y0)/2+1,nuca=(cx-ex)*(q.boca[0]-ex)<0&&Math.abs(q.boca[0]-ex)>rx*.35,bx=nuca?ex:q.boca[0],by=nuca?ey+ry*.25:q.boca[1],dx=cx-bx,dy=cy-by;
+  const fx=(bx-ex)/rx,fy=(by-ey)/ry,gx=dx/rx,gy=dy/ry,a=gx*gx+gy*gy,b=2*(fx*gx+fy*gy),c=fx*fx+fy*fy-1,D=b*b-4*a*c;if(D<=0||!a)return [bx,by];const u=Math.max(0,Math.min(1,(-b+Math.sqrt(D))/(2*a)));return [bx+dx*u,by+dy*u];}
+const toca_=(a,b)=>Math.max(0,Math.min(a[2],b[2])-Math.max(a[0],b[0]))*Math.max(0,Math.min(a[3],b[3])-Math.max(a[1],b[1]));
+function lugarDe(G,gw,gh){const gr=/grito/.test(G.estilo||''),rr=gr?.92:1;const W=innerWidth,H=innerHeight,C=carasAhora(),yo=quienEs(G),B=C.c.map(c=>{const a=aPant(c[1],c[2]),b=aPant(c[3],c[4]);return {k:c[0],r:[a[0],a[1],b[0],b[1]],boca:c[5]!=null?aPant(c[5],c[6]):null,m:c};});
+  const cara=G.ancla==='pov'?null:B.find(b=>b.k===yo&&b.boca);let q=null,pref;
+  if(cara)q={boca:cara.boca,caja:cara.r,m:cara.m,z:C.z};
+  else if(G.ancla==='pov')q={boca:[(G.lugar?aPant(...G.lugar)[0]:W*.5)+gw*(G.lugar?.22:.10),H+46]};
+  else if(G.ancla){let [x,y]=aPant(G.ancla[0],G.ancla[1]);if(G.ancla[0]<=.02)x=-34;else if(G.ancla[0]>=.98){x=W+34;y=Math.min(y,H*.74);}if(G.ancla[1]<=.02)y=-34;else if(G.ancla[1]>=.98)y=H+34;q={boca:[x,y]};}
+  const fuera=q;if(G.llega){const c=G.llega.cara,a=aPant(c[0],c[1]),b=aPant(c[2],c[3]);q={boca:aPant(c[4],c[5]),caja:[a[0],a[1],b[0],b[1]]};}
+  pref=G.ancla==='pov'?(G.lugar?aPant(...G.lugar):[W/2,H-gh/2-Math.max(58,H*.13)]):G.lugar?aPant(...G.lugar):G.pos?[EX+G.pos[0]*EW+gw/2,EY+G.pos[1]*EH+gh/2]:q?[q.boca[0],q.boca[1]-gh]:[W/2,H*.3];
+  const bot=['sig','auto','saltar'].map($).filter(b=>b&&b.style.display!=='none').map(b=>{const r=b.getBoundingClientRect();return [r.left-6,r.top-6,r.right+6,r.bottom+6];}),m=12,arr=20;
+  const lim=(v,a,b)=>Math.max(a,Math.min(b,v));let mejor=null;const prueba=(x,y)=>{const cx=x+gw/2,cy=y+gh/2,R=gr?[x-gw*.03,y-11,x+gw*1.03,y+gh*1.05]:[x+gw*.03,y-12,x+gw*.97,y+gh],aR=(R[2]-R[0])*(R[3]-R[1]);let c=Math.hypot(cx-pref[0],(cy-pref[1])*1.15)/H;
+    for(const b of B){const o=toca_(R,b.r);if(!o)continue;const ex=Math.abs(lim(cx,b.r[0],b.r[2])-cx)/(gw/2*rr+3),ey=Math.abs(lim(cy,b.r[1],b.r[3])-cy)/(gh/2*rr+3);if(Math.pow(ex,2.4)+Math.pow(ey,2.4)>1)continue;const f=o/Math.min(aR,(b.r[2]-b.r[0])*(b.r[3]-b.r[1]));c+=(b.k==='o'?.9:b.k==='f'?5:b.k===yo?6:4.5)*(.18*Math.min(1,f*7)+f);}
+    for(const b of bot){const o=toca_(R,b);if(o)c+=5*(.3+o/((b[2]-b[0])*(b[3]-b[1])));}
+    if(q&&G.ancla!=='pov'){const p=punta(cx,cy,q),dx=p[0]-cx,dy=p[1]-cy,k=1/Math.max(1e-3,Math.hypot(dx/(gw/2),dy/(gh/2))),l=Math.hypot(dx,dy)*(1-Math.min(1,k))/H;if(k>=1)c+=3;c+=Math.max(0,l-.20)*1.7+Math.max(0,.055-l)*11+(cy>q.boca[1]+gh*.4&&q.caja?(gr?.55:.26):0);
+      for(const b of B){if(b.k===yo)continue;for(let i=1;i<9;i++){const u=k+(1-k)*i/9,px=cx+dx*u,py=cy+dy*u;if(px>b.r[0]&&px<b.r[2]&&py>b.r[1]&&py<b.r[3]){c+=b.k==='o'?.7:1.6;break;}}}}
+    if(!mejor||c<mejor[0])mejor=[c,x,y];};
+  const x1=W-gw-m,y1=H-gh-m;prueba(lim(pref[0]-gw/2,m,x1),lim(pref[1]-gh/2,arr,y1));
+  for(let i=0;i<=36;i++)for(let j=0;j<=60;j++)prueba(m+(x1-m)*i/36,arr+(y1-arr)*j/60);
+  return {x:mejor[1],y:mejor[2],q:fuera,costo:mejor[0]};}
+// el globo y su cola en una sola línea; se redibuja en cada cuadro para seguir a quien habla si la cámara se mueve
+function cola(){if(!COLA)return;const {cx,cy,rx,ry,q,G,rad,W}=COLA;let p=null;
+  if(G.estilo==='onomato'){$('colaP').setAttribute('d','');return;}
+  if(G.estilo==='tel'){if(!q)return;const [px,py]=q.boca,dx=px-cx,dy=py-cy,L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L,b=Math.min(13*W,L*.11),P=(u,v)=>(cx+dx*u+nx*v*b).toFixed(1)+' '+(cy+dy*u+ny*v*b).toFixed(1),e=1/Math.max(Math.abs(dx)/rx,Math.abs(dy)/ry,1.01)*.9,f=v=>e+(1-e)*v;
+    $('colaP').setAttribute('d','M'+[[0,1],[.36,.48],[.36,1.6],[1,0],[.5,0],[.5,-1.33],[0,-1]].map(p=>P(f(p[0]),p[1])).join('L')+'Z');return;}
+  if(q){let Q_=q;if(q.m){const z=q.z||[1,.5,.5],r=esc.getBoundingClientRect(),f=(x,y)=>{const bx=z[1]+(x-z[1])/z[0],by=z[2]+(y-z[2])/z[0];return [r.left+bx*r.width,r.top+by*r.height];},c=q.m,a=f(c[1],c[2]),b=f(c[3],c[4]);Q_={boca:f(c[5],c[6]),caja:[a[0],a[1],b[0],b[1]]};}if(G.llega){const L=G.llega,u=Math.max(0,Math.min(1,des(L.a,L.t)/L.d)),v=1-Math.pow(1-u,3);if(u>0){const c=L.cara,a=aPant(c[0],c[1]),b=aPant(c[2],c[3]),m=aPant(c[4],c[5]),x=-(1-v)*(b[0]+40);Q_={boca:[m[0]+x,m[1]],caja:[a[0]+x,a[1],b[0]+x,b[1]]};}}   // entra a cuadro mientras habla: la cola lo sigue
+   p=punta(cx,cy,Q_);}
+  const pts=[],E=t=>{if(rad)return null;const co=Math.cos(t),si=Math.sin(t),n=.80;return [cx+rx*Math.sign(co)*Math.pow(Math.abs(co),n),cy+ry*Math.sign(si)*Math.pow(Math.abs(si),n)];};
+  let ang=null,dentro=false;if(p){const ux=(p[0]-cx)/rx,uy=(p[1]-cy)/ry;dentro=Math.hypot(ux,uy)<1.08;ang=Math.atan2(uy,ux);}
+  const dif=t=>{let d=t-ang;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return d;};
+  // qué tan ancha nace la cola, medida sobre la orilla del globo
+  const grande=ang==null?0:Math.min(.42,Math.max(.10,(rad?15:12)*W/Math.hypot(rx*Math.sin(ang),ry*Math.cos(ang)))),hay=ang!=null&&!dentro;let d='',puesta=false;
+  const N=rad?rad.length:120,punto=i=>{const t=i/N*Math.PI*2-Math.PI;return rad?[cx+Math.cos(t)*rx*rad[i],cy+Math.sin(t)*ry*rad[i]]:E(t);},orilla=t=>rad?[cx+Math.cos(t)*rx*.86,cy+Math.sin(t)*ry*.86]:E(t);
+  const mete=()=>{const a=orilla(ang-grande),b=orilla(ang+grande),L=Math.hypot(p[0]-cx,p[1]-cy),nx=-(p[1]-cy)/L,ny=(p[0]-cx)/L,s=(nx*0+ny*-1)>=0?1:-1,k=Math.min(26,L*.07)*s,m1=[(a[0]*.5+p[0]*.5)+nx*k,(a[1]*.5+p[1]*.5)+ny*k],m2=[(b[0]*.5+p[0]*.5)+nx*k,(b[1]*.5+p[1]*.5)+ny*k];return [a,m1,p,m2,b];};
+  const S=[];for(let i=0;i<N;i++)S.push([i/N*Math.PI*2-Math.PI,punto(i)]);
+  if(hay){const T=mete();const O=S.map(s=>[(dif(s[0])+2*Math.PI)%(2*Math.PI),s[1]]).filter(s=>s[0]>grande&&s[0]<2*Math.PI-grande).sort((a,b)=>a[0]-b[0]);d='M'+T[4].map(v=>v.toFixed(1)).join(' ');for(const s of O)d+='L'+s[1][0].toFixed(1)+' '+s[1][1].toFixed(1);d+='L'+T[0].map(v=>v.toFixed(1)).join(' ')+'Q'+T[1].map(v=>v.toFixed(1)).join(' ')+' '+T[2].map(v=>v.toFixed(1)).join(' ')+'Q'+T[3].map(v=>v.toFixed(1)).join(' ')+' '+T[4].map(v=>v.toFixed(1)).join(' ')+'Z';}
+  else d='M'+S.map(s=>s[1][0].toFixed(1)+' '+s[1][1].toFixed(1)).join('L')+'Z';
+  $('colaP').setAttribute('d',d);COLA.p=p;}
+function mostrarGlobo(G){const g=$('globo');g.className='globo'+(G.estilo?' '+G.estilo:'');g.style.width='';$('gtxt').textContent=t(G.globo);const gr=/grito/.test(G.estilo||'');
+  // el ancho: que el texto quede en 2 a 4 renglones, ni una tira larga ni una torre
+  const W=innerWidth,f=parseFloat(getComputedStyle(g).fontSize),n=t(G.globo).length,lin=n<26?1:n<58?2:n<96?3:4;
+  g.style.width='auto';g.style.maxWidth='none';g.style.whiteSpace='nowrap';const una=$('gtxt').offsetWidth||n*f*.42;g.style.whiteSpace='';
+  const pad=f*(gr?4.7:2.8)+8;let U=null,gw,gh,w0;
+  for(const mas of gr?[0,.35,.7,1,1.4,2,3]:[0,.4,1,2]){const li=lin+mas;if(mas&&(n<22||li>6))break;const w=Math.min(W*(gr?.52:.44),Math.max(f*(gr?5:7.5),una/li*(li===1?1.02:1.14)+f*(li===1?.3:1.2))+pad);g.style.width=Math.ceil(w)+'px';const a=g.offsetWidth,b=g.offsetHeight,u=lugarDe(G,a,b);u.costo+=mas*.12+Math.max(0,b/a-.75)*.6;if(!U||u.costo<U.costo-.02){U=u;gw=a;gh=b;w0=g.style.width;}}
+  g.style.width=w0;g.style.left=U.x+'px';g.style.top=U.y+'px';
+  const cx=U.x+gw/2,cy=U.y+gh/2;let rad=null;if(gr){rad=[];for(let i=0;i<24;i++)rad.push(i%2?.84+Math.random()*.05:1.02+Math.random()*.10);}
+  COLA={G,q:U.q,cx,cy,rx:gw/2,ry:gh/2,rad,W:Math.max(.8,Math.min(1.7,W/1100)),costo:U.costo};
+  const P=$('colaP'),D=DEM(G);P.setAttribute('fill',D?'#160c08':gr?'#fff':G.estilo==='tel'?'#efe9d2':'#fbf8ef');P.setAttribute('stroke',D?'#c9a24a':'#000');P.setAttribute('stroke-dasharray',/susurro|fuera/.test(G.estilo||'')?'8 6':'none');P.style.strokeWidth=gr||/gigante/.test(G.estilo||'')?'4px':'3px';P.style.transformOrigin=cx+'px '+cy+'px';
+  $('colaSvg').style.opacity=1;$('colaSvg').classList.remove('on');cola();requestAnimationFrame(()=>requestAnimationFrame(()=>{g.classList.add('on');$('colaSvg').classList.add('on');}));
   let dur=null;if(G.voz){callarVoz();vozAct=sonar(G.voz,1);dur=vozAct&&vozAct.dur;
     musVol(musBase*.38,.3);
     const yo=vozAct;
@@ -371,12 +413,13 @@ function mostrarGlobo(G){const g=$('globo');{const v=g.querySelector('svg.rafaga
 function cartela(c){const el=$('cartela');el.textContent=t(c);programar(1400+t(c).length*55);el.style.right=Math.max(16,innerWidth-(EX+EW)+16)+'px';el.style.top=Math.max(58,EY+EH*.08)+'px';el.style.maxWidth=Math.min(innerWidth*.34,460)+'px';el.classList.add('on');}
 
 
-function ponNombre(G){const n=$('nombre');n.className='';if(!G.quien||G.ancla==='pov'&&false)return;n.textContent=t(G.quien);const r=$('globo');const x=parseFloat(r.style.left),y=parseFloat(r.style.top);
-  n.style.left=x+Math.min(26,r.offsetWidth*.08)+'px';n.style.top=y-n.offsetHeight*.72+'px';n.classList.add('on');}
+function ponNombre(G){const n=$('nombre');n.className='';if(!G.quien||!COLA)return;n.style.whiteSpace='nowrap';n.textContent=t(G.quien);const {cx,cy,rx,ry,p}=COLA,w=n.offsetWidth,h=n.offsetHeight;
+  // arriba a la izquierda; si la cola sale por ahí, a la derecha
+  const arriba=p&&p[1]<cy-ry&&p[0]<cx+rx*.2,x=arriba&&p[0]>cx-rx*1.1?cx+rx*.72-w:cx-rx*.80;n.style.left=Math.max(6,Math.min(innerWidth-w-6,x))+'px';n.style.top=Math.max(2,cy-ry-h*.50)+'px';n.classList.add('on');}
 
 // ===== 9. ACCIONES =====
 const ya=k=>{A[k]=performance.now()};
-const ACC={cae(){ya('cae');setTimeout(()=>{sonar('audio/taza-cae.mp3',.95);temblor=.5},930)},suben(){ya('suben')},inclina(){ya('inclina')},sale(){ya('sale');temblor=0;setTimeout(()=>temblor=1.6,750)},alViejo(){ya('alViejo')},
+const ACC={prende(){ya('prende')},asusta(){ya('asusta');ACC.brinca()},cae(){ya('cae');setTimeout(()=>{sonar('audio/taza-cae.mp3',.95);temblor=.5},930)},suben(){ya('suben')},inclina(){ya('inclina')},sale(){ya('sale');temblor=0;setTimeout(()=>temblor=1.6,750)},alViejo(){ya('alViejo')},
  apaga(){ya('apaga');$('sombraEsc').style.opacity=.34},cerca(){$('sombraEsc').style.opacity=.16;ya('cerca')},agarra(){ya('agarra');ACC.brinca()},retrocede(){ya('retrocede');ACC.brinca()},brinca(){temblor=2.1;setTimeout(()=>temblor=1.4,320);setTimeout(()=>temblor=1,900)},tintin(){ya('tintin');setTimeout(()=>sonar('audio/mam-metal-1.mp3',.95),780)},
  tiembla(){temblor=1.5;setTimeout(()=>temblor=1.2,1400);setTimeout(()=>temblor=1,2900)},
  rompe(){ya('rompe');temblor=3;$('blanco').animate([{opacity:.95},{opacity:0}],{duration:500,fill:'forwards'})},placa(){ya('placa');setTimeout(()=>{temblor=1.6},420);$('sombraEsc').style.opacity=.3}};
@@ -401,7 +444,7 @@ function avanzar(auto){if(ocupado||!dentro)return;if(!auto)clearTimeout(autoT);
 async function salirVineta(){const yo=++turno;ocupado=true;clearTimeout(autoT);callarVoz();musVol(musBase,.6);quitar();const Vn=G.v[iv];
   if(Vn.salida==='fin'){$('negro').animate([{opacity:0},{opacity:1}],{duration:1300,fill:'forwards'});callarAmb();musPara(1.6);await duerme(1500);if(yo!==turno)return;termina();return;}
   sepObj=0;await duerme(380);if(yo!==turno)return;$('p'+Vn.v).style.backgroundImage=`url(${foto(Vn.v,1)})`;ponPag(tfVineta(Vn.v));$('vivo').classList.remove('on');await duerme(380);if(yo!==turno)return;entrarVineta(iv+1);}
-const NOTA={1:Q('Aquí el juego sigue: Sánchez despierta, y su carta ya dice «Pancho».','The game goes on here: Sánchez wakes up, and his card now reads “Pancho.”'),2:Q('Aquí empieza la pelea con Mammon.','The fight with Mammon starts here.'),3:Q('Aquí el juego regresa al búnker. Su carta vuelve a decir «Grimaldo Sánchez».','The game returns to the bunker. His card reads “Grimaldo Sánchez” again.')};
+const NOTA={1:Q('Aquí sigue «La bengala». Su carta ya dice «Pancho».','“The Flare” comes next. His card now reads “Pancho.”'),2:Q('Aquí empieza la pelea con Mammon.','The fight with Mammon starts here.'),3:Q('Aquí el juego regresa al búnker. Su carta vuelve a decir «Grimaldo Sánchez».','The game returns to the bunker. His card reads “Grimaldo Sánchez” again.')};
 let aviso=false;
 function termina(){dentro=false;for(const b of ['sig','auto','saltar'])$(b).style.display='none';
   if(JUEGO){if(aviso)return;aviso=true;try{parent.postMessage({nmd:'comic-fin',mapa:1,hoja:HOJA},'*')}catch(e){}return;}
@@ -413,7 +456,7 @@ async function empezar(){if(dentro)return;dentro=true;ocupado=true;$('toca').sty
   await listo;await decodificar();G=guion(HOJA);AUTO=true;$('auto').classList.remove('off');for(const b of ['sig','auto','saltar'])$(b).style.display='block';entrarVineta(0,true);}
 let listo=Promise.resolve();
 function prepara(h){$('cargando').style.display='flex';const imgs=[];for(const v of guion(h).v){for(const Lc of ESC[v.v])imgs.push(Lc.src);imgs.push(foto(v.v,0),foto(v.v,1));}if(!MILLER)imgs.push('a2-sanchez.webp');
-  listo=Promise.all([bajar(h),...[...new Set(imgs)].map(src=>new Promise(r=>{const i=new Image();i.onload=()=>(i.decode?i.decode():Promise.resolve()).then(r,r);i.onerror=r;i.src=src;}))]).then(()=>{$('cargando').style.display='none';});return listo;}
+  listo=Promise.all([bajar(h),Promise.race([Promise.all(["20px 'Patrick Hand'","24px Bangers","700 12px 'Courier Prime'"].map(f=>document.fonts?document.fonts.load(f,'¡Áñ'):0)).catch(()=>{}),duerme(3500)]),...[...new Set(imgs)].map(src=>new Promise(r=>{const i=new Image();i.onload=()=>(i.decode?i.decode():Promise.resolve()).then(r,r);i.onerror=r;i.src=src;}))]).then(()=>{$('cargando').style.display='none';});return listo;}
 function verHoja(h){turno++;clearTimeout(autoT);callarVoz();musPara(.3);if(AC)callarAmb();dentro=false;ocupado=false;aviso=false;$('fin').style.display='none';$('vivo').classList.remove('on');ponHoja(h);$('toca').style.display='';$('panel').style.display='';if(!JUEGO)try{history.replaceState(null,'','#hoja-'+h)}catch(e){}prepara(h);}
 
 // ===== 11. CONTROLES =====
@@ -431,8 +474,11 @@ $('sigHoja').onclick=()=>{verHoja(HOJA+1);empezar();};$('otra').onclick=()=>{ver
 addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key===' '||e.key==='Enter'){if(e.target.closest&&e.target.closest('button'))return;e.preventDefault();dentro?avanzar():empezar();}});
 addEventListener('resize',()=>{medir();ponPag(dentro&&G?tfVineta(G.v[iv].v):tfPagina());});
 if(JUEGO)document.documentElement.classList.add('enJuego');
-const HECHO={t1:{fin:['cae']},s1:{plana:['suben']},s4:{fin:['tintin']},a3:{plana:['sale'],fin:['sale','retrocede']},d1:{plana:['rompe'],fin:['rompe','placa']}};   // qué acciones ya pasaron en cada foto (&fase=antes|fin)
+const HECHO={t1:{fin:['cae']},s1:{plana:['suben']},s4:{fin:['tintin']},n1:{plana:['prende']},a3:{plana:['sale'],fin:['sale','asusta','retrocede']},d1:{plana:['rompe'],fin:['rompe','placa']}};   // qué acciones ya pasaron en cada foto (&fase=antes|fin)
 // ?plana=s1 deja la viñeta quieta y sin globos: así se sacaron las *-plana.jpg de la página de papel
+if(QS.get('rev'))window.REV={ver_:x=>eval(x),lista:()=>guion(HOJA).v.map(v=>[v.v,v.golpes.map(g=>g.globo?t(g.quien)+': '+t(g.globo):'')]),ver(i,j,seg=3){AUTO=false;clearTimeout(autoT);const g=guion(HOJA),V=g.v[i];$('pagina').style.display='none';$('panel').style.display='none';$('toca').style.display='none';for(const b of ['sig','auto','saltar'])$(b).style.display='block';medir();quitarGlobo();armar(V.v);sep=sepObj=1;const n=()=>performance.now();A._=n()-30000;
+  const E=V.entra||{},L=[E.accion,...V.golpes.slice(0,j+1).map(x=>x.accion)];L.forEach((k,q)=>{if(!k)return;const antes={...A};try{ACC[k]()}catch(e){A[k]=n()}for(const x in A)if(A[x]!==antes[x])A[x]=n()-(q===L.length-1?seg*1000:30000);});if(typeof PL!=='undefined')tPL=-1e9;temblor=0;$('negro').getAnimations().forEach(x=>x.cancel());$('blanco').getAnimations().forEach(x=>x.cancel());$('negro').style.opacity=0;$('vivo').classList.add('on');
+  return new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>{const G_=V.golpes[j];mostrarGlobo(G_);ponNombre(G_);clearInterval(escribiendo);escribiendo=null;clearTimeout(autoT);pintaTxt(txtCompleto,txtCompleto.length);setTimeout(()=>r({costo:+COLA.costo.toFixed(2),p:COLA.p,c:[COLA.cx,COLA.cy,COLA.rx,COLA.ry]}),420);})));}};
 if(QS.get('plana')){medir();armar(QS.get('plana'));const fase=QS.get('fase');A._=fase==='antes'?1e12:1;for(const k of (HECHO[vAct]||{})[fase||'plana']||[])A[k]=k==='rompe'&&!fase?performance.now()-900:-1e5;if(fase==='antes'&&vAct==='d1')A.rompe=1e12;for(const i of ['pagina','panel','toca','cargando','vineta','sig','auto','saltar','cen1','cen2'])$(i).style.display='none';$('vivo').classList.add('on');requestAnimationFrame(cuadro);}
 else{medir();ponHoja(HOJA);requestAnimationFrame(cuadro);prepara(HOJA).then(()=>{if(JUEGO)empezar();});}
 }

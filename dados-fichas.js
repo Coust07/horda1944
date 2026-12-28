@@ -409,11 +409,11 @@ const DD_H=[
   {id:'garand',n:'Garand M1',k:'atq',b:6,d:'1d10+4',t:'bala',al:2,cg:8,x:'Rifle. Llega a cualquier zona.'},
   {id:'bay0',n:'Bayoneta',k:'atq',b:5,d:'1d8+3',t:'filo',al:0,son:'arma-bayoneta',x:'Cuerpo a cuerpo. No gasta balas.'}]},
  {n:'El Viejo',cl:'Zapador',img:'s-zapador.jpg',fila:0,ca:16,pg:42,vel:9,at:[17,10,16,12,15,14],son:'arma-colt',bg:4,bm:6,ac:[
-  {id:'pala0',n:'Pala',k:'atq',b:6,d:'1d10+4',t:'filo',al:0,son:'arma-hacha',x:'Cuerpo a cuerpo. No gasta balas.'},
+  {id:'pala0',n:'Pala',k:'atq',b:6,d:'1d10+4',t:'filo',al:0,son:'arma-hacha',empB:1,x:'Cuerpo a cuerpo. No gasta balas. Si pega, el zombi tira FUE: si falla, retrocede a EN MEDIO. Una vez por ronda; a los jefes y a los grandes no los mueve.'},
   {id:'colt',n:'Colt 1911',k:'atq',b:4,d:'2d6',t:'bala',al:1,cg:7,x:'Pistola. De lejos tira con desventaja.'}]},
  {n:'Dupree',cl:'Escopetero',img:'s-escopetero.jpg',fila:0,ca:14,pg:40,vel:9,at:[18,12,16,8,11,12],son:'arma-escopeta',bg:6,bm:6,ac:[
   {id:'m97',n:'Escopeta M1897',k:'atq',b:6,d:'1d12+4',t:'bala',al:1,cg:5,x:'De lejos tira con desventaja. A corta distancia no le estorban los zombis.',cc:1},
-  {id:'cul0',n:'Culatazo',k:'atq',b:6,d:'1d6+4',t:'golpe',al:0,x:'Cuerpo a cuerpo. No gasta balas.'}]},
+  {id:'cul0',n:'Culatazo',k:'atq',b:6,d:'1d6+4',t:'golpe',al:0,empB:1,x:'Cuerpo a cuerpo. No gasta balas. Si pega, el zombi tira FUE: si falla, retrocede a EN MEDIO. Una vez por ronda; a los jefes y a los grandes no los mueve.'}]},
  {n:'Kaminski',cl:'Tirador',img:'s-tirador.jpg',fila:1,ca:14,pg:29,vel:9,at:[10,18,13,12,15,13],son:'arma-springfield',bg:7,bm:6,ac:[
   {id:'spring',n:'Springfield 1903',k:'atq',b:7,d:'1d10+4',t:'bala',al:2,cg:5,x:'Rifle de precisión. Llega a cualquier zona.'},
   {id:'cuch',n:'Cuchillo',k:'atq',b:6,d:'1d6+4',t:'filo',al:0,son:'arma-cuchillo',x:'Cuerpo a cuerpo. No gasta balas.'}]},
@@ -435,7 +435,7 @@ const DD_H2=[
   {id:'colt0',n:'Colt 1911',k:'atq',b:5,d:'1d8+2',t:'bala',al:1,x:'Pistola. De lejos tira con desventaja.'}]},
  {n:'Whitaker',cl:'Ametrallador',img:'s-ametrallador.jpg',fila:1,ca:14,pg:36,vel:9,at:[16,13,15,10,12,11],son:'arma-bar',bg:6,bm:5,ac:[
   {id:'bar0',n:'BAR M1918',k:'atq',b:6,d:'1d10+4',t:'bala',al:2,cg:5,x:'Fusil automático. Llega a cualquier zona.'},
-  {id:'cul0',n:'Culatazo',k:'atq',b:5,d:'1d6+3',t:'golpe',al:0,x:'Cuerpo a cuerpo. No gasta balas.'}]}];
+  {id:'cul0',n:'Culatazo',k:'atq',b:5,d:'1d6+3',t:'golpe',al:0,empB:1,x:'Cuerpo a cuerpo. No gasta balas. Si pega, el zombi tira FUE: si falla, retrocede a EN MEDIO. Una vez por ronda; a los jefes y a los grandes no los mueve.'}]}];
 // la plantilla de cada familia por su nombre, y qué plantilla le toca a cada familia de la campaña
 const DD_HT={};DD_H.concat(DD_H2).forEach(h=>DD_HT[h.n]=h);
 const DD_FCL={tirador:'Kaminski',escopetero:'Dupree',zapador:'El Viejo',senalero:'Miller',camillero:'Luján',granadero:'Novak',lanzallamas:'Haskell',ametrallador:'Whitaker'};

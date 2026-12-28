@@ -49,11 +49,12 @@ async def main():
         # ============ D. EL MAPA Y LAS SALAS SIGUEN SALIENDO ============
         await ev("CAMP.T.cmFr=0;CAMP.T.rama=0;CAMP.T.brillo=0;CAMP.T.cm1=0;CAMP.P.cm={h1:1};CAMP.abrir();CAMP.salir();0");await w(1500)
         chk('SALIR abre el mapa con su arte',await hasta("CAMP.fase==='mapa'&&CAMP.mapaFalta()===0&&!document.querySelector('#camp .cMapa.esp')",12000),await ev("[CAMP.fase,CAMP.mapaFalta()]"))
-        await ev("HORDA.irA('salaRadio')&&0");await w(1600)
-        r=await ev("[document.getElementById('salaRadio').classList.contains('on'),getComputedStyle(document.getElementById('salaRadio')).backgroundImage,getComputedStyle(document.getElementById('salaEnf')).backgroundImage]")
-        chk('la sala de radio pone su fondo al entrar; la enfermería, hasta que entres',r[0] and 'fondo-radio.png' in r[1] and r[2]=='none',r)
+        # v0.99.173: la sala de radio ya no está en el búnker; lo mismo se revisa con la enfermería y el homenaje
+        await ev("HORDA.irA('salaEnf')&&0");await w(1600)
+        r=await ev("[document.getElementById('salaEnf').classList.contains('on'),getComputedStyle(document.getElementById('salaEnf')).backgroundImage,getComputedStyle(document.getElementById('salaHom')).backgroundImage]")
+        chk('la enfermería pone su fondo al entrar; el homenaje, hasta que entres',r[0] and 'fondo-enfermeria.png' in r[1] and r[2]=='none',r)
         await ev("HORDA.irA('cuartel')&&0");await w(1300)
-        r=await ev("getComputedStyle(document.getElementById('salaRadio')).backgroundImage");chk('y lo conserva al salir (no parpadea al volver)','fondo-radio.png' in r,r)
+        r=await ev("getComputedStyle(document.getElementById('salaEnf')).backgroundImage");chk('y lo conserva al salir (no parpadea al volver)','fondo-enfermeria.png' in r,r)
         chk('sin errores',not E,E);await g.close()
         # ============ E. SI ABRES EL MAPA ANTES DE QUE LA COLA LO TRAIGA ============
         g=await c.new_page();E=[];g.on('pageerror',lambda e:E.append(str(e)[:300]));ev=g.evaluate;w=g.wait_for_timeout
@@ -63,18 +64,7 @@ async def main():
         r0=await ev("CAMP.mapaFalta()");await ev("CAMP.T.cmFr=0;CAMP.T.rama=0;CAMP.T.brillo=0;CAMP.T.cm1=0;CAMP.P.cm={h1:1};CAMP.abrir();CAMP.salir();0")
         chk('el mapa se pide en ese momento y se despliega',r0!=0 and await hasta("CAMP.fase==='mapa'&&CAMP.mapaFalta()===0&&!document.querySelector('#camp .cMapa.esp')",15000),[r0,await ev("[CAMP.fase,CAMP.mapaFalta()]")])
         chk('sin errores (mapa antes de la cola)',not E,E);await g.close()
-        # ============ F. EL PRÓLOGO YA NO SE DETIENE EN LA PELEA DE PRÁCTICA ============
-        c2=await b.new_context(viewport=dict(width=1280,height=720));await c2.add_init_script("try{localStorage.setItem('horda1944_idioma','es')}catch(e){}")
-        g=await c2.new_page();E=[];g.on('pageerror',lambda e:E.append(str(e)[:300]));ev=g.evaluate;w=g.wait_for_timeout
-        await g.goto(U+'index.html',wait_until='load');await w(1500);await ev("document.getElementById('intro')&&document.getElementById('intro').classList.remove('on')");await w(300)
-        await g.click('#mJugar');await w(1500);f=await g.query_selector_all('.fol');await f[0].click();await w(900);await g.click('#eElegir');await w(900)
-        await g.get_by_text('NORMAL · 30 DÍAS').click();await g.wait_for_selector('#prolF',timeout=15000);await w(2500)
-        fr=next(x for x in g.frames if 'prologo/index.html' in x.url)
-        await fr.evaluate("window.__sig=0;addEventListener('message',e=>{if(e.data&&e.data.nmd==='prologo-sigue')window.__sig=Date.now()});window.__t0=Date.now();parent.postMessage({nmd:'prologo-pelea'},'*')")
-        await w(800);r=await ev("({pract:document.body.classList.contains('pract'),op:getComputedStyle(document.getElementById('prolF')).opacity,vis:document.getElementById('prolF').style.visibility,tuto:!!(document.getElementById('tutoP')&&document.getElementById('tutoP').classList.contains('on')),mano:document.querySelectorAll('.carta.enMano,.mano .carta').length})")
-        chk('en la emboscada el cómic ya no se quita para la pelea de práctica',not r['pract'] and r['op']=='1' and r['vis']!='hidden' and not r['tuto'],r)
-        await w(1800);t=await fr.evaluate("window.__sig?window.__sig-window.__t0:null")
-        chk('y sigue solo al segundo y medio',t is not None and 1200<=t<=2600,t)
-        chk('sin errores en el prólogo',not E,E);await b.close()
+        # (F. la emboscada del prólogo: desde la v0.99.173 es el tutorial del combate de dados y cartas; se prueba en t448_capitulo1_173.py)
+        await b.close()
     print('\n%d bien, %d mal'%(len(OK),len(MAL)));return len(MAL)
 sys.exit(1 if asyncio.run(main()) else 0)

@@ -91,7 +91,7 @@ async def main():
         chk('El fuego brinca: si muere ardiendo, el fuego pasa a otros dos',r['b']['da'][1]==1 and sum(r['que'])==2 and 'El fuego brinca' in r['b']['log'],[r['b']['da'],r['que']])
         chk('Muro de fuego: 3 rondas; el que cruza hacia CERCA recibe 3d8 y queda ardiendo',r['mu']==[3,'3d8'] and r['ya']=='El muro sigue ardiendo.' and 3<=r['cruza'][0]<=24 and r['cruza'][1] and r['cruza'][2]==0,[r['mu'],r['ya'],r['cruza']])
         r=await ev("""(async()=>{const o={},D=DADOS.D;lab0();o.a=await play('Haskell','bcal');o.bc=D.bcal&&[D.bcal.n,D.bcal.d];const f=con=>prom(async()=>{lab0();if(con)D.bcal={n:2,d:'1d6'};return (await play('Miller','frag',null,[],(D,u,c)=>{D.mano=[]})).no?0:0},1);
- const g=con=>prom(async()=>{lab0();if(con)D.bcal={n:2,d:'1d6'};const u=U('Sánchez');D.i=D.ord.indexOf(u.id);DADOS.forza([15]);const h=D.z[0].hp;await A.ataca(u,u.h.ac[0],D.z[0]);return h-D.z[0].hp},900);o.con=await g(1);o.sin=await g(0);
+ const g=con=>prom(async()=>{lab0();if(con)D.bcal={n:2,d:'1d6'};const u=U('Sánchez');u.fila=1;D.i=D.ord.indexOf(u.id);DADOS.forza([15]);const h=D.z[0].hp;await A.ataca(u,u.h.ac[0],D.z[0]);return h-D.z[0].hp},900);o.con=await g(1);o.sin=await g(0);
  lab0();o.t=await play('Haskell','ardatodo',null,[10,10,10,10]);o.que=D.z.map(z=>!!z.est.que);return o})()""")
         chk('Balas calientes: rápida, 2 rondas; las balas de cualquiera de los tuyos suman 1d6 (unos 3.5)',r['a']['rap']==1 and r['bc']==[2,'1d6'] and 2.3<r['con']-r['sin']<4.7,[r['bc'],round(r['con'],1),round(r['sin'],1)])
         chk('Que arda todo: 8d8 a las tres zonas, todos quedan ardiendo, una vez por pelea',all(x>0 for x in r['t']['da']) and r['que']==[True]*4 and r['t']['una']==['ardatodo'] and r['t']['desc']==[],[r['t']['da'],r['que'],r['t']['una']])

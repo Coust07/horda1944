@@ -4264,7 +4264,7 @@ function medirCuartel(){
 const LUGARES=['cuartel','fogata','juego'],LUGAR_N={cuartel:['CUARTEL','BARRACKS'],fogata:['FOGATA','CAMPFIRE'],juego:['MESA DE JUEGO','CARD TABLE']};
 // 18-dic · unión: las salas del cuartel de la campaña son lugares del búnker (Raúl: «como la fogata y la mesa, por eso tienen fondo»)
 const SALA_K={salaPel:'pel',salaRadio:'radio',salaEnf:'enf',salaHom:'hom'};
-if(ETAPA1){LUGARES.splice(1,0,'salaPel');LUGARES.push('salaRadio','salaEnf','salaHom');Object.assign(LUGAR_N,{salaPel:['PELOTÓN','PLATOON'],salaRadio:['RADIO','RADIO'],salaEnf:['ENFERMERÍA','INFIRMARY'],salaHom:['HOMENAJE','MEMORIAL']})}
+if(ETAPA1){LUGARES.splice(1,0,'salaPel');LUGARES.push('salaEnf','salaHom');Object.assign(LUGAR_N,{salaPel:['PELOTÓN','PLATOON'],salaRadio:['RADIO','RADIO'],salaEnf:['ENFERMERÍA','INFIRMARY'],salaHom:['HOMENAJE','MEMORIAL']})}
 // puntos sobre los fondos (2576×1449): asientos, suelo libre donde puede quedar algo tirado y el centro del fuego
 const CAMP_ASIENTOS={fogata:[[640,420],[1975,410],[650,1000],[1925,1050]],juego:[[1290,215],[452,720],[2128,745]]};
 const CAMP_SUELO=[[1150,1245],[2200,880],[365,735],[1085,285]],CAMP_FUEGO=[1290,720],HALLAZGO_PROB=.45;
@@ -4864,8 +4864,22 @@ mjEl('.mjFila.tu').onclick=e=>{const n=e.target.closest('.np[data-i]');if(n)mjCa
 function pintarFlechas(){LUGARES.forEach((id,i)=>$(id).querySelectorAll('.flecha').forEach(b=>{const n=LUGAR_N[LUGARES[(i+ +b.dataset.dir+LUGARES.length)%LUGARES.length]];b.querySelector('span').textContent=dual(n[0].replace('MESA DE JUEGO','MESA'),n[1].replace('CARD TABLE','TABLE'));b.setAttribute('aria-label',dual('Ir a: '+n[0],'Go to: '+n[1]))}))}
 pintarFlechas();
 addEventListener('keydown',e=>{if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&LUGARES.includes(pantallaAct)&&document.querySelectorAll('.pant.on').length===1&&$(pantallaAct).classList.contains('on')&&!$('telon').classList.contains('on'))irLugar(e.key==='ArrowLeft'?-1:1)});
-$('mJugar').onclick=()=>pantalla('heroes');
-$('mSeguir').onclick=async()=>{if(ETAPA1){if(window.CAMP&&CAMP.hayCamp&&CAMP.hayCamp()){await pantalla('cuartel');const e=CAMP.estado&&CAMP.estado();if(!e||e.fase!=='bunker')CAMP.abrir()}else pintarSeguir();return}const d=hayPartida();if(!d)return pintarSeguir();cargarPartida(d);estado='cuartel';
+$('mJugar').onclick=()=>c1Jugar();
+// v0.99.173 · ya no se escoge héroe (Raúl, 27-dic): empiezas con Grimaldo Sánchez, campaña de 30 días. El cómic de entrada trae la emboscada, que es el tutorial,
+// y al terminar la campaña sigue sola con los cómics del principio. Si ya hay una campaña guardada, pregunta antes de borrarla
+async function c1Jugar(){if(!ETAPA1||!window.CAMP||!CAMP.c1Nueva)return pantalla('heroes');
+ if(CAMP.hayCamp&&CAMP.hayCamp()&&window._elige===undefined){const k=await decidir(dual('¿EMPEZAR DE NUEVO?','START OVER?'),[{k:'si',t:dual('SÍ, EMPEZAR DE NUEVO','YES, START OVER'),s:dual('Se borra la campaña guardada y empiezas desde el día 1.','The saved campaign is erased and you start again from day 1.'),cls:'fuerte'}]);if(k!=='si')return}
+ const h=HEROES.find(x=>x.id==='fusilero')||HEROES[0];try{elegir(HEROES.indexOf(h))}catch(e){}iniciarPartida(h,'normal');CAMP.c1Nueva();
+ await prologoJuego();await pantalla('cuartel');CAMP.abrir()}
+// el montaje del prólogo solo (los 30 días, el título y DOMINGO 18 · DÍA 1): la campaña lo pide después de «La bengala»
+const prolSrc=x=>`prologo/index.html?juego=1&h=${heroe?heroe.id:'fusilero'}&c=${companero?companero.id:RESCATA.id}${companero?'':'&cn='+encodeURIComponent(RESCATA.cn)}&l=${LANG}${x||''}`;
+async function montajeC1(){try{const r=await fetch('prologo/index.html',{method:'HEAD',cache:'no-store'});if(!r.ok)return false}catch(e){return false}
+ if(musAct){fundirMus(musAct,1.2);musAct=null}ambFuego(0);try{if(vozActual)vozActual.pause()}catch(e){}if(RAD.suena||RAD.src){RAD.cmc=1;radioCallar()}
+ const f=document.createElement('iframe');f.id='prolF';f.allow='autoplay; fullscreen';f.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:9000;background:#000;opacity:0;transition:opacity .6s';
+ f.src=prolSrc('&mont=solo');f.onload=()=>{try{f.contentWindow.focus()}catch(e){}};document.body.appendChild(f);requestAnimationFrame(()=>f.style.opacity=1);
+ await new Promise(ok=>{const on=e=>{if(e.source!==f.contentWindow||!e.data||e.data.nmd!=='prologo-fin')return;removeEventListener('message',on);ok()};addEventListener('message',on)});
+ f.style.opacity=0;await new Promise(r=>setTimeout(r,650));f.remove();RAD.cmc=0;return true}
+$('mSeguir').onclick=async()=>{if(ETAPA1){if(window.CAMP&&CAMP.hayCamp&&CAMP.hayCamp()){await pantalla('cuartel');const e=CAMP.estado&&CAMP.estado();if(!e||e.fase!=='bunker'||(CAMP.c1Pend&&CAMP.c1Pend()))CAMP.abrir()}else pintarSeguir();return}const d=hayPartida();if(!d)return pintarSeguir();cargarPartida(d);estado='cuartel';
  if(d.pelea){try{await pantalla(null);pintarEstado();window._sinGuardar=true;await accion(()=>retomarPelea(d.pelea));window._sinGuardar=false;guardarPelea();return}
   catch(er){console.error(er);window._sinGuardar=false;enes.forEach(e=>{e.k.e.remove();if(e.barra)e.barra.remove()});enes=[];ene=null;quitarSoldados();cargarPartida(d);estado='cuartel'}}
  await pantalla('cuartel')};
@@ -5135,11 +5149,12 @@ async function prologoJuego(){
  if(musAct){fundirMus(musAct,1.2);musAct=null}
  const f=document.createElement('iframe');f.id='prolF';f.allow='autoplay; fullscreen';
  f.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:9000;background:#000;opacity:0;transition:opacity .6s';
- f.src=`prologo/index.html?juego=1&h=${heroe.id}&c=${companero?companero.id:RESCATA.id}${companero?'':'&cn='+encodeURIComponent(RESCATA.cn)}&l=${LANG}`;document.body.appendChild(f);
+ const c1=!!(window.CAMP&&CAMP.c1Va&&CAMP.c1Va());f.src=prolSrc(c1?'&mont=0':'');document.body.appendChild(f);
  requestAnimationFrame(()=>f.style.opacity=1);
  await new Promise(ok=>{const on=async e=>{if(e.source!==f.contentWindow||!e.data)return;
   // la emboscada: aquí se pausaba el cómic para la pelea de práctica del juego original. Ya no se pelea así (v0.99.170): pantalla en negro un momento y el cómic sigue (búnker, teléfono, montaje)
-  if(e.data.nmd==='prologo-pelea'){await dormir(1500);try{f.contentWindow.postMessage({nmd:'prologo-sigue'},'*')}catch(er){}return}
+  // v0.99.173: en el capítulo 1 la emboscada es el tutorial del combate de dados y cartas (CAMP.c1Tutorial); se esconde el cómic mientras se pelea
+  if(e.data.nmd==='prologo-pelea'){if(c1&&CAMP.c1Tutorial){f.style.opacity=0;await dormir(650);f.style.visibility='hidden';try{await CAMP.c1Tutorial()}catch(er){console.error(er)}if(musAct){fundirMus(musAct,1);musAct=null}f.style.visibility='';requestAnimationFrame(()=>f.style.opacity=1);await dormir(500)}else await dormir(1500);try{f.contentWindow.postMessage({nmd:'prologo-sigue'},'*')}catch(er){}return}
   if(e.data.nmd==='prologo-fin'){removeEventListener('message',on);ok()}};addEventListener('message',on)});
  f.style.opacity=0;await new Promise(r=>setTimeout(r,650));f.remove()}
 // 22-dic · los cómics de la campaña (comic-mapa1/…): se abren desde un toque, traen su música y avisan al terminar
@@ -5426,7 +5441,7 @@ medir();mazo=SET.slice();for(let i=mazo.length-1;i>0;i--){const j=Math.random()*
 pintarMazo();
 horda=barajaHorda();pintarHorda();
 // lo que la BETA (campana.js; antes beta.js) puede leer del juego base: solo lectura, no cambia nada de aquí
-window.HORDA={get sonido(){return sonido},get ctxSon(){paqCarga();return ac},comic:(s,m,h)=>comicMapa(s,m,h),union:ETAPA1,irLugar:d=>irLugar(d),irA:id=>irA(id),corte:f=>corte(f),mesa:()=>pantalla('cuartel'),enMesa:()=>pantallaAct==='cuartel',lugarN:d=>{const i=LUGARES.indexOf(pantallaAct),n=LUGAR_N[LUGARES[(i+d+LUGARES.length)%LUGARES.length]]||['',''];return [n[0].replace('MESA DE JUEGO','MESA'),n[1].replace('CARD TABLE','TABLE')]},alCerrar:()=>{pintarSeguir();if(pantallaAct==='cuartel'&&uniOn()&&$('cuartel').classList.contains('on')){cuaSync();uniBotones();medirCuartel()}},MARCOS,marcoLibre,marcoDe,marcoSel:()=>marcoSel,FILO,RAR,VENTA,C_MUN10,C_MUN20,C_CUCHILLO,C_COLT,C_REAB,ARMA_HEROE,ZOMBIS,HEROES,OBJ,SON_ARMA,ARTE,DEMONIOS,lineaDem,frente,frenteEne,esc,sfx,sonZ,sonarMus,sDesliz,sGolpe,sVuelta,voz,vozTramo,precargaVoz,VE_ANOM,vozLibre:()=>!(vozActual&&!vozActual.paused&&!vozActual.ended)};
+window.HORDA={get sonido(){return sonido},get ctxSon(){paqCarga();return ac},comic:(s,m,h)=>comicMapa(s,m,h),montaje:()=>montajeC1(),union:ETAPA1,irLugar:d=>irLugar(d),irA:id=>irA(id),corte:f=>corte(f),mesa:()=>pantalla('cuartel'),enMesa:()=>pantallaAct==='cuartel',lugarN:d=>{const i=LUGARES.indexOf(pantallaAct),n=LUGAR_N[LUGARES[(i+d+LUGARES.length)%LUGARES.length]]||['',''];return [n[0].replace('MESA DE JUEGO','MESA'),n[1].replace('CARD TABLE','TABLE')]},alCerrar:()=>{pintarSeguir();if(pantallaAct==='cuartel'&&uniOn()&&$('cuartel').classList.contains('on')){cuaSync();uniBotones();medirCuartel()}},MARCOS,marcoLibre,marcoDe,marcoSel:()=>marcoSel,FILO,RAR,VENTA,C_MUN10,C_MUN20,C_CUCHILLO,C_COLT,C_REAB,ARMA_HEROE,ZOMBIS,HEROES,OBJ,SON_ARMA,ARTE,DEMONIOS,lineaDem,frente,frenteEne,esc,sfx,sonZ,sonarMus,sDesliz,sGolpe,sVuelta,voz,vozTramo,precargaVoz,VE_ANOM,vozLibre:()=>!(vozActual&&!vozActual.paused&&!vozActual.ended)};
 }
 </script>
 <script src="campana.js"></script>

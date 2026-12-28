@@ -40,7 +40,7 @@ async def main():
     C1=datos('cam1-fogata.js','CAM1');C2=datos('cam2-fogata.js','CAM2')
     chk('las 8 fotos de la fogata están, cada una la que mandó',all(os.path.getsize(M+f'fog-{k}.jpg')>1_000_000 for k in FOTOS) and len({os.path.getsize(M+f'fog-{k}.jpg') for k in FOTOS})==8)
     R1=[o for F in C1['fogata'].values() for p in F['pasos'] for o in p['op']]
-    chk('mapa 1: cada respuesta trae su voz, menos «Come callado», que trae su sonido',all(('v' in o)!=bool(o.get('acc')) for o in R1) and [o['sfx'] for o in R1 if o.get('acc')]==['sfx/cam1-come.mp3'] and len(C1['t']['cam1-respuestas'])==35,[o['t'][1] for o in R1 if 'v' not in o])
+    chk('mapa 1: cada respuesta trae su voz, menos «Come callado», que trae su sonido',all(('v' in o)!=bool(o.get('acc')) for o in R1) and [o['sfx'] for o in R1 if o.get('acc')]==['sfx/cam1-come.mp3'] and len(C1['t']['cam1-respuestas'])==17,[o['t'][1] for o in R1 if 'v' not in o])
     for nom,C in (('mapa 1',C1),('mapa 2',C2)):
         L=ids([F for F in C['fogata'].values()],[])+[i for q in C['sueltas'] for k,i in q.items() if k in('miller','viejo')]+[i for e in C['entre'] for i in e]
         if 'mesa' in C:L+=list(C['mesa']['pide'].values())+list(C['mesa']['come'].values())+ids(C['mesa']['op'],[])
@@ -111,7 +111,7 @@ async def main():
         # la mesa
         q=await noche();chk('mapa 2: la tercera noche es la mesa, con todos',bool(q) and q['f']=='mesa' and q.get('cam')==2,q)
         r=await ev("[document.querySelector('#irFog small').textContent,document.querySelector('#fogata .sentarse').textContent,CAMP.mesaGente().map(x=>x.f),CAMP.mesaFalta()]");pres=r[2];chk('la mesa: el aviso dice que todos están en la única mesa; se sientan los del pelotón que siguen vivos, en su orden',r[0]=='Todos en la única mesa' and pres==[k for k in C2['mesa']['orden'] if k in pres] and len(pres)>=4 and {'miller','viejo'}<=set(pres) and r[3] is False,r)
-        r=await ev("corre([0])");L=r['L'];T=[l[1] for l in L];MS=C2['mesa'];nomM=lambda k:(C1['fogata'][k]['nom'] if k!='viejo' else 'El Viejo').upper();pre=[k for k in pres if k in MS['pide'] and L[1][0]==nomM(k) and L[1][1]==t(MS['pide'][k])]
+        r=await ev("corre([0])");L=r['L'];T=[l[1] for l in L];MS=C2['mesa'];nomM=lambda k:('El Viejo' if k=='viejo' else C1['fogata'].get(k,{}).get('nom') or {'lujan':'Luján'}.get(k,k.capitalize())).upper();pre=[k for k in pres if k in MS['pide'] and L[1][0]==nomM(k) and L[1][1]==t(MS['pide'][k])]
         chk('la mesa: empieza con la acotación y luego pregunta uno solo, que está vivo',T[0]==MS['ac']['ac'][1] and len(pre)==1 and son(L[1],C2,MS['pide'][pre[0]]) and L[1][4]==f'fog-{pre[0]}.jpg',[L[:2],pre])
         resp=[k for l in L for k,i in MS['come'].items() if l[1]==t(i)];otros=[k for k in pres if k not in(pre[0],'viejo')]
         chk('la mesa: contestan todos; el que preguntó, casi al final, y El Viejo al último',resp==otros+[pre[0],'viejo'],resp)

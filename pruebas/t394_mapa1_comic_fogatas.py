@@ -58,7 +58,7 @@ async def main():
         chk(await ev("CAMP.fogQuien()")is None and await ev("document.getElementById('fogata').classList.contains('noche')"),'una plática por día; el fuego sigue encendido')
         await ev("HORDA.irA('cuartel')");await w(1000);await ev("CAMP.descansar()");chk(await ev("CAMP.P.dia")==3,'el siguiente descanso ya no abre cómic');chk(await ev("CAMP.fogQuien().f")=='viejo','al otro día le toca a El Viejo');await w(1200);await parte()
         await ev("HORDA.irA('fogata')");await w(1200);r=await platica(2);chk(r==[3,3,3] and any('cam1-viejo' in x for x in V),'El Viejo: 3 momentos, con su voz')
-        o=await ev("(()=>{const P=CAMP.P,o=[];for(let i=0;i<6;i++){P.cfD=0;const q=CAMP.fogQuien();if(!q)break;o.push(q.f);CAMP.fogFin(q.f,[2],1)}return o})()");chk(o==['lujan','kaminski','dupree'],'después los otros que traes, un momento cada uno; los que no trae no salen '+str(o))
+        o=await ev("(()=>{const P=CAMP.P,o=[];for(let i=0;i<6;i++){P.cfD=0;const q=CAMP.fogQuien();if(!q)break;o.push(q.f);CAMP.fogFin(q.f,[2],1)}return o})()");chk(o==[],'v0.99.173: los seis de antes ya no tienen fogata en el mapa 1 (solo Miller, El Viejo y Russo) '+str(o))
         # --- frases sueltas ---
         await ev("CAMP.P.dia=9;CAMP.P.csD=0;CAMP.T.cmFr=9;CAMP.T.exHabla=0;HORDA.irA('cuartel');0");await w(1100);await ev("CAMP.abrir();CAMP.salir();0")
         chk(await hasta("document.getElementById('cmGlo')&&document.getElementById('cmGlo').classList.contains('on')"),'al salir uno de los dos dice algo: '+str(await ev("(document.getElementById('cmGlo')||{}).textContent")));r=await ev("Object.keys(CAMP.P.cs)");chk(len(r)==1 and r[0].endswith('-sale'),'queda apuntada '+str(r))
