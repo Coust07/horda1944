@@ -221,7 +221,7 @@ const quimD=(u,area)=>!T.quim||!u||u.pancho||quimN()<3?0:1;
 const quimFila=(u,L)=>{if(quimD(u))L.push(['+1',D('química de grupo ('+quimN()+'/5 en su puesto)','squad chemistry ('+quimN()+'/5 at their post)')])};
 function qxFuera(s){if(s&&s.qx){s.hpMax-=s.qx;if(s.hp>s.hpMax)s.hp=s.hpMax;delete s.qx}return s}
 const gpMal=(s,p)=>!!T.gustoMal&&!!s&&s.gm!=null&&p===s.gm&&!gpVale(s,p);
-const gpTag=(s,pos)=>!T.gusto||!s||s.gp==null?'':`<i class="gp ${((pos!=null&&ddGp(s)===(pos>2?1:0)))?'on':((pos!=null&&ddGm(s)===(pos>2?1:0)))?'mal':''}">${[3,0,1,2,4].map(p=>`<u class="${p>2?'r':''} ${((ddGp(s)===(p>2?1:0)))?'y':((ddGm(s)===(p>2?1:0)))?'m':''}"></u>`).join('')}</i>`;
+const gpTag=(s,pos)=>!T.gusto||!s||s.gp==null?'':`<i class="gp ${((pos!=null&&ddGp(s)===(pos>2?1:0)))?'on':((pos!=null&&ddGm(s)===(pos>2?1:0)))?'mal':''}">${[0,0,0,1,1,1].map(f=>`<u class="${f?'r':''} ${ddGp(s)===f?'y':ddGm(s)===f?'m':''}"></u>`).join('')}</i>`;
 const gustoTxt=s=>ddGustoTxt(s);
 // el bot: manda a cada quien a su puesto preferido si está libre o si el que lo ocupa no lo prefiere (y sin mandar atrás a uno que solo ataca desde el frente)
 function botGusto(){const van=C.orden.map(id=>P.plantel.find(s=>s.id===id));for(const s of van){const a=C.form[s.id],g=s.gp==null?null:gpMeta(s);if(g==null||gpVale(s,a))continue;const t=van.find(x=>C.form[x.id]===g);if(t&&(gpVale(t,g)||(CORTO[t.cl]&&a>2)||(SOLO_ATRAS[t.cl]&&a<3)))continue;C.form[s.id]=g;if(t)C.form[t.id]=a}
@@ -749,7 +749,7 @@ const CLAVE_V='nmd1944_campana',CLAVE_N='nmd1944_campana_nv',CLAVE=CLAVE_N;
 (function(){try{const raw=localStorage.getItem(CLAVE_V);if(!raw||localStorage.getItem(CLAVE_N))return;const p=JSON.parse(raw);if(!p||!Array.isArray(p.mazo))return;
  const esNv=p.base!=null?!!p.base:!p.mazo.some(k=>CARTAS[k]&&CARTAS[k].t==='mun');if(esNv){localStorage.setItem(CLAVE_N,raw);localStorage.removeItem(CLAVE_V)}}catch(e){}})();
 // LETRERO DE VERSIÓN en la esquina (v0.98): SUBIR ESTE NÚMERO EN CADA COMMIT. Dice también qué base está corriendo.
-const VERSION='0.99.189';
+const VERSION='0.99.190';
 const verTxt=()=>{let b=['base nueva','new base'];try{b=D(b[0],b[1])}catch(e){b=b[0]}return 'v'+VERSION+('')};
 function verPon(){try{if(document.getElementById('nmdVer'))return;const e=document.createElement('div');e.id='nmdVer';e.textContent=verTxt();
  let ch=false;try{ch=Math.min(screen.width,screen.height)<600}catch(e2){}
@@ -2530,9 +2530,9 @@ css.textContent=`
 .cForm .ft,.cEnt .cent{cursor:grab}.ft.carga,.cent.carga{cursor:grabbing;box-shadow:0 0 0 .12em #0d0a07,0 0 0 .36em #ffd23a,0 0 0 .5em #0d0a07,0 1.4em 2em rgba(0,0,0,.85)!important}
 .cEnt .cent.cmv{box-shadow:0 0 0 .16em #7fd0ff}
 .pto.orig{outline:.14em dashed rgba(226,191,106,.4);outline-offset:-.14em;border-radius:.9em;background:rgba(0,0,0,.28)}
-#camp .ft .gp{position:absolute;left:50%;bottom:.1em;transform:translateX(-50%);z-index:3;display:flex;gap:.1em;align-items:flex-start;padding:.14em .18em .12em;background:rgba(10,9,6,.82);border:1px solid #6a5a2a;border-radius:.22em;pointer-events:none}
+#camp .ft .gp{position:absolute;left:50%;bottom:.1em;transform:translateX(-50%);z-index:3;display:grid;grid-template-columns:repeat(3,.5em);gap:.1em;padding:.14em .18em .12em;background:rgba(10,9,6,.82);border:1px solid #6a5a2a;border-radius:.22em;pointer-events:none}
 #camp .ft .gp u{display:block;width:.5em;height:.5em;background:rgba(255,244,220,.3);text-decoration:none}
-#camp .ft .gp u.r{margin-top:.36em}#camp .ft .gp u.y{background:#ffd23a}
+#camp .ft .gp u.r{margin-top:.04em}#camp .ft .gp u.y{background:#ffd23a}
 #camp .ft .gp.on{border-color:#ffd23a;box-shadow:0 0 .55em rgba(255,210,58,.9)}
 #camp .ft .gp u.m{background:#e0362b}#camp .ft .gp.mal{border-color:#e0362b;box-shadow:0 0 .55em rgba(224,54,43,.9)}
 #camp .ft.res{box-shadow:0 0 0 .12em #0d0a07,0 0 0 .32em #e2a53a,0 0 0 .44em #0d0a07,0 .7em .9em rgba(0,0,0,.65)}

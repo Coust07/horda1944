@@ -336,11 +336,11 @@
 .zo .foso.ard.mu{top:52%}
 #dd .ddC .hb s.arr{opacity:.28;filter:grayscale(1);outline:.08em solid #b23;outline-offset:-.08em}
 /* 26-dic · la fila preferida en la ficha de la pelea (la figurita del búnker) */
-.ddC .gp{position:absolute;left:50%;top:-.62em;transform:translateX(-50%);z-index:4;display:flex;gap:.1em;align-items:flex-start;padding:.14em .2em .12em;background:rgba(10,9,6,.9);border:1px solid #6a5a2a;border-radius:.22em;pointer-events:none;font-style:normal}
+.ddC .gp{position:absolute;left:50%;top:-.86em;transform:translateX(-50%);z-index:4;display:grid;grid-template-columns:repeat(3,.46em);gap:.1em;padding:.14em .2em .12em;background:rgba(10,9,6,.9);border:1px solid #6a5a2a;border-radius:.22em;pointer-events:none;font-style:normal}
 /* arriba, porque abajo la tapa la mano de cartas; si además trae sus revividas, esas suben */
 .ddC:has(>.gp) .rv{top:-1.75em}
 .ddC .gp u{display:block;width:.46em;height:.46em;background:rgba(255,244,220,.3);text-decoration:none}
-.ddC .gp u.r{margin-top:.32em}
+.ddC .gp u.r{margin-top:.04em}
 .ddC .gp u.y{background:#ffd23a}
 .ddC .gp u.m{background:#e0362b}
 .ddC .gp.on{border-color:#ffd23a;box-shadow:0 0 .55em rgba(255,210,58,.9)}

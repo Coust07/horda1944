@@ -26,18 +26,26 @@ async def main():
         r=await ev("""(()=>{const K=Object.keys(DD_CARTAS),B=K.filter(k=>A.esBalaC(DD_CARTAS[k]));return {n:B.length,tres:B.filter(k=>A.balasC(DD_CARTAS[k])===3).map(k=>DD_CARTAS[k].n).sort(),uno:B.filter(k=>A.balasC(DD_CARTAS[k])===1).length,
           marca:B.every(k=>new RegExp('<kbd class="nbl" data-tip="[^"]*">'+A.balasC(DD_CARTAS[k])+'</kbd>').test(MANOD.naipe(DD_CARTAS[k]))),sin:K.filter(k=>!A.esBalaC(DD_CARTAS[k])&&/class="nbl"/.test(MANOD.naipe(DD_CARTAS[k]))).length,otras:K.filter(k=>DD_CARTAS[k].t==='bala'&&!A.esBalaC(DD_CARTAS[k])).map(k=>DD_CARTAS[k].n)}})()""")
         chk('son 39 cartas de bala y todas gastan: no queda ninguna de bala fuera',r['n']==39 and r['otras']==[],[r['n'],r['otras']])
-        chk('gastan 3 las ráfagas y los disparos a toda una zona (9 cartas); las otras 30 gastan 1',len(r['tres'])==9 and r['uno']==30 and 'Ráfaga' in r['tres'] and 'Postas a la bola' in r['tres'] and 'La Sierra' in r['tres'] and 'Nido de ametralladora' in r['tres'],r['tres'])
+        chk('gastan 3 las ráfagas y los disparos a toda una zona (las 9)',all(x in r['tres'] for x in ['Ráfaga','Postas a la bola','La Sierra','Nido de ametralladora','Abanico','Dos en fila','Suprimir','Barrer la trinchera','Clavarlos en su lugar']),r['tres'])
+        # v0.99.190 · «que cuesten más»: el tiro gasta la mitad de sus dados
+        q=await ev("""(()=>{const N=n=>Object.values(DD_CARTAS).find(c=>c.n===n),o={};['Tiro a la pierna','Tiro a la cabeza','Ejecutar','A quemarropa','Doble cañón','La Viuda','El último cartucho','Vigilancia','Guardia','Tiro de carabina'].forEach(n=>o[n]=A.balasC(N(n)));
+          const R={};Object.values(DD_CARTAS).filter(c=>A.esBalaC(c)).forEach(c=>{const k=A.balasC(c);R[k]=(R[k]||0)+1});o.R=R;const h=A.copia('cabeza~hambrienta');o.pacto=[h.d,A.balasC(h)];
+          const u={h:{ac:[{id:'x',cg:3,t:'bala',k:'atq'}]},cg:{x:3}};o.tope=[A.balasC(N('El último cartucho')),A.balasU(u,N('El último cartucho'))];return o})()""")
+        chk('el tiro gasta la mitad de sus dados: 2 dados 1 bala · 3 o 4 dados 2 · 5 o 6 dados 3 · 8 dados 4 · 10 dados 5',q['Tiro a la pierna']==1 and q['Tiro a la cabeza']==2 and q['Vigilancia']==2 and q['Guardia']==2 and q['Tiro de carabina']==2 and q['A quemarropa']==3 and q['Ejecutar']==3 and q['Doble cañón']==3 and q['La Viuda']==4 and q['El último cartucho']==5,q)
+        chk('quedan 4 cartas de 1 bala, 20 de 2, 13 de 3, una de 4 y una de 5',q['R']=={'1':4,'2':20,'3':13,'4':1,'5':1},q['R'])
+        chk('un pacto o una mejora que le suman dados no le suben las balas (Hambrienta: 6d10+4 y sigue en 2)',q['pacto']==['6d10+4',2],q['pacto'])
+        chk('nunca pide más balas de las que caben en el cargador del que la juega (5 → 3 con un cargador de 3)',q['tope']==[5,3],q['tope'])
         chk('la carta lo dice con su ficha de balas junto al dibujo (1 o 3), y las que no son de bala no la llevan',r['marca'] and r['sin']==0,[r['marca'],r['sin']])
         r=await ev("""(async()=>{const o={},K=U('Kaminski'),k='spring';lab0();o.c0=K.cg[k];const a=await play('Kaminski','cabeza',D=>D.z[0],[19]);o.c1=K.cg[k];o.pego=a.da[0]>0;
           lab0();const b=await play('Kaminski','fila2',D=>D.z[0],[19,19]);o.c3=K.cg[k];o.dos=b.da.filter(x=>x>0).length;
           lab0();K.cg[k]=2;const c=await play('Kaminski','fila2',D=>D.z[0],[19,19]);o.falta=c.no;o.c2=K.cg[k];
           lab0();K.cg[k]=0;const e=await play('Kaminski','cabeza',D=>D.z[0],[19]);o.sin=e.no;
-          lab0();K.cg[k]=1;const f=await play('Kaminski','cabeza',D=>D.z[0],[19]);o.ultima=[f.no,K.cg[k]];return o})()""")
-        chk('un tiro («Tiro a la cabeza») gasta 1 bala del Springfield de Kaminski: de 5 a 4',r['c0']==5 and r['c1']==4 and r['pego'],r)
+          lab0();K.cg[k]=2;const f=await play('Kaminski','cabeza',D=>D.z[0],[19]);o.ultima=[f.no,K.cg[k]];lab0();K.cg[k]=1;const g2=await play('Kaminski','cabeza',D=>D.z[0],[19]);o.una=g2.no;lab0();const g3=await play('Kaminski','pierna',D=>D.z[0],[19]);o.pierna=K.cg[k];return o})()""")
+        chk('«Tiro a la cabeza» (4 dados) gasta 2 balas del Springfield de Kaminski: de 5 a 3; «Tiro a la pierna» (2 dados) gasta 1',r['c0']==5 and r['c1']==3 and r['pego'] and r['pierna']==4,r)
         chk('una ráfaga («Dos en fila», le pega a dos) gasta 3 de una sola vez, no una por cada uno',r['c3']==2 and r['dos']==2,r)
         chk('con 2 balas la ráfaga no se puede jugar y dice cuántas le faltan; no gasta nada',r['falta'].startswith('Le faltan balas: trae 2 y esta carta gasta 3') and r['c2']==2,r['falta'])
         chk('sin balas el tiro no se puede jugar: «Sin balas: hay que recargar»',r['sin']=='Sin balas: hay que recargar.',r['sin'])
-        chk('con la última bala el tiro sí sale y el cargador queda en 0',r['ultima']==['',0],r['ultima'])
+        chk('con las 2 balas justas el tiro sí sale y el cargador queda en 0; con 1 ya no alcanza',r['ultima']==['',0] and r['una'].startswith('Le faltan balas: trae 1 y esta carta gasta 2'),[r['ultima'],r['una']])
         r=await ev("""(async()=>{const o={},Du=U('Dupree'),Mi=U('Miller');lab0();const D=DADOS.D;D.z[1].dist=0;const a=await play('Dupree','postas',0,[]);o.postas=[a.no,Du.cg.m97];
           lab0();D.z[1].dist=0;const b=await play('Dupree','culatazo',D=>D.z[2],[19]);o.golpe=[b.no,Du.cg.m97];
           lab0();const g=await play('Miller','cafe',null,[]);o.cafe=[g.no,Mi.cg.colt];
@@ -45,7 +53,7 @@ async def main():
         chk('un disparo a toda una zona («Postas a la bola») gasta 3 de la escopeta: de 5 a 2',r['postas']==['',2],r['postas'])
         chk('las cartas que no son de bala no gastan: un culatazo o un café dejan el cargador igual',r['golpe']==['',5] and r['cafe']==['',7],[r['golpe'],r['cafe']])
         chk('«Munición para todos» sigue llenando los cargadores',r['munit']==['',5,5],r['munit'])
-        chk('las reglas del juego ya lo explican',d.count('Las cartas de bala también: un tiro gasta 1 y una ráfaga o un disparo a toda una zona gasta 3')==1 and d.count('Solo el ataque base las gasta. Las cartas no.')==0)
+        chk('las reglas del juego ya lo explican',d.count('Las cartas de bala también: un tiro gasta la mitad de sus dados')==1 and d.count('Solo el ataque base las gasta. Las cartas no.')==0)
 
         # ============ 2. RECARGAR CON UN ENEMIGO CERCA ============
         r=await ev("""(async()=>{const o={},D=DADOS.D,Du=U('Dupree'),Ka=U('Kaminski');const pon=(u)=>{lab0();D.i=D.ord.indexOf(u.id);Object.keys(u.cg).forEach(k=>u.cg[k]=0);D.z.forEach(z=>{z.dist=2;z.f=Object.assign({},z.f,{hab:[]})});D.z[2].dist=0};
@@ -90,12 +98,13 @@ async def main():
             await w(50)
             if await ev("!!DADOS.D&&!DADOS.D.ini&&!DADOS.ocup&&DADOS.D.i>=0"):break
         await w(400)
-        r=await ev("""(()=>{const D=DADOS.D,o={};D.u.forEach(u=>o[u.n]=[u.h.gp==null?null:u.h.gp,u.h.gm==null?null:u.h.gm,u.h.gt||null,u.fila]);return {o,gp:document.querySelectorAll('#dd .ddC .gp').length,mal:document.querySelectorAll('#dd .ddC .gp.mal').length,on:document.querySelectorAll('#dd .ddC .gp.on').length,tpl:DD_HT['Miller'].gp===undefined&&DD_HT['Kaminski'].gp===undefined}})()""")
+        r=await ev("""(()=>{const D=DADOS.D,o={};D.u.forEach(u=>o[u.n]=[u.h.gp==null?null:u.h.gp,u.h.gm==null?null:u.h.gm,u.h.gt||null,u.fila]);return {o,cu:[...document.querySelectorAll('#dd .ddC .gp')].map(e=>[e.querySelectorAll('u').length,e.querySelectorAll('u.r').length,Math.round(e.getBoundingClientRect().width/e.querySelector('u').getBoundingClientRect().width)]),gp:document.querySelectorAll('#dd .ddC .gp').length,mal:document.querySelectorAll('#dd .ddC .gp.mal').length,on:document.querySelectorAll('#dd .ddC .gp.on').length,tpl:DD_HT['Miller'].gp===undefined&&DD_HT['Kaminski'].gp===undefined}})()""")
         o=r['o']
         chk('en «Probar enemigos» cada soldado trae su fila preferida: El Viejo y Dupree al frente, Kaminski y Luján atrás',o['El Viejo'][:3]==[0,None,'c'] and o['Dupree'][:3]==[0,None,'d'] and o['Kaminski'][:3]==[1,None,'d'] and o['Luján'][:3]==[1,None,'c'],o)
         chk('Miller prefiere el frente y empieza atrás, en su fila mala, para que se vean los dos colores',o['Miller']==[0,1,'c',1],o['Miller'])
         chk('el sargento no lleva fila preferida',o['Sánchez'][0] is None,o['Sánchez'])
         chk('las cartas de los soldados enseñan su marca: 5 con fila, 4 en la suya (amarillo) y 1 en la mala (rojo)',r['gp']==5 and r['on']==4 and r['mal']==1,[r['gp'],r['on'],r['mal']])
+        chk('la marca tiene 6 cuadros, por los 6 que somos: 3 arriba (frente) y 3 abajo (atrás)',all(x[0]==6 and x[1]==3 for x in r['cu']) and all(3<=x[2]<=5 for x in r['cu']),r['cu'])
         chk('las plantillas no se tocaron: la campaña sigue poniendo la fila de cada soldado',r['tpl'])
         chk('sin errores de página («Probar enemigos»)',not E,E);await c.close()
         await b.close()

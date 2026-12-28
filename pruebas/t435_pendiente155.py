@@ -201,7 +201,7 @@ async def main():
           const F=D.u.map(q=>{const e=document.querySelector(`.ddC[data-id="${q.id}"] .gp`);return [q.n,!!e,e?e.className:'',e?[...e.querySelectorAll('u')].map(u=>u.classList.contains('y')?'y':u.classList.contains('m')?'m':'-').join(''):'']});return {M,F,gp:D.u.map(q=>[q.n,q.h.gp,q.h.gm,q.fila])}})()""")
         Mc=r['M'];chk('en la mano, cada carta trae el color de su rareza: verde la poco común, azul la rara y dorado la legendaria; la común sigue igual',Mc.get('Bazuca')=='rgb(63, 160, 47)' and Mc.get('Reacción en cadena')=='rgb(63, 127, 224)' and Mc.get('La grande')=='rgb(230, 180, 34)' and Mc.get('Garra de Mammon')=='rgb(230, 180, 34)' and Mc.get('Granada de fragmentación')=='rgb(11, 10, 8)',Mc)
         Fd={x[0]:x for x in r['F']}
-        chk('en la pelea cada ficha trae la figurita de su fila preferida (amarillo) y de su fila mala (rojo); el sargento no trae',Fd['Sánchez'][1] is False and all(Fd[n][1] for n in ('Novak','Haskell','Whitaker','Kaminski')) and Fd['Novak'][3] in ('mymym','yyyyy','myyym','ymmmy') and Fd['Haskell'][3] in ('-yyy-','y---y'),r['F'])
+        chk('en la pelea cada ficha trae la figurita de su fila preferida (amarillo) y de su fila mala (rojo); el sargento no trae',Fd['Sánchez'][1] is False and all(Fd[n][1] for n in ('Novak','Haskell','Whitaker','Kaminski')) and Fd['Novak'][3] in ('mmmyyy','yyymmm','---yyy','yyy---') and Fd['Haskell'][3] in ('yyy---','---yyy'),r['F'])
         chk('…brilla en dorado si ahorita está en su fila y en rojo si está en la mala',' on' in Fd['Novak'][2] and ' on' not in Fd['Haskell'][2] and ' on' in Fd['Whitaker'][2],[r['F'],r['gp']])
         chk('sin errores de la página',E==[],E[:3])
         await b.close()
