@@ -24,6 +24,8 @@ async def main():
         for _ in range(400):
             await w(50)
             if await ev("!!DADOS.D&&!DADOS.D.ini&&!DADOS.ocup&&DADOS.D.i>=0"):break
+        # v0.99.188: «Probar enemigos» ya pone la fila preferida (+2 de daño o +1 de CA); aquí se miden las cartas a secas, así que se quita
+        await ev("DADOS.D.u.forEach(u=>{u.h=Object.assign({},u.h,{gp:null,gm:null})});0")
         # laboratorio: sin dibujar y con el d20 que uno quiera. lab(quién, carta, a qué zombi, d20s, arreglo, {v: a qué soldado, L: qué cartas}) → lo que quedó
         await ev("""window.lab0=()=>{const A=DADOS._,D=DADOS.D;D.ten=null;D.u.forEach(q=>{q.hp=q.max;q.tmp=0;q.est={};q.muerto=0;q.acc=q.rap=q.base=0;q.roba1=0;q.voz=D.ronda;q.mun=null;q.vacio=0;q._mm=0;q.pifT=0;Object.keys(q.cg).forEach(k=>q.cg[k]=q.h.ac.find(a=>a.id===k).cg)});D.z.forEach((z,i)=>{z.f=Object.assign({},DD_Z.find(q=>q.n===z.n),{ras:[],rea:null,jefe:0,du:[],re:[],tipo:'No-muerto'});z.hp=z.max=400;z.est={};z.dist=[2,1,0,2][i];z.vol=0;z.rea=0;z.oc=0;z.ca=12;z.trae=null;z.mk3=0;z.mca=0});D.minas=[];D.alam=0;D.gua=0;D.marca=null;D.luz=null;D.rezo=0;D.caen=[];D.sel=null;D.naves=0;D.navesU=0;D.htl=null;D.mz=[];D.desc=[]};
 window.juega=async(u,c,z,O)=>{const A=DADOS._,D=DADOS.D,a=A.acDe(u,c),no=DADOS.noPuede(u,a);if(no)return no;const v=O&&O.v?D.u.find(q=>q.n===O.v):u;await A.usa(u,{c},()=>A.enTiro(a)?A.tiro(u,a,z):a.k==='sal'?A.zona(u,a,z.dist):a.k==='malamed'?A.apoyo(u,a,z):['obus','luz','panico','mina'].includes(a.k)?A.apoyo(u,a,z.dist):a.k==='naves'||a.k==='cmarca'?A.apoyo(u,a,O.L):A.apoyo(u,a,v));return ''};

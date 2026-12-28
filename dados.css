@@ -399,3 +399,7 @@
 .ddPy.no{opacity:0;transition:opacity .24s}.ddPy.ex b,.ddPy.ve b,.ddPy.no b{display:none}
 @keyframes ddPyE{from{transform:translate(-50%,-50%) scale(1)}to{transform:translate(-50%,-50%) scale(1.7);opacity:0}}
 .ddFl.par{color:#ffd36a;font-size:2.3em}
+
+/* v0.99.188 · cuántas balas gasta la carta: una ficha de latón junto al dibujo */
+.ddA kbd.nbl{position:absolute;right:.62em;top:2.85em;min-width:1.5em;height:1.25em;padding:0 .2em 0 1.02em;box-sizing:border-box;display:flex;align-items:center;justify-content:center;border-radius:.22em;background:#14110bde;border:.07em solid #81755A;font:700 .8em/1 'Source Sans 3',sans-serif;color:#EADFC7;text-shadow:0 .06em .1em #000;pointer-events:auto;z-index:2}
+.ddA kbd.nbl::before{content:'';position:absolute;left:.3em;top:50%;width:.36em;height:.86em;transform:translateY(-50%);border-radius:.18em .18em .05em .05em;background:linear-gradient(#e7c873,#9a7424 62%,#5f4310)}
