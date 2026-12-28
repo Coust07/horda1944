@@ -1,6 +1,6 @@
 # t457 · v0.99.188 · Tres reglas de combate que Raúl aprobó el 28-dic («sí hazlo») y la fila preferida en «Probar enemigos».
 #   1) las cartas de bala gastan balas (un tiro 1; una ráfaga o un disparo a toda una zona 3);
-#   2) recargar al frente con un enemigo CERCA que todavía tiene su reacción: te pega;
+#   2) recargar al frente con un enemigo CERCA que todavía tiene su reacción: te pega (desde la v0.99.191 recargar cuesta la acción: ver t460);
 #   3) el que avanza no siempre pega: lentos no pegan, normales con desventaja, rápidos y jefes igual;
 #   4) en «Probar enemigos» cada soldado trae su fila preferida («no tiene su posición favorita»).
 # Documento: https://claude.ai/artifact/5XP4kb7xmtyNHo14ra9t1c · Corre contra :8766 (o el puerto que se le pase).
@@ -57,18 +57,18 @@ async def main():
 
         # ============ 2. RECARGAR CON UN ENEMIGO CERCA ============
         r=await ev("""(async()=>{const o={},D=DADOS.D,Du=U('Dupree'),Ka=U('Kaminski');const pon=(u)=>{lab0();D.i=D.ord.indexOf(u.id);Object.keys(u.cg).forEach(k=>u.cg[k]=0);D.z.forEach(z=>{z.dist=2;z.f=Object.assign({},z.f,{hab:[]})});D.z[2].dist=0};
-          pon(Du);o.op=!!A.recOp(Du);DADOS.forza([19]);let h=Du.hp;await A.recargaU(Du);o.frente=[h-Du.hp>0,Du.cg.m97,Du.rap,D.z[2].rea];
-          pon(Ka);o.opA=!!A.recOp(Ka);DADOS.forza([19]);h=Ka.hp;await A.recargaU(Ka);o.atras=[h-Ka.hp,Ka.cg.spring,Ka.rap,D.z[2].rea];
+          pon(Du);o.op=!!A.recOp(Du);DADOS.forza([19]);let h=Du.hp;await A.recargaU(Du);o.frente=[h-Du.hp>0,Du.cg.m97,Du.acc,D.z[2].rea];
+          pon(Ka);o.opA=!!A.recOp(Ka);DADOS.forza([19]);h=Ka.hp;await A.recargaU(Ka);o.atras=[h-Ka.hp,Ka.cg.spring,Ka.acc,D.z[2].rea];
           pon(Du);D.z[2].rea=1;o.opR=!!A.recOp(Du);DADOS.forza([19]);h=Du.hp;await A.recargaU(Du);o.yaReac=[h-Du.hp,Du.cg.m97];
           pon(Du);D.z[2].sre=1;o.opS=!!A.recOp(Du);
           pon(Du);D.z[2].dist=1;o.opL=!!A.recOp(Du);DADOS.forza([19]);h=Du.hp;await A.recargaU(Du);o.lejos=[h-Du.hp,Du.cg.m97];
-          pon(Du);Du.rap=1;await A.recargaU(Du);o.sinRap=Du.cg.m97;DADOS.forza([]);return o})()""")
+          pon(Du);Du.acc=1;await A.recargaU(Du);o.sinRap=Du.cg.m97;DADOS.forza([]);return o})()""")
         chk('al frente y con un enemigo CERCA que tiene su reacción: recarga, pero le pegan y el enemigo gasta su reacción',r['op'] and r['frente']==[True,5,1,1],r['frente'])
         chk('desde atrás recargar es seguro: cargador lleno y ni un rasguño',(not r['opA']) and r['atras']==[0,5,1,0],r['atras'])
         chk('si ese enemigo ya gastó su reacción (o no tiene), no le pega',(not r['opR']) and r['yaReac']==[0,5] and not r['opS'],[r['opR'],r['yaReac'],r['opS']])
         chk('si no hay nadie en CERCA, tampoco',(not r['opL']) and r['lejos']==[0,5],r['lejos'])
-        chk('sigue costando la rápida: sin rápida no recarga',r['sinRap']==0,r['sinRap'])
-        chk('el botón avisa «te pegan» y el robot recarga por el mismo camino',d.count("recOp(u)?'te pegan':'rápida'")==1 and d.count('await recargaU(u)')>=2 and d.count('u.cg[k]=maxCg(u,k);O=opciones(u)')==0)
+        chk('desde la v0.99.191 cuesta la acción: con la acción gastada no recarga',r['sinRap']==0,r['sinRap'])
+        chk('el botón avisa «te pegan» y el robot recarga por el mismo camino',d.count("recOp(u)?'acción · te pegan':'gasta la acción'")==1 and d.count('await recargaU(u)')>=2 and d.count('u.cg[k]=maxCg(u,k);O=opciones(u)')==0)
 
         # ============ 3. EL QUE AVANZA NO SIEMPRE PEGA ============
         r=await ev("""(async()=>{const o={},D=DADOS.D;const corre=async(vel,dist,jefe)=>{lab0();const z=D.z[1];z.f=Object.assign({},z.f,{vel,hab:[],mul:null,jefe:jefe?1:0,ras:[],leg:null});z.f.atq=[Object.assign({},z.f.atq[0],{al:0})];D.z.forEach(q=>{if(q!==z)q.dist=2});z.dist=dist;const h=D.u.reduce((s,u)=>s+u.hp,0),L0=D.log.length;DADOS.forza([19,2]);await A.turnoZ(z);DADOS.forza([]);
