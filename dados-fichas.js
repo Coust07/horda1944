@@ -408,7 +408,7 @@ const DD_H=[
  {n:'Sánchez',cl:'Fusilero',img:'h-fusilero.jpg',fila:0,ca:15,pg:36,vel:9,at:[16,14,14,10,12,13],son:'arma-garand',bg:6,bm:5,ac:[
   {id:'garand',n:'Garand M1',k:'atq',b:6,d:'1d10+4',t:'bala',al:2,cg:8,x:'Rifle. Llega a cualquier zona.'},
   {id:'bay0',n:'Bayoneta',k:'atq',b:5,d:'1d8+3',t:'filo',al:0,son:'arma-bayoneta',x:'Cuerpo a cuerpo. No gasta balas.'}]},
- {n:'El Viejo',cl:'Zapador',img:'s-zapador.jpg',fila:0,ca:16,pg:42,vel:9,at:[17,10,16,12,15,14],son:'arma-colt',bg:4,bm:6,ac:[
+ {n:'El Viejo',cl:'Zapador',img:'ret/s-zapador-h3.jpg',fila:0,ca:16,pg:42,vel:9,at:[17,10,16,12,15,14],son:'arma-colt',bg:4,bm:6,ac:[
   {id:'pala0',n:'Pala',k:'atq',b:6,d:'1d10+4',t:'filo',al:0,son:'arma-hacha',empB:1,x:'Cuerpo a cuerpo. No gasta balas. Si pega, el zombi tira FUE: si falla, retrocede a EN MEDIO. Una vez por ronda; a los jefes y a los grandes no los mueve.'},
   {id:'colt',n:'Colt 1911',k:'atq',b:4,d:'2d6',t:'bala',al:1,cg:7,x:'Pistola. De lejos tira con desventaja.'}]},
  {n:'Dupree',cl:'Escopetero',img:'s-escopetero.jpg',fila:0,ca:14,pg:40,vel:9,at:[18,12,16,8,11,12],son:'arma-escopeta',bg:6,bm:6,ac:[

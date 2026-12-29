@@ -4,6 +4,7 @@
 // DSALTO.trae(img) va cargando · DSALTO.listo(img,clase de daño) · DSALTO.golpe({id,carta,blanco,capa,img,tp,vel,modo,zumba}) → {pega,fin,boca,propio}: promesas del golpe y del regreso;
 // v0.99.196 · los mini jefes viven en dados-salto-jefes.js: se apuntan en FIG y CO con DSALTO.apunta. Para ellos: blancos (varios a la vez), suena(nombre,tono,volumen) y tp 'cura' (sobre sí mismo).
 // v0.99.198 · los últimos 13 viven en dados-salto-tropa2.js. nada = piezas que salen de otro dibujo (el fusil en la mano): no se ven más que en el ataque que las usa.
+// v0.99.200 · Mammon vive en dados-mammon.js. acaba() = lo último que hace una coreografía · o.suelto = anda fuera de su carta: no hay qué copiar ni esconder · o.clave = con qué nombre se apunta en ACT, para que dos golpes suyos se encimen
 // v0.99.199 · los nuestros viven en dados-salto-nuestros.js: están dibujados de espaldas. vuelta = al salir dan media vuelta (de frente la pieza «frente», ya afuera las demás) · alto = se queda apuntando ahí hasta que le digan suelta() o baja() · o.ya = ya estaba afuera: nada más vuelve a apuntar
 // v0.99.197 · los demás del mapa 1 viven en dados-salto-tropa.js. Un ataque se puede pedir por su NOMBRE (co['Coz']), no solo por su clase de daño; mi['Coz'] dice hacia dónde queda lo que pega (la mula patea para atrás); propio 2 = trae la marca de todos sus blancos; tp 'cura', 'orden', 'levanta', 'oculta' y 'avanza' son los apoyos.
 //   modo: 'si', 'falla' o 'para' · zumba() se llama cuando sale el golpe (el sonido) · boca() de dónde sale la bala, en la pantalla · arma: el sonido de su disparo, si no es el Kar98k · propio: ya trae su marca sobre el blanco
@@ -116,14 +117,14 @@ function chorro(S,C,pz,pt,t0,du,mo,B0,gr){const r=C.azar,U=C.U,B=B0||C.meta(),fa
   if(M){if(u<=0)M(0,0,0,0,0);else{const e=(.3+.7*reb(cl(u/110)))*(pa?.5:fa?.62:1);M(B[0],B[1]+U*.0011*Math.max(0,u-120),U*6.4*e,mg,1-cl((u-360)/330))}}
   Sa.forEach(q=>{if(u<=0||u>620)return q.p(0,0,0,0,0);q.p(B[0]+q.vx*u,B[1]+q.vy*u+U*.0000215*u*u,q.w,u*.4,1-cl((u-380)/220))})}}
 // ================= EL MOTOR =================
-function golpe(o){const f=FIG[o.img],m=IM[f.n];if(ACT[o.id])ACT[o.id].corta();
+function golpe(o){const f=FIG[o.img],m=IM[f.n],KY=o.clave||o.id;if(ACT[KY])ACT[KY].corta();
  const P=o.capa,R=P.getBoundingClientRect(),c=o.carta.getBoundingClientRect(),v=o.blanco.getBoundingClientRect(),cw=c.width,ch=c.height,U=cw/7,V=RAPIDO(o.vel||1),mo=o.modo||'si';
  const dx=(v.left+v.width/2-c.left-cw/2)/U,dy=(v.top+v.height/2-c.top-ch/2)/U,mi=f.mi&&f.mi[o.nom]!=null?f.mi[o.nom]:f.mira,s=mi&&Math.abs(dx)<1.6?mi:dx>.6?1:-1,vira=!!mi&&mi!==s;
  const S=document.createElement('div');S.className='salC';P.appendChild(S);
- const K=o.carta.cloneNode(true);K.classList.remove('gol','tu','ap','am','v1','no');K.classList.add('salK');K.removeAttribute('data-id');K.removeAttribute('data-dd');K.querySelectorAll('[data-dd]').forEach(e=>e.removeAttribute('data-dd'));S.appendChild(K);
- const oc=o.carta.animate([{opacity:0},{opacity:0}],{duration:60000,fill:'both'});          // la carta de verdad se esconde sin tocar su estilo: pinta() la puede redibujar mientras
+ const K=o.suelto?document.createElement('div'):o.carta.cloneNode(true);if(o.suelto)K.innerHTML='<i class="fo"></i>';K.classList.remove('gol','tu','ap','am','v1','no');K.classList.add('salK');if(o.suelto)K.style.cssText=`position:absolute;visibility:hidden;left:${c.left-R.left}px;top:${c.top-R.top}px;width:${cw}px;height:${ch}px`;K.removeAttribute('data-id');K.removeAttribute('data-dd');K.querySelectorAll('[data-dd]').forEach(e=>e.removeAttribute('data-dd'));S.appendChild(K);
+ const oc=o.suelto?{cancel(){}}:o.carta.animate([{opacity:0},{opacity:0}],{duration:60000,fill:'both'});          // la carta de verdad se esconde sin tocar su estilo: pinta() la puede redibujar mientras
  const [vx,vy,vw,vh]=f.ve||[.04,.03,.92,.58],wi=cw*vw,hi=ch*vh,k=Math.max(hi/H,wi/W),aw=W*k,ah=H*k,ax=(wi-aw)/2,ay=(hi-ah)*.22,yb=ch*(vy+vh-.005),ox=c.left-R.left+cw/2,oy=c.top-R.top+ch/2;
- const fo=K.querySelector('.fo'),vivo=o.carta.querySelector('.fo'),fase=e=>{try{return e.getAnimations()[0].currentTime}catch(_){return null}};fo.style.backgroundImage=`url(${src(f,'fondo')})`;
+ const fo=K.querySelector('.fo'),vivo=o.carta.querySelector('.fo')||fo,fase=e=>{try{return e.getAnimations()[0].currentTime}catch(_){return null}};fo.style.backgroundImage=`url(${src(f,'fondo')})`;
  const VT=`polygon(${cw*vx}px ${ch*vy}px,${cw*(1-vx)}px ${ch*vy}px,${cw*(1-vx)}px ${yb}px,${cw*vx}px ${yb}px)`;      // su ventana
  // ---- la coreografía y sus cuentas
  let q=null;const PZ={};f.pz.forEach(p=>PZ[p[0]]=p);
@@ -152,7 +153,7 @@ function golpe(o){const f=FIG[o.img],m=IM[f.n];if(ACT[o.id])ACT[o.id].corta();
   const M=1600*n,I=vx-.01,a=cw*vx*(1-n)-M,b=cw-cw*vx*(1-n)+M,y=ch*vy*(1-n)-M,ab=`polygon(${a}px ${y}px,${b}px ${y}px,${b}px ${yb+M}px,${cw*(1-I)}px ${yb+M}px,${cw*(1-I)}px ${yb}px,${cw*I}px ${yb}px,${cw*I}px ${yb+M}px,${a}px ${yb+M}px)`,li=n<.03?VT:'none',hu=q.hunde&&n>=.03&&q.hunde(t)?`polygon(${a}px ${y}px,${b}px ${y}px,${b}px ${yb}px,${a}px ${yb}px)`:'';   // hu: el que se mete en la tierra no asoma por debajo del piso de su ventana
   TO.forEach(g=>{const u=t-g.re,[gx,gy,gr,es]=q.B(u);g.y.style.transform=`translate(${gx*U+cv(u)}px,${gy*U}px) rotate(${gr}deg) scale(${Fl(u)*es},${es})`;if(PZ[g.n]){const z=mz(g.n,u);g.i.style.transform=`matrix(${z[0]},${z[1]},${z[2]},${z[3]},${z[4]*k},${z[5]*k})`}g.w.style.clipPath=hu||(g.corta?ab:g.re?'none':li)});
   so.w.style.opacity=n*.9;if(f.luz)F.style.filter=n>.02?`brightness(${1+f.luz*n})`:'';EC.forEach(g=>g.w.style.opacity=t>g.c.de&&t<g.c.a?g.op:0);if(fi){fi.w.style.clipPath=VT;fi.w.style.opacity=1-cl((es0-1.04)/.3)}if(q.brillo){const b=q.brillo(t);F.style.filter=b!==1?`brightness(${b})`:''}if(q.extra)q.extra(t)};
- const acaba=()=>{if(!vivoA)return;vivoA=0;if(ACT[o.id]===yo)delete ACT[o.id];if(!pego){pego=1;siP()}S.remove();oc.cancel();siF()},yo={corta:acaba,cuadro,C,alto:q.alto||0};let pa=0,de=0;ACT[o.id]=yo;C.tv=0;
+ const acaba=()=>{if(!vivoA)return;vivoA=0;if(ACT[KY]===yo)delete ACT[KY];if(q.acaba)try{q.acaba()}catch(e){console.error('salto',e)}if(!pego){pego=1;siP()}S.remove();oc.cancel();siF()},yo={corta:acaba,cuadro,C,alto:q.alto||0};let pa=0,de=0;ACT[KY]=yo;C.tv=0;
  cuadro(o.ya&&q.ya||0);if(o.ya&&q.ya)pa=-q.ya/V;const paso=()=>{if(!vivoA)return;if(!S.isConnected)return acaba();let t=(reloj()-t0-pa)*V;if(yo.alto&&t>=yo.alto){const n=reloj();if(!de)de=n;C.tv=n-de;pa=n-t0-yo.alto/V;t=yo.alto;if(C.tv>20000)baja()}
   // si cae a medio golpe (un contratiro), la figura se va con su carta
   if(!o.carta.isConnected||o.carta.classList.contains('sale')){if(!yo.cae){yo.cae=reloj();if(!pego){pego=1;siP()}}const q=cl((reloj()-yo.cae)/260);S.style.opacity=1-q;if(q>=1)return acaba()}

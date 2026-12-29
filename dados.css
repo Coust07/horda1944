@@ -462,3 +462,9 @@
 
 /* v0.99.199: el globo del que anda afuera de su carta va enfrente de él */
 #dd .ddP>.ddGl.nu{z-index:46}
+
+/* v0.99.200: Mammon vivo adentro de su carta y sus manos agarradas del marco */
+#dd .mvJau{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#dd .mvMan{position:absolute;pointer-events:none}
+/* recién robadas: salen de la jaula y se ponen a girar */
+#dd .ddC .mOrb.nu{animation:mOrbN .52s cubic-bezier(.2,1.5,.4,1) both}@keyframes mOrbN{from{transform:scale(.08);opacity:0}30%{opacity:1}}
