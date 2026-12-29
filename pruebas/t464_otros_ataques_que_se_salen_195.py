@@ -6,6 +6,7 @@
 #   3) sus ataques especiales de la misma clase también; los demás enemigos y los ataques que no saben, como siempre;
 #   4) es solo dibujo: ni una regla ni un número cambia.
 # Corre contra :8766 (o el puerto que se le pase).
+# v0.99.204: con parry el enemigo ya viene en camino («si») y, si se lo paran, ahí mismo cambia a «para»; al que dispara le rebota la bala.
 import asyncio,os,re,sys,struct
 from playwright.async_api import async_playwright
 PT=sys.argv[1] if len(sys.argv)>1 else '8766';URL='http://localhost:%s/'%PT
@@ -98,7 +99,7 @@ async def main():
                 for n in E5:
                     fr=n=='Francotirador infectado';await ev(PON,[[I['Caminante'],I[n]],[0,0 if n in('Perro infectado','Enterrador') else 2 if fr else 1],FR]);await w(700);u='Dupree'
                     r=[await ev(PEGA,[n,None,f,u,0]) for f in([15],[2,2])]+[await ev(PEGA,[n,None,[15],u,1])]
-                    chk(f'en la pelea: {NOM[n]} · si le da quita vida, si falla no, y con parry exacto tampoco; siempre se ve y no queda nada colgado',[x['L'] for x in r]==[['si'],['falla'],['falla' if fr else 'para']] and r[0]['h']>0 and r[1]['h']==r[2]['h']==0 and all(x['vio']>3 and x['ma']==0 and x['queda']==0 and x['op']=='1' and not x['er'] for x in r),r)
+                    chk(f'en la pelea: {NOM[n]} · si le da quita vida, si falla no, y con parry exacto tampoco; siempre se ve y no queda nada colgado',[x['L'] for x in r]==[['si'],['falla'],['si'] if fr else ['si','para']] and r[0]['h']>0 and r[1]['h']==r[2]['h']==0 and all(x['vio']>3 and x['ma']==0 and x['queda']==0 and x['op']=='1' and not x['er'] for x in r),r)
                     if fr:chk('en la pelea: la bala nace en la boca de su fusil y no en su carta',all(x['tra'] and abs(x['tra'][0]-x['boca']['x'])<16 and abs(x['tra'][1]-x['boca']['y'])<16 for x in r[:2]),r[:2])
                 for n,h in(('Perro infectado','No suelta'),('Francotirador infectado','Bala explosiva'),('Corneta','Toque de degüello'),('Gaseado','Nube de cloro'),('Gaseado','Aliento de mostaza')):
                     await ev(PON,[[I['Caminante'],I[n]],[0,0 if h in('No suelta','Aliento de mostaza') else 2 if n[0]=='F' else 1],FR]);await w(700);r=await ev(PEGA,[n,h,None,'Dupree',0])

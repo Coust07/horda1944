@@ -239,7 +239,7 @@ madTrepan(C){const {s,U}=C,q=C.T[0],VE=210,ALZA=560,SENALA=690,PEGA=1240,FIN=188
 // ================= RATAS DE TRINCHERA =================
 // Mil mordidas: una tras otra le brincan, muerden y se regresan
 ratMil(C){const {s,mo,U}=C,si=mo==='si',fa=mo==='falla',q=C.T[0],VE=190,PEGA=720,CASA=1560,LU=[['rata-b',430,.16,-.12,340],['rata-a',500,-.18,.04,360],['rata-d',610,.05,.26,360],['rata-c',690,-.08,-.3,330]];
- return RATCO(C,{VE,PEGA,CASA,propio:1,LU:LU.map(([n,t0,x,y,q0],i)=>({n,q,t0,x:x+(fa?-s*.75:0),y:y-(fa?.25:0),ida:210,q0:si?q0:mo==='para'?0:60,reb:mo==='para'})),sones:[[VE+140,'zv-ratas-ataca-1',1,.8],...(si?[[PEGA-80,'g-mordida',1.2,.8],[PEGA+20,'g-mordida',1.35,.7],[PEGA+120,'g-mordida',1.1,.7]]:[])],mu:si?1:0})},
+ return RATCO(C,{VE,PEGA,CASA,propio:1,LU:LU.map(([n,t0,x,y,q0],i)=>({n,q,t0,x:x+(fa?-s*.75:0),y:y-(fa?.25:0),ida:210,q0:si?q0:mo==='para'?C.o.como?Math.max(0,PEGA-t0-210):0:60,reb:mo==='para'})),sones:[[VE+140,'zv-ratas-ataca-1',1,.8],...(si?[[PEGA-80,'g-mordida',1.2,.8],[PEGA+20,'g-mordida',1.35,.7],[PEGA+120,'g-mordida',1.1,.7]]:[])],mu:si?1:0})},
 // Por todos lados: cada una agarra a uno distinto de la fila
 ratTodos(C){const VE=190,PEGA=800,CASA=1720,T=C.T,N=['rata-c','rata-a','rata-b','rata-d'],o=T.map((q,i)=>i).sort((a,b)=>T[a].x-T[b].x);
  return RATCO(C,{VE,PEGA,CASA,propio:2,LU:N.map((n,i)=>{const q=T[o[T.length===1?0:Math.round(i*(T.length-1)/3)]];return {n,q,t0:430+(i*37%4)*55,x:(i%2?.12:-.12),y:(i%3-1)*.16-.04,ida:270,q0:420}}),sones:[[VE+140,'zv-ratas-ataca-3',1,.9],[PEGA-60,'g-mordida',1.2,.9],[PEGA+70,'g-mordida',1.35,.7]],mu:1})},

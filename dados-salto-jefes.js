@@ -27,7 +27,7 @@ function clava(S,C,n,z,px,py){const i=C.m[n.includes(':')||C.m[n]?n:'x:'+n].clon
 function penumbra(S,col){const e=document.createElement('div');e.className='salPe';S.insertBefore(e,S.firstChild);return (x,y,r,o)=>{e.style.opacity=o;if(o>0)e.style.background=`radial-gradient(circle at ${x}px ${y}px,rgba(${col||'8,7,6'},0) ${r*.35}px,rgba(${col||'8,7,6'},.86) ${r*1.6}px)`}}
 function luz(S,col,z){const e=document.createElement('div');e.className='salGl';if(z!=null)e.style.zIndex=z;S.appendChild(e);return (x,y,r,o)=>{e.style.opacity=o;if(o>0)e.style.cssText=`${z!=null?`z-index:${z};`:''}opacity:${o};width:${r*2}px;height:${r*2}px;transform:translate(${x-r}px,${y-r}px);background:radial-gradient(circle,rgba(${col},.85) 0,rgba(${col},.42) 28%,rgba(${col},0) 70%)`}}
 // el blanco se cimbra
-const cimbra=(q,U,f,ms)=>{try{q.e.animate(Array.from({length:15},(_,i)=>({transform:i===14?'none':`translate(${(i%2?1:-1)*U*.2*f*(1-i/16)}px,${(i%3-1)*U*.08*f}px) rotate(${(i%2?1:-1)*1.3*f*(1-i/16)}deg)`})),{duration:ms||420})}catch(e){}};
+const cimbra=(q,U,f,ms)=>{if(q.pend)return void q.pend.push(()=>cimbra(q,U,f,ms));try{q.e.animate(Array.from({length:15},(_,i)=>({transform:i===14?'none':`translate(${(i%2?1:-1)*U*.2*f*(1-i/16)}px,${(i%3-1)*U*.08*f}px) rotate(${(i%2?1:-1)*1.3*f*(1-i/16)}deg)`})),{duration:ms||420})}catch(e){}};
 // cuatro zarpazos largos y oscuros con orilla pálida
 function garrasN(S,C){const {v,R,s}=C,X=svg('svg',{class:'salX salM salN',viewBox:'0 0 120 140'},S);X.style.cssText=`left:${v.left-R.left-v.width*.24}px;top:${v.top-R.top-v.height*.14}px;width:${v.width*1.48}px;height:${v.height*1.28}px${s>0?';transform:scaleX(-1)':''}`;
  const Q=[[6,24,32,72,38,124,13],[26,6,54,62,60,138,19],[52,2,78,58,84,132,18],[80,12,100,56,104,110,13]].map(([a,b,c,d,e,f,g])=>svg('path',{d:`M${a} ${b}Q${c+g*.6} ${d-g*.4} ${e} ${f}Q${c-g*.6} ${d+g*.5} ${a} ${b}Z`},X));
@@ -122,7 +122,7 @@ function pendulo(C,n,pt,FIN){let A=null;const P=8,hace=()=>{const X=[],N=Math.ce
 function brazosC(C,FIN,H,m3,fa){const Z={},I={};for(const n in CP){const A=CM[n],f=H[n]||(()=>A[2]);let ut=NaN,uv;const r=I[n]=t=>{if(t!==ut){ut=t;uv=codo(A[0],A[1],A[2],f(t),A[3])}return uv};Z[CP[n][0]]=t=>[r(t)[0]];Z[CP[n][1]]=t=>[r(t)[1]]}
  const p=pendulo(C,'mano-f',CM.f[2],FIN);Z.farol=t=>{const r=I.f(t);return [(fa?fa(t):p(t))-(C.q.K(t)[2]+C.q.B(t)[2]+r[0]+r[1])*(1-entre(t,FIN-240,FIN-40))]};if(m3)Z['brazo-3']=m3;return Z}
 // el blanco se mueve con una función del tiempo de la coreografía
-const mueve=(q,C,fn,t0,t1)=>{const n=Math.max(2,Math.ceil((t1-t0)/28));try{q.e.animate(Array.from({length:n+1},(_,i)=>i===n?{transform:'none',filter:'none'}:fn(t0+(t1-t0)*i/n)),{duration:(t1-t0)/RAP(C.o.vel||1)})}catch(e){}};
+const mueve=(q,C,fn,t0,t1)=>{if(q.pend)return void q.pend.push(()=>mueve(q,C,fn,t0,t1));const n=Math.max(2,Math.ceil((t1-t0)/28));try{q.e.animate(Array.from({length:n+1},(_,i)=>i===n?{transform:'none',filter:'none'}:fn(t0+(t1-t0)*i/n)),{duration:(t1-t0)/RAP(C.o.vel||1)})}catch(e){}};
 // la luz del farol la sigue
 const farolito=(S,C)=>{const l=luz(S,'255,178,72',89);return (t,o,r)=>{const p=C.abs('farol',[304,205],t);l(p[0],p[1],C.U*(r||4.4),o)}};
 // dos medias lunas donde apretaron los fórceps, con su goteo

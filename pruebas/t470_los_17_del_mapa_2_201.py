@@ -6,6 +6,7 @@
 #   4) si se cierra a medias no deja nada; con menos movimiento o sin las piezas, atacan como siempre;
 #   5) a NINGÚN enemigo que pueda salir en el mapa 1 le falta un ataque por actuar, tampoco a los que se asoman del 2.
 # Corre contra :8766 (o el puerto que se le pase). t470 … <puerto> <parte>: 1 = coreografías, 2 = pelea; sin parte, las dos.
+# v0.99.204: con parry el enemigo ya viene en camino («si») y, si se lo paran, ahí mismo cambia a «para»; al que dispara le rebota la bala.
 import asyncio,os,re,sys,struct
 from playwright.async_api import async_playwright
 PT=sys.argv[1] if len(sys.argv)>1 else '8766';URL='http://localhost:%s/'%PT;PARTE=sys.argv[2] if len(sys.argv)>2 else '12'
@@ -15,7 +16,7 @@ def chk(n,c,x=''):
     (OK if c else MAL).append(n);print('ok ' if c else 'MAL',n,'' if c else '· '+str(x)[:900],flush=True)
 TODOS=['Sánchez','Dupree','Luján','Kaminski','El Viejo','Miller'];FR=['Sánchez','Dupree','Luján'];DOS=['Dupree','Luján']
 COR,ART,EMB,PAR,COM,SAR,EXP,ADI,CAM,ALA,OFI,CRR,PAG,CBL,LAD,USU,FUR,FRA='Corredor','Artillero blindado','Emboscador','Paracaidista infectado','Comando infectado','Sargento infectado','Experimento fugado','Adiestrador','Camillero infectado','Alambrado','Oficial infectado','Carroñero','Pagador','Cortacables','Ladrón de botas','Usurero','Furriel infectado','Francotirador infectado'
-SINDA={'Fuego de contención','Embargo'}      # no quitan vida: uno los deja lentos y el otro les embarga lo suyo
+SINDA={'Fuego de contención','Embargo','Te tiene en la mira'}      # no quitan vida: uno los deja lentos, otro les embarga lo suyo y el del Francotirador nada más lo marca
 # grupo de pelea → quién, su ataque, clase, tipo (b normal · s especial · g apoyo), a quiénes
 G=[([COR,ART,EMB,PAR],[(COR,'Embestida','golpe','b',1),(COR,'Dentellada al paso','mordida','b',1),(ART,'Culatazo','golpe','b',1),(ART,'Ráfaga de MG 42','bala','s',DOS),(ART,'Fuego de contención','bala','s',FR),(EMB,'Cuchillo de trinchera','filo','b',1),(EMB,'Se pierde en el humo','oculta','g','yo'),(PAR,'Navaja de salto','filo','b',1),(PAR,'Cuerdas del paracaídas','golpe','b',1),(PAR,'Cae encima','golpe','s',1)]),
    ([COM,SAR,EXP,ADI],[(COM,'Puñal','filo','b',1),(COM,'Sten con silenciador','bala','b',1),(COM,'Garrote por la espalda','golpe','s',1),(SAR,'Bastonazo','golpe','b',1),(SAR,'¡Tú, ataca!','orden','g','otro'),(SAR,'Grito de instrucción','psíquico','s',FR),(EXP,'Garra','filo','b',1),(EXP,'Tentáculo','golpe','b',1),(EXP,'Desgarrar','filo','s',1),(ADI,'Correa con púas','filo','b',1),(ADI,'Silbato','psíquico','s',1),(ADI,'¡Muérdelo!','orden','g','otro')]),
@@ -38,7 +39,7 @@ GOLPE="""async([nz,L,modo,tp,nom,T])=>{const D=DADOS.D,z=D.z.find(z=>z.n===nz),U
 # un ataque de verdad en la pelea
 PEGA="""async([nz,q,f,un,par])=>{const D=DADOS.D,A=DADOS._,z=D.z.find(z=>z.n===nz),u=D.u.find(u=>u.n===un),ot=D.z.find(x=>x!==z);D.corta=0;D.u.forEach(u=>{u.hp=u.max;u.est={};u.oculto=0});D.z.forEach(z=>{z.est={};z.oc=0;z.hp=z.max});const h=z.f.hab.find(h=>h.n===q),a=z.f.atq.find(a=>a.n===q);if(h&&h.g==='cura')ot.hp=Math.round(ot.max*.3);
  let mu=null;if(h&&h.g==='levanta'){mu=ot;mu.hp=0;mu.lev=0;D.muertos=[mu.id];DADOS.pinta();await new Promise(r=>setTimeout(r,200))}const di=D.z.map(z=>z.dist),h0=ot.hp;__L.length=0;if(f)DADOS.forza(f);if(par){DADOS.refl=1;A.parBot=()=>0}let vio=0,ma=0;const iv=setInterval(()=>{const s=document.querySelector('.salC');if(s){vio++;const e=document.querySelector(`.ddC[data-id="${__L[0]?__L[0].id:z.id}"]`);if(__L.length===1&&e&&getComputedStyle(e).opacity!=='0')ma++}},12);
- const er=await (h?(h.g?A.apoyaZ(z,h):A.areaZ(z,h)):A.pega(z,a,{u,re:1})).then(()=>0,e=>String(e));if(par){A.parBot=null;DADOS.refl=0}const para=mu?document.querySelector(`.ddC[data-id="${mu.id}"]`):null;await new Promise(r=>setTimeout(r,2300));clearInterval(iv);
+ const mr=Math.random;if(h&&!h.g)Math.random=()=>.3+.69*mr();const er=await (h?(h.g?A.apoyaZ(z,h):A.areaZ(z,h)):A.pega(z,a,{u,re:1})).then(()=>0,e=>String(e));Math.random=mr;if(par){A.parBot=null;DADOS.refl=0}const para=mu?document.querySelector(`.ddC[data-id="${mu.id}"]`):null;await new Promise(r=>setTimeout(r,2300));clearInterval(iv);
  return {L:__L.map(q=>[q.nom,q.modo,q.tp,(q.blancos||[]).length]),h:u.max-u.hp,co:D.corta||0,cuantos:D.u.filter(u=>u.hp<u.max).length,cura:ot.hp-h0,oc:z.oc,bl:D.z.filter(q=>q.bl===z.id).length,vivo:mu?mu.hp:0,esta:para?1:0,avanzo:D.z.some((z,i)=>z.dist<di[i]),vio,ma,queda:document.querySelectorAll('.salC').length,op:[...document.querySelectorAll('.ddC')].filter(e=>getComputedStyle(e).opacity==='0').length,er}}"""
 async def abre(b,vp,**k):
     c=await b.new_context(viewport=vp,**k);g=await c.new_page();E=[];g.on('pageerror',lambda e:E.append(str(e)[:300]))
@@ -90,7 +91,7 @@ async def enpelea(b):
             ac=O.index(next(x for x in O if x!=n));await ev(PON,[[O.index(n),ac],[0,0],FR]);await w(600)
             if ti=='b':
                 r=[await ev(PEGA,[n,na,f,'Dupree',0]) for f in([15],[2])]+[await ev(PEGA,[n,na,[15],'Dupree',1])]
-                chk(f'en la pelea: {n} · «{na}» · si le da quita vida, si falla no, y con parry exacto tampoco; siempre se ve y no queda nada colgado',[[q[:2] for q in x['L']] for x in r]==[[[na,'si']],[[na,'falla']],[[na,'falla' if tp=='bala' else 'para']]] and r[0]['h']>0 and r[1]['h']==r[2]['h']==0 and all(x['vio']>3 and x['ma']==0 and x['queda']==0 and x['op']==0 and not x['er'] for x in r),r)
+                chk(f'en la pelea: {n} · «{na}» · si le da quita vida, si falla no, y con parry exacto tampoco; siempre se ve y no queda nada colgado',[[q[:2] for q in x['L']] for x in r]==[[[na,'si']],[[na,'falla']],[[na,'si']] if tp=='bala' else [[na,'si'],[na,'para']]] and r[0]['h']>0 and r[1]['h']==r[2]['h']==0 and all(x['vio']>3 and x['ma']==0 and x['queda']==0 and x['op']==0 and not x['er'] for x in r),r)
             else:
                 r=await ev(PEGA,[n,na,None,'Dupree',0]);cu=1 if a==1 else len(a) if isinstance(a,list) else 0;L=r['L']
                 hizo={'cura':r['cura']>0,'orden':len(L)==2,'levanta':r['vivo']>0 and r['esta']==1,'oculta':r['oc']==1,'avanza':r['avanzo'],'blinda':r['bl']>=1,'corta':r['co']==1}.get(tp,r['cuantos']==(0 if na in SINDA else cu))

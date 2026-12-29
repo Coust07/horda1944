@@ -6,6 +6,7 @@
 #   3) en la pelea hacen lo mismo de siempre: es solo dibujo y sonido;
 #   4) si se cierra a medias no deja nada; con menos movimiento o sin las piezas, atacan como siempre.
 # Corre contra :8766 (o el puerto que se le pase).
+# v0.99.204: con parry el enemigo ya viene en camino («si») y, si se lo paran, ahí mismo cambia a «para»; al que dispara le rebota la bala.
 import asyncio,os,re,sys,struct
 from playwright.async_api import async_playwright
 PT=sys.argv[1] if len(sys.argv)>1 else '8766';URL='http://localhost:%s/'%PT
@@ -94,7 +95,7 @@ async def main():
                     await ev(PON,[[I['Caminante'],I[n]],[1,0],FR]);await w(700)
                     if na in EST:
                         r=[await ev(PEGA,[n,na,f,'Dupree',0]) for f in([15],[2])]+[await ev(PEGA,[n,na,[15],'Dupree',1])]
-                        chk(f'en la pelea: {na} · si le da quita vida, si falla no, y con parry exacto tampoco; siempre se ve y no queda nada colgado',[[q[0] for q in x['L']] for x in r]==[['si'],['falla'],['para']] and r[0]['h']>0 and r[1]['h']==r[2]['h']==0 and all(x['vio']>3 and x['ma']==0 and x['queda']==0 and x['op']=='1' and not x['er'] for x in r),r)
+                        chk(f'en la pelea: {na} · si le da quita vida, si falla no, y con parry exacto tampoco; siempre se ve y no queda nada colgado',[[q[0] for q in x['L']] for x in r]==[['si'],['falla'],['si','para']] and r[0]['h']>0 and r[1]['h']==r[2]['h']==0 and all(x['vio']>3 and x['ma']==0 and x['queda']==0 and x['op']=='1' and not x['er'] for x in r),r)
                     else:
                         r=await ev(PEGA,[n,na,None,'Dupree',0]);esp=1 if a==1 else len(a) if a else 1
                         chk(f"en la pelea: «{na}» se sale de su carta y {'se cura' if tp=='cura' else 'hace su daño'}",len(r['L'])==1 and r['L'][0][:2]==['si',tp] and r['L'][0][2]==esp and (r['cura']>0 if tp=='cura' else r['cuantos']==esp) and r['vio']>3 and r['ma']==0 and r['queda']==0 and r['op']=='1' and not r['er'],r)
