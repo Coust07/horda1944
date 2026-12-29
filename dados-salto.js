@@ -3,6 +3,7 @@
 // v0.99.195 · ya no solo zarpazos: cada enemigo trae su propia coreografía (Raúl, 28-dic 16:05: «con enemigos que no usan las garras, para ver cómo se verían los demás ataques de ellos»). Quien no está en FIG ataca como siempre.
 // DSALTO.trae(img) va cargando · DSALTO.listo(img,clase de daño) · DSALTO.golpe({id,carta,blanco,capa,img,tp,vel,modo,zumba}) → {pega,fin,boca,propio}: promesas del golpe y del regreso;
 // v0.99.196 · los mini jefes viven en dados-salto-jefes.js: se apuntan en FIG y CO con DSALTO.apunta. Para ellos: blancos (varios a la vez), suena(nombre,tono,volumen) y tp 'cura' (sobre sí mismo).
+// v0.99.197 · los demás del mapa 1 viven en dados-salto-tropa.js. Un ataque se puede pedir por su NOMBRE (co['Coz']), no solo por su clase de daño; mi['Coz'] dice hacia dónde queda lo que pega (la mula patea para atrás); propio 2 = trae la marca de todos sus blancos; tp 'cura', 'orden', 'levanta', 'oculta' y 'avanza' son los apoyos.
 //   modo: 'si', 'falla' o 'para' · zumba() se llama cuando sale el golpe (el sonido) · boca() de dónde sale la bala, en la pantalla · propio: ya trae su marca sobre el blanco
 const DSALTO=(()=>{
 const DIR='fx/salto/',W=880,H=660;
@@ -17,9 +18,9 @@ const FIG={
 'z-gaseado.jpg':{n:'gaseado',ci:[430,400],mira:0,ca:[384,214],ex:['acido-chorro','acido-gotita-1','acido-gotita-2','acido-mancha-1','acido-mancha-2','acido-vapor'],pz:[['cuerpo',null,'',1],['brazo-i',[326,268]],['brazo-d',[548,246]],['cabeza',[384,214]]],co:{'ácido':'escupe',veneno:'escupe'}}};
 const IM={},ACT={},quieto=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
 let reloj=()=>performance.now();
-const src=(f,p)=>p.startsWith('x:')?(p.includes('/')?p.slice(2):DIR+p.slice(2)+'.webp'):DIR+f.n+'-'+p+'.webp',cual=(f,tp)=>f.co[tp]||(tp==='cura'?null:f.co['*']);
+const src=(f,p)=>p.startsWith('x:')?(p.includes('/')?p.slice(2):DIR+p.slice(2)+'.webp'):DIR+f.n+'-'+p+'.webp',APOYO=/^(cura|orden|levanta|oculta|avanza|blinda)$/,cual=(f,tp,nom)=>nom&&f.co[nom]||f.co[tp]||(APOYO.test(tp)?null:f.co['*']);
 function trae(img){const f=FIG[img];if(!f)return null;if(!IM[f.n]){const m=IM[f.n]={ok:0};m.p=Promise.all(['sombra','fondo',...(f.fo2?['fondo2']:[]),...(f.fija?[f.fija]:[]),...f.pz.map(p=>p[0]),...(f.ex||[]).map(x=>'x:'+x)].map(p=>new Promise((si,no)=>{const i=new Image();i.onload=()=>i.decode?i.decode().then(si,si):si();i.onerror=no;i.src=src(f,p);m[p]=i}))).then(()=>{m.ok=1},()=>{delete IM[f.n]})}return IM[f.n].p}
-const listo=(img,tp)=>{const f=FIG[img];if(!f||quieto()||(tp&&!cual(f,tp)))return false;if(!IM[f.n]||!IM[f.n].ok){trae(img);return false}return true};
+const listo=(img,tp,nom)=>{const f=FIG[img];if(!f||quieto()||(tp&&!cual(f,tp,nom)))return false;if(!IM[f.n]||!IM[f.n].ok){trae(img);return false}return true};
 // ---------- curvas ----------
 const cl=t=>Math.max(0,Math.min(1,t)),L=(a,b,t)=>a+(b-a)*t,sal=t=>1-Math.pow(1-t,3),ent=t=>t*t*t,io=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,reb=t=>1+2.70158*Math.pow(t-1,3)+1.70158*Math.pow(t-1,2),lin=t=>t;
 const pista=(T,t)=>{if(t<=T[0][0])return T[0][1];for(let i=1;i<T.length;i++)if(t<=T[i][0])return L(T[i-1][1],T[i][1],(T[i][2]||io)(cl((t-T[i-1][0])/(T[i][0]-T[i-1][0]))));return T[T.length-1][1]};
@@ -80,7 +81,7 @@ function garras(S,C){const {v,R,s}=C,X=svg('svg',{class:'salX',viewBox:'0 0 100 
  const Q=[[12,10,40,64,52,116,9],[34,2,60,56,72,112,11],[58,4,80,48,88,96,8]].map(([x0,y0,x1,y1,x2,y2,g])=>svg('path',{d:`M${x0} ${y0}Q${x1+g*.5} ${y1-g*.4} ${x2} ${y2}Q${x1-g*.55} ${y1+g*.45} ${x0} ${y0}Z`},X));
  return t=>{const z=cl(t/70);X.style.opacity=t>0?1-cl((t-250)/330):0;Q.forEach((p,i)=>{const r=cl(z*1.5-i*.22);p.style.transform=`scale(${r})`;p.style.opacity=r>0?1:0})}}
 // la mordida: dos hileras de colmillos que se cierran sobre el blanco y, cuando lo suelta, los agujeros
-function dientes(S,C){const {v,R,s}=C,X=svg('svg',{class:'salX salM',viewBox:'-60 -50 120 100'},S),w=v.width*1.12;X.style.cssText=`left:${v.left-R.left+v.width/2-w/2}px;top:${v.top-R.top+v.height*.3-w*.42}px;width:${w}px;height:${w*100/120}px`;
+function dientes(S,C,o){o=o||{};const {v,R,s}=C,X=svg('svg',{class:'salX salM',viewBox:'-60 -50 120 100'},S),w=v.width*(o.w||1.12);X.style.cssText=`left:${v.left-R.left+v.width*(o.x||.5)-w/2}px;top:${v.top-R.top+v.height*(o.y||.3)-w*.42}px;width:${w}px;height:${w*100/120}px`;
  const G=svg('g',{},X),fila=(n,al,sg)=>{const g=svg('g',{},G);for(let i=0;i<n;i++){const q=(i-(n-1)/2)/((n-1)/2),x=q*42,y=-sg*(1-q*q)*13,h=al[i],a=8.2-Math.abs(q)*1.6;svg('path',{d:`M${x-a} ${y}Q${x-a*.5} ${y+sg*h*.55} ${x+q*3} ${y+sg*h}Q${x+a*.7} ${y+sg*h*.5} ${x+a} ${y}Q${x} ${y-sg*5} ${x-a} ${y}Z`},g)}return g},A=fila(6,[15,24,14,14,24,15],1),B=fila(5,[13,21,12,21,13],-1);
  const M=svg('g',{},X);[[6,-9,[3.4,5.6,3,3,5.6,3.4]],[5,13,[3,5,2.8,5,3]]].forEach(([n,y0,T])=>T.forEach((a,i)=>{const q=(i-(n-1)/2)/((n-1)/2),x=q*30,y=y0-(y0<0?1:-1)*(1-q*q)*6+(y0<0?0:-4),l=a*(1.6+(i*7%5)*.55);svg('path',{class:'salHu',d:`M${x-a} ${y}Q${x-a*.7} ${y-a*1.2} ${x} ${y-a*1.25}Q${x+a*.8} ${y-a*1.1} ${x+a} ${y}Q${x+a*.6} ${y+a} ${x+a*.28} ${y+l}Q${x} ${y+l*1.5} ${x-a*.3} ${y+l}Q${x-a*.7} ${y+a} ${x-a} ${y}Z`},M)}));
  return (t,j,su)=>{const z=t<0?cl((t+85)/85):1,ab=L(34,3,ent(z));A.style.transform=`translate(0,${-ab-7}px)`;B.style.transform=`translate(0,${ab+7}px)`;G.style.transform=`rotate(${s*12}deg)`;G.style.opacity=t<-85?0:t<0?Math.min(1,z*1.6):1-cl((t-15)/70);M.style.transform=`rotate(${s*12+(j||0)*6}deg)`;M.style.opacity=t<30?0:1-cl((t-su-230)/260)}}
@@ -102,20 +103,20 @@ function ondas(S,C,pz,pt,t0,du,n,cada){const co=document.createElement('div');co
   if(t<=t0||t>=t1)co.style.opacity=0;else{const A=C.abs(pz,pt,t),x=B[0]-A[0],y=B[1]-A[1],h=C.U*7.4,l=Math.hypot(x,y)*Math.min(pa?.76:1,(t-t0)/du);co.style.cssText=`opacity:${cl((t1-t)/150)};width:${l}px;height:${h}px;transform:translate(${A[0]}px,${A[1]-h/2}px) rotate(${Math.atan2(y,x)*GR}deg)`}}}
 // el chorro de ácido: una tira de cuadros dibujada como un solo cuerpo de líquido, con su vapor y la mancha en el blanco. Si es veneno (Nube de cloro), solo el vapor
 const CHO={W:660,H:190,N:20,x:8,y:106.4,l:620,v:8.6};
-function chorro(S,C,pz,pt,t0,du,mo){const r=C.azar,U=C.U,B=C.meta(),fa=mo==='falla',pa=mo==='para',nu=C.o.tp==='veneno';if(fa){B[0]+=C.s*U*3.6;B[1]-=U*1.4}if(pa)B[1]-=U*1.6;
+function chorro(S,C,pz,pt,t0,du,mo,B0,gr){const r=C.azar,U=C.U,B=B0||C.meta(),fa=mo==='falla',pa=mo==='para',nu=C.o.tp==='veneno';if(fa){B[0]+=C.s*U*3.6;B[1]-=U*1.4}if(pa)B[1]-=U*1.6;
  const Va=Array.from({length:nu?16:7},(_,i)=>({p:suelta(S,C,'acido-vapor'),d:i*(nu?26:34)+r()*20,v:du*(nu?1.5:1.25)*(.85+r()*.4),a:(r()-.5)*U*(nu?4.6:1.6),b:(r()-.5)*U*(nu?3.4:1.2),w:U*(nu?3.4+r()*2.6:1.7+r()*1.6),g:(r()-.5)*160,f:nu?1:.55+r()*.35,o:nu?.6:.42})),
   M=nu?null:suelta(S,C,'acido-mancha-'+(1+Math.floor(r()*2))),mg=(r()-.5)*50,
   Sa=nu?[]:Array.from({length:12},(_,i)=>{const a=r()*Math.PI*2,v=U*(5+r()*8)/1000;return {p:suelta(S,C,'acido-gotita-'+(1+i%2)),vx:Math.cos(a)*v,vy:Math.sin(a)*v-U*.005,w:U*(.35+r()*.6)}});
  let J=null,JI;if(!nu){J=document.createElement('div');J.className='salJ';JI=C.m['x:acido-chorro'].cloneNode();JI.className='';J.appendChild(JI);S.appendChild(J)}
  return t=>{const boca=d=>C.abs(pz,pt,Math.min(t,t0+d)),u=t-t0-du;
   Va.forEach(q=>{const z=(t-t0-q.d)/q.v;if(z<=0||z>=1.5)return q.p(0,0,0,0,0);const A=boca(q.d),e=Math.min(1,sal(cl(z/1.35)))*q.f;q.p(L(A[0],B[0]+q.a,e),L(A[1],B[1]+q.b,e)-U*.7*z,q.w*(.28+.72*Math.min(1,z)),q.g*z,q.o*Math.min(1,z*5)*(1-cl((z-.75)/.75)))});
-  if(J){const k=Math.floor((t-t0)/du*CHO.v);if(k<0||k>=CHO.N)J.style.opacity=0;else{const A=boca(du*2),dx=B[0]-A[0],dy=B[1]-A[1],e=Math.hypot(dx,dy)/CHO.l,g=Math.max(e*.9,Math.min(e*1.9,U*4.6/CHO.H));J.style.cssText=`opacity:1;transform-origin:${CHO.x}px ${CHO.y}px;transform:translate(${A[0]-CHO.x}px,${A[1]-CHO.y}px) rotate(${Math.atan2(dy,dx)*GR}deg) scale(${e},${dx<0?-g:g})`;JI.style.transform=`translateY(${-k*CHO.H}px)`}}
+  if(J){const k=Math.floor((t-t0)/du*CHO.v);if(k<0||k>=CHO.N)J.style.opacity=0;else{const A=boca(du*2),dx=B[0]-A[0],dy=B[1]-A[1],e=Math.hypot(dx,dy)/CHO.l,g=Math.max(e*.9,Math.min(e*1.9,U*4.6/CHO.H))*(gr||1);J.style.cssText=`opacity:1;transform-origin:${CHO.x}px ${CHO.y}px;transform:translate(${A[0]-CHO.x}px,${A[1]-CHO.y}px) rotate(${Math.atan2(dy,dx)*GR}deg) scale(${e},${dx<0?-g:g})`;JI.style.transform=`translateY(${-k*CHO.H}px)`}}
   if(M){if(u<=0)M(0,0,0,0,0);else{const e=(.3+.7*reb(cl(u/110)))*(pa?.5:fa?.62:1);M(B[0],B[1]+U*.0011*Math.max(0,u-120),U*6.4*e,mg,1-cl((u-360)/330))}}
   Sa.forEach(q=>{if(u<=0||u>620)return q.p(0,0,0,0,0);q.p(B[0]+q.vx*u,B[1]+q.vy*u+U*.0000215*u*u,q.w,u*.4,1-cl((u-380)/220))})}}
 // ================= EL MOTOR =================
 function golpe(o){const f=FIG[o.img],m=IM[f.n];if(ACT[o.id])ACT[o.id].corta();
  const P=o.capa,R=P.getBoundingClientRect(),c=o.carta.getBoundingClientRect(),v=o.blanco.getBoundingClientRect(),cw=c.width,ch=c.height,U=cw/7,V=RAPIDO(o.vel||1),mo=o.modo||'si';
- const dx=(v.left+v.width/2-c.left-cw/2)/U,dy=(v.top+v.height/2-c.top-ch/2)/U,s=f.mira&&Math.abs(dx)<1.6?f.mira:dx>.6?1:-1,vira=!!f.mira&&f.mira!==s;
+ const dx=(v.left+v.width/2-c.left-cw/2)/U,dy=(v.top+v.height/2-c.top-ch/2)/U,mi=f.mi&&f.mi[o.nom]!=null?f.mi[o.nom]:f.mira,s=mi&&Math.abs(dx)<1.6?mi:dx>.6?1:-1,vira=!!mi&&mi!==s;
  const S=document.createElement('div');S.className='salC';P.appendChild(S);
  const K=o.carta.cloneNode(true);K.classList.remove('gol','tu','ap','am','v1','no');K.classList.add('salK');K.removeAttribute('data-id');K.removeAttribute('data-dd');K.querySelectorAll('[data-dd]').forEach(e=>e.removeAttribute('data-dd'));S.appendChild(K);
  const oc=o.carta.animate([{opacity:0},{opacity:0}],{duration:60000,fill:'both'});          // la carta de verdad se esconde sin tocar su estilo: pinta() la puede redibujar mientras
@@ -126,13 +127,14 @@ function golpe(o){const f=FIG[o.img],m=IM[f.n];if(ACT[o.id])ACT[o.id].corta();
  const Fl=t=>{if(!vira)return 1;const a=pista([[0,1],[70,1],[190,-1]],t);return t<q.CASA/2?(Math.abs(a)<.06?.06*(a<0?-1:1):a):pista([[0,-1],[q.CASA-250,-1],[q.CASA-120,1]],t)};
  const cv=t=>(Fl(t)-1)*(f.ci[0]-W/2)*k;                 // al voltearse, la cintura queda del otro lado de la ventana
  const mz=(n,t)=>{const p=PZ[n],z=q.Z[n],M=z?afin(p[1],z(t)):UNO;return p[2]?por(mz(p[2],t),M):M};
- const pos=(n,pt,t)=>{const x=n?apl(mz(n,t),pt[0],pt[1]):pt,[gx,gy,gr,es]=q.B(t);let [X,Y]=gi(gr,(x[0]-f.ci[0])*k*Fl(t)*es,(x[1]-f.ci[1])*k*es);return gi(q.K(t)[2],X+ax+cw*.04+f.ci[0]*k+cv(t)+gx*U-cw/2,Y+ay+ch*.03+f.ci[1]*k+gy*U-ch/2)};
+ const rel=(x,[gx,gy,gr,es],fl)=>{const [X,Y]=gi(gr,(x[0]-f.ci[0])*k*fl*es,(x[1]-f.ci[1])*k*es);return [X+ax+cw*.04+f.ci[0]*k+(fl-1)*(f.ci[0]-W/2)*k+gx*U-cw/2,Y+ay+ch*.03+f.ci[1]*k+gy*U-ch/2]};
+ const pos=(n,pt,t)=>{const x=n?apl(mz(n,t),pt[0],pt[1]):pt;return gi(q.K(t)[2],...rel(x,q.B(t),Fl(t)))};
  const abs=(n,pt,t)=>{const p=pos(n,pt,t),j=q.K(t);return [ox+p[0]+j[0]*U,oy+p[1]+j[1]*U]};let se=(o.id||1)*7919%9973||7;
  const caja=e=>{const q=e.getBoundingClientRect();return {e,x:q.left-R.left+q.width/2,y:q.top-R.top+q.height/2,l:q.left-R.left,t:q.top-R.top,w:q.width,h:q.height}};
- const C={o,f,m,s,dx,dy,U,k,cw,ch,mo,v,R,ox,oy,arte:(x,y)=>[c.left-R.left+cw*.04+ax+x*k,c.top-R.top+ch*.03+ay+y*k],T:(o.blancos||[o.blanco]).filter(Boolean).map(caja),mx:0,my:0,pos,abs,K:t=>q.K(t),azar:()=>{se=(se*48271)%2147483647;return se/2147483647},meta:()=>[v.left-R.left+v.width/2,v.top-R.top+v.height*.4],
+ const C={o,f,m,s,rel,fl:vira?-1:1,dx,dy,U,k,cw,ch,mo,v,R,ox,oy,arte:(x,y)=>[c.left-R.left+cw*.04+ax+x*k,c.top-R.top+ch*.03+ay+y*k],T:(o.blancos||[o.blanco]).filter(Boolean).map(caja),mx:0,my:0,pos,abs,K:t=>q.K(t),azar:()=>{se=(se*48271)%2147483647;return se/2147483647},meta:()=>[v.left-R.left+v.width/2,v.top-R.top+v.height*.4],
   // cuánto hay que girarle la cabeza en su cuello para que vea a la cara de su blanco en el momento t (w = qué tanto, m = tope en la pantalla, u = lo que da el cuello)
   mira:(t,w,m,u)=>{if(!w)return 0;const h=pos(null,[f.ca[0],f.ca[1]-58],t),j=q.K(t),a=dx*U-h[0]-j[0]*U,b=(dy-1.7)*U-h[1]-j[1]*U;return w*LIM(LIM(Math.atan2(-a,Math.max(b,U))*GR,m)-q.B(t)[2]-j[2],u)}};
- q=C.q=CO[cual(f,o.tp)](C);if(C.dirige)C.dirige();if(q.toca){const p=pos(q.toca.p,q.toca.pt,q.toca.t),j=q.K(q.toca.t);C.mx=dx+q.toca.a[0]-p[0]/U-j[0];C.my=dy+q.toca.a[1]-p[1]/U-j[1]}
+ q=C.q=CO[cual(f,o.tp,o.nom)](C);if(C.dirige)C.dirige();if(q.toca){const p=pos(q.toca.p,q.toca.pt,q.toca.t),j=q.K(q.toca.t);C.mx=dx+q.toca.a[0]-p[0]/U-j[0];C.my=dy+q.toca.a[1]-p[1]/U-j[1]}
  // ---- las capas
  const F=document.createElement('div');F.className='salF';K.appendChild(F);
  const capa=(p,op)=>{const w=document.createElement('div'),y=document.createElement('div'),b=document.createElement('div'),i=m[p].cloneNode();w.className='salW';y.className='salY';b.className='salB';y.style.cssText=`left:${ax}px;top:${ay}px;width:${aw}px;height:${ah}px;transform-origin:${f.ci[0]/W*100}% ${f.ci[1]/H*100}%`;i.style.transformOrigin='0 0';if(f.cj&&f.cj[p]){const q=f.cj[p];i.style.cssText+=`;left:${q[0]*k}px;top:${q[1]*k}px;width:${q[2]*k}px;height:${q[3]*k}px;transform-origin:${-q[0]*k}px ${-q[1]*k}px`}y.appendChild(i);b.appendChild(y);w.appendChild(b);F.appendChild(w);if(op!=null)w.style.opacity=op;return {w,b,y,i,n:p,re:0,corta:PZ[p]?PZ[p][3]:1}};
@@ -144,16 +146,16 @@ function golpe(o){const f=FIG[o.img],m=IM[f.n];if(ACT[o.id])ACT[o.id].corta();
  let vivoA=1,pego=0,sono=0,siP,siF;const pega=new Promise(r=>siP=r),fin=new Promise(r=>siF=r),t0=reloj();
  const cuadro=t=>{const [tx,ty,tr]=q.K(t),es0=q.B(t)[3],n=cl((es0-1)/.5);K.style.transform=`translate(${tx*U}px,${ty*U}px) rotate(${tr}deg)`;
   // dentro de la carta no se sale de su ventana; al brincar solo se le tapan las piernas con la parte de abajo
-  const M=1600*n,a=cw*.04*(1-n)-M,b=cw-cw*.04*(1-n)+M,y=ch*.03*(1-n)-M,ab=`polygon(${a}px ${y}px,${b}px ${y}px,${b}px ${yb+M}px,${cw*.97}px ${yb+M}px,${cw*.97}px ${yb}px,${cw*.03}px ${yb}px,${cw*.03}px ${yb+M}px,${a}px ${yb+M}px)`,li=n<.03?`polygon(${cw*.04}px ${ch*.03}px,${cw*.96}px ${ch*.03}px,${cw*.96}px ${yb}px,${cw*.04}px ${yb}px)`:'none';
-  TO.forEach(g=>{const u=t-g.re,[gx,gy,gr,es]=q.B(u);g.y.style.transform=`translate(${gx*U+cv(u)}px,${gy*U}px) rotate(${gr}deg) scale(${Fl(u)*es},${es})`;if(PZ[g.n]){const z=mz(g.n,u);g.i.style.transform=`matrix(${z[0]},${z[1]},${z[2]},${z[3]},${z[4]*k},${z[5]*k})`}g.w.style.clipPath=g.corta?ab:g.re?'none':li});
+  const M=1600*n,a=cw*.04*(1-n)-M,b=cw-cw*.04*(1-n)+M,y=ch*.03*(1-n)-M,ab=`polygon(${a}px ${y}px,${b}px ${y}px,${b}px ${yb+M}px,${cw*.97}px ${yb+M}px,${cw*.97}px ${yb}px,${cw*.03}px ${yb}px,${cw*.03}px ${yb+M}px,${a}px ${yb+M}px)`,li=n<.03?`polygon(${cw*.04}px ${ch*.03}px,${cw*.96}px ${ch*.03}px,${cw*.96}px ${yb}px,${cw*.04}px ${yb}px)`:'none',hu=q.hunde&&n>=.03&&q.hunde(t)?`polygon(${a}px ${y}px,${b}px ${y}px,${b}px ${yb}px,${a}px ${yb}px)`:'';   // hu: el que se mete en la tierra no asoma por debajo del piso de su ventana
+  TO.forEach(g=>{const u=t-g.re,[gx,gy,gr,es]=q.B(u);g.y.style.transform=`translate(${gx*U+cv(u)}px,${gy*U}px) rotate(${gr}deg) scale(${Fl(u)*es},${es})`;if(PZ[g.n]){const z=mz(g.n,u);g.i.style.transform=`matrix(${z[0]},${z[1]},${z[2]},${z[3]},${z[4]*k},${z[5]*k})`}g.w.style.clipPath=hu||(g.corta?ab:g.re?'none':li)});
   so.w.style.opacity=n*.9;if(f.luz)F.style.filter=n>.02?`brightness(${1+f.luz*n})`:'';EC.forEach(g=>g.w.style.opacity=t>g.c.de&&t<g.c.a?g.op:0);if(fi){fi.w.style.clipPath=`polygon(${cw*.04}px ${ch*.03}px,${cw*.96}px ${ch*.03}px,${cw*.96}px ${yb}px,${cw*.04}px ${yb}px)`;fi.w.style.opacity=1-cl((es0-1.04)/.3)}if(q.extra)q.extra(t)};
  const acaba=()=>{if(!vivoA)return;vivoA=0;if(ACT[o.id]===yo)delete ACT[o.id];if(!pego){pego=1;siP()}S.remove();oc.cancel();siF()},yo={corta:acaba,cuadro};ACT[o.id]=yo;
  cuadro(0);const paso=()=>{if(!vivoA)return;if(!S.isConnected)return acaba();const t=(reloj()-t0)*V;
   // si cae a medio golpe (un contratiro), la figura se va con su carta
   if(!o.carta.isConnected||o.carta.classList.contains('sale')){if(!yo.cae){yo.cae=reloj();if(!pego){pego=1;siP()}}const q=cl((reloj()-yo.cae)/260);S.style.opacity=1-q;if(q>=1)return acaba()}
   if(!sono&&t>=(q.sale==null?q.PEGA-130:q.sale)){sono=1;if(o.zumba)try{o.zumba()}catch(e){}}if(q.sones&&o.suena)while(q.sones.length&&t>=q.sones[0][0]){const a=q.sones.shift();try{o.suena(a[1],a[2],a[3])}catch(e){}}if(t>=q.PEGA&&!pego){pego=1;siP()}if(t>=q.CASA)return acaba();cuadro(t);requestAnimationFrame(paso)};requestAnimationFrame(paso);
- return {pega,fin,propio:!!q.propio,boca:()=>{if(!q.boca)return null;const p=abs(q.boca[0],q.boca[1],q.PEGA);return {x:p[0]+R.left,y:p[1]+R.top}},PEGA:q.PEGA/V,CASA:q.CASA/V}}
+ return {pega,fin,propio:q.propio||0,boca:()=>{if(!q.boca)return null;const p=abs(q.boca[0],q.boca[1],q.PEGA);return {x:p[0]+R.left,y:p[1]+R.top}},PEGA:q.PEGA/V,CASA:q.CASA/V}}
 // codo o rodilla: dónde poner hombro y codo para que la mano llegue a un punto (todo en medidas del dibujo) · d de qué lado dobla el codo · regresa [giro del hombro, giro del codo]
 const codo=(S,E,M,P,d)=>{const a0=Math.atan2(E[1]-S[1],E[0]-S[0]),b0=Math.atan2(M[1]-E[1],M[0]-E[0]),l1=Math.hypot(E[0]-S[0],E[1]-S[1]),l2=Math.hypot(M[0]-E[0],M[1]-E[1]),x=P[0]-S[0],y=P[1]-S[1],h=Math.max(Math.abs(l1-l2)+1,Math.min(l1+l2-1,Math.hypot(x,y))),t=Math.atan2(y,x),A=Math.acos(Math.max(-1,Math.min(1,(l1*l1+h*h-l2*l2)/(2*l1*h)))),u=t+(d||1)*A,ex=l1*Math.cos(u),ey=l1*Math.sin(u),w=Math.atan2(h*Math.sin(t)-ey,h*Math.cos(t)-ex),N=g=>((g*GR+540)%360+360)%360-180;return [N(u-a0),N(w-b0-(u-a0))]};
 const apunta=(figs,cos)=>{Object.assign(FIG,figs);Object.assign(CO,cos)};
-return {trae,listo,golpe,FIG,CO,ACT,apunta,_:{DIR,cl,L,sal,ent,io,reb,lin,pista,gi,LIM,GR,svg,suelta,codo,garras,terrones},get reloj(){return reloj},set reloj(f){reloj=f}}})();
+return {trae,listo,golpe,FIG,CO,ACT,apunta,_:{DIR,cl,L,sal,ent,io,reb,lin,pista,gi,LIM,GR,svg,suelta,codo,garras,terrones,dientes,chorro,ondas},get reloj(){return reloj},set reloj(f){reloj=f}}})();

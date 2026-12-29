@@ -97,7 +97,7 @@ async def main():
         await ev("DADOS._.qeT=performance.now()+400;0");await w(600);await g.click(zc);await w(200);a=await hay();await cierra()
         chk('pasado el bloqueo, tocar a un enemigo vuelve a abrir su ficha',a)
         # el bloqueo dura 5 s de verdad
-        await ev(GOLPE,[None]);await aro();await g.keyboard.press('Space');await fin();t0=await ev("performance.now()");q=await ev("DADOS._.qeT-performance.now()")
+        await ev(GOLPE,[None]);await aro();await g.keyboard.press('Space');await w(60);q=await ev("DADOS._.qeT-performance.now()");await fin();t0=await ev("performance.now()")      # se mide al tocar: desde la v0.99.197 el que pega tarda más en regresar a su carta
         chk('tocar con ESPACIO también deja el bloqueo de 5 s',4300<q<=5000,q)
         await ev("(()=>{const D=DADOS.D;D.i=D.ord.indexOf(D.z[0].id);DADOS.pinta()})()")
         await w(3600);await g.click(zc);await w(150);a=await hay();await cierra();await w(1500);await g.click(zc);await w(200);b2=await hay();await cierra()
