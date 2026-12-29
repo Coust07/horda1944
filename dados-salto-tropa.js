@@ -332,7 +332,7 @@ DSALTO.apunta({
 'z-centinela-ciego.png':F('ciego',[500,360],-1,[454,180],[['cuerpo',null,'',1],['fusil',PIV,'brazo-i'],['brazo-i',[418,206]],['cabeza',[454,180]]],{'Lanzazo a ciegas':'cieLanza','Barre con la lanza':'cieBarre'},['bayoneta','fx/imp/imp-tajo-1.webp','fx/imp/imp-tajo-2.webp'],{luz:.12})
 },CO);
 // lo usa también dados-salto-tropa2.js
-Object.assign(DSALTO._,{poses,V5,sube,sacude,tumba,empuja,tironea,polvo,estalla,cuadroT,ang,estela,arco});
+Object.assign(DSALTO._,{poses,V5,sube,sacude,tumba,empuja,tironea,polvo,estalla,mordiditas,cuadroT,ang,estela,arco});
 // al Enterrador y a la Corneta, que ya se salían, se les suman los ataques que les faltaban
 {const e=DSALTO.FIG['z-enterrador.png'],c=DSALTO.FIG['z-corneta.jpg'];Object.assign(e.co,{'Tierra a los ojos':'entTierra','Medio enterrado':'entMedio'});e.ex=[...(e.ex||[]),'polvo','monton','tierra-mancha'];Object.assign(c.co,{'A la carga':'corCarga'})}
 })();

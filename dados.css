@@ -468,3 +468,9 @@
 #dd .mvMan{position:absolute;pointer-events:none}
 /* recién robadas: salen de la jaula y se ponen a girar */
 #dd .ddC .mOrb.nu{animation:mOrbN .52s cubic-bezier(.2,1.5,.4,1) both}@keyframes mOrbN{from{transform:scale(.08);opacity:0}30%{opacity:1}}
+
+/* v0.99.202: los nombres largos se encogen hasta caber (q.nw); los que ni así, en dos renglones */
+.nw{quotes:none;font-size:1em}.nw::before,.nw::after{content:none}.ddC .pi b .nw{vertical-align:.05em}
+.ddC .pi b .nw.dos{display:inline-block;vertical-align:top;line-height:1.02;letter-spacing:.02em;text-align:center;margin:-.38em 0 .02em;white-space:nowrap}.ddC .pi b:has(.dos){overflow:visible}
+.tn,.ddG{container-type:inline-size}.tn .nw.cq{font-size:min(1em,calc(98cqw/var(--w)))}.ddG .nw.cq{font-size:min(1em,calc(79cqw/var(--w)))}
+.nw.cq.ap{display:inline-block;position:relative;left:50%;transform:translateX(-50%) scaleX(.8)}.tn .nw.cq.ap{font-size:min(1em,calc(122cqw/var(--w)))}.ddG .nw.cq.ap{font-size:min(1em,calc(99cqw/var(--w)))}

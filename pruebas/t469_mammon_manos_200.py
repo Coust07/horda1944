@@ -43,12 +43,12 @@ async def main():
         a=await ev(PIX,'.mvJau');m1=await ev(PIX,'.mvMan');await w(400);a2=await ev(PIX,'.mvJau');chk('la jaula y las manos se dibujan y se mueven',a[0]>3000 and m1[0]>400 and a[1]!=a2[1],[a,a2,m1])
         # ============ sus ataques: con su coreografía, sin dejar nada, y con los mismos dados lo mismo de antes ============
         U="D.u.find(u=>u.n==='%s')"
-        L=[('Garra de deuda',"(D,A,z)=>A.pega(z,z.f.atq[0],{u:%s,f:15})"%(U%'Dupree')),('Puño de monedas',"(D,A,z)=>A.pega(z,z.f.atq[1],{u:%s,f:15})"%(U%'Luján')),('Garra de deuda',"(D,A,z)=>A.pega(z,z.f.atq[0],{u:%s,f:2})"%(U%'Dupree'))]
+        L=[('Garra de deuda',"(D,A,z)=>{DADOS.forza([15]);return A.pega(z,z.f.atq[0],{u:%s})}"%(U%'Dupree')),('Puño de monedas',"(D,A,z)=>{DADOS.forza([15]);return A.pega(z,z.f.atq[1],{u:%s})}"%(U%'Luján')),('Garra de deuda',"(D,A,z)=>{DADOS.forza([2]);return A.pega(z,z.f.atq[0],{u:%s})}"%(U%'Dupree'))]
         L+=[(n,"(D,A,z)=>A.areaZ(z,z.f.hab.concat(z.f.gua||[],z.f.leg||[]).find(h=>h.n==='%s'),1)"%n) for n in ('Onda del cobro','Se cobra solo','Lo que más quieres')]
         for i,(n,js) in enumerate(L):
             x=await ev(ACC,[js,918273+i,0]);k=await ev(QUEDA)
             await ev("window.__li=MAMV.listo;MAMV.listo=()=>false;window.__s=DSALTO.listo;DSALTO.listo=(i,t,n)=>/hurtador/.test(i)?false:__s(i,t,n);DADOS.pinta()");y=await ev(ACC,[js,918273+i,1]);await ev("MAMV.listo=__li;DSALTO.listo=__s;DADOS.pinta()")
-            t=n+(' (falla)' if ',f:2})' in js else '')
+            t=n+(' (falla)' if 'forza([2])' in js else '')
             chk(f'{t}: sale su coreografía y no deja nada en el campo',not x['er'] and x['G']==[n] and k['s']==0 and k['op']==1,[x['er'],x['G'],k])
             chk(f'{t}: con los mismos dados queda igual que sin animación',not y['er'] and y['G']==[] and x['q']==y['q'],[x['q'][:260],y['q'][:260],y['G']])
         x=await ev("MAMV.BO.map(b=>b.k)");chk('lo que quita se queda dando vueltas en su jaula (balas de la garra, moneda del puño)','mam-cartucho' in x and 'mam-moneda' in x,x)

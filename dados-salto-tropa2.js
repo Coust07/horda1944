@@ -17,8 +17,8 @@ const cre=(C,t,E)=>Math.min(1,C.q.B(t)[3]/E);
 // gira algo (C.gr) hasta que la línea A→B de la pieza p apunte a su blanco en el momento t
 const apunta=(C,p,A,B,t,tope)=>{C.gr=0;for(let i=0;i<8;i++){const a=C.pos(p,A,t),b=C.pos(p,B,t),q=C.K(t),x=C.dx*C.U-b[0]-q[0]*C.U,y=(C.dy-.6)*C.U-b[1]-q[1]*C.U,d=(Math.atan2(y,x)-Math.atan2(b[1]-a[1],b[0]-a[0]))*GR;C.gr=LIM(C.gr+C.fl*((d+540)%360-180),tope||85)}};
 // la misma pieza pero enfrente de todo, pegada a su pariente con su propio giro g sobre piv
-function copia(S,C,n,z,pad,piv){const i=C.m[n].cloneNode(),[bx,by,bw,bh]=C.f.cj[n],w=bw*C.k,h=bh*C.k;i.className='salT';S.appendChild(i);const pt=(p,g,t)=>{const [x,y]=gi(g,p[0]-piv[0],p[1]-piv[1]);return C.abs(pad,[piv[0]+x,piv[1]+y],t)};
- return {pt,pon(t,g,op){if(!(op>0)){i.style.opacity=0;return}const A=pt([bx,by],g,t),B=pt([bx+bw,by],g,t),D=pt([bx,by+bh],g,t);i.style.cssText=`z-index:${z};opacity:${op};width:${w}px;height:${h}px;transform-origin:0 0;transform:matrix(${(B[0]-A[0])/w},${(B[1]-A[1])/w},${(D[0]-A[0])/h},${(D[1]-A[1])/h},${A[0]},${A[1]})`}}}
+function copia(S,C,n,z,pad,piv){const i=C.m[n].cloneNode(),[bx,by,bw,bh]=C.f.cj[n],w=bw*C.k,h=bh*C.k;i.className='salT';S.appendChild(i);const pt=(p,g,t,e)=>{const [x,y]=gi(g,(p[0]-piv[0])*(e||1),(p[1]-piv[1])*(e||1));return C.abs(pad,[piv[0]+x,piv[1]+y],t)};
+ return {pt,pon(t,g,op,e){if(!(op>0)){i.style.opacity=0;return}const A=pt([bx,by],g,t,e),B=pt([bx+bw,by],g,t,e),D=pt([bx,by+bh],g,t,e);i.style.cssText=`z-index:${z};opacity:${op};width:${w}px;height:${h}px;transform-origin:0 0;transform:matrix(${(B[0]-A[0])/w},${(B[1]-A[1])/w},${(D[0]-A[0])/h},${(D[1]-A[1])/h},${A[0]},${A[1]})`}}}
 // un tiro por alto: de A a B en z (0-1) con altura al
 const vuelo=(A,B,z,al)=>[L(A[0],B[0],z),L(A[1],B[1],z)-sen(z*PI)*al];
 // algo que se rompe en cachos: n copias chicas que salen volando y caen
@@ -456,4 +456,5 @@ DSALTO.apunta({
 'z-panico.png':F('panico',[440,330],1,[432,170],[['cuerpo',null,'',1],['brazo-i',[346,178]],['brazo-d',[527,180]],['cabeza',[432,170]]],{'Mil brazos':'panMil','Todos a correr':'panCorrer','Te aplasta el corazón':'panCorazon'},['corazon','fx/imp/imp-mancha.webp','fx/fx-golpe-expl.webp']),
 'z-portaescudos.png':F('portaescudos',[470,420],1,[424,176],[['cuerpo',null,'',1],['brazo-i',[318,218]],['cabeza',[424,176]],['escudo',[540,400]]],{'Golpe de escudo':'escGolpe','Aplasta contra el muro':'escAplasta',Muro:'escMuro'},['polvo'])
 },CO);
+Object.assign(DSALTO._,{NADA,saca,quita,cre,apunta,copia,vuelo,cachos,lumbre,escarcha,hiela,marea,soplo,pua,cadena,doblado});   // v0.99.201: los usan los del mapa 2
 })();
