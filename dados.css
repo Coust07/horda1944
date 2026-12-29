@@ -474,3 +474,13 @@
 .ddC .pi b .nw.dos{display:inline-block;vertical-align:top;line-height:1.02;letter-spacing:.02em;text-align:center;margin:-.38em 0 .02em;white-space:nowrap}.ddC .pi b:has(.dos){overflow:visible}
 .tn,.ddG{container-type:inline-size}.tn .nw.cq{font-size:min(1em,calc(98cqw/var(--w)))}.ddG .nw.cq{font-size:min(1em,calc(79cqw/var(--w)))}
 .nw.cq.ap{display:inline-block;position:relative;left:50%;transform:translateX(-50%) scaleX(.8)}.tn .nw.cq.ap{font-size:min(1em,calc(122cqw/var(--w)))}.ddG .nw.cq.ap{font-size:min(1em,calc(99cqw/var(--w)))}
+
+/* v0.99.203: cómo cae cada quien (dados-muerte.js) */
+.salSo{position:absolute;left:0;top:0;z-index:1;opacity:0;border-radius:50%;background:radial-gradient(closest-side,#000c,#0006 55%,#0000)}
+.salCr{position:absolute;left:-5%;right:-5%;top:44%;height:.62em;margin-top:-.31em;z-index:60;border-radius:50%;background:linear-gradient(#1d0302,#7d0f0b 30%,#c42a1d 50%,#7d0f0b 70%,#1d0302)}
+.salQm{position:absolute;z-index:27}.salQm.on{-webkit-mask:url(fx/salto/quema.webp) 0 0/600% 400% no-repeat;mask:url(fx/salto/quema.webp) 0 0/600% 400% no-repeat}
+.salQb{position:absolute;z-index:28;opacity:0;background:url(fx/salto/quema-b.webp) 0 0/600% 400% no-repeat}
+.salDe{position:absolute;left:0;top:0;right:0;overflow:hidden;z-index:27}
+.salFu{-webkit-mask:linear-gradient(#000 66%,#0000 94%);mask:linear-gradient(#000 66%,#0000 94%)}
+.finS{animation:finE .3s var(--fe,0ms) both}.finS b{animation-delay:var(--fe,0ms);animation-fill-mode:both}@keyframes finE{from{opacity:0;visibility:hidden}}
+.salAl{pointer-events:none;filter:brightness(0) invert(1) drop-shadow(0 0 .35em #fff0bd)}
