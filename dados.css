@@ -456,3 +456,6 @@
 .salM .salHu{fill:#7d100c;stroke:#2c0302;stroke-width:1.6}
 /* el globo de lo que grita el herido espera atrás mientras el enemigo está encima: le tapaba la mordida */
 .ddP:has(>.salC)>.ddGl{z-index:43}
+/* v0.99.196 · los mini jefes: el lienzo de la cadena y el cordón, la penumbra, la luz del farol y los zarpazos oscuros */
+.salL{position:absolute;left:0;top:0}.salPe{position:absolute;inset:0;opacity:0}.salGl{position:absolute;left:0;top:0;border-radius:50%;opacity:0}
+.salX.salN path{fill:#1d1022;stroke:#bfe8cb;stroke-width:1.6}

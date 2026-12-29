@@ -2,11 +2,12 @@
 // Voltea a ver a quién le va a pegar, brinca medio cuerpo fuera del marco, ataca y regresa. Usa el MISMO dibujo de su carta partido en piezas (fx/salto/, las saca /home/claude/blender/recorte/figuras.py).
 // v0.99.195 · ya no solo zarpazos: cada enemigo trae su propia coreografía (Raúl, 28-dic 16:05: «con enemigos que no usan las garras, para ver cómo se verían los demás ataques de ellos»). Quien no está en FIG ataca como siempre.
 // DSALTO.trae(img) va cargando · DSALTO.listo(img,clase de daño) · DSALTO.golpe({id,carta,blanco,capa,img,tp,vel,modo,zumba}) → {pega,fin,boca,propio}: promesas del golpe y del regreso;
+// v0.99.196 · los mini jefes viven en dados-salto-jefes.js: se apuntan en FIG y CO con DSALTO.apunta. Para ellos: blancos (varios a la vez), suena(nombre,tono,volumen) y tp 'cura' (sobre sí mismo).
 //   modo: 'si', 'falla' o 'para' · zumba() se llama cuando sale el golpe (el sonido) · boca() de dónde sale la bala, en la pantalla · propio: ya trae su marca sobre el blanco
 const DSALTO=(()=>{
 const DIR='fx/salto/',W=880,H=660;
 // n archivo · ci cintura (de ahí se dobla) · mira para dónde ve el dibujo (1 derecha, -1 izquierda; 0 de frente: no se voltea) · pz piezas de atrás para adelante: [nombre, articulación, de quién cuelga, 1 = se corta con la orilla de abajo de su ventana]
-// co qué hace según la clase de daño del ataque · ex dibujos aparte que usa su ataque · luz cuánto se aclara al salir (las muy oscuras se perdían en el campo)
+// cj caja de cada pieza [x,y,ancho,alto] si el archivo viene recortado · fija lo que se le encima y se queda en su carta cuando sale · fo2 otro fondo · co qué hace según la clase de daño del ataque · ex dibujos aparte que usa su ataque · luz cuánto se aclara al salir (las muy oscuras se perdían en el campo)
 const FIG={
 'z-corredor.jpg':{n:'corredor',ci:[430,330],mira:0,ca:[498,188],pz:[['cuerpo',null,'',1],['brazo-d',[560,225]],['brazo-i',[372,176]],['cabeza',[498,188]]],co:{'*':'zarpa'}},
 'z-perro.jpg':{n:'perro',ci:[230,330],mira:1,pz:[['pata-l',[588,412]],['cuerpo',null,'',1],['pata-n',[440,418]],['boca',[560,262],'cabeza'],['mandibula',[604,292],'cabeza'],['cabeza',[560,262]]],co:{mordida:'muerde'}},
@@ -16,8 +17,8 @@ const FIG={
 'z-gaseado.jpg':{n:'gaseado',ci:[430,400],mira:0,ca:[384,214],ex:['acido-chorro','acido-gotita-1','acido-gotita-2','acido-mancha-1','acido-mancha-2','acido-vapor'],pz:[['cuerpo',null,'',1],['brazo-i',[326,268]],['brazo-d',[548,246]],['cabeza',[384,214]]],co:{'ácido':'escupe',veneno:'escupe'}}};
 const IM={},ACT={},quieto=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
 let reloj=()=>performance.now();
-const src=(f,p)=>DIR+f.n+'-'+p+'.webp',cual=(f,tp)=>f.co[tp]||f.co['*'];
-function trae(img){const f=FIG[img];if(!f)return null;if(!IM[f.n]){const m=IM[f.n]={ok:0};m.p=Promise.all(['sombra','fondo',...f.pz.map(p=>p[0]),...(f.ex||[]).map(x=>'x:'+x)].map(p=>new Promise((si,no)=>{const i=new Image();i.onload=()=>i.decode?i.decode().then(si,si):si();i.onerror=no;i.src=p.startsWith('x:')?DIR+p.slice(2)+'.webp':src(f,p);m[p]=i}))).then(()=>{m.ok=1},()=>{delete IM[f.n]})}return IM[f.n].p}
+const src=(f,p)=>p.startsWith('x:')?(p.includes('/')?p.slice(2):DIR+p.slice(2)+'.webp'):DIR+f.n+'-'+p+'.webp',cual=(f,tp)=>f.co[tp]||(tp==='cura'?null:f.co['*']);
+function trae(img){const f=FIG[img];if(!f)return null;if(!IM[f.n]){const m=IM[f.n]={ok:0};m.p=Promise.all(['sombra','fondo',...(f.fo2?['fondo2']:[]),...(f.fija?[f.fija]:[]),...f.pz.map(p=>p[0]),...(f.ex||[]).map(x=>'x:'+x)].map(p=>new Promise((si,no)=>{const i=new Image();i.onload=()=>i.decode?i.decode().then(si,si):si();i.onerror=no;i.src=src(f,p);m[p]=i}))).then(()=>{m.ok=1},()=>{delete IM[f.n]})}return IM[f.n].p}
 const listo=(img,tp)=>{const f=FIG[img];if(!f||quieto()||(tp&&!cual(f,tp)))return false;if(!IM[f.n]||!IM[f.n].ok){trae(img);return false}return true};
 // ---------- curvas ----------
 const cl=t=>Math.max(0,Math.min(1,t)),L=(a,b,t)=>a+(b-a)*t,sal=t=>1-Math.pow(1-t,3),ent=t=>t*t*t,io=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,reb=t=>1+2.70158*Math.pow(t-1,3)+1.70158*Math.pow(t-1,2),lin=t=>t;
@@ -127,26 +128,32 @@ function golpe(o){const f=FIG[o.img],m=IM[f.n];if(ACT[o.id])ACT[o.id].corta();
  const mz=(n,t)=>{const p=PZ[n],z=q.Z[n],M=z?afin(p[1],z(t)):UNO;return p[2]?por(mz(p[2],t),M):M};
  const pos=(n,pt,t)=>{const x=n?apl(mz(n,t),pt[0],pt[1]):pt,[gx,gy,gr,es]=q.B(t);let [X,Y]=gi(gr,(x[0]-f.ci[0])*k*Fl(t)*es,(x[1]-f.ci[1])*k*es);return gi(q.K(t)[2],X+ax+cw*.04+f.ci[0]*k+cv(t)+gx*U-cw/2,Y+ay+ch*.03+f.ci[1]*k+gy*U-ch/2)};
  const abs=(n,pt,t)=>{const p=pos(n,pt,t),j=q.K(t);return [ox+p[0]+j[0]*U,oy+p[1]+j[1]*U]};let se=(o.id||1)*7919%9973||7;
- const C={o,f,m,s,dx,dy,U,k,cw,ch,mo,v,R,mx:0,my:0,pos,abs,K:t=>q.K(t),azar:()=>{se=(se*48271)%2147483647;return se/2147483647},meta:()=>[v.left-R.left+v.width/2,v.top-R.top+v.height*.4],
+ const caja=e=>{const q=e.getBoundingClientRect();return {e,x:q.left-R.left+q.width/2,y:q.top-R.top+q.height/2,l:q.left-R.left,t:q.top-R.top,w:q.width,h:q.height}};
+ const C={o,f,m,s,dx,dy,U,k,cw,ch,mo,v,R,ox,oy,arte:(x,y)=>[c.left-R.left+cw*.04+ax+x*k,c.top-R.top+ch*.03+ay+y*k],T:(o.blancos||[o.blanco]).filter(Boolean).map(caja),mx:0,my:0,pos,abs,K:t=>q.K(t),azar:()=>{se=(se*48271)%2147483647;return se/2147483647},meta:()=>[v.left-R.left+v.width/2,v.top-R.top+v.height*.4],
   // cuánto hay que girarle la cabeza en su cuello para que vea a la cara de su blanco en el momento t (w = qué tanto, m = tope en la pantalla, u = lo que da el cuello)
   mira:(t,w,m,u)=>{if(!w)return 0;const h=pos(null,[f.ca[0],f.ca[1]-58],t),j=q.K(t),a=dx*U-h[0]-j[0]*U,b=(dy-1.7)*U-h[1]-j[1]*U;return w*LIM(LIM(Math.atan2(-a,Math.max(b,U))*GR,m)-q.B(t)[2]-j[2],u)}};
  q=C.q=CO[cual(f,o.tp)](C);if(C.dirige)C.dirige();if(q.toca){const p=pos(q.toca.p,q.toca.pt,q.toca.t),j=q.K(q.toca.t);C.mx=dx+q.toca.a[0]-p[0]/U-j[0];C.my=dy+q.toca.a[1]-p[1]/U-j[1]}
  // ---- las capas
  const F=document.createElement('div');F.className='salF';K.appendChild(F);
- const capa=(p,op)=>{const w=document.createElement('div'),y=document.createElement('div'),b=document.createElement('div'),i=m[p].cloneNode();w.className='salW';y.className='salY';b.className='salB';y.style.cssText=`left:${ax}px;top:${ay}px;width:${aw}px;height:${ah}px;transform-origin:${f.ci[0]/W*100}% ${f.ci[1]/H*100}%`;i.style.transformOrigin='0 0';y.appendChild(i);b.appendChild(y);w.appendChild(b);F.appendChild(w);if(op!=null)w.style.opacity=op;return {w,b,y,i,n:p,re:0,corta:PZ[p]?PZ[p][3]:1}};
- const so=capa('sombra',0),TO=[so],EC=[];(q.orden||f.pz.map(p=>p[0])).forEach(n=>{if(q.eco&&q.eco.p===n)(q.eco.ms||[26,48]).slice().reverse().forEach((ms,i)=>{const g=capa(n,0);g.re=ms;g.op=(q.eco.op||[.34,.18]).slice().reverse()[i];EC.push(g);TO.push(g)});TO.push(capa(n))});
- {const t=fase(vivo);[fo,...TO.map(q=>q.b)].forEach(e=>{try{const a=e.getAnimations()[0];if(a&&t!=null)a.currentTime=t}catch(_){}})}
+ const capa=(p,op)=>{const w=document.createElement('div'),y=document.createElement('div'),b=document.createElement('div'),i=m[p].cloneNode();w.className='salW';y.className='salY';b.className='salB';y.style.cssText=`left:${ax}px;top:${ay}px;width:${aw}px;height:${ah}px;transform-origin:${f.ci[0]/W*100}% ${f.ci[1]/H*100}%`;i.style.transformOrigin='0 0';if(f.cj&&f.cj[p]){const q=f.cj[p];i.style.cssText+=`;left:${q[0]*k}px;top:${q[1]*k}px;width:${q[2]*k}px;height:${q[3]*k}px;transform-origin:${-q[0]*k}px ${-q[1]*k}px`}y.appendChild(i);b.appendChild(y);w.appendChild(b);F.appendChild(w);if(op!=null)w.style.opacity=op;return {w,b,y,i,n:p,re:0,corta:PZ[p]?PZ[p][3]:1}};
+ const so=capa('sombra',0),TO=[so],EC=[],ES=[].concat(q.eco||[]);(q.orden||f.pz.map(p=>p[0])).forEach(n=>{const c=ES.find(c=>c.p===n);if(c)(c.ms||[26,48]).slice().reverse().forEach((ms,i)=>{const g=capa(n,0);g.re=ms;g.c=c;g.op=(c.op||[.34,.18]).slice().reverse()[i];EC.push(g);TO.push(g)});TO.push(capa(n))});
+ // lo que en el dibujo va encima de él y no es suyo: se queda en su carta y se quita de enfrente cuando sale
+ const fi=f.fija?capa(f.fija):null;if(q.fo2)fo.style.backgroundImage=`url(${src(f,'fondo2')})`;
+ {const t=fase(vivo);[fo,...TO.concat(fi||[]).map(q=>q.b)].forEach(e=>{try{const a=e.getAnimations()[0];if(a&&t!=null)a.currentTime=t}catch(_){}})}
  if(q.monta)q.monta(S);
  let vivoA=1,pego=0,sono=0,siP,siF;const pega=new Promise(r=>siP=r),fin=new Promise(r=>siF=r),t0=reloj();
  const cuadro=t=>{const [tx,ty,tr]=q.K(t),es0=q.B(t)[3],n=cl((es0-1)/.5);K.style.transform=`translate(${tx*U}px,${ty*U}px) rotate(${tr}deg)`;
   // dentro de la carta no se sale de su ventana; al brincar solo se le tapan las piernas con la parte de abajo
   const M=1600*n,a=cw*.04*(1-n)-M,b=cw-cw*.04*(1-n)+M,y=ch*.03*(1-n)-M,ab=`polygon(${a}px ${y}px,${b}px ${y}px,${b}px ${yb+M}px,${cw*.97}px ${yb+M}px,${cw*.97}px ${yb}px,${cw*.03}px ${yb}px,${cw*.03}px ${yb+M}px,${a}px ${yb+M}px)`,li=n<.03?`polygon(${cw*.04}px ${ch*.03}px,${cw*.96}px ${ch*.03}px,${cw*.96}px ${yb}px,${cw*.04}px ${yb}px)`:'none';
   TO.forEach(g=>{const u=t-g.re,[gx,gy,gr,es]=q.B(u);g.y.style.transform=`translate(${gx*U+cv(u)}px,${gy*U}px) rotate(${gr}deg) scale(${Fl(u)*es},${es})`;if(PZ[g.n]){const z=mz(g.n,u);g.i.style.transform=`matrix(${z[0]},${z[1]},${z[2]},${z[3]},${z[4]*k},${z[5]*k})`}g.w.style.clipPath=g.corta?ab:g.re?'none':li});
-  so.w.style.opacity=n*.9;if(f.luz)F.style.filter=n>.02?`brightness(${1+f.luz*n})`:'';EC.forEach(g=>g.w.style.opacity=t>q.eco.de&&t<q.eco.a?g.op:0);if(q.extra)q.extra(t)};
+  so.w.style.opacity=n*.9;if(f.luz)F.style.filter=n>.02?`brightness(${1+f.luz*n})`:'';EC.forEach(g=>g.w.style.opacity=t>g.c.de&&t<g.c.a?g.op:0);if(fi){fi.w.style.clipPath=`polygon(${cw*.04}px ${ch*.03}px,${cw*.96}px ${ch*.03}px,${cw*.96}px ${yb}px,${cw*.04}px ${yb}px)`;fi.w.style.opacity=1-cl((es0-1.04)/.3)}if(q.extra)q.extra(t)};
  const acaba=()=>{if(!vivoA)return;vivoA=0;if(ACT[o.id]===yo)delete ACT[o.id];if(!pego){pego=1;siP()}S.remove();oc.cancel();siF()},yo={corta:acaba,cuadro};ACT[o.id]=yo;
  cuadro(0);const paso=()=>{if(!vivoA)return;if(!S.isConnected)return acaba();const t=(reloj()-t0)*V;
   // si cae a medio golpe (un contratiro), la figura se va con su carta
   if(!o.carta.isConnected||o.carta.classList.contains('sale')){if(!yo.cae){yo.cae=reloj();if(!pego){pego=1;siP()}}const q=cl((reloj()-yo.cae)/260);S.style.opacity=1-q;if(q>=1)return acaba()}
-  if(!sono&&t>=(q.sale==null?q.PEGA-130:q.sale)){sono=1;if(o.zumba)try{o.zumba()}catch(e){}}if(t>=q.PEGA&&!pego){pego=1;siP()}if(t>=q.CASA)return acaba();cuadro(t);requestAnimationFrame(paso)};requestAnimationFrame(paso);
+  if(!sono&&t>=(q.sale==null?q.PEGA-130:q.sale)){sono=1;if(o.zumba)try{o.zumba()}catch(e){}}if(q.sones&&o.suena)while(q.sones.length&&t>=q.sones[0][0]){const a=q.sones.shift();try{o.suena(a[1],a[2],a[3])}catch(e){}}if(t>=q.PEGA&&!pego){pego=1;siP()}if(t>=q.CASA)return acaba();cuadro(t);requestAnimationFrame(paso)};requestAnimationFrame(paso);
  return {pega,fin,propio:!!q.propio,boca:()=>{if(!q.boca)return null;const p=abs(q.boca[0],q.boca[1],q.PEGA);return {x:p[0]+R.left,y:p[1]+R.top}},PEGA:q.PEGA/V,CASA:q.CASA/V}}
-return {trae,listo,golpe,FIG,CO,ACT,get reloj(){return reloj},set reloj(f){reloj=f}}})();
+// codo o rodilla: dónde poner hombro y codo para que la mano llegue a un punto (todo en medidas del dibujo) · d de qué lado dobla el codo · regresa [giro del hombro, giro del codo]
+const codo=(S,E,M,P,d)=>{const a0=Math.atan2(E[1]-S[1],E[0]-S[0]),b0=Math.atan2(M[1]-E[1],M[0]-E[0]),l1=Math.hypot(E[0]-S[0],E[1]-S[1]),l2=Math.hypot(M[0]-E[0],M[1]-E[1]),x=P[0]-S[0],y=P[1]-S[1],h=Math.max(Math.abs(l1-l2)+1,Math.min(l1+l2-1,Math.hypot(x,y))),t=Math.atan2(y,x),A=Math.acos(Math.max(-1,Math.min(1,(l1*l1+h*h-l2*l2)/(2*l1*h)))),u=t+(d||1)*A,ex=l1*Math.cos(u),ey=l1*Math.sin(u),w=Math.atan2(h*Math.sin(t)-ey,h*Math.cos(t)-ex),N=g=>((g*GR+540)%360+360)%360-180;return [N(u-a0),N(w-b0-(u-a0))]};
+const apunta=(figs,cos)=>{Object.assign(FIG,figs);Object.assign(CO,cos)};
+return {trae,listo,golpe,FIG,CO,ACT,apunta,_:{DIR,cl,L,sal,ent,io,reb,lin,pista,gi,LIM,GR,svg,suelta,codo,garras,terrones},get reloj(){return reloj},set reloj(f){reloj=f}}})();
