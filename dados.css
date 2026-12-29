@@ -484,3 +484,8 @@
 .salFu{-webkit-mask:linear-gradient(#000 66%,#0000 94%);mask:linear-gradient(#000 66%,#0000 94%)}
 .finS{animation:finE .3s var(--fe,0ms) both}.finS b{animation-delay:var(--fe,0ms);animation-fill-mode:both}@keyframes finE{from{opacity:0;visibility:hidden}}
 .salAl{pointer-events:none;filter:brightness(0) invert(1) drop-shadow(0 0 .35em #fff0bd)}
+
+/* v0.99.205 · los momentos de las cartas fuertes: un solo lienzo encima de las cartas (momL), lo que se ve por la mira (momV) y los hoyos de bala que se mueven con la carta (momH) */
+.momL{position:absolute;left:0;top:0;width:100%;height:100%;z-index:46;pointer-events:none}.momV{position:absolute;inset:0;z-index:45;pointer-events:none;opacity:0;overflow:hidden}.momVi{position:absolute;inset:0;will-change:transform}.momVi .ddC{transition:none;cursor:default}
+.ddP:has(>.momL)>.ddGl{z-index:43}
+.momH{position:absolute;transform:translate(-50%,-50%);background:center/contain no-repeat;z-index:60;pointer-events:none}

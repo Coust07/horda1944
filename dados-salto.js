@@ -130,7 +130,7 @@ function golpe(o){const fg=FIG[o.img],f=o.muere&&(o.sinF||!fg||!IM[fg.n]||!IM[fg
  const VT=`polygon(${cw*vx}px ${ch*vy}px,${cw*(1-vx)}px ${ch*vy}px,${cw*(1-vx)}px ${yb}px,${cw*vx}px ${yb}px)`;      // su ventana
  // ---- la coreografía y sus cuentas
  let q=null;const PZ={};f.pz.forEach(p=>PZ[p[0]]=p);
- const Fl=t=>{if(f.vuelta){const a=t<q.CASA/2?(o.ya?-1:pista([[0,1],[70,1],[190,-1]],t)):pista([[0,-1],[q.CASA-250,-1],[q.CASA-130,1]],t);return (vira&&a<0?-1:1)*Math.max(.06,Math.abs(a))}if(!vira)return 1;const a=pista([[0,1],[70,1],[190,-1]],t);return t<q.CASA/2?(Math.abs(a)<.06?.06*(a<0?-1:1):a):pista([[0,-1],[q.CASA-250,-1],[q.CASA-120,1]],t)};
+ const Fl=t=>{if(f.vuelta){const a=t<q.CASA/2?(o.ya?-1:pista([[0,1],[70,1],[190,-1]],t)):pista([[0,-1],[q.CASA-250,-1],[q.CASA-130,1]],t);const gz=q&&q.gira?q.gira(t):1;return (vira&&a<0?-1:1)*Math.max(.06,Math.abs(a))*(Math.abs(gz)<.08?gz<0?-.08:.08:gz)}if(!vira)return 1;const a=pista([[0,1],[70,1],[190,-1]],t);return t<q.CASA/2?(Math.abs(a)<.06?.06*(a<0?-1:1):a):pista([[0,-1],[q.CASA-250,-1],[q.CASA-120,1]],t)};
  const cv=t=>(Fl(t)-1)*(f.ci[0]-W/2)*k;                 // al voltearse, la cintura queda del otro lado de la ventana
  const mz=(n,t)=>{const p=PZ[n],z=q.Z[n],M=z?afin(p[1],z(t)):UNO;return p[2]?por(mz(p[2],t),M):M};
  const rel=(x,[gx,gy,gr,es],fl)=>{const [X,Y]=gi(gr,(x[0]-f.ci[0])*k*fl*es,(x[1]-f.ci[1])*k*es);return [X+ax+cw*vx+f.ci[0]*k+(fl-1)*(f.ci[0]-W/2)*k+gx*U-cw/2,Y+ay+ch*vy+f.ci[1]*k+gy*U-ch/2]};
