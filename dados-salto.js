@@ -3,8 +3,9 @@
 // v0.99.195 · ya no solo zarpazos: cada enemigo trae su propia coreografía (Raúl, 28-dic 16:05: «con enemigos que no usan las garras, para ver cómo se verían los demás ataques de ellos»). Quien no está en FIG ataca como siempre.
 // DSALTO.trae(img) va cargando · DSALTO.listo(img,clase de daño) · DSALTO.golpe({id,carta,blanco,capa,img,tp,vel,modo,zumba}) → {pega,fin,boca,propio}: promesas del golpe y del regreso;
 // v0.99.196 · los mini jefes viven en dados-salto-jefes.js: se apuntan en FIG y CO con DSALTO.apunta. Para ellos: blancos (varios a la vez), suena(nombre,tono,volumen) y tp 'cura' (sobre sí mismo).
+// v0.99.198 · los últimos 13 viven en dados-salto-tropa2.js. nada = piezas que salen de otro dibujo (el fusil en la mano): no se ven más que en el ataque que las usa.
 // v0.99.197 · los demás del mapa 1 viven en dados-salto-tropa.js. Un ataque se puede pedir por su NOMBRE (co['Coz']), no solo por su clase de daño; mi['Coz'] dice hacia dónde queda lo que pega (la mula patea para atrás); propio 2 = trae la marca de todos sus blancos; tp 'cura', 'orden', 'levanta', 'oculta' y 'avanza' son los apoyos.
-//   modo: 'si', 'falla' o 'para' · zumba() se llama cuando sale el golpe (el sonido) · boca() de dónde sale la bala, en la pantalla · propio: ya trae su marca sobre el blanco
+//   modo: 'si', 'falla' o 'para' · zumba() se llama cuando sale el golpe (el sonido) · boca() de dónde sale la bala, en la pantalla · arma: el sonido de su disparo, si no es el Kar98k · propio: ya trae su marca sobre el blanco
 const DSALTO=(()=>{
 const DIR='fx/salto/',W=880,H=660;
 // n archivo · ci cintura (de ahí se dobla) · mira para dónde ve el dibujo (1 derecha, -1 izquierda; 0 de frente: no se voltea) · pz piezas de atrás para adelante: [nombre, articulación, de quién cuelga, 1 = se corta con la orilla de abajo de su ventana]
@@ -134,7 +135,7 @@ function golpe(o){const f=FIG[o.img],m=IM[f.n];if(ACT[o.id])ACT[o.id].corta();
  const C={o,f,m,s,rel,fl:vira?-1:1,dx,dy,U,k,cw,ch,mo,v,R,ox,oy,arte:(x,y)=>[c.left-R.left+cw*.04+ax+x*k,c.top-R.top+ch*.03+ay+y*k],T:(o.blancos||[o.blanco]).filter(Boolean).map(caja),mx:0,my:0,pos,abs,K:t=>q.K(t),azar:()=>{se=(se*48271)%2147483647;return se/2147483647},meta:()=>[v.left-R.left+v.width/2,v.top-R.top+v.height*.4],
   // cuánto hay que girarle la cabeza en su cuello para que vea a la cara de su blanco en el momento t (w = qué tanto, m = tope en la pantalla, u = lo que da el cuello)
   mira:(t,w,m,u)=>{if(!w)return 0;const h=pos(null,[f.ca[0],f.ca[1]-58],t),j=q.K(t),a=dx*U-h[0]-j[0]*U,b=(dy-1.7)*U-h[1]-j[1]*U;return w*LIM(LIM(Math.atan2(-a,Math.max(b,U))*GR,m)-q.B(t)[2]-j[2],u)}};
- q=C.q=CO[cual(f,o.tp,o.nom)](C);if(C.dirige)C.dirige();if(q.toca){const p=pos(q.toca.p,q.toca.pt,q.toca.t),j=q.K(q.toca.t);C.mx=dx+q.toca.a[0]-p[0]/U-j[0];C.my=dy+q.toca.a[1]-p[1]/U-j[1]}
+ q=C.q=CO[cual(f,o.tp,o.nom)](C);(f.nada||[]).forEach(n=>{if(!q.Z[n])q.Z[n]=()=>[0,0,0,.001,.001]});if(C.dirige)C.dirige();if(q.toca){const p=pos(q.toca.p,q.toca.pt,q.toca.t),j=q.K(q.toca.t);C.mx=dx+q.toca.a[0]-p[0]/U-j[0];C.my=dy+q.toca.a[1]-p[1]/U-j[1]}
  // ---- las capas
  const F=document.createElement('div');F.className='salF';K.appendChild(F);
  const capa=(p,op)=>{const w=document.createElement('div'),y=document.createElement('div'),b=document.createElement('div'),i=m[p].cloneNode();w.className='salW';y.className='salY';b.className='salB';y.style.cssText=`left:${ax}px;top:${ay}px;width:${aw}px;height:${ah}px;transform-origin:${f.ci[0]/W*100}% ${f.ci[1]/H*100}%`;i.style.transformOrigin='0 0';if(f.cj&&f.cj[p]){const q=f.cj[p];i.style.cssText+=`;left:${q[0]*k}px;top:${q[1]*k}px;width:${q[2]*k}px;height:${q[3]*k}px;transform-origin:${-q[0]*k}px ${-q[1]*k}px`}y.appendChild(i);b.appendChild(y);w.appendChild(b);F.appendChild(w);if(op!=null)w.style.opacity=op;return {w,b,y,i,n:p,re:0,corta:PZ[p]?PZ[p][3]:1}};
@@ -154,7 +155,7 @@ function golpe(o){const f=FIG[o.img],m=IM[f.n];if(ACT[o.id])ACT[o.id].corta();
   // si cae a medio golpe (un contratiro), la figura se va con su carta
   if(!o.carta.isConnected||o.carta.classList.contains('sale')){if(!yo.cae){yo.cae=reloj();if(!pego){pego=1;siP()}}const q=cl((reloj()-yo.cae)/260);S.style.opacity=1-q;if(q>=1)return acaba()}
   if(!sono&&t>=(q.sale==null?q.PEGA-130:q.sale)){sono=1;if(o.zumba)try{o.zumba()}catch(e){}}if(q.sones&&o.suena)while(q.sones.length&&t>=q.sones[0][0]){const a=q.sones.shift();try{o.suena(a[1],a[2],a[3])}catch(e){}}if(t>=q.PEGA&&!pego){pego=1;siP()}if(t>=q.CASA)return acaba();cuadro(t);requestAnimationFrame(paso)};requestAnimationFrame(paso);
- return {pega,fin,propio:q.propio||0,boca:()=>{if(!q.boca)return null;const p=abs(q.boca[0],q.boca[1],q.PEGA);return {x:p[0]+R.left,y:p[1]+R.top}},PEGA:q.PEGA/V,CASA:q.CASA/V}}
+ return {pega,fin,propio:q.propio||0,arma:q.arma||0,boca:()=>{if(!q.boca)return null;const p=abs(q.boca[0],q.boca[1],q.PEGA);return {x:p[0]+R.left,y:p[1]+R.top}},PEGA:q.PEGA/V,CASA:q.CASA/V}}
 // codo o rodilla: dónde poner hombro y codo para que la mano llegue a un punto (todo en medidas del dibujo) · d de qué lado dobla el codo · regresa [giro del hombro, giro del codo]
 const codo=(S,E,M,P,d)=>{const a0=Math.atan2(E[1]-S[1],E[0]-S[0]),b0=Math.atan2(M[1]-E[1],M[0]-E[0]),l1=Math.hypot(E[0]-S[0],E[1]-S[1]),l2=Math.hypot(M[0]-E[0],M[1]-E[1]),x=P[0]-S[0],y=P[1]-S[1],h=Math.max(Math.abs(l1-l2)+1,Math.min(l1+l2-1,Math.hypot(x,y))),t=Math.atan2(y,x),A=Math.acos(Math.max(-1,Math.min(1,(l1*l1+h*h-l2*l2)/(2*l1*h)))),u=t+(d||1)*A,ex=l1*Math.cos(u),ey=l1*Math.sin(u),w=Math.atan2(h*Math.sin(t)-ey,h*Math.cos(t)-ex),N=g=>((g*GR+540)%360+360)%360-180;return [N(u-a0),N(w-b0-(u-a0))]};
 const apunta=(figs,cos)=>{Object.assign(FIG,figs);Object.assign(CO,cos)};
