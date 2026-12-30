@@ -78,7 +78,7 @@ async def main():
         chk('parado en la casilla a la que llegaste por el atajo, ahora sí se puede regresar por él',[r['a'],True,False] in r['al'],r)
         chk('…y a la casilla de junto que no has pisado no se entra por atrás (sigue igual)',not any(x[0] in r['otros'] and x[1] for x in r['al']),r)
         await ev("CAMP.pintar()");await w(500)
-        t=await ev(f"(()=>{{const n=document.querySelector('#camp .nd[data-n=\"{r['a']}\"]');return n&&[n.dataset.a,(n.querySelector('i.atr')||{{}}).textContent]}})()");chk('en el mapa esa casilla dice REGRESAR y se puede tocar',t==['ir','REGRESAR'],t)
+        t=await ev(f"(()=>{{const n=document.querySelector('#camp .nd[data-n=\"{r['a']}\"]');return n&&[n.dataset.a,(n.querySelector('i.atr')||{{}}).textContent]}})()");chk('en el mapa esa casilla dice VOLVER AQUÍ y se puede tocar',t==['ir','VOLVER AQUÍ'],t)   # hasta la v0.99.208 decía REGRESAR, igual que el botón rojo
         t=await ev(f"(async()=>{{await CAMP.irA('{r['a']}');const P=CAMP.P;return [P.pos,P.rac,!!CAMP.C,CAMP.fase,CAMP.alcanzables().filter(x=>x.n.id==='{r['b']}').map(x=>[!!x.atajo,!!x.atras])]}})()")
         chk('regresar por el atajo cuesta su parada (1 ración), sin pelea, y desde ahí el atajo sigue abierto',t[0]==r['a'] and t[1]==r['rac']-1 and t[2] is False and t[3]=='mapa' and t[4]==[[True,False]],t)
         t=await ev(f"(async()=>{{await CAMP.irA('{r['b']}');return [CAMP.P.pos,!!CAMP.C,CAMP.fase]}})()");chk('volver a tomarlo ya no trae emboscada: la casilla está limpia y se cruza',t==[r['b'],False,'mapa'],t)

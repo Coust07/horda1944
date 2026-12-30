@@ -5456,6 +5456,7 @@ horda=barajaHorda();pintarHorda();
 window.HORDA={get sonido(){return sonido},get ctxSon(){paqCarga();return ac},comic:(s,m,h)=>comicMapa(s,m,h),montaje:()=>montajeC1(),union:ETAPA1,irLugar:d=>irLugar(d),irA:id=>irA(id),corte:f=>corte(f),mesa:()=>pantalla('cuartel'),enMesa:()=>pantallaAct==='cuartel',lugarN:d=>{const i=LUGARES.indexOf(pantallaAct),n=LUGAR_N[LUGARES[(i+d+LUGARES.length)%LUGARES.length]]||['',''];return [n[0].replace('MESA DE JUEGO','MESA'),n[1].replace('CARD TABLE','TABLE')]},alCerrar:()=>{pintarSeguir();if(pantallaAct==='cuartel'&&uniOn()&&$('cuartel').classList.contains('on')){cuaSync();uniBotones();medirCuartel()}},MARCOS,marcoLibre,marcoDe,marcoSel:()=>marcoSel,FILO,RAR,VENTA,C_MUN10,C_MUN20,C_CUCHILLO,C_COLT,C_REAB,ARMA_HEROE,ZOMBIS,HEROES,OBJ,SON_ARMA,ARTE,DEMONIOS,lineaDem,frente,frenteEne,esc,sfx,sonZ,sonarMus,sDesliz,sGolpe,sVuelta,voz,vozTramo,precargaVoz,VE_ANOM,vozLibre:()=>!(vozActual&&!vozActual.paused&&!vozActual.ended)};
 }
 </script>
+<script src="peloton-mapa.js"></script>
 <script src="campana.js"></script>
 <script>
 // PROBAR ENEMIGOS (26-dic-2026): el único lugar de pruebas. Escoges enemigos, armas tu baraja y peleas; no toca tu campaña
