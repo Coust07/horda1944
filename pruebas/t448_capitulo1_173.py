@@ -71,7 +71,7 @@ async def main():
         chk('vuelven al búnker con él: día 2, ya son cuatro, 22 cartas',e['dia']==2 and e['fase']=='bunker' and e['n']==3 and e['mazo']==22 and 'Russo' in e['nota'],e)
         # --- 3. nadie del grupo muere en el mapa 1 ---
         chk('en el mapa 1 su ficha va marcada para no morir',e['s']['dd']==1 and await ev("CAMP.P.plantel.every(s=>CAMP.ddSold(s).inm===1)"))
-        await ev("CAMP.T.cmFr=0;0");await ev(GANA%"['Thomas Miller','Eddie Russo']");await w(500)
+        await ev("CAMP.T.cmFr=0;CAMP.P.plantel.forEach(s=>s.car=null);0");await ev(GANA%"['Thomas Miller','Eddie Russo']");await w(500)
         chk('aunque la pelea los dé por muertos, Miller y Russo siguen vivos con 1 de vida',await ev("CAMP.P.plantel.filter(s=>!s.caido).length")==3 and await ev("CAMP.P.plantel.find(s=>s.nom==='Thomas Miller').hp")==1,await ev("CAMP.P.plantel.map(s=>[s.nom,s.caido,s.hp])"))
         chk('la infección de la tropa ya no existe: nadie la trae después de pelear',await ev("CAMP.P.plantel.every(s=>!s.inf)"),await ev("CAMP.P.plantel.map(s=>s.inf)"))
         await premio();inf0=await ev("CAMP.P.inf");await ev("CAMP.regresar(false)");await w(700)

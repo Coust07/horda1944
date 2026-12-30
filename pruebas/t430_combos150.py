@@ -14,7 +14,7 @@ async def main():
         await c.add_init_script("try{localStorage.setItem('horda1944_idioma','es')}catch(e){}")
         await g.goto('http://localhost:8766/index.html',wait_until='domcontentloaded');await w(1800);await ev("document.querySelector('#intro')?.remove();DADOS.abre();DADOS.ojos=0;DADOS.cfg.L=['Oficial infectado','Caminante','Bruto','Rezagado'];DADOS.pinta();0")
         # ================= las cartas =================
-        r=await ev("[Object.keys(DD_CARTAS).length,DD_FAM.map(f=>DD_DE(f).length),%s.filter(k=>!DD_CARTAS[k]),Object.values(DD_CARTAS).filter(c=>/undefined|NaN/.test(MANOD.naipe(c))||!MANOD.naipe(c).match(/<span[^>]*>([^<]+)</)).map(c=>c.id),new Set(Object.values(DD_CARTAS).map(c=>c.n)).size]"%json.dumps(N12))
+        r=await ev("[Object.keys(DD_CARTAS).length,DD_FAM.map(f=>DD_DE(f).length),%s.filter(k=>!DD_CARTAS[k]),Object.values(DD_CARTAS).filter(c=>/undefined|NaN/.test(MANOD.naipe(c))||!MANOD.naipe(c).match(/<span[^>]*>(?:<s [^>]*>)?([^<]+)</)).map(c=>c.id),new Set(Object.values(DD_CARTAS).map(c=>c.n)).size]"%json.dumps(N12))
         chk('181 cartas: las 146 de la v0.99.155 (90 de antes, 12 de combos, 8 raras de familia y 36 de la 155) y las 35 de la v0.99.159, todas con su tira y sin nombre repetido',r==[181,[17,17,17,16,22,44],[],[],181],r)
         r=await ev("Promise.all(%s.map(k=>new Promise(s=>{const i=new Image();i.onload=()=>s(i.naturalWidth===1320&&i.naturalHeight===600?0:k+' '+i.naturalWidth);i.onerror=()=>s(k);i.src='c-'+DD_CARTAS[k].img+'.jpg'}))).then(L=>L.filter(Boolean))"%json.dumps(N12));chk('las 12 con el dibujo de Raúl, recortado a 1320×600',r==[],r)
         r=await ev("[%s.map(k=>DD_ORI[k]).join(''),%s.map(k=>DD_RAREZA(k)[1]),DD_RAREZA('cabeza')[1],DD_RAREZA('fila2')[1],DD_RAREZA('mk2')[1],DD_TOPE(DD_CARTAS.naves)]"%(json.dumps(N12),json.dumps(N12)))
@@ -130,7 +130,7 @@ window.prom=async(f,n)=>{let t=0;for(let i=0;i<n;i++)t+=await f();return t/n};0"
         await ev("(()=>{const D=DADOS.D,A=DADOS._;D.mano=['cmarcada','apecho','lomio','cabeza','abrir'].map(k=>A.copia(k));DADOS.pinta()})()");await w(300)
         await ev("(()=>{const D=DADOS.D,u=D.u.find(u=>u.n==='Sánchez');u.rap=0;u.voz=D.ronda;u.roba1=0;DADOS.pinta()})()");await w(300)
         i=await ev("DADOS.D.mano.findIndex(c=>c.id==='cmarcada')");await g.locator('.mn .ddA').nth(i).click();await w(300);await g.click('.ba [data-dd="usa"]');await w(300)
-        j=await ev("[...document.querySelectorAll('.pk .lm [data-pk]')].findIndex(e=>e.innerText.includes('Tiro a la cabeza'))");await g.locator('.pk .lm [data-pk]').nth(j).click();await w(150);await g.locator('.pk .lm [data-pk]').nth(0 if j else 1).click();await w(150)
+        j=await ev("[...document.querySelectorAll('.pk .lm [data-pk]')].findIndex(e=>e.innerText.replace(/\\s+/g,' ').includes('Tiro a la cabeza'))");await g.locator('.pk .lm [data-pk]').nth(j).click();await w(150);await g.locator('.pk .lm [data-pk]').nth(0 if j else 1).click();await w(150)
         r=await ev("[document.querySelectorAll('.pk .lm .ve').length,document.querySelector('.pk .pkb .fi').innerText]");chk('Carta marcada deja escoger una sola: la segunda que tocas cambia la elección',r==[1,'MARCAR'],r)
         await g.locator('.pk .lm [data-pk]').nth(j).click();await w(150);await g.click('.pk [data-pk=ok]')
         for _ in range(80):
