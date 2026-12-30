@@ -74,7 +74,7 @@ async def coreo(b):
                 ac=O.index(next(x for x in O if x!=n))
                 for lado in((('der','izq') if nom=='pantalla' else ('der',)) if a==1 else ('',)):
                     pone,un=([ac,O.index(n)],['Sánchez']) if lado=='izq' else ([O.index(n),ac],['Luján'] if a==1 else a)
-                    await ev(PON,[pone,[1,1] if ti=='g' else [0,0],FR]);await w(520);r=await ev(GOLPE,[n,un,'si',tp,na,[920,1000,1080,1160,1260,1340,1420,1500,1580,1660] if tp=='bala' and ti=='s' else []]);L=r['L'];Z=[x for x in L[-3:] if not x.get('no')]
+                    await ev(PON,[pone,[1,1] if ti=='g' else [0,0],FR]);await w(520);await g.wait_for_function("!document.querySelector('.salC')");r=await ev(GOLPE,[n,un,'si',tp,na,[920,1000,1080,1160,1260,1340,1420,1500,1580,1660] if tp=='bala' and ti=='s' else []]);L=r['L'];Z=[x for x in L[-3:] if not x.get('no')]
                     chk(f"{nom}: {n} · «{na}»{' a su izquierda' if lado=='izq' else ''} · su carta se esconde, él se sale y al terminar todo queda como estaba",all(x.get('op')=='0' for x in L if not x.get('no')) and L[0]['fuera']<.12 and max(x['fuera'] for x in L if not x.get('no'))>(.05 if na in('Se pierde en el humo',) else .12) and r['PEGA']<=r['pega']<=r['PEGA']+20 and r['fin']>r['CASA'] and r['queda']==0 and r['op']=='1' and r['act']==0,r)
                     if tp=='bala' and ti=='b':chk(f"{nom}: {n} · «{na}»{' a su izquierda' if lado=='izq' else ''} · dice de dónde sale la bala",isinstance(r.get('boca'),list),r.get('boca'))
                     elif tp=='expl':chk(f"{nom}: {n} · «{na}» · lo que avienta cae sobre ellos antes de que truene",any(x['llega'][(len(un)-1)//2] and x['n']>0 for x in L if not x.get('no') and .7*r['PEGA']<x['t']<r['PEGA']),L)

@@ -1,7 +1,7 @@
 # t474 · v0.99.205 · CADA CARTA FUERTE CON SU MOMENTO, LO QUE SE AVIENTA VA PINTADO Y LA VENDA SE VE. Raúl, 29-dic 13:01: «dale» (puntos 3, 4 y 5 de la auditoría de animaciones).
 #   1) todas las cartas de ataque (menos el cepo, el gancho, el lazo, el agua bendita y el exorcismo, que ya tenían lo suyo) hacen su momento: empieza, pega, acaba y no deja nada en pantalla;
 #   2) es solo dibujo: con los mismos dados, la vida, las distancias, los estados y lo que dice el registro quedan idénticos con el momento y sin él, le pegue, falle o lo mate;
-#   3) Grimaldo, que tiene su dibujo de espaldas, tira él mismo con el fusil; los demás sacan el arma de la carta;
+#   3) Grimaldo, que tiene su dibujo de espaldas, tira él mismo con el fusil; los demás sacan el arma de la carta (desde la v0.99.208 El Viejo pega con su pala y Grimaldo con la bayoneta, por su propia mano);
 #   4) curar: la venda da sus vueltas y el número sale cuando se aprieta; también la ronda, el hospital y el que estaba caído;
 #   5) si no han bajado los dibujos o se pidió menos movimiento, se ve como antes; en RÁPIDO corre más; los dibujos van sin pérdida.
 # Corre contra :8766 (o el puerto que se le pase). t474 … <puerto> <parte>: 1 = todas, le pegan · 2 = fallan · 3 = matan · 4 = curar, lo que espera y lo que falta · 5 = teléfono y RÁPIDO; sin parte, todas.
@@ -14,6 +14,7 @@ def chk(n,c,x=''):
     (OK if c else MAL).append(n);print('ok ' if c else 'MAL',n,'' if c else '· '+str(x)[:1200],flush=True)
 SUYO={'gancho','exor','aguab','cepo','lomio'}   # los que ya tenían lo suyo (soga, luz, cepo) y no se tocan
 QUIEN={'springfield':'Kaminski','escopeta':'Dupree','viuda':'Dupree','pala':'El Viejo','pico':'El Viejo','lanza':'El Viejo','bar':'Miller','carabina':'Miller','pistola':'Miller','bazuca':'Miller','garand':'Sánchez'}
+SUYA={('palazo','El Viejo'),('pcab','El Viejo'),('bayo','Sánchez')}   # v0.99.208: las da él mismo con lo que trae en la mano
 # a quién va cada una de las que no son un ataque directo: z = a una zona, o = a un enemigo
 APO={'cegadora':'z','tquemada':'z','panico':'z','beng':'z','carnada':'o','brasas':'z','nido':'u'}
 LUEGO={'vigila','guardia','puerta','fuego','barrera','regalo','pegajosa','nido'}  # pegan después, en el turno de otro
@@ -79,7 +80,9 @@ async def ronda(b,que):
                 TI.append(round(m[0][2]*1.8))
                 if not m[0][2] or m[0][2]*1.8>2600:lento.append((x['id'],un,m[0]))
                 if x['m'].get('fu') and x['m'].get('f')!='llama' and un=='Sánchez' and que=='pega' and not r['nue']:R.append((x['id'],'Grimaldo no tiró él'))
-                if x['m'].get('ar') and not(x['m'].get('fu') and un=='Sánchez') and not r['ar'] and x['id']!='torre':R.append((x['id'],un,'no sacó su arma'))
+                if (x['id'],un) in SUYA:
+                    if r['ar'] or not r['nue']:R.append((x['id'],un,'no la dio él mismo',r['ar'],r['nue']))
+                elif x['m'].get('ar') and not(x['m'].get('fu') and un=='Sánchez') and not r['ar'] and x['id']!='torre':R.append((x['id'],un,'no sacó su arma'))
             if que=='mata' and r['ha'][0]>0 and x['k']=='atq':R.append((x['id'],un,'no lo mató',r['ha']))
             if que=='falla' and x['k']=='atq' and x['id']!='perfor' and r['ha'][0]!=400:R.append((x['id'],un,'falló y le quitó',r['ha']))   # la perforante le baja la defensa: con un 2 le entra
     Q={'pega':'le pegan','falla':'fallan','mata':'lo matan'}[que]
@@ -135,7 +138,7 @@ async def chicos(b):
                 if r['er'] or any(r['queda']) or not m:R.append((id,v,r))
                 else:t.append(m[0][2])
             T[id]=t
-            if len(t)==2 and not 1.35<t[0]/t[1]<2.4:R.append((id,'RÁPIDO',t))
+            if len(t)==2 and not 1.35<t[0]/t[1]<(2.9 if id=='pcab' else 2.4):R.append((id,'RÁPIDO',t))   # pcab ya la da él con su figura: a 1920x1080 esta máquina la pinta despacio (con reloj a mano son 448 y 256)
         d=await g.evaluate("()=>{const e=document.querySelector('.ddP');return [document.documentElement.scrollWidth>innerWidth+1,document.documentElement.scrollHeight>innerHeight+1]}")
         chk(f'en {n} se ven igual, en RÁPIDO corren más {T} y no se sale nada de la pantalla',not R and not E and not any(d),[R,E,d]);await c.close()
 async def main():

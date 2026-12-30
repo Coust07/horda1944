@@ -3,7 +3,7 @@
 // Las armas salieron de los dibujos de Raúl (la Ithaca, el Springfield con mira, el BAR, la Viuda, la bazuca y su cohete…): fx/mom/, las corta /home/claude/momentos/armas.py. Lo que no estaba dibujado (pico, venda limpia) lo hace props205.py.
 // Cómo está hecho: un solo lienzo encima de las cartas; cada cosa que se mueve es una función del tiempo (pon) y cada momento es un guion con esperas (esp). Usa el reloj de DSALTO.
 // DMOM.trae(cartas) baja lo suyo · sabe(a) ya está abajo · saca(o) el arma sale y apunta mientras caen los dados · ataca(o) y zona(o) → {pega,fin,re} · cura(o) la venda · reac(o) cómo se duele el que lo recibe · baja(id) guarda el arma · corta(id)
-// o: {a,id,carta,blanco,L,x,y,capa,em,vel,falla,para,cri,rg,nue (ya tiene su dibujo de espaldas),tira(),nuestro(),so(nombre,tono,volumen),tiembla,boom,toca(i)}
+// o: {a,id,carta,blanco,L,x,y,capa,em,vel,falla,para,cri,rg,nue (ya tiene su dibujo de espaldas),suya() (v0.99.208: pega él con su propia pala: aquí nada más va lo que le hace al otro),tira(),nuestro(),so(nombre,tono,volumen),tiembla,boom,toca(i)}
 const DMOM=(()=>{if(typeof DSALTO==='undefined'||!DSALTO._.poses)return null;
 const {cl,L,sal,ent,io,reb,pista,entre}=DSALTO._,PI=Math.PI,sen=Math.sin,cos=Math.cos,abs=Math.abs,hyp=Math.hypot,at=Math.atan2,GR=180/PI,az=(a,b)=>a+Math.random()*(b-a),lin=t=>t;
 const RAPIDO=v=>v<=1?1:v<=2?1.4:1.8,rel=()=>DSALTO.reloj();
@@ -206,6 +206,7 @@ pegado:{f:async(E,m,pega)=>{const {o,em:e,B}=E,p={x:B.x+(E.A.x-B.x)*.06,y:B.y+B.
  pega();await esp(m.dos?420:250);if(m.dos&&!E.fa){pon(t=>{w.ab=reb(Math.min(1,t/150))},170);o.so('recarga',.95,.6);await esp(200)}suelta(E,w)}},
 // ---- lo que se levanta y se deja caer: pala, pico ----
 encima:{f:async(E,m,pega)=>{const {o,em:e,B}=E,h=cabeza(o,B),s=E.A.x<B.x-e*2?-1:E.A.x>B.x+e*2?1:B.x<P.clientWidth*.5?1:-1,H={x:h.x+(E.fa?s*e*4.9:0),y:m.k2?h.y+e*1.1:Math.max(B.t+B.h*.05,h.y-e*1.5)+(E.fa?B.h*.62:0)};
+ {const g=!m.k2&&o.suya&&o.suya();if(g){await g.pega;if(!E.fa){o.so('g-hueso',.9,1);o.so(m.s||'g-pesada',.95,1);o.tiembla(m.tb||.8,340);estalla(H.x,H.y,e*7,130);chisp(H.x,H.y,{em:e,n:9,v:26,ms:230});brota(H.x,H.y,{em:e,n:10,k:'gota',v:18,w:.7,ab:2.8});nube('polvo',B.x,B.t+B.h,{em:e,n:5,v:3.6,w:2.5,o:.7,an:-PI/2,ab:2.6})}pega();await g.fin;return}}
  let w=AF[o.id];if(!w||!w.vivo){w=AF[o.id]=arma(m.ar,E);w.a={x:E.A.x,y:E.A.y,g:-PI/2,e:.4,o:0}}w.nueva=0;w.fl=w.fy=m.ar==='pico'?-s:1;
  // con la punta en el blanco: a qué ángulo queda el mango y desde dónde
  const gF=s>0?PI+.10:-.10,g1=s>0?gF+2.55:gF-2.55,d=w.d,g0=(d.g0||0)/GR,X=(d.mu[0]-d.ag[0])*w.s0,Y=(d.mu[1]-d.ag[1])*w.s0,a=X*cos(-g0)-Y*sen(-g0),b=(X*sen(-g0)+Y*cos(-g0))*w.fl,pv=(g,p)=>({x:p.x-(a*cos(g)-b*sen(g)),y:p.y-(a*sen(g)+b*cos(g))}),F=pv(gF,H),ar={x:F.x+s*e*.9,y:F.y+e*(m.ar==='pico'?.2:1.2)};
@@ -216,12 +217,16 @@ encima:{f:async(E,m,pega)=>{const {o,em:e,B}=E,h=cabeza(o,B),s=E.A.x<B.x-e*2?-1:
   if(m.k2){await esp(150);for(let i=0;i<2;i++){w.va({g:gF+(s>0?.13:-.13)},55,sal);await esp(60);o.so('g-para',1.5,.25);w.va({g:gF},45,sal);await esp(50)}chisp(H.x,H.y,{em:e,n:6,v:18});brota(B.l+B.w*.93,B.t+B.h*.07,{em:e,n:8,k:'#8fb4d6',v:13,w:.6,ms:620});o.so('g-metralla',1.3,.35)}else await esp(65)}
  w.raya=null;w.va({g:gF+(s>0?.42:-.42),x:F.x+s*e*.9,y:F.y+e*.2},130,sal);await esp(m.k2?120:170);suelta(E,w)}},
 // ---- palazo parejo: le cruza la cara de lado ----
-cruza:{f:async(E,m,pega)=>{const {o,em:e,B}=E,s=E.A.x<=B.x?1:-1,c={x:B.x+(E.fa?-s*e*1.4:0),y:B.y-B.h*(m.bajo?-.34:.1)+(E.fa?e*4.6:0)};let w=AF[o.id];if(!w||!w.vivo){w=AF[o.id]=arma(m.ar,E);w.a={x:E.A.x,y:E.A.y,g:-PI/2,e:.4,o:0}}w.nueva=0;w.fl=w.fy=s;
+cruza:{f:async(E,m,pega)=>{const {o,em:e,B}=E,s=E.A.x<=B.x?1:-1,c={x:B.x+(E.fa?-s*e*1.4:0),y:B.y-B.h*(m.bajo?-.34:.1)+(E.fa?e*4.6:0)};
+ {const g=o.suya&&o.suya();if(g){await g.pega;if(!E.fa){o.so(m.s||'g-pesada',1,1);o.so('g-hueso',1.05,.7);o.tiembla(.6,280);estalla(c.x,c.y,e*6.2,130);brota(c.x,c.y,{em:e,n:9,k:'gota',an:s>0?-.3:PI+.3,ab:1.2,v:22,w:.7});nube('polvo',B.x,B.t+B.h,{em:e,n:3,v:3,w:2.2,o:.6,an:s>0?0:PI,ab:.7})}pega();await g.fin;return}}
+ let w=AF[o.id];if(!w||!w.vivo){w=AF[o.id]=arma(m.ar,E);w.a={x:E.A.x,y:E.A.y,g:-PI/2,e:.4,o:0}}w.nueva=0;w.fl=w.fy=s;
  const pv={x:c.x-s*e*(m.bajo?.8:.4),y:c.y+w.lar*.86},g0=-PI/2-s*1.75,gc=-PI/2,g1=-PI/2+s*1.5;w.va({...pv,x:pv.x-s*e,g:g0,e:1,o:1},m.sube||220,sal);await esp(m.sube||220);w.va({x:pv.x-s*e*1.5,g:g0-s*.25},110,sal);await esp(115);o.so('g-aire',.9,.9);w.raya=m.ar==='pala'?[60,190]:[330,40];{const n0=w.a.g,q=((g1-n0)*s%(2*PI)+2*PI)%(2*PI);w.va({x:pv.x+s*e*1.4,g:n0+s*q},150,lin,{largo:1})}await esp(82);
  if(E.fa){nube('polvo',c.x,c.y,{em:e,n:3,v:2,w:2,o:.6});pega()}else{o.so(m.s||'g-pesada',1,1);o.so('g-hueso',1.05,.7);o.tiembla(.5,260);estalla(c.x,c.y,e*(m.bajo?4.6:5.8),130);brota(c.x,c.y,{em:e,n:8,k:'gota',an:s>0?-.3:PI+.3,ab:1.2,v:22,w:.7});if(m.bajo)nube('polvo',B.x,B.t+B.h,{em:e,n:5,v:3.4,w:2.4,o:.75,an:s>0?0:PI,ab:.7});pega()}
  await esp(110);w.raya=null;await esp(90);suelta(E,w)}},
 // ---- estocada: la bayoneta entra, se queda y sale ----
-estoca:{f:async(E,m,pega)=>{const {o,em:e,B}=E,la=E.A.x<=B.x?-1:1;if(abs(E.A.x-B.x)<e*7)E.A={...E.A,x:B.x+la*e*7};const p={x:B.x+(E.fa?(E.A.x<=B.x?-1:1)*e*4.7:0),y:B.y-B.h*.02},w=toma(E,m,p,3.6,200);await esp(200);const q=apunta(w,E,p,-1.7),u=[cos(q.g),sen(q.g)];w.va({...q,x:q.x-u[0]*e*6.4,y:q.y-u[1]*e*6.4,g:q.g-q.fl*.05},130,sal);await esp(150);o.so(w.d.s==='arma-garand'?'arma-bayoneta':'g-filo',1,.9);w.raya=[500,60];w.va(q,72,ent);await esp(74);w.raya=null;
+estoca:{f:async(E,m,pega)=>{const {o,em:e,B}=E,la=E.A.x<=B.x?-1:1;if(abs(E.A.x-B.x)<e*7)E.A={...E.A,x:B.x+la*e*7};const p={x:B.x+(E.fa?(E.A.x<=B.x?-1:1)*e*4.7:0),y:B.y-B.h*.02};
+ {const g=o.suya&&o.suya();if(g){await g.pega;if(!E.fa){const q=g.C.ux||0,r=g.C.uy||0,an=at(r,q),x=p.x-q*e*.6,y=p.y-r*e*.6;o.so('z-carne',1,.9);o.tiembla(.4,230);estalla(x,y,e*4.4,110);brota(x,y,{em:e,n:7,k:'gota',an,ab:1,v:18,w:.6});pega();await esp(210);brota(x,y,{em:e,n:11,k:'gota',an:an+PI,ab:1.1,v:17,w:.75})}else pega();await g.fin;return}}
+ const w=toma(E,m,p,3.6,200);await esp(200);const q=apunta(w,E,p,-1.7),u=[cos(q.g),sen(q.g)];w.va({...q,x:q.x-u[0]*e*6.4,y:q.y-u[1]*e*6.4,g:q.g-q.fl*.05},130,sal);await esp(150);o.so(w.d.s==='arma-garand'?'arma-bayoneta':'g-filo',1,.9);w.raya=[500,60];w.va(q,72,ent);await esp(74);w.raya=null;
  if(E.fa){o.so('g-aire',1.1,.6);pega();await esp(110)}else{o.so('z-carne',1,.9);o.tiembla(.35,220);estalla(p.x-u[0]*e*1.7,p.y-u[1]*e*1.7,e*3.6,110);brota(p.x,p.y,{em:e,n:7,k:'gota',an:q.g,ab:1,v:18,w:.6});pega();await esp(120);w.va({x:q.x+u[0]*e*.45,y:q.y+u[1]*e*.45,g:q.g+q.fl*.05},70,sal);await esp(90);brota(p.x-u[0]*e*1.6,p.y-u[1]*e*1.6,{em:e,n:10,k:'gota',an:q.g+PI,ab:1.1,v:17,w:.75,dl:30})}
  w.va({x:q.x-u[0]*e*5,y:q.y-u[1]*e*5},120,sal);await esp(150);suelta(E,w)}},
 // ---- culatazo: la escopeta da la vuelta y entra con la culata ----
