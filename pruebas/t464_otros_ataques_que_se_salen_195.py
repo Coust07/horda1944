@@ -57,7 +57,7 @@ async def main():
     chk('la versión es la 0.99.195 o posterior',int(re.search(r"const VERSION='0\.99\.(\d+)'",s).group(1))>=195)
     j=open(JUEGO+'/dados-salto.js',encoding='utf8').read();T={}
     for l in re.findall(r"^'z-[^\n]+$",j,re.M):
-        n=re.search(r"n:'([^']+)'",l).group(1);T[n]=[n+'-'+p for p in ['sombra','fondo']+re.findall(r"\['([a-z-]+)'[,\]]",l.split('pz:')[1].split('co:')[0])]+re.findall(r"'([^']+)'",(re.search(r"ex:\[([^\]]*)\]",l) or ['',''])[1])
+        n=re.search(r"n:'([^']+)'",l).group(1);T[n]=[n+'-'+p for p in ['sombra','fondo']+re.findall(r"\['([a-z-]+)'[,\]]",l.split('pz:')[1].split('co:')[0])]+[x for x in re.findall(r"'([^']+)'",(re.search(r"ex:\[([^\]]*)\]",l) or ['',''])[1]) if '/' not in x]
     HAY={f[:-5] for f in os.listdir(JUEGO+'/fx/salto') if f.endswith('.webp')};PIDE={x for v in T.values() for x in v};SUYO={h for h in HAY if h.startswith(tuple(n+'-' for n in T))}
     chk('las piezas de los seis están completas y no sobra ninguna suya',len(T)>=6 and PIDE<=HAY and SUYO<=PIDE,[sorted(PIDE-HAY),sorted(SUYO-PIDE)])
     m={x:webp(f'{JUEGO}/fx/salto/{x}.webp') for x in sorted(HAY)};chk('ninguna va comprimida con pérdida',all(v[0] for v in m.values()),{k:v for k,v in m.items() if not v[0]})

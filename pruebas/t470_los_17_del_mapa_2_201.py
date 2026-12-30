@@ -6,6 +6,7 @@
 #   4) si se cierra a medias no deja nada; con menos movimiento o sin las piezas, atacan como siempre;
 #   5) a NINGÚN enemigo que pueda salir en el mapa 1 le falta un ataque por actuar, tampoco a los que se asoman del 2.
 # Corre contra :8766 (o el puerto que se le pase). t470 … <puerto> <parte>: 1 = coreografías, 2 = pelea; sin parte, las dos.
+# v0.99.207: si el tiro de regreso lo mata, su caída (sin nombre) no cuenta como ataque; y al que le dan la orden no le sale un 1 natural.
 # v0.99.204: con parry el enemigo ya viene en camino («si») y, si se lo paran, ahí mismo cambia a «para»; al que dispara le rebota la bala.
 import asyncio,os,re,sys,struct
 from playwright.async_api import async_playwright
@@ -40,7 +41,7 @@ GOLPE="""async([nz,L,modo,tp,nom,T])=>{const D=DADOS.D,z=D.z.find(z=>z.n===nz),U
 PEGA="""async([nz,q,f,un,par])=>{const D=DADOS.D,A=DADOS._,z=D.z.find(z=>z.n===nz),u=D.u.find(u=>u.n===un),ot=D.z.find(x=>x!==z);D.corta=0;D.u.forEach(u=>{u.hp=u.max;u.est={};u.oculto=0});D.z.forEach(z=>{z.est={};z.oc=0;z.hp=z.max});const h=z.f.hab.find(h=>h.n===q),a=z.f.atq.find(a=>a.n===q);if(h&&h.g==='cura')ot.hp=Math.round(ot.max*.3);
  let mu=null;if(h&&h.g==='levanta'){mu=ot;mu.hp=0;mu.lev=0;D.muertos=[mu.id];DADOS.pinta();await new Promise(r=>setTimeout(r,200))}const di=D.z.map(z=>z.dist),h0=ot.hp;__L.length=0;if(f)DADOS.forza(f);if(par){DADOS.refl=1;A.parBot=()=>0}let vio=0,ma=0;const iv=setInterval(()=>{const s=document.querySelector('.salC');if(s){vio++;const e=document.querySelector(`.ddC[data-id="${__L[0]?__L[0].id:z.id}"]`);if(__L.length===1&&e&&getComputedStyle(e).opacity!=='0')ma++}},12);
  const mr=Math.random;if(h&&!h.g)Math.random=()=>.3+.69*mr();const er=await (h?(h.g?A.apoyaZ(z,h):A.areaZ(z,h)):A.pega(z,a,{u,re:1})).then(()=>0,e=>String(e));Math.random=mr;if(par){A.parBot=null;DADOS.refl=0}const para=mu?document.querySelector(`.ddC[data-id="${mu.id}"]`):null;await new Promise(r=>setTimeout(r,2300));clearInterval(iv);
- return {L:__L.map(q=>[q.nom,q.modo,q.tp,(q.blancos||[]).length]),h:u.max-u.hp,co:D.corta||0,cuantos:D.u.filter(u=>u.hp<u.max).length,cura:ot.hp-h0,oc:z.oc,bl:D.z.filter(q=>q.bl===z.id).length,vivo:mu?mu.hp:0,esta:para?1:0,avanzo:D.z.some((z,i)=>z.dist<di[i]),vio,ma,queda:document.querySelectorAll('.salC').length,op:[...document.querySelectorAll('.ddC')].filter(e=>getComputedStyle(e).opacity==='0').length,er}}"""
+ return {L:__L.filter(q=>q.nom).map(q=>[q.nom,q.modo,q.tp,(q.blancos||[]).length]),h:u.max-u.hp,co:D.corta||0,cuantos:D.u.filter(u=>u.hp<u.max).length,cura:ot.hp-h0,oc:z.oc,bl:D.z.filter(q=>q.bl===z.id).length,vivo:mu?mu.hp:0,esta:para?1:0,avanzo:D.z.some((z,i)=>z.dist<di[i]),vio,ma,queda:document.querySelectorAll('.salC').length,op:[...document.querySelectorAll('.ddC')].filter(e=>getComputedStyle(e).opacity==='0').length,er}}"""
 async def abre(b,vp,**k):
     c=await b.new_context(viewport=vp,**k);g=await c.new_page();E=[];g.on('pageerror',lambda e:E.append(str(e)[:300]))
     await c.add_init_script("try{localStorage.setItem('horda1944_idioma','es');localStorage.setItem('nmd_tuto','{\"todo\":1}');localStorage.setItem('nmd1944_parry_visto',JSON.stringify({n:2}))}catch(e){}")
@@ -93,11 +94,11 @@ async def enpelea(b):
                 r=[await ev(PEGA,[n,na,f,'Dupree',0]) for f in([15],[2])]+[await ev(PEGA,[n,na,[15],'Dupree',1])]
                 chk(f'en la pelea: {n} · «{na}» · si le da quita vida, si falla no, y con parry exacto tampoco; siempre se ve y no queda nada colgado',[[q[:2] for q in x['L']] for x in r]==[[[na,'si']],[[na,'falla']],[[na,'si']] if tp=='bala' else [[na,'si'],[na,'para']]] and r[0]['h']>0 and r[1]['h']==r[2]['h']==0 and all(x['vio']>3 and x['ma']==0 and x['queda']==0 and x['op']==0 and not x['er'] for x in r),r)
             else:
-                r=await ev(PEGA,[n,na,None,'Dupree',0]);cu=1 if a==1 else len(a) if isinstance(a,list) else 0;L=r['L']
+                r=await ev(PEGA,[n,na,[15] if tp=='orden' else None,'Dupree',0]);cu=1 if a==1 else len(a) if isinstance(a,list) else 0;L=r['L']
                 hizo={'cura':r['cura']>0,'orden':len(L)==2,'levanta':r['vivo']>0 and r['esta']==1,'oculta':r['oc']==1,'avanza':r['avanzo'],'blinda':r['bl']>=1,'corta':r['co']==1}.get(tp,r['cuantos']==(0 if na in SINDA else cu))
                 chk(f"en la pelea: {n} · «{na}» se actúa y {'hace lo suyo' if ti=='g' or na in SINDA else 'hace su daño a %d'%cu}",len(L)==(2 if tp=='orden' else 1) and L[0][:3]==[na,'si',tp] and (ti=='g' or L[0][3]==cu) and hizo and r['vio']>3 and r['ma']==0 and r['queda']==0 and r['op']==0 and not r['er'],r)
         chk(f'en la pelea: sin errores de página con {", ".join(Q)}',not E,E);await c.close()
-    c,g,E=await abre(b,dict(width=1280,height=720));await pelea(g,[COR,SAR,OFI,USU])
+    c,g,E=await abre(b,dict(width=1280,height=720));await pelea(g,[COR,SAR,OFI,USU]);await g.wait_for_function("!document.querySelector('.salC')")
     r=await g.evaluate("""()=>{window.__L=[];const g0=DSALTO.golpe;DSALTO.golpe=q=>{__L.push(q);return g0(q)};DADOS._.sim(true);for(let i=0;i<3;i++)DADOS.empieza(['Corredor','Oficial infectado','Usurero','Cortacables']);DADOS._.sim(false);DSALTO.golpe=g0;return [__L.length,document.querySelectorAll('.salC').length]}""");chk('en las cuentas simuladas nadie se dibuja',r==[0,0],r);await c.close()
     c,g,E=await abre(b,dict(width=1280,height=720));V={}
     for Q,AT in G:

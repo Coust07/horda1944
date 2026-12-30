@@ -121,7 +121,7 @@ async def main():
     s=open(JUEGO+'/campana.js',encoding='utf8').read();ix=open(JUEGO+'/index.html',encoding='utf8').read()
     chk('la versión es la 0.99.206 o posterior',int(re.search(r"const VERSION='0\.99\.(\d+)'",s).group(1))>=206)
     chk('los archivos nuevos se cargan después de los momentos',0<ix.find('src="dados-momentos.js"')<ix.find('src="dados-letreros.js"')<ix.find('src="dados-estados.js"'))
-    F=os.listdir(JUEGO+'/fx/est');chk('los dibujos nuevos van sin comprimir',len(F)==3 and all(sinperdida(JUEGO+'/fx/est/'+f) for f in F),F)
+    F=os.listdir(JUEGO+'/fx/est');chk('los dibujos nuevos van sin comprimir',len(F)>=3 and all(sinperdida(JUEGO+'/fx/est/'+f) for f in F),F)
     async with async_playwright() as p:
         b=await p.chromium.launch(args=['--autoplay-policy=no-user-gesture-required'])
         if '1' in PARTE:await letreros(b)

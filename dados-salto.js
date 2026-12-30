@@ -19,7 +19,7 @@ const FIG={
 'z-enterrador.png':{n:'enterrador',ci:[400,345],mira:-1,luz:.3,pz:[['cuerpo',null,'',1],['hombro',[346,205]],['brazo',[303,268],'hombro'],['cabeza',[404,188]]],co:{filo:'palazo'}},
 'z-francotirador.png':{n:'francotirador',ci:[545,300],mira:-1,luz:.18,pz:[['cuerpo',null,'',1],['fusil']],co:{bala:'dispara',expl:'dispara'}},
 'z-corneta.jpg':{n:'corneta',ci:[545,310],mira:-1,luz:.22,ex:['onda'],pz:[['brazo-l',[618,206]],['cuerpo',null,'',1],['brazo',[572,154]],['cabeza',[572,154]]],co:{trueno:'toca'}},
-'z-gaseado.jpg':{n:'gaseado',ci:[430,400],mira:0,ca:[384,214],ex:['acido-chorro','acido-gotita-1','acido-gotita-2','acido-mancha-1','acido-mancha-2','acido-vapor'],pz:[['cuerpo',null,'',1],['brazo-i',[326,268]],['brazo-d',[548,246]],['cabeza',[384,214]]],co:{'ácido':'escupe',veneno:'escupe'}}};
+'z-gaseado.jpg':{n:'gaseado',ci:[430,400],mira:0,ca:[384,214],ex:['acido-chorro','acido-gotita-1','acido-gotita-2','acido-mancha-1','acido-mancha-2','acido-vapor','fx/est/gas-mostaza.webp'],pz:[['cuerpo',null,'',1],['brazo-i',[326,268]],['brazo-d',[548,246]],['cabeza',[384,214]]],co:{'Aliento de mostaza':'gasAliento','ácido':'escupe',veneno:'escupe'}}};
 const IM={},ACT={},quieto=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
 let reloj=()=>performance.now();
 const src=(f,p)=>p.startsWith('x:')?(p.includes('/')?p.slice(2):DIR+p.slice(2)+'.webp'):DIR+f.n+'-'+p+'.webp',APOYO=/^(cura|orden|levanta|oculta|avanza|blinda|corta)$/,cual=(f,tp,nom)=>nom&&f.co[nom]||f.co[tp]||(APOYO.test(tp)?null:f.co['*']);
