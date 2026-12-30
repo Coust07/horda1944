@@ -108,6 +108,7 @@ Dinah Prescott|m|30|presumido|Aviadora de acrobacias|Barnstormer|Tucson|miedogra
 // Los del principio y los de la historia. No adelantan nada de lo que ellos cuentan en la fogata.
 const BIOS_INI_TX={'Thomas Miller':`20||Repartidor de periódicos|Paperboy|Dayton, Ohio|Llegaba tarde a todos lados menos al reparto. Le quedó la costumbre de correr.|Late for everything but his paper route. Never got out of the habit of running.`,
 'El Viejo':`54||De todo un poco|A bit of everything|No dice|Se asegura de que todos hayan cenado antes de servirse. Si le preguntas de dónde es, te pasa el pan.|Makes sure everybody's eaten before he serves himself. Ask where he's from and he'll pass you the bread.`,
+'Eddie Russo':`24||Estudiante de medicina|Medical student|Brooklyn|Dejó la escuela a dos años de graduarse para alistarse, y no deja que nadie le diga doctor.|He left medical school two years short of graduating to enlist, and he won't let anyone call him doctor.`,
 'Kaminski':`23|burlon|Vendedor de zapatos|Shoe salesman|Chicago|Nunca ha sabido decir que no. Dice que así acabó aquí.|Never learned how to say no. Says that's how he ended up here.`,
 'Dupree':`27|bravo|Herrero|Blacksmith|Lafayette, Luisiana|Grande como una puerta. Le gustan las películas de vaqueros, pero no todas.|Big as a door. He likes cowboy pictures, but not all of them.`,
 'Luján':`22|devoto|Jardinero de una iglesia|Church gardener|Laredo|El menor de cinco hermanos. Pidió ser camillero y desde entonces reza más.|Youngest of five. He asked to be a medic, and he's been praying more ever since.`,

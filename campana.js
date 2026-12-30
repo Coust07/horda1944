@@ -750,7 +750,7 @@ const CLAVE_V='nmd1944_campana',CLAVE_N='nmd1944_campana_nv',CLAVE=CLAVE_N;
 (function(){try{const raw=localStorage.getItem(CLAVE_V);if(!raw||localStorage.getItem(CLAVE_N))return;const p=JSON.parse(raw);if(!p||!Array.isArray(p.mazo))return;
  const esNv=p.base!=null?!!p.base:!p.mazo.some(k=>CARTAS[k]&&CARTAS[k].t==='mun');if(esNv){localStorage.setItem(CLAVE_N,raw);localStorage.removeItem(CLAVE_V)}}catch(e){}})();
 // LETRERO DE VERSIÓN en la esquina (v0.98): SUBIR ESTE NÚMERO EN CADA COMMIT. Dice también qué base está corriendo.
-const VERSION='0.99.210';
+const VERSION='0.99.211';
 const verTxt=()=>{let b=['base nueva','new base'];try{b=D(b[0],b[1])}catch(e){b=b[0]}return 'v'+VERSION+('')};
 function verPon(){try{if(document.getElementById('nmdVer'))return;const e=document.createElement('div');e.id='nmdVer';e.textContent=verTxt();
  let ch=false;try{ch=Math.min(screen.width,screen.height)<600}catch(e2){}
@@ -5344,7 +5344,7 @@ if(/[?&]rama\b/.test(location.search)){const v=()=>raAbre().then(()=>setTimeout(
 // Perillas: T.frases (0 apaga) · T.frD y T.frM = qué tan seguido al disparar / al matar · T.frE = al matar a un élite o jefe · T.frGap = milisegundos mínimos entre dos globos. Nunca más de uno por ronda.
 // No se repiten: cada bolsa (personalidad + sexo + momento) se gasta completa antes de volver a empezar, también de una partida a otra (localStorage nmd1944_frases).
 Object.assign(T,{frases:NV,frD:.05,frM:.2,frE:.55,frGap:9000});
-const FR_K=['bravo','burlon','frio','nervioso','devoto','presumido'],FR_INI={'Thomas Miller':'miller','El Viejo':'viejo','Luján':'devoto','Kaminski':'burlon','Dupree':'bravo'};
+const FR_K=['bravo','burlon','frio','nervioso','devoto','presumido'],FR_INI={'Thomas Miller':'miller','El Viejo':'viejo','Eddie Russo':'russo','Luján':'devoto','Kaminski':'burlon','Dupree':'bravo'};
 const frTem=s=>{if(s.ini&&FR_INI[s.nom])return FR_INI[s.nom];{const b=bioDe(s);if(b&&b.k)return b.k}let h=7;for(const ch of s.id+'|'+s.nom)h=(h*33+ch.charCodeAt(0))>>>0;return FR_K[(h>>>4)%FR_K.length]};
 const frLista=(k,sx,q)=>{const p=typeof FRASES!=='undefined'&&FRASES[k],l=p&&(p[sx]||p.h);if(!l)return [];if(typeof l[q]==='string')l[q]=l[q].trim().split('\n').map(r=>{const e=r[0]==='!'?'grito':r[0]==='~'?'susurro':'',[a,b]=(e?r.slice(1):r).split('|');return {e,es:a,en:b||a}});const tm=typeof FRASES_T!=='undefined'&&(FRASES_T[k+'-'+(p[sx]?sx:'h')]||{})[q];if(tm)l[q].forEach((x,i)=>{if(tm[i]){x.tm=tm[i];x.src=`voz/fr-${k}-${p[sx]?sx:'h'}.mp3`}});return l[q]};
 // baja las voces de los que van a pelear, para que la primera frase no llegue tarde
@@ -5545,7 +5545,8 @@ function ddSold(s){const f0=ddFam0(s),f=ddFam(s),t0=f0&&DD_HT[f0],t=t0&&arbPlant
   h.car=ck?{k:ck,n:D(...CARACTER[ck].n),x:D(...CAR_DD[ck]),t:CARACTER[ck].t,v:s.carV?1:0}:null;h.inf=fatT(s)?T.ddInf:0;h.infN=s.inf||0;h.pr=ddPasRas(s).concat(ddPr(s));arbDd(s,h);h.tk=ddTk(s);h.gp=ddGp(s);h.gm=ddGm(s);h.gt=GUSTO_VIDA[arbCl(s)]?'c':'d';h.gx=gustoX(s);
   // las tres pasivas de clase que cambian su equipo: una granada más, el lanzallamas más largo y el doble de balas
   const tp=k=>h.pr.some(p=>p.k===k);if(tp('bolsa')||tp('boquilla')||tp('rafaga'))h.ac=h.ac.map(a=>tp('bolsa')&&a.us&&a.k==='sal'?Object.assign({},a,{us:a.us+1,x:a.x.replace('Trae 2','Trae 3')}):tp('boquilla')&&a.t==='fuego'&&a.al===0?Object.assign({},a,{al:1,x:D('CERCA y EN MEDIO. Gasta tanque.','CLOSE and MID. Uses the tank.')}):tp('rafaga')&&a.cg&&a.t==='bala'?Object.assign({},a,{cg:a.cg*2}):a)}
- if(DD_NOMS[s.nom]!==f0||!FRQ_OK[f0]){h.frq=[null,te,s.sx==='m'&&typeof FRASES!=='undefined'&&FRASES[te]&&FRASES[te].m?'m':'h'];h.oj=null}return h}
+ const suV=s.ini&&FRQ_NOM[s.nom];if(suV){h.frq=[suV];h.oj=null}else if(DD_NOMS[s.nom]!==f0||!FRQ_OK[f0]){h.frq=[null,te,s.sx==='m'&&typeof FRASES!=='undefined'&&FRASES[te]&&FRASES[te].m?'m':'h'];h.oj=null}return h}
+const FRQ_NOM={'Eddie Russo':'russo'};   // v0.99.211: los de la historia que usan la ficha de otro pero hablan con su propia voz (frases-dados.js)
 const FRQ_OK={'El Viejo':1,'Dupree':1,'Kaminski':1,'Miller':1,'Luján':1};
 function ddHeroe(nFr){const t=DD_HT['Sánchez'],he=HE(),k=P.saludMax/(he.salud||12),pg=Math.max(10,Math.round(t.pg*k)),h=Object.assign({},t,{nom:he.nom,cor:corto(he.nom),sid:'h',img:he.img||t.img,pg,hp0:Math.max(1,Math.round(pg*P.salud/P.saludMax)),fila:nFr>=3?1:0});if(amu('cartuchos'))h.ac=h.ac.map(a=>a.cg?Object.assign({},a,{cg:a.cg+2}):a);if(he.id!=='fusilero'){h.frq=[null,null,'h'];h.oj=null}return h}
 // la baraja de la pelea: tus cartas de las familias que van hoy, más las generales

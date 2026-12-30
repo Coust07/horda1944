@@ -389,6 +389,7 @@ Se veía más grande de lejos.|Looked bigger from far away.
 Anótelo en su libreta, sargento.|Put it in your book, Sarge.
 Ése no lo vuelve a tocar.|He won't touch you again.
 `}},
+russo:{n:['Russo','Russo'],x:['Nervioso, y no se duerme hasta que los revisa a todos.','Nervous, and he won\'t sleep till he\'s looked at everybody.'],p:['Cálido','Warm']},   // v0.99.211: lo que dice en la pelea está en frases-dados.js
 viejo:{n:['El Viejo','The Old Man'],x:['Tranquilo. Se pone enfrente para que no te toquen.','Calm. Stands in front so nothing reaches you.'],p:['Protector','Protective'],
 h:{d:`
 Detrás de mí, sargento.|Behind me, Sergeant.
