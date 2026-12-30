@@ -489,3 +489,15 @@
 .momL{position:absolute;left:0;top:0;width:100%;height:100%;z-index:46;pointer-events:none}.momV{position:absolute;inset:0;z-index:45;pointer-events:none;opacity:0;overflow:hidden}.momVi{position:absolute;inset:0;will-change:transform}.momVi .ddC{transition:none;cursor:default}
 .ddP:has(>.momL)>.ddGl{z-index:43}
 .momH{position:absolute;transform:translate(-50%,-50%);background:center/contain no-repeat;z-index:60;pointer-events:none}
+
+/* v0.99.206 · los letreros de cada carta: el número arriba, lo demás abajo de uno en uno (dados-letreros.js) */
+#dd .ddLt{position:fixed;left:0;top:0;z-index:75;pointer-events:none}.ddLt>div{position:absolute;left:50%;width:0;height:0;font-size:calc(1em*var(--c,1))}.ddLt>.n{top:56%}.ddLt>.t{top:59%}
+.ddLt .i{--z:1.36em;position:absolute;left:0;translate:-50% 0;width:max-content;max-width:7.4em;text-align:center;text-wrap:balance;font:400 calc(var(--z)*var(--q,1))/.96 cBang,Impact,sans-serif;color:#ffe08a;-webkit-text-stroke:.17em #15110b;paint-order:stroke fill;transform-origin:50% 40%;animation:ddLt calc(.15s/var(--v,1)) ease-out both}
+.ddLt .i span{display:block}.ddLt>.t .i{top:0;box-sizing:border-box;min-width:calc(var(--w,0px)*.94);padding:.16em .3em .1em;background:#17140ee0;border-radius:.24em;box-shadow:0 0 0 .05em #81755a66,0 .12em .3em #0009;-webkit-text-stroke-width:.1em}.ddLt>.n .i{--z:3em;bottom:0;max-width:none;line-height:.88;-webkit-text-stroke-width:.13em;transform-origin:50% 75%;animation:ddLn calc(.21s/var(--v,1)) ease-out both}
+.ddLt .i b{display:block;font-weight:400}.ddLt .i small{display:block;font-size:.37em;line-height:.98;white-space:nowrap;-webkit-text-stroke-width:.2em}
+.ddLt>.n .i.r{--z:1.95em}.ddLt>.n .i.par{--z:2.3em;color:#ffd36a}.ddLt>.n .i.cri{--z:4em}.ddLt .mal{color:#ff7a5c}.ddLt .cu{color:#b9f08a}.ddLt .ora{color:#ffc15a}.ddLt .no{color:#d9d2c0}.ddLt .cri{color:#ffd23e}
+#dd .ddLt .i.va{animation:ddLv calc(.18s/var(--v,1)) ease-in both}
+@keyframes ddLn{0%{transform:scale(.45);opacity:0}48%{transform:scale(1.27);opacity:1}100%{transform:none}}@keyframes ddLt{0%{transform:translateY(-.35em) scale(.8);opacity:0}100%{transform:none}}@keyframes ddLv{0%{transform:none;opacity:1}100%{transform:translateY(-.42em) scale(.94);opacity:0}}
+/* la franja que explica los estados no tapa el dibujo de lo que arde o sangra */
+#dd .ddP .ba .ds{transition:opacity .12s}#dd .ddP[data-est] .ba .ds{opacity:0}
+@media (prefers-reduced-motion:reduce){.ddLt .i,.ddLt>.n .i,#dd .ddLt .i.va{animation:none}#dd .ddLt .i.va{opacity:0}}

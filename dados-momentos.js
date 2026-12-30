@@ -24,7 +24,8 @@ const CHI={},chica=(k,w)=>{const q=k+w;if(CHI[q])return CHI[q];const i=IM[k];if(
  clara=(k,w,c)=>{const q='c'+k+w+(c||'');if(CHI[q])return CHI[q];const o=chica(k,w);if(!o)return null;const d=document.createElement('canvas');d.width=o.width;d.height=o.height;const x=d.getContext('2d');x.drawImage(o,0,0);x.globalCompositeOperation='source-atop';x.fillStyle=c||'rgba(243,239,226,.66)';x.fillRect(0,0,d.width,d.height);return CHI[q]=d};
 // ================= EL LIENZO =================
 let cv=null,cx=null,P=null,dp=1,LV=[],and=0,su=0,OR=0,V=1;const log=[];
-function lienzo(p,vel){V=RAPIDO(vel||1);if(!cv){cv=document.createElement('canvas');cv.className='momL';cx=cv.getContext('2d')}if(cv.parentNode&&cv.parentNode!==p)p.appendChild(cv);P=p;mide()}   // se cuelga hasta que hay algo que pintar (pon)
+function lienzo(p,vel){V=RAPIDO(vel||1);if(!cv){cv=document.createElement('canvas');cv.className='momL';cx=cv.getContext('2d')}if(cv.parentNode&&cv.parentNode!==p)p.appendChild(cv);cv.style.zIndex='';P=p;mide()}   // se cuelga hasta que hay algo que pintar (pon)
+const nivel=z=>{if(cv)cv.style.zIndex=z||''};   // Mammon ya sin carta queda detrás de la fila de turnos: lo suyo también
 function mide(){const w=P.clientWidth,h=P.clientHeight,d=Math.min(2,window.devicePixelRatio||1,Math.sqrt(4.6e6/Math.max(1,w*h)));dp=d;const a=Math.round(w*d),b=Math.round(h*d);if(cv.width!==a||cv.height!==b){cv.width=a;cv.height=b}}
 const pon=(f,ms,o)=>{o=o||{};const c={f,ms,z:o.z||0,t0:rel()+(o.dl||0)/V,V,n:OR++};c.fin=new Promise(r=>c.si=r);LV.push(c);if(!cv.isConnected&&P&&P.isConnected)P.appendChild(cv);if(!and){and=1;requestAnimationFrame(paso)}return c},esp=ms=>pon(null,ms).fin,
  // hasta tantos ms después de t0: en una ráfaga cada tiro va a su hora aunque el teléfono pinte pocos cuadros
@@ -35,6 +36,8 @@ function paso(){const n=rel();if(!cv||!cv.isConnected){const q=LV;LV=[];and=0;q.
  LV=K.concat(LV);if(LV.length)requestAnimationFrame(paso);else{and=0;if(su)cx.clearRect(0,0,cv.width,cv.height);su=0;cv.remove()}}
 // una imagen: centro (o su punto px,py), ancho, giro en radianes, opacidad
 const dib=(k,x,y,w,g,o,px,py,sx,sy)=>{const i=typeof k==='string'?IM[k]:k;if(!i||!(o>.004)||!(w>.2))return;su=1;const h=w*(i.naturalHeight||i.height)/(i.naturalWidth||i.width);cx.save();cx.globalAlpha=Math.min(1,o);cx.translate(x,y);if(g)cx.rotate(g);if(sx!=null)cx.scale(sx,sy);cx.drawImage(i,-w*(px==null?.5:px),-h*(py==null?.5:py),w,h);cx.restore()};
+// pintar a mano, para los que dibujan en este lienzo desde otro archivo (dados-estados.js)
+const con=f=>{su=1;cx.save();try{f(cx)}finally{cx.restore()}};
 const caja=e=>{if(!e)return null;const r=e.getBoundingClientRect(),p=P.getBoundingClientRect();return {e,x:r.left-p.left+r.width/2,y:r.top-p.top+r.height/2,l:r.left-p.left,t:r.top-p.top,w:r.width,h:r.height}};
 // dónde tiene la cabeza en su dibujo (para la mira y para la pala): de sus piezas, si las tiene
 function cabeza(o,B){const f=DSALTO.FIG[o.img],W=880,H=660,vx=B.w*.04,vy=B.h*.03,wi=B.w*.92,hi=B.h*.58,k=Math.max(hi/H,wi/W),j=f&&f.cj&&f.cj.cabeza,p=j?[j[0]+j[2]/2,j[1]+j[3]*.46]:f&&f.ca?[f.ca[0],f.ca[1]-58]:[W*.5,H*.32],x=B.l+vx+(wi-W*k)/2+p[0]*k,y=B.t+vy+(hi-H*k)*.22+p[1]*k;return {x:Math.max(B.l+B.w*.2,Math.min(B.l+B.w*.8,x)),y:Math.max(B.t+B.h*.12,Math.min(B.t+B.h*.52,y))}}
@@ -423,4 +426,4 @@ const ataca=o=>{let m=M[o.a.id];if(!m||!m.f||!o.blanco||!sabe(o.a))return null;i
  zona=o=>{const m=M[o.a.id];if(!m||!m.z||!sabe(o.a))return null;const E=ctx(o);if(!E.L||!E.L.length)E.L=[];return corre(m.z,E,m)},
  saca=o=>{const m=M[o.a.id];if(!m||!m.ar||!o.blanco||!sabe(o.a)||o.nue&&m.fu)return false;if(m.torre)return true;const E=ctx(o),w=toma(E,m,{x:E.B.x,y:E.B.y},6.2,240);w.vi=1;return true},
  cura=o=>{if(quieto())return null;const m={...VE['*'],...VE[o.a.id],...(o.caido?{queda:70}:null)},U=[m.tira||'venda',m.palo?'correa':'rollo',...(m.palo?['palo']:[])];if(!U.every(k=>OK[k])){U.forEach(baja1);return null}if(m.palo)m.rollo='palo';if(!o.blanco)return null;const R=venda(o,m),t0=performance.now();log.push([o.a.id,'venda',t0,0,0]);const g=log[log.length-1];R.pega.then(()=>g[3]=performance.now()-t0);R.fin.then(()=>g[4]=performance.now()-t0);return R};
-return {trae:ids=>{trae(ids);if(!quieto())VEI.concat(['correa','palo']).forEach(baja1)},vende:()=>!quieto()&&VEI.every(k=>OK[k]),sabe,saca,ataca,zona,cura,reac,corta,alDia,baja,M,VE,FN,AR,FI,log,usa,arma,_:{lienzo,pon,esp,dib,AF,IM,OK},get vivas(){return LV.length}}})();
+return {trae:ids=>{trae(ids);if(!quieto())VEI.concat(['correa','palo']).forEach(baja1)},vende:()=>!quieto()&&VEI.every(k=>OK[k]),sabe,saca,ataca,zona,cura,reac,corta,alDia,baja,M,VE,FN,AR,FI,log,usa,arma,_:{lienzo,pon,esp,dib,AF,IM,OK,FI,con,chica,nube,brota,chisp,baja1,quieto,nivel},get vivas(){return LV.length}}})();
