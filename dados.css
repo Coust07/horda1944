@@ -523,3 +523,20 @@
 .zo .alam{display:none}.pue i.al{left:17%;right:17%;height:2.5em;background:url(fx/apo/alambre.webp) 0 50%/auto 100% repeat-x;filter:drop-shadow(0 .12em .08em #000a)}
 .zo .fosoI{position:absolute;left:50%;top:38%;width:19.5em;height:5.63em;margin:-2.82em 0 0 -9.75em;background:url(fx/apo/foso.webp) center/100% 100% no-repeat;pointer-events:none}
 .ddC>.mkL{position:absolute;left:-58%;top:-41%;width:216%;height:182%;background:var(--mkL) center/100% 100% no-repeat;pointer-events:none;z-index:3}
+
+/* v0.99.212 · el parry en la campaña: el aro que amaga y los dos tiempos de un jefe */
+.ddPy.am .pA{border-color:#ff9a6a}
+.ddPy u{position:absolute;left:0;top:calc(var(--d)*.5 + .95em);transform:translate(-50%,-50%);white-space:nowrap;text-decoration:none;line-height:0}
+.ddPy u s{display:inline-block;width:.62em;height:.62em;margin:0 .2em;border-radius:50%;border:.11em solid #f6eeda;box-shadow:0 0 0 .08em #15110b;background:rgba(21,17,11,.7);text-decoration:none}
+.ddPy u s.on{background:#f6eeda}
+.ddPy.ex u,.ddPy.ve u,.ddPy.no u{display:none}
+/* la hoja del parry en la guía de campo */
+#dd .ddGC .gpar{display:flex;gap:1em;align-items:stretch;font-family:var(--ss)}
+#dd .ddGC .gpar span{display:flex;flex-direction:column;align-items:center;justify-content:center;width:9.8em;text-align:center}
+#dd .ddGC .gpar i{width:1.9em;height:1.9em;border-radius:50%;border:.28em solid #81755A;box-shadow:0 0 0 .08em #15110b,inset 0 0 0 .08em #15110b;margin-bottom:.32em}
+#dd .ddGC .gpar .ex i{border-color:#ffd36a}#dd .ddGC .gpar .ve i{border-color:#8fe06a}
+#dd .ddGC .gpar b{font:700 1.02em var(--bk);letter-spacing:.04em;color:#EADFC7}
+#dd .ddGC .gpar em{font:400 .82em/1.2 var(--ss);font-style:normal;color:#b9af95;margin-top:.14em}
+#dd .ddGC .garo{position:absolute;left:50%;top:40%;width:62%;aspect-ratio:1;border-radius:50%;border:.3em solid #f6eeda;box-shadow:0 0 0 .09em #15110b,inset 0 0 0 .09em #15110b;transform:translate(-50%,-50%);animation:ddGaro 1.5s linear infinite;text-decoration:none}
+@keyframes ddGaro{0%{transform:translate(-50%,-50%) scale(1.7);opacity:0}18%{opacity:1}72%{transform:translate(-50%,-50%) scale(1);border-color:#f6eeda}78%,100%{transform:translate(-50%,-50%) scale(1);border-color:#ffd36a}}
+@media (prefers-reduced-motion:reduce){#dd .ddGC .garo{animation:none}}

@@ -42,7 +42,7 @@ async def main():
             await g.wait_for_timeout(50)
             if await ev("!!DADOS.D&&!DADOS.D.ini&&!DADOS.ocup&&DADOS.D.i>=0"):ok=True;break
         chk('se abre una pelea de la campaña con Sánchez, El Viejo, Miller y Russo',ok and [x[0] for x in u][1:]==['El Viejo','Thomas Miller','Eddie Russo'],[u,E]);chk('Russo entra con su voz y los demás con la de siempre',[x[2] for x in u]==[None,None,None,['russo']],u)
-        pre=await ev("window.__pre.slice()");chk('al empezar se baja su archivo de voz, ya no el de un recluta, y el del parry todavía no','voz/fd-russo.mp3' in pre and 'voz/fp-russo.mp3' not in pre and not [x for x in pre if 'fr-' in x and 'miller' not in x and 'viejo' not in x],pre)
+        pre=await ev("window.__pre.slice()");chk('al empezar se baja su archivo de voz, ya no el de un recluta, y también el de su parry (desde la v0.99.212 el parry sale en la campaña)','voz/fd-russo.mp3' in pre and 'voz/fp-russo.mp3' in pre and not [x for x in pre if 'fr-' in x and 'miller' not in x and 'viejo' not in x],pre)
         for q,nom in dict(d='dispara',m='mata',k='pega un crítico',f='falla',j='se le traba',c='cae un compañero',h='lo hieren',g='ganan').items():
             S=await ev(DICE,['Eddie Russo',q,len(F[q])*2,{'t':'bala'} if q=='m' else None]);E1={l['es'] for l in F[q]}
             chk(f'cuando {nom} dice las {len(E1)} suyas, con globo y con su voz, sin repetir la misma dos veces al hilo',all(s[0] and s[1] in s[2] and s[3]=='voz/fd-russo.mp3' for s in S) and {s[1] for s in S}==E1 and all(a[1]!=b2[1] for a,b2 in zip(S,S[1:])),S)

@@ -2,6 +2,7 @@
 # Cuando el golpe normal de un enemigo ya conectó, un aro se cierra sobre el soldado. Un toque:
 #   exacto = no recibe nada y devuelve un disparo sin d20 · verde = la mitad · fallo o sin tocar = completo, como siempre.
 # Etapa 1: solo en «Probar enemigos» (fuera de la campaña), sin cambiar el daño de nadie, y lo apaga el botón EVENTOS.
+# v0.99.212: ya sale también en la campaña y, con aro, el golpe viene más fuerte (eso lo revisa t481); aquí se ajustaron las dos revisiones que decían que en campaña no salía.
 # Corre contra :8766 (o el puerto que se le pase).
 import asyncio,os,re,sys,json
 from playwright.async_api import async_playwright
@@ -72,10 +73,11 @@ async def main():
         chk('aturdido o paralizado tampoco',not r['aro'] and not r2['aro'] and r['u']>0,[r,r2])
         await ev("DREF.cambia();0");r=await G('Rezagado','Sánchez',0);on=await ev("DREF.on()");await ev("DREF.cambia();0")
         chk('con EVENTOS apagado no sale aro y el golpe es el de siempre',not on and not r['aro'] and r['u']>0 and r['z']==0,r)
+        # v0.99.212: el parry ya entró a la campaña (t481); antes de eso aquí se revisaba que NO saliera
         r=await G('Rezagado','Sánchez',0,"D.camp={zDan:1}");await ev("DADOS.D.camp=null;0")
-        chk('en una pelea de campaña todavía no sale (etapa 1: solo «Probar enemigos»)',not r['aro'] and r['u']>0,r)
-        r=await G('Rezagado','Sánchez',0,"D.camp={zDan:1};A.parCamp=1");await ev("DADOS.D.camp=null;DADOS._.parCamp=0;0")
-        chk('y queda listo el interruptor para encenderlo en campaña cuando toque (parCamp)',r['aro'] and r['par']['r']==2,r)
+        chk('en una pelea de campaña ya sale también (desde la v0.99.212)',r['aro'] and r['par']['r']==2,r)
+        r=await G('Rezagado','Sánchez',0,"D.camp={zDan:1};A.parCamp=0");await ev("DADOS.D.camp=null;DADOS._.parCamp=1;0")
+        chk('y el interruptor de campaña (parCamp) lo puede quitar',not r['aro'] and r['u']>0,r)
         await ev("DADOS.forza([4]);0");r=await g.evaluate("""async()=>{const D=DADOS.D,A=DADOS._,z=D.z[0],u=D.u.find(q=>q.n==='Sánchez');u.est={};u.hp=u.max;let n=0;A.parBot=()=>{n++;return 0};const h=u.hp;await A.pega(z,z.f.atq[0],{u});A.parBot=null;DADOS.forza([]);return {n,u:h-u.hp}}""")
         chk('si el d20 del enemigo falla contra la CA no hay aro: el dado sigue mandando',r=={'n':0,'u':0},r)
 

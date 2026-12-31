@@ -4,6 +4,7 @@
 #   3) si le atinas, rebota desde donde estaba (sin brincar a otro lado); si no, sigue y pega;
 #   4) exacto = no le quita vida y le contestan · a medias = la mitad · tarde o sin tocar = completo;
 #   5) los dados de daño caen fuera de su carta; el tiro de regreso de Grimaldo ya es el nuevo; el que no sabe salirse de su carta lo hace como antes; si se cierra la pelea a medio aro no queda nada colgado.
+# v0.99.212: los jefes (El Sacristán, Mammon) ya pegan en dos tiempos; aquí la hora del golpe se compara con el cierre del PRIMER aro, y el toque de prueba vale para los dos (los dos tiempos los revisa t481).
 # Corre contra :8766 (o el puerto que se le pase). t473 … <puerto> <parte>: 1 = coreografías con el reloj a mano, 2 = en la pelea; sin parte, las dos.
 import asyncio,os,re,sys
 from playwright.async_api import async_playwright
@@ -24,7 +25,7 @@ JUNTO="""async([nz,na,un])=>{const D=DADOS.D,A=DADOS._,z=D.z.find(z=>z.n===nz),u
  else{g.sigue();await r2();t+=40;await r2();o.pega=pega}
  t+=9000;await r2();await new Promise(r=>setTimeout(r,40));o.queda=document.querySelectorAll('.salC').length;o.act=Object.keys(DSALTO.ACT).length;o.op=getComputedStyle(q(z.id)).opacity;DSALTO.reloj=re;return o}"""
 # un ataque normal de verdad, tocando a dt ms de que se cierre (null = no tocar)
-PEGA="""async([nz,ix,un,dt])=>{const D=DADOS.D,A=DADOS._,z=D.z.find(z=>z.n===nz),u=D.u.find(u=>u.n===un),a=z.f.atq[ix];z.hp=z.max;z.est={};u.hp=u.max;u.est={};u.tmp=0;z.vta=null;DADOS.pinta();await new Promise(r=>setTimeout(r,250));const o={n:a.n,tp:a.t,L:[]};let tc=0,X=null;DADOS.refl=1;A.parBot=(u,z,q)=>{tc=q.tc;o.d=q.d;o.v=[q.an,q.ta,q.ea,q.ed].map(Math.round);return dt};
+PEGA="""async([nz,ix,un,dt])=>{const D=DADOS.D,A=DADOS._,z=D.z.find(z=>z.n===nz),u=D.u.find(u=>u.n===un),a=z.f.atq[ix];z.hp=z.max;z.est={};u.hp=u.max;u.est={};u.tmp=0;z.vta=null;DADOS.pinta();await new Promise(r=>setTimeout(r,250));const o={n:a.n,tp:a.t,L:[]};let tc=0,X=null;DADOS.refl=1;A.parBot=(u,z,q)=>{if(!tc){tc=q.tc;o.d=q.d;o.v=[q.an,q.ta,q.ea,q.ed].map(Math.round)}return dt};
  const g0=DSALTO.golpe;DSALTO.golpe=q=>{const g=g0(q);o.L.push([q.modo,q.freno?1:0,q.en?1:0,q.id===u.id?'u':'z']);if(g){const f=g.aLas;g.aLas=x=>{X=x;f(x)};if(q.id===z.id&&(q.freno||q.en))g.pega.then(()=>{o.llega=o.llega||performance.now()})}return g};
  const c=document.querySelector(`.ddC[data-id="${u.id}"]`).getBoundingClientRect();let xs=null;const d0=DTIRO.dados;DTIRO.dados=(L,q)=>{if(!xs)xs=q.x;return d0(L,q)};DADOS.forza([15]);
  const er=await A.pega(z,a,{u,re:1}).then(()=>0,e=>String(e));DSALTO.golpe=g0;DTIRO.dados=d0;A.parBot=null;DADOS.refl=0;o.er=er;o.hu=u.max-u.hp;o.hz=z.max-z.hp;o.junto=X==null?null:Math.round(X-tc);o.tarda=o.llega?Math.round(o.llega-tc):null;o.r=DADOS._.parUlt?DADOS._.parUlt.r:null;o.fuera=xs==null?null:(xs<c.left||xs>c.right);await new Promise(r=>setTimeout(r,900));o.queda=document.querySelectorAll('.salC,.ddPy').length;return o}"""
