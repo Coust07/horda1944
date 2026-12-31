@@ -2,6 +2,8 @@
 # (la pala de El Viejo y los culatazos mandan al zombi de CERCA a EN MEDIO si falla su tirada de FUE; una vez por soldado en cada ronda; jefes y grandes no).
 # Usa el laboratorio de t435 (lab0, U, A, pelea). Corre contra :8766 (o el puerto que se le pase).
 import asyncio,os,re,sys
+import os as _o,sys as _s;_s.path.insert(0,_o.path.dirname(_o.path.abspath(__file__)))
+from sin_ingles import limpio   # v0.99.214: el código de la pelea sin las envolturas del inglés
 from playwright.async_api import async_playwright
 PT=sys.argv[1] if len(sys.argv)>1 else '8766';U='http://localhost:%s/'%PT;M=os.path.dirname(os.path.abspath(__file__))+'/'
 AYU=re.search(r'AYU=r"""(.*?)"""',open(M+'t435_pendiente155.py',encoding='utf8').read(),re.S).group(1)
@@ -29,7 +31,7 @@ async def main():
         chk('le pasa a cualquiera que tire de rifle (también al Tirador), y solo contra el que está CERCA: al de LEJOS le tira normal aunque tenga a otro encima',r['tirador']==['A BOCAJARRO'] and r['lejos']==[],[r['tirador'],r['lejos']])
         chk('con la pasiva «Tiro a bocajarro» se quita la desventaja',r['conPasiva']==[] and r['pCon']>r['pRifle'],[r['conPasiva'],r['pCon'],r['pRifle']])
         chk('la pasiva existe en la campaña, en la bolsa del Tirador, con su texto para los dados',await ev("(()=>{const p=CAMP.PR_DD.bocajarro;return !!p&&/BOCAJARRO/.test(p[0])})()") and "bocajarro:{f:'tir',n:['Tiro a bocajarro'" in s)
-        tx=await ev("DADOS.D&&document.body.innerHTML.length>0&&(()=>{const m=/const [^=]*=/;return 1})()");ds=open(M+'../dados.js',encoding='utf8').read()
+        tx=await ev("DADOS.D&&document.body.innerHTML.length>0&&(()=>{const m=/const [^=]*=/;return 1})()");ds=limpio(open(M+'../dados.js',encoding='utf8').read())
         chk('las reglas de la pelea la nombran y dicen cómo se quita','es el tiro <b>A BOCAJARRO</b>' in ds and 'La pasiva «Tiro a bocajarro» quita esa desventaja' in ds and 'hay zombis encima' not in ds)
         # ============ 2. GOLPES QUE EMPUJAN ============
         r=await ev("({pala:U('El Viejo').h.ac[0],cul:U('Dupree').h.ac[1],bayo:U('Sánchez').h.ac[1],cuch:U('Kaminski').h.ac[1]})")

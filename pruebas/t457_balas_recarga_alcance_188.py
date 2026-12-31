@@ -6,6 +6,8 @@
 # v0.99.213 · ya no hay frente ni atrás (t482): recargar con uno CERCA le cuesta un golpe a cualquiera, y la fila preferida ahora es «su distancia» (tres rayas).
 # Documento: https://claude.ai/artifact/5XP4kb7xmtyNHo14ra9t1c · Corre contra :8766 (o el puerto que se le pase).
 import asyncio,os,re,sys,json
+import os as _o,sys as _s;_s.path.insert(0,_o.path.dirname(_o.path.abspath(__file__)))
+from sin_ingles import limpio   # v0.99.214: el código de la pelea sin las envolturas del inglés
 from playwright.async_api import async_playwright
 PT=sys.argv[1] if len(sys.argv)>1 else '8766';URL='http://localhost:%s/'%PT
 AQUI=os.path.dirname(os.path.abspath(__file__))
@@ -19,7 +21,7 @@ async def main():
         b=await p.chromium.launch(args=['--autoplay-policy=no-user-gesture-required']);c=await b.new_context(viewport=dict(width=1280,height=720));g=await c.new_page();E=[];g.on('pageerror',lambda e:E.append(str(e)[:300]));ev=g.evaluate;w=g.wait_for_timeout
         await c.add_init_script("try{localStorage.setItem('horda1944_idioma','es');localStorage.setItem('nmd_tuto','{\"todo\":1}');localStorage.setItem('nmd1944_parry_visto',JSON.stringify({n:2}))}catch(e){}")
         await g.goto(URL+'index.html',wait_until='domcontentloaded');await w(1800);await ev("document.querySelector('#intro')?.remove();DADOS.abre();DADOS.ojos=0;DADOS.refl=0;0")
-        s=open(AQUI+'/../campana.js',encoding='utf8').read();d=open(AQUI+'/../dados.js',encoding='utf8').read()
+        s=open(AQUI+'/../campana.js',encoding='utf8').read();d=limpio(open(AQUI+'/../dados.js',encoding='utf8').read())
         chk('la versión es la 0.99.188 o posterior',int(re.search(r"const VERSION='0\.99\.(\d+)'",s).group(1))>=188)
         await ev(AYU);await ev("pelea(%s)"%SEIS)
 

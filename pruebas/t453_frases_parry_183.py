@@ -66,7 +66,8 @@ async def main():
         r=await G('Rezagado',un,None,"u.hp=Math.max(6,Math.ceil(u.max*.3))")
         chk('FALLA con poca vida: la frase de herido de siempre',r['r']==0 and (r['hp']<=0 or [x[1] for x in r['dijo']]==['h']),r)
         # seis parrys seguidos: salen las tres frases y nunca la misma dos veces al hilo (van por bolsa, como las demás)
-        S=[]
+        # (si el golpe de arriba lo tiró, un compañero le grita: se espera a que acabe para que no se cuente aquí)
+        await w(3000);S=[]
         for _ in range(6):
             r=await G('Rezagado',un,0);S.append(r['dijo'][0][2] if r['dijo'] else None)
         chk('seis parrys seguidos: salen sus tres frases y nunca la misma dos veces al hilo',len(set(S))==3 and None not in S and all(x!=y for x,y in zip(S,S[1:])),S)

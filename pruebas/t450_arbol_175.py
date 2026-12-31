@@ -4,6 +4,8 @@
 # Luján cambia una pasiva por otra de sus ramas; las partidas guardadas con la 173/174 reciben su árbol; el nudo «Al suelo» tumba al empujado.
 # Usa el laboratorio de t435 (lab0, U, A, play, pelea). Corre contra :8766 (o el puerto que se le pase).
 import asyncio,os,re,sys
+import os as _o,sys as _s;_s.path.insert(0,_o.path.dirname(_o.path.abspath(__file__)))
+from sin_ingles import limpio   # v0.99.214: el código de la pelea sin las envolturas del inglés
 from playwright.async_api import async_playwright
 PT=sys.argv[1] if len(sys.argv)>1 else '8766';URL='http://localhost:%s/'%PT;M=os.path.dirname(os.path.abspath(__file__))+'/'
 AYU=re.search(r'AYU=r"""(.*?)"""',open(M+'t435_pendiente155.py',encoding='utf8').read(),re.S).group(1)
@@ -18,7 +20,7 @@ async def main():
         b=await p.chromium.launch(args=['--autoplay-policy=no-user-gesture-required']);c=await b.new_context(viewport=dict(width=1280,height=720));g=await c.new_page();E=[];g.on('pageerror',lambda e:E.append(str(e)[:300]));ev=g.evaluate;w=g.wait_for_timeout
         await c.add_init_script("try{localStorage.setItem('horda1944_idioma','es');localStorage.setItem('nmd_tuto','{\"todo\":1}')}catch(e){}")
         await g.goto(URL+'index.html',wait_until='domcontentloaded');await w(1800);await ev("document.querySelector('#intro')?.remove();0")
-        s=open(M+'../campana.js',encoding='utf8').read();ds=open(M+'../dados.js',encoding='utf8').read()
+        s=open(M+'../campana.js',encoding='utf8').read();ds=limpio(open(M+'../dados.js',encoding='utf8').read())
         chk('la versión es la 0.99.175 o posterior',int(re.search(r"const VERSION='0\.99\.(\d+)'",s).group(1))>=175)
         # ============ 1. QUIÉN TIENE ÁRBOL Y CON QUÉ LLEGA ============
         r=await ev(NUEVA);chk('la campaña del capítulo 1 nace con Miller y El Viejo',r==['Thomas Miller','El Viejo'],r)
@@ -143,7 +145,7 @@ async def main():
         else:
             chk('si cae uno de los dos que podían jugarlas, las cartas se quedan',r['unoVivo']==[1,2,1],r)
             chk('si ya no queda nadie que las juegue, se van de la baraja (las generales no)',r['nadie']==[0,['botiq'],0],r)
-        chk('la carta se apaga solo si no queda en pie quien la juegue, y lleva la cara del que la juega',"${c.de&&!D.u.some(x=>x.hp>0&&A().esDe(x,c))?'ko':''}" in open(M+'../dados-mano.js',encoding='utf8').read() and "u.h.cp[n]" in open(M+'../dados-mano.js',encoding='utf8').read())
+        chk('la carta se apaga solo si no queda en pie quien la juegue, y lleva la cara del que la juega',"${c.de&&!D.u.some(x=>x.hp>0&&A().esDe(x,c))?'ko':''}" in limpio(open(M+'../dados-mano.js',encoding='utf8').read()) and "u.h.cp[n]" in limpio(open(M+'../dados-mano.js',encoding='utf8').read()))
         # «Al suelo»: el empujado también cae tumbado
         r=await ev("""(async()=>{lab0();const v=U('El Viejo');const a=await golpe('El Viejo',2,[15,1],(D,u)=>{u.empR=0});lab0();v.h=Object.assign({},v.h,{pr:[{k:'derriba',n:'Al suelo',x:'',nv:1}]});const b=await golpe('El Viejo',2,[15,1],(D,u)=>{u.empR=0});
           lab0();v.h=Object.assign({},v.h,{pr:[{k:'derriba',n:'Al suelo',x:'',nv:1}]});const c=await golpe('El Viejo',2,[15,20],(D,u)=>{u.empR=0});return {a,b,c}})()""")
@@ -153,7 +155,7 @@ async def main():
         chk('«Al suelo» existe como pasiva con su texto para los dados y mejora Palazo',await ev("!!CAMP.PR.derriba&&CAMP.PR.derriba.f==='zap'&&/tumbado/.test(CAMP.PR_DD.derriba[0])&&DD_MEJ.palazo.includes('derriba')&&!!DD_MEJN.derriba"))
         # la pasiva de familia del Lanzallamas sirve a quien la gana
         chk('«Tierra quemada» ya sirve a quien la gana por su árbol, no solo al Lanzallamas de nacimiento',"(u.n==='Haskell'||pas(u,'tierra'))&&z.est.que" in ds)
-        chk('las reglas de la pelea dicen quién juega una carta de familia','quien tenga abierta esa familia en su árbol' in open(M+'../dados-mano.js',encoding='utf8').read())
+        chk('las reglas de la pelea dicen quién juega una carta de familia','quien tenga abierta esa familia en su árbol' in limpio(open(M+'../dados-mano.js',encoding='utf8').read()))
         # ============ 8. LOS ÍCONOS DE LOS NUDOS (imágenes de Raúl, 27-dic: «Tiro a bocajarro» y los 23 del ZIP) ============
         from PIL import Image
         K=['bocajarro','bengala2','linea','luz','clave','corre','emplazado','mecha','onda','terreno','alambre2','pala','derriba','tunel','desactivador','culatazo','limpia','vendaje','triage','buenojo','bolsallena','palabras','mechalenta','cortina']

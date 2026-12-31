@@ -4,6 +4,8 @@
 #   2) «hay varios nombres de armas que se salen» (foto: «Springfield 1903» fuera de su botón en ATAQUE BASE).
 # Corre contra :8766 (o el puerto que se le pase).
 import asyncio,os,re,sys,json
+import os as _o,sys as _s;_s.path.insert(0,_o.path.dirname(_o.path.abspath(__file__)))
+from sin_ingles import limpio   # v0.99.214: el código de la pelea sin las envolturas del inglés
 from playwright.async_api import async_playwright
 PT=sys.argv[1] if len(sys.argv)>1 else '8766';URL='http://localhost:%s/'%PT
 OK=[];MAL=[]
@@ -32,7 +34,7 @@ async def pelea(b,w_,h_):
 async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(args=['--autoplay-policy=no-user-gesture-required'])
-        s=open(os.path.dirname(os.path.abspath(__file__))+'/../campana.js',encoding='utf8').read();d=open(os.path.dirname(os.path.abspath(__file__))+'/../dados.js',encoding='utf8').read()
+        s=open(os.path.dirname(os.path.abspath(__file__))+'/../campana.js',encoding='utf8').read();d=limpio(open(os.path.dirname(os.path.abspath(__file__))+'/../dados.js',encoding='utf8').read())
         chk('la versión es la 0.99.186 o posterior',int(re.search(r"const VERSION='0\.99\.(\d+)'",s).group(1))>=186)
         c,g,E=await pelea(b,1280,720);ev=g.evaluate;w=g.wait_for_timeout
 

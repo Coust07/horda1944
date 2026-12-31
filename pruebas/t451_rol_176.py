@@ -4,6 +4,8 @@
 # Armas: quien tiene árbol puede cargar un arma de otra familia; competente = sin castigo, sin competencia = tira con desventaja.
 # Usa el laboratorio de t435 (lab0, U, A, play, pelea). Corre contra :8766 (o el puerto que se le pase).
 import asyncio,os,re,sys,json
+import os as _o,sys as _s;_s.path.insert(0,_o.path.dirname(_o.path.abspath(__file__)))
+from sin_ingles import limpio   # v0.99.214: el código de la pelea sin las envolturas del inglés
 from playwright.async_api import async_playwright
 PT=sys.argv[1] if len(sys.argv)>1 else '8766';URL='http://localhost:%s/'%PT;M=os.path.dirname(os.path.abspath(__file__))+'/'
 AYU=re.search(r'AYU=r"""(.*?)"""',open(M+'t435_pendiente155.py',encoding='utf8').read(),re.S).group(1)
@@ -18,7 +20,7 @@ async def main():
         b=await p.chromium.launch(args=['--autoplay-policy=no-user-gesture-required']);c=await b.new_context(viewport=dict(width=1280,height=720));g=await c.new_page();E=[];g.on('pageerror',lambda e:E.append(str(e)[:300]));ev=g.evaluate;w=g.wait_for_timeout
         await c.add_init_script("try{localStorage.setItem('horda1944_idioma','es');localStorage.setItem('nmd_tuto','{\"todo\":1}')}catch(e){}")
         await g.goto(URL+'index.html',wait_until='domcontentloaded');await w(1800);await ev("document.querySelector('#intro')?.remove();0")
-        s=open(M+'../campana.js',encoding='utf8').read();ds=open(M+'../dados.js',encoding='utf8').read()
+        s=open(M+'../campana.js',encoding='utf8').read();ds=limpio(open(M+'../dados.js',encoding='utf8').read())
         chk('la versión es la 0.99.176 o posterior',int(re.search(r"const VERSION='0\.99\.(\d+)'",s).group(1))>=176)
         # ============ 1. CAMBIO DE ROL ============
         r=await ev(NUEVA);chk('campaña del capítulo 1 abierta en el búnker',r=='bunker',r)
@@ -120,7 +122,7 @@ async def main():
           const r=await play('Dupree',de('Dupree','B').find(k=>DD_CARTAS[k].k==='atq'&&DD_CARTAS[k].al>=1)||'psal',D=>D.z[1],[17]);o.no=r.no;o.da=r.da;v.n='El Viejo';v.h=h0;return o})()""")
         chk('con otro rol juega todas las cartas de esa familia, las básicas de su origen y nada más de su origen',r['rol'] and r['ori'] and not r['oriT'],r)
         chk('y la juega de verdad en la pelea',r['no']=='' and sum(r['da'])>0,r)
-        chk('la ficha de la pelea dice con qué cartas va el bono del arma y avisa si no es competente',"h.arF?'del '+(DD_CLASE[h.arF]||h.arF).toLowerCase():'de su familia'" in ds and 'No es competente con esta arma' in ds)
+        chk('la ficha de la pelea dice con qué cartas va el bono del arma y avisa si no es competente',"h.arF?'del '+tD.v(DD_CLASE[h.arF]||h.arF).toLowerCase():'de su familia'" in ds and 'No es competente con esta arma' in ds)
         chk('sin errores',not E,E);await b.close()
     print('\n%d bien, %d mal'%(len(OK),len(MAL)));return len(MAL)
 sys.exit(1 if asyncio.run(main()) else 0)

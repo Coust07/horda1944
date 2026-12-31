@@ -394,7 +394,7 @@ const DD_RAS={
  jefe:['Voluntad de jefe','2 veces por pelea, si falla una salvación, la pasa.']};
 // reacciones: una por ronda, fuera de su turno
 const DD_REA={parada:['Parada','Suma 3 a su CA contra un golpe que le iba a dar.'],esquiva:['Esquiva','Un golpe que le da le hace la mitad.'],guardia:['Se atraviesa','Recibe él un golpe que iba para otro de su zona.'],huida:['Se escabulle','Cuando le pegan, se aleja una zona.'],represalia:['Represalia','Al que le pega cuerpo a cuerpo le contesta con un ataque.'],vengativo:['Venganza','Cuando cae uno de los suyos, ataca de inmediato.']};
-const DD_G={corta:()=>'La siguiente ronda robas 1 carta en vez de 3.',cura:v=>`El más herido de su zona recupera ${v} PG.`,orden:()=>'Otro de los suyos ataca de inmediato.',oculta:()=>'Se esconde: le tiras con desventaja y su siguiente golpe es con ventaja.',blinda:()=>'Él y los de su zona tienen +3 de CA hasta su siguiente turno.',levanta:()=>'Vuelve a parar a uno de los suyos que ya había caído, con la mitad de sus PG.',avanza:()=>'Todos los suyos avanzan una zona.',niebla:()=>'Hasta su siguiente turno, tus disparos a los que no estén cerca son con desventaja.'};
+const DD_G={corta:()=>'La siguiente ronda robas 1 carta en vez de 3.',cura:v=>tD`El más herido de su zona recupera ${v} PG.`,orden:()=>'Otro de los suyos ataca de inmediato.',oculta:()=>'Se esconde: le tiras con desventaja y su siguiente golpe es con ventaja.',blinda:()=>'Él y los de su zona tienen +3 de CA hasta su siguiente turno.',levanta:()=>'Vuelve a parar a uno de los suyos que ya había caído, con la mitad de sus PG.',avanza:()=>'Todos los suyos avanzan una zona.',niebla:()=>'Hasta su siguiente turno, tus disparos a los que no estén cerca son con desventaja.'};
 const DD_CR={'1/8':25,'1/4':50,'1/2':100,1:200,2:450,3:700,4:1100,5:1800,6:2300,7:2900,8:3900,9:5000,10:5900,11:7200,12:8400,13:10000,14:11500,15:13000,16:15000,18:20000};
 const DD_AT=['FUE','DES','CON','INT','SAB','CAR'],ddMod=v=>Math.floor((v-10)/2),ddSig=n=>(n<0?'−':'+')+Math.abs(n);
 // con la baraja tu pelotón pega más: todos los zombis suben 1 para pegar y 1 de daño (v0.99.120, medido con peleas de prueba)
@@ -441,7 +441,7 @@ const DD_HT={};DD_H.concat(DD_H2).forEach(h=>DD_HT[h.n]=h);
 const DD_FCL={tirador:'Kaminski',escopetero:'Dupree',zapador:'El Viejo',senalero:'Miller',camillero:'Luján',granadero:'Novak',lanzallamas:'Haskell',ametrallador:'Whitaker'};
 const DD_CLASE={'Sánchez':'GENERAL','Kaminski':'TIRADOR','Dupree':'ESCOPETERO','El Viejo':'ZAPADOR','Miller':'SEÑALERO','Luján':'SANITARIO','Novak':'GRANADERO','Haskell':'LANZALLAMAS','Whitaker':'AMETRALLADOR'};
 // en la campaña las cartas son de la familia, no de la persona: el rótulo dice TIRADOR en vez de Kaminski
-let DD_CAMP=0;const DD_ROT=n=>DD_CAMP?DD_CLASE[n]||n:n;
+let DD_CAMP=0;const DD_ROT=n=>tD.c(DD_CAMP?DD_CLASE[n]||n:n);
 // LE DUELE y LE RESBALA (v0.99.133, del documento de cartas y enemigos): nombre|le duele (la mitad más)|le resbala (la mitad). b bala · f filo · g golpe · e explosión · q fuego · s sagrado
 // Los 5 grandes no llevan nada. El enjambre ya traía lo suyo (el doble y la mitad): aquí nomás se apunta para que salga en su ficha.
 const DD_DR_TX=`Caminante|q|

@@ -7,6 +7,8 @@
 # v0.99.212: los jefes (El Sacristán, Mammon) ya pegan en dos tiempos; aquí la hora del golpe se compara con el cierre del PRIMER aro, y el toque de prueba vale para los dos (los dos tiempos los revisa t481).
 # Corre contra :8766 (o el puerto que se le pase). t473 … <puerto> <parte>: 1 = coreografías con el reloj a mano, 2 = en la pelea; sin parte, las dos.
 import asyncio,os,re,sys
+import os as _o,sys as _s;_s.path.insert(0,_o.path.dirname(_o.path.abspath(__file__)))
+from sin_ingles import limpio   # v0.99.214: el código de la pelea sin las envolturas del inglés
 from playwright.async_api import async_playwright
 PT=sys.argv[1] if len(sys.argv)>1 else '8766';URL='http://localhost:%s/'%PT;PARTE=sys.argv[2] if len(sys.argv)>2 else '12'
 AQUI=os.path.dirname(os.path.abspath(__file__));JUEGO=os.environ.get('JUEGO',os.path.join(AQUI,'..'))
@@ -81,7 +83,7 @@ async def enpelea(b):
     for vp in(dict(width=1280,height=720),dict(width=844,height=390),dict(width=1920,height=1080)):
         c,g,E=await abre(b,vp);await pelea(g,['Caminante','Aullador']);r=await g.evaluate("""()=>{const D=DADOS.D,L=[];for(const f of [0,1]){D.u.forEach((u,i)=>u.fila=(i%2===f)?0:1);DADOS.pinta();for(const u of D.u){const e=document.querySelector(`.ddC[data-id="${u.id}"]`).getBoundingClientRect();for(const n of [1,2,4,7]){const T={L:Array.from({length:n},()=>({d:6,v:3}))},o=DADOS._.parLado(u,T);L.push([u.n,n,o.x<e.left-4||o.x>e.right+4,o.x>0&&o.x<innerWidth])}}}return L.filter(q=>!q[2]||!q[3])}""");chk(f"a {vp['width']} de ancho los dados siempre caben a un lado de cualquiera de los seis",not r and not E,[r,E]);await c.close()
 async def main():
-    s=open(JUEGO+'/campana.js',encoding='utf8').read();d=open(JUEGO+'/dados.js',encoding='utf8').read()
+    s=open(JUEGO+'/campana.js',encoding='utf8').read();d=limpio(open(JUEGO+'/dados.js',encoding='utf8').read())
     chk('la versión es la 0.99.204 o posterior',int(re.search(r"const VERSION='0\.99\.(\d+)'",s).group(1))>=204)
     chk('la velocidad del aro, sus ventanas y la dificultad son las de siempre',"const PAR_VEL={3:1000,6:850,9:700,12:580,15:480,18:400},PAR_V=[[205,145,75,60],[165,120,65,55],[125,95,50,40]],PAR_K=[1.3,1,.75]" in d and "w=(1+.05*Math.max(-2,des))*(tac?1.2:1)" in d and "pri?1.25:1" in d)
     async with async_playwright() as p:

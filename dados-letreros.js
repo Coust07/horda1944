@@ -6,7 +6,7 @@
 const DLET=(()=>{
 const COL={},RAP=v=>v<=1?1:v<=2?1.4:1.8,ya=()=>performance.now();let RQ=0;
 // un número de vida, con su apellido si lo trae («−11 LE DUELE», «+9 SUERO»). «−2 CA», «+1 CARTA» o «+1d4» no son vida: van abajo
-const NUM=/^([−+]\d+)(?: (?!CA\b|CARTA|BALA|PARA |DADO|A LA |·)(.+))?$/,RES=/^(FALLA|¡LO PARA!|¡PARRY!|LA FOTO|MÁSCARA: NADA)$/;
+const NUM=/^([−+]\d+)(?: (?!CA\b|CARTA|BALA|PARA |DADO|A LA |AC\b|CARD|ROUND|TO |DICE|DIE\b|ON |FREE|·)(.+))?$/,RES=/^(FALLA|¡LO PARA!|¡PARRY!|LA FOTO|MÁSCARA: NADA|MISS|PARRIED!|PARRY!|THE PHOTO|MASK: NOTHING)$/;
 const VIDA={n:1150,r:1000,t:t=>Math.min(1350,820+t.length*22)},MIN={n:290,t:q=>q>2?320:q>1?400:480},SALE=190;
 function mide(k){const r=k.o.donde();if(r&&r.width)k.r={l:r.left,t:r.top,w:r.width,h:r.height};const q=k.r;if(!q)return;const s=q.l+'|'+q.t+'|'+q.w+'|'+q.h;if(s===k.s)return;k.s=s;k.e.style.transform=`translate(${q.l.toFixed(1)}px,${q.t.toFixed(1)}px)`;k.e.style.width=q.w.toFixed(1)+'px';k.e.style.height=q.h.toFixed(1)+'px';k.e.style.setProperty('--w',q.w.toFixed(1)+'px');k.e.style.setProperty('--c',Math.max(.8,Math.min(1.1,q.w/(6.1*k.o.em))).toFixed(3))}
 function paso(){RQ=0;let n=0;for(const id in COL){const k=COL[id];if(!k.e.isConnected){borra(k);continue}mide(k);n++}if(n)RQ=requestAnimationFrame(paso)}

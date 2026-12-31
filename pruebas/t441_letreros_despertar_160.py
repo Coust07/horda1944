@@ -2,6 +2,8 @@
 #   · «si se puede poner el mouse sobre los símbolos y salga una descripción de qué son» (con la captura de La Sirena): letreros al pasar el mouse en la pelea.
 #   · «si mueres, o sea todo tu pelotón, despiertas en el búnker» + «dale» a las 4 reglas: amanecen con 1 de vida, sin lo de esa salida, los que ya habían muerto siguen muertos, 3 por mapa.
 import asyncio,json,re,sys
+import os as _o,sys as _s;_s.path.insert(0,_o.path.dirname(_o.path.abspath(__file__)))
+from sin_ingles import limpio   # v0.99.214: el código de la pelea sin las envolturas del inglés
 from playwright.async_api import async_playwright
 OK=0;MAL=0
 def chk(n,c,d=''):
@@ -104,7 +106,7 @@ async def main():
         await ev("(async()=>{"+NUEVA+"CAMP.T.despMax=0;const n=P.mapa.N.find(x=>x.t==='combate');CAMP.turbo=false;await CAMP.prepararPelea(n,'combate',false)})()");await w(500);await combatir();await acaba("D.u.forEach(u=>u.hp=0)");r=await ev(EST);await ev("CAMP.T.despMax=3")
         chk('con T.despMax en 0 se pierde a la primera, como antes',r['fin']=='caiste' and r['fase']=='fin',r)
         chk('al salir del búnker se apunta con qué salieron, y cada ración del camino se cuenta',"P.salD={rac:P.rac,mazo:P.mazo.slice()};P.salC=0;" in s and "P.rac--;P.salC=(P.salC||0)+1" in s)
-        d=open(M+'dados.js',encoding='utf8').read()
+        d=limpio(open(M+'dados.js',encoding='utf8').read())
         chk('el tutorial y la guía de campo ya dicen lo nuevo',"Si cae el pelotón entero, despiertan en el búnker con 1 de vida. Solo una vez por mapa." in d and "${D.camp.desp>1?'Quedan':'Queda'} ${D.camp.desp} en este mapa." in d and "Si cae el pelotón entero, se pierde la partida." not in d)
         chk('sin errores de la página',E==[],E[:4])
         print(f'\nTOTAL {OK} bien, {MAL} mal');await b.close()
