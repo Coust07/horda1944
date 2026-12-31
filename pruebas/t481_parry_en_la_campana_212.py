@@ -29,6 +29,8 @@ red=lambda x:int(x+.5)
 def cuenta(s):
     m=re.match(r'^(\d+)(?: ([+−-]) ?(\d+))?(?: \+(\d+) %)? = (\d+)$',s or '')
     if not m:
+        x=re.match(r'^(\d+) × (\d+) = (\d+)$',s or '')   # 20 natural: «12 × 2 = 24». Al derribado, aturdido o paralizado le pegan con ventaja: el segundo d20 va libre y 1 de cada 20 veces sale crítico (la prueba fallaba 1 de cada 7 corridas por esto)
+        if x:return (int(x.group(3)),0,int(x.group(3)))
         return (int(s),0,int(s)) if (s or '').isdigit() else None
     b=int(m.group(1))+(0 if m.group(3) is None else int(m.group(3))*(1 if m.group(2)=='+' else -1));return (b,int(m.group(4) or 0),int(m.group(5)))
 AMAGAN=['Emboscador','Paracaidista infectado','Comando infectado','Cavador','Ladrón de botas','El Trapero','Los Gemelos','El Payaso','El Sastre']
