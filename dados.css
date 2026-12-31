@@ -340,11 +340,8 @@
 /* arriba, porque abajo la tapa la mano de cartas; si además trae sus revividas, esas suben */
 .ddC:has(>.gp) .rv{top:-1.75em}
 .ddC .gp u{display:block;width:.46em;height:.46em;background:rgba(255,244,220,.3);text-decoration:none}
-.ddC .gp u.r{margin-top:.04em}
 .ddC .gp u.y{background:#ffd23a}
 .ddC .gp u.m{background:#e0362b}
-.ddC .gp.on{border-color:#ffd23a;box-shadow:0 0 .55em rgba(255,210,58,.9)}
-.ddC .gp.mal{border-color:#e0362b;box-shadow:0 0 .55em rgba(224,54,43,.9)}
 /* 26-dic · Raúl: «sí dicen qué cartas son épicas, poco comunes y así, pero tienes que ponerlas de otro color, eso ya se manejaba». La carta entera toma el color de su rareza
    (los de siempre: verde poco común, azul rara, morado épica, dorado legendaria); la común se queda como estaba */
 #dd .ddA:has(>var.rz.poc){border-color:#3fa02f;background:linear-gradient(#17401a,#171a1c 44%)}
@@ -379,12 +376,7 @@
 @keyframes mOrbX{from{transform:translateX(calc(-5.3em*var(--k)))}to{transform:translateX(calc(5.3em*var(--k)))}}
 @keyframes mOrbY{from{transform:translateY(calc(-1.3em*var(--k))) scale(.72);filter:brightness(.45)}to{transform:translateY(calc(1.3em*var(--k))) scale(1.06);filter:brightness(1.05)}}
 @keyframes mOrbZ{0%{z-index:7}50%{z-index:-1}}
-
-/* v0.99.171 · mover a un soldado con la flecha azul (el azul que tenía en el combate de antes) */
-#ddFl.azul polygon,#ddFl.azul.fijo polygon{fill:#7fd0ff;stroke:#0b2a40}#ddFl.azul .anillo circle{stroke:#7fd0ff}
-#dd .ddMvL{position:absolute;z-index:66;pointer-events:none;transform:translate(-50%,-100%);padding:.3em .7em .22em;border:.08em solid #7fd0ff;border-radius:.2em;background:#0b2a40ee;color:#dff3ff;font:400 .74em var(--st);letter-spacing:.14em;white-space:nowrap;opacity:.85}
-#dd .ddMvL.ok{opacity:1;background:#12456a;box-shadow:0 0 .9em #7fd0ff88}
-#dd .ddP .ddC.u{touch-action:none}#dd .ddP.mvS,#dd .ddP.mvS .ddC{cursor:grabbing}
+#dd .ddP .ddC.u{touch-action:none}
 
 /* v0.99.181 · PARRY (prototipo): el aro que se cierra sobre el soldado */
 .ddPy{position:fixed;z-index:74;width:0;height:0;pointer-events:none}
@@ -410,14 +402,6 @@
 .fm.no{opacity:0;transition:opacity .2s}
 .fm b{position:absolute;left:.5em;top:-.86em;padding:.1em .5em;font:400 .74em/1.15 var(--st);letter-spacing:.1em;white-space:nowrap;color:#EADFC7;background:#202622;border:.08em solid #81755A;border-radius:.2em}
 .ddP.gue .fms{opacity:0}
-.ddC.u.atr:not(.tu):not(.ap):not(.v1):not(.no):not(.ko):not(.caer):not(.ru)>.cu{filter:brightness(.78) saturate(.82)}
-.ddC.u.atr .mu0{font-size:.84em}
-.ddC.u.atr .q{font-size:.76em}
-.ddC.u.atr:has(>.gp) .rv{top:.58em}
-.ddC.u.atr .mu{top:27%}
-.ddC.u.atr .es{left:1%;right:1%}
-.ddC.u.atr .es i{font-size:.55em;letter-spacing:0}
-.ddC.u.atr.ko{transform:rotate(-7deg) translateY(.3em)}
 /* con 3 ataques base (camillero y granadero) la columna se subía sobre los soldados: el arma va arriba y los otros dos comparten renglón */
 .ba .bs:has(.ddB:nth-of-type(3)){display:grid;grid-template-columns:1fr 1fr}
 .ba .bs:has(.ddB:nth-of-type(3)) em{grid-column:1/-1;justify-self:start}
@@ -540,3 +524,8 @@
 #dd .ddGC .garo{position:absolute;left:50%;top:40%;width:62%;aspect-ratio:1;border-radius:50%;border:.3em solid #f6eeda;box-shadow:0 0 0 .09em #15110b,inset 0 0 0 .09em #15110b;transform:translate(-50%,-50%);animation:ddGaro 1.5s linear infinite;text-decoration:none}
 @keyframes ddGaro{0%{transform:translate(-50%,-50%) scale(1.7);opacity:0}18%{opacity:1}72%{transform:translate(-50%,-50%) scale(1);border-color:#f6eeda}78%,100%{transform:translate(-50%,-50%) scale(1);border-color:#ffd36a}}
 @media (prefers-reduced-motion:reduce){#dd .ddGC .garo{animation:none}}
+
+/* v0.99.213 · sin frente ni atrás: una sola línea. La figura de «su distancia» son tres rayas (arriba LEJOS, abajo CERCA); el que está en el túnel se ve apagado */
+.ddC .gp{grid-template-columns:.95em;gap:.09em;padding:.15em .2em .14em}
+.ddC .gp u{width:.95em;height:.24em;border-radius:.05em}
+.ddC.u.tun:not(.tu):not(.ap):not(.v1):not(.ko)>.cu{filter:brightness(.6) saturate(.7)}

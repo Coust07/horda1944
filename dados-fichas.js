@@ -2,7 +2,7 @@
 // Reglas de base: las del reglamento abierto SRD 5.2 (CC-BY-4.0); los números, los nombres y las habilidades de aquí son propios.
 // @nombre|imagen|tipo|CA|dados de PG|velocidad|FUE,DES,CON,INT,SAB,CAR|desafío|rasgos
 // A ataque|bono|dado|daño|alcance (0 cerca·1 medio·2 lejos)|efectos si pega (clave, o clave:CD:atributo si hay salvación)
-// S habilidad|CD|atributo|dado|daño|alcance|a quién (1, 2, f frente, a retaguardia, t todos)|efectos si falla|recarga (se recupera con ese número o más en 1d6; u1 = una vez)
+// S habilidad|CD|atributo|dado|daño|alcance|a quién (1, 2, f o a = la mitad del pelotón (antes eran el frente y la retaguardia), t todos)|efectos si falla|recarga (se recupera con ese número o más en 1d6; u1 = una vez)
 // G apoyo a los suyos|clase|valor|recarga · M ataque múltiple (números de los A) · R reacción · L puntos|opciones legendarias · K guarida · F cuál S suelta gratis al llegar a la mitad
 const DD_Z_TX=`
 @Caminante|z-caminante.jpg|Muerto mediano|10|6d8|6|15,6,16,3,6,5|1|ag,sangriento
@@ -373,24 +373,24 @@ K La puerta se abre|12|CON|2d6|necrótico|2|mal
 F 3`;
 // estados de un soldado: [letrero, qué hace, atributo para quitárselo al final de su turno ('' = se quita solo)]
 const DD_EST={
- env:['ENVENENADO','Ataca con desventaja.','CON'],mie:['ATERRADO','Ataca con desventaja y no puede pasar al frente.','SAB'],par:['PARALIZADO','Pierde su turno. Le pegan con ventaja, y de cerca siempre es crítico.','CON'],
- der:['DERRIBADO','De cerca le pegan con ventaja. Pararse le cuesta su acción rápida.',''],pre:['APRESADO','No puede cambiar de fila y pierde 1d6 PG al empezar su turno. Se suelta con su rápida.',''],cie:['CEGADO','Ataca con desventaja y le pegan con ventaja. Dura un turno.',''],
+ env:['ENVENENADO','Ataca con desventaja.','CON'],mie:['ATERRADO','Ataca con desventaja.','SAB'],par:['PARALIZADO','Pierde su turno. Le pegan con ventaja, y de cerca siempre es crítico.','CON'],
+ der:['DERRIBADO','De cerca le pegan con ventaja. Pararse le cuesta su acción rápida.',''],pre:['APRESADO','Pierde 1d6 PG al empezar su turno. Se suelta con su rápida.',''],cie:['CEGADO','Ataca con desventaja y le pegan con ventaja. Dura un turno.',''],
  san:['SANGRA','Pierde 1d4 PG al empezar cada turno, hasta que lo curen.','x'],aci:['ÁCIDO','Tiene menos CA hasta que lo curen.','x'],que:['SE QUEMA','Pierde 1d6 PG al empezar cada turno.','DES'],
  atu:['ATURDIDO','No tiene acción este turno, solo su rápida. Le pegan con ventaja.',''],len:['LENTO','En su turno usa la acción o la rápida, no las dos.',''],mar:['MARCADO','Todos le pegan con ventaja. Dura un turno.',''],mal:['MALDITO','Resta 1d4 a sus ataques y a sus salvaciones.','SAB'],sus:['OYE VOCES','En su turno le pega a un compañero.','']};
-const DD_EFE=Object.assign({rob:['','pierde 3 cartuchos'],tra:['','se le traba el arma: hay que recargar'],sac:['','lo saca de su puesto: cambia de fila'],dre:['','sus PG máximos bajan la mitad del daño'],chu:['','el que muerde recupera la mitad del daño'],lle:['','se lleva de tu mano la última carta que robaste. Si lo matas, regresa'],emb:['','te embarga una carta de la mano: no la puedes jugar mientras él viva'],cam:['','te cambia una carta de la mano por otra al azar de tu baraja; la tuya vuelve a tu montón. La carta marcada no la toca']},{});
+const DD_EFE=Object.assign({rob:['','pierde 3 cartuchos'],tra:['','se le traba el arma: hay que recargar'],sac:['','lo saca de su puesto: en su siguiente turno no tiene acción rápida'],dre:['','sus PG máximos bajan la mitad del daño'],chu:['','el que muerde recupera la mitad del daño'],lle:['','se lleva de tu mano la última carta que robaste. Si lo matas, regresa'],emb:['','te embarga una carta de la mano: no la puedes jugar mientras él viva'],cam:['','te cambia una carta de la mano por otra al azar de tu baraja; la tuya vuelve a tu montón. La carta marcada no la toca']},{});
 const DD_RAS={
  ag:['Aguante de muerto','Si el daño lo deja en 0, tira CON contra 5 + el daño. Si la pasa, queda con 1 PG. No le sirve contra un crítico, el fuego ni una explosión.'],sangriento:['Sangriento','Con la mitad de sus PG o menos, ataca con ventaja.'],
- bajo:['A ras del suelo','Dispararle desde lejos o en medio es con desventaja.'],cuela:['Se cuela','Si te faltan soldados al frente, ataca a los de atrás.'],salto:['Va por los de atrás','La línea del frente no lo detiene.'],
+ bajo:['A ras del suelo','Dispararle desde lejos o en medio es con desventaja.'],cuela:['Se cuela','No lo detiene nadie que esté cubriendo a un compañero: le pega al que escogió.'],salto:['Va por el herido','De cerca, casi siempre le pega a tu soldado más herido.'],
  carga:['Carga','Si avanzó este turno, su primer golpe hace 2d6 más y tira FUE contra 13 para no caer.'],memoria:['Memoria de soldado','Mientras no esté cerca se cubre: +2 de CA.'],bestia:['Golpe brutal','En sus críticos tira el triple de dados.'],
- hedor:['Hedor','El que empieza su turno al frente con él cerca tira CON contra 12. Si falla, queda envenenado.'],gas:['Panza de gas','Al morir revienta: si estaba cerca, tu frente tira CON contra 13 o recibe 2d6 de veneno y queda envenenado.'],
+ hedor:['Hedor','El que empieza su turno con él CERCA tira CON contra 12. Si falla, queda envenenado.'],gas:['Panza de gas','Al morir revienta: si estaba cerca, la mitad de tu pelotón tira CON contra 13 o recibe 2d6 de veneno y queda envenenado.'],
  duro:['Duro','Cada golpe le hace 3 menos, menos el fuego y las explosiones.'],acecha:['Acecha','Empieza escondido: le tiras con desventaja y su primer golpe es con ventaja.'],embosca:['Ataque furtivo','Una vez por turno, si pega con ventaja, hace 2d6 más.'],
- olfato:['Olfato','Encuentra a los ocultos.'],jauria:['Jauría','Ataca con ventaja si hay otro de los suyos en su zona.'],perfora:['Perfora','Los sacos de arena no cuentan contra él.'],explota:['Carga explosiva','Al morir revienta: 3d6 a los de su zona, y a tu frente si estaba cerca. DES contra 12 para la mitad.'],
+ olfato:['Olfato','Encuentra a los ocultos.'],jauria:['Jauría','Ataca con ventaja si hay otro de los suyos en su zona.'],perfora:['Perfora','Los sacos de arena no cuentan contra él.'],explota:['Carga explosiva','Al morir revienta: 3d6 a los de su zona, y a la mitad de tu pelotón si estaba cerca. DES contra 12 para la mitad.'],
  vuelve:['Se levanta','La primera vez que cae se para otra vez con la cuarta parte de sus PG. No puede si lo mató un crítico o el fuego.'],ardiente:['Todavía arde','El que lo golpea cuerpo a cuerpo recibe 1d6 de fuego.'],puas:['Púas','El que lo golpea cuerpo a cuerpo recibe 1d6 de filo.'],
  manda:['Da órdenes','Mientras viva, los demás de su zona tienen +2 para pegar.'],regen:['Se regenera','Recupera 6 PG al empezar su turno. Un crítico, el fuego o una explosión se lo impiden una ronda.'],enjambre:['Enjambre','Recibe la mitad de balas, filo y golpes, y el doble de fuego y explosiones.'],
  carronero:['Huele la sangre','Ataca con ventaja a los que tengan la mitad de sus PG o menos.'],crece:['Intereses','Hace 1 de daño más por cada ronda de la pelea, hasta 5.'],lejano:['Bien cubierto','Dispararle desde lejos es con desventaja, a menos que lo ilumine una bengala.'],verdugo:['Verdugo','Hace crítico con 18, 19 y 20.'],
  quieto:['Emplazado','No se mueve de donde está.'],lento:['Pesado','Si avanza, ese turno no ataca.'],vengador:['Te recuerda','Ataca con ventaja al último que le hizo daño.'],martir:['Mártir','El que le hace daño recibe 1d6 necrótico.'],
- etereo:['No está del todo aquí','Recibe la mitad de todo, menos de los críticos, el fuego y las explosiones.'],pavor:['Presencia','Al empezar tu turno al frente con él cerca, tira SAB contra 13 o queda aterrado. Si la pasa, ya no le afecta.'],etapa:['Patas largas','Pegarle cuerpo a cuerpo es con desventaja.'],entierra:['Entierra','Cada vez que cae alguien, de los suyos o de los tuyos, recupera 2d6 PG.'],
- cobra:['Cobra por todo','Mientras viva, cada carta rápida que juegues le cuesta 1d6 PG al que la juega. No lo tumba.'],sabe:['Ya me la sé','Cuando se levanta, la carta que lo mató ya no le hace nada.'],alto:['¡Alto ahí!','Una vez por ronda le dispara al primer soldado que cambie de fila.'],
+ etereo:['No está del todo aquí','Recibe la mitad de todo, menos de los críticos, el fuego y las explosiones.'],pavor:['Presencia','Al empezar tu turno con él CERCA, tira SAB contra 13 o queda aterrado. Si la pasa, ya no le afecta.'],etapa:['Patas largas','Pegarle cuerpo a cuerpo es con desventaja.'],entierra:['Entierra','Cada vez que cae alguien, de los suyos o de los tuyos, recupera 2d6 PG.'],
+ cobra:['Cobra por todo','Mientras viva, cada carta rápida que juegues le cuesta 1d6 PG al que la juega. No lo tumba.'],sabe:['Ya me la sé','Cuando se levanta, la carta que lo mató ya no le hace nada.'],alto:['¡Alto ahí!','Una vez por ronda le dispara al primer soldado que recargue.'],
  jefe:['Voluntad de jefe','2 veces por pelea, si falla una salvación, la pasa.']};
 // reacciones: una por ronda, fuera de su turno
 const DD_REA={parada:['Parada','Suma 3 a su CA contra un golpe que le iba a dar.'],esquiva:['Esquiva','Un golpe que le da le hace la mitad.'],guardia:['Se atraviesa','Recibe él un golpe que iba para otro de su zona.'],huida:['Se escabulle','Cuando le pegan, se aleja una zona.'],represalia:['Represalia','Al que le pega cuerpo a cuerpo le contesta con un ataque.'],vengativo:['Venganza','Cuando cae uno de los suyos, ataca de inmediato.']};
@@ -405,35 +405,35 @@ const DD_Z=DD_Z_TX.trim().split('\n@').map(b=>{const L=b.replace(/^@/,'').split(
 // ---------- tu pelotón, nivel 4. k: atq = tira d20 contra CA · sal = el enemigo tira salvación · los demás son apoyo. r:1 = acción rápida · cg = cargador · us = usos por pelea · al = hasta dónde llega
 // Tus seis. Aquí solo va el ataque base de cada quien (gasta balas); lo demás son cartas y viven en dados-cartas.js. bg = bono con su arma, bm = bono de cerca
 const DD_H=[
- {n:'Sánchez',cl:'Fusilero',img:'h-fusilero.jpg',fila:0,ca:15,pg:36,vel:9,at:[16,14,14,10,12,13],son:'arma-garand',bg:6,bm:5,ac:[
+ {n:'Sánchez',cl:'Fusilero',img:'h-fusilero.jpg',dst:0,ca:15,pg:36,vel:9,at:[16,14,14,10,12,13],son:'arma-garand',bg:6,bm:5,ac:[
   {id:'garand',n:'Garand M1',k:'atq',b:6,d:'1d10+4',t:'bala',al:2,cg:8,x:'Rifle. Llega a cualquier zona.'},
   {id:'bay0',n:'Bayoneta',k:'atq',b:5,d:'1d8+3',t:'filo',al:0,son:'arma-bayoneta',x:'Cuerpo a cuerpo. No gasta balas.'}]},
- {n:'El Viejo',cl:'Zapador',img:'ret/s-zapador-h3.jpg',fila:0,ca:16,pg:42,vel:9,at:[17,10,16,12,15,14],son:'arma-colt',bg:4,bm:6,ac:[
+ {n:'El Viejo',cl:'Zapador',img:'ret/s-zapador-h3.jpg',dst:0,ca:16,pg:42,vel:9,at:[17,10,16,12,15,14],son:'arma-colt',bg:4,bm:6,ac:[
   {id:'pala0',n:'Pala',k:'atq',b:6,d:'1d10+4',t:'filo',al:0,son:'arma-hacha',empB:1,x:'Cuerpo a cuerpo. No gasta balas. Si pega, el zombi tira FUE: si falla, retrocede a EN MEDIO. Una vez por ronda; a los jefes y a los grandes no los mueve.'},
   {id:'colt',n:'Colt 1911',k:'atq',b:4,d:'2d6',t:'bala',al:1,cg:7,x:'Pistola. De lejos tira con desventaja.'}]},
- {n:'Dupree',cl:'Escopetero',img:'s-escopetero.jpg',fila:0,ca:14,pg:40,vel:9,at:[18,12,16,8,11,12],son:'arma-escopeta',bg:6,bm:6,ac:[
+ {n:'Dupree',cl:'Escopetero',img:'s-escopetero.jpg',dst:0,ca:14,pg:40,vel:9,at:[18,12,16,8,11,12],son:'arma-escopeta',bg:6,bm:6,ac:[
   {id:'m97',n:'Escopeta M1897',k:'atq',b:6,d:'1d12+4',t:'bala',al:1,cg:5,x:'De lejos tira con desventaja. A corta distancia no le estorban los zombis.',cc:1},
   {id:'cul0',n:'Culatazo',k:'atq',b:6,d:'1d6+4',t:'golpe',al:0,empB:1,x:'Cuerpo a cuerpo. No gasta balas. Si pega, el zombi tira FUE: si falla, retrocede a EN MEDIO. Una vez por ronda; a los jefes y a los grandes no los mueve.'}]},
- {n:'Kaminski',cl:'Tirador',img:'s-tirador.jpg',fila:1,ca:14,pg:29,vel:9,at:[10,18,13,12,15,13],son:'arma-springfield',bg:7,bm:6,ac:[
+ {n:'Kaminski',cl:'Tirador',img:'s-tirador.jpg',dst:1,ca:14,pg:29,vel:9,at:[10,18,13,12,15,13],son:'arma-springfield',bg:7,bm:6,ac:[
   {id:'spring',n:'Springfield 1903',k:'atq',b:7,d:'1d10+4',t:'bala',al:2,cg:5,x:'Rifle de precisión. Llega a cualquier zona.'},
   {id:'cuch',n:'Cuchillo',k:'atq',b:6,d:'1d6+4',t:'filo',al:0,son:'arma-cuchillo',x:'Cuerpo a cuerpo. No gasta balas.'}]},
- {n:'Miller',cl:'Señalero',img:'s-radio.jpg',fila:1,ca:13,pg:28,vel:9,at:[11,14,12,13,12,17],son:'arma-colt',bg:5,bm:3,ac:[
+ {n:'Miller',cl:'Señalero',img:'s-radio.jpg',dst:1,ca:13,pg:28,vel:9,at:[11,14,12,13,12,17],son:'arma-colt',bg:5,bm:3,ac:[
   {id:'colt',n:'Colt 1911',k:'atq',b:5,d:'1d8+3',t:'bala',al:1,cg:7,x:'Pistola. De lejos tira con desventaja.'},
   {id:'pun0',n:'Puñetazo',k:'atq',b:3,d:'1d4+1',t:'golpe',al:0,x:'Cuerpo a cuerpo. No gasta balas.'}]},
- {n:'Luján',cl:'Camillero',img:'s-camillero.jpg',fila:1,ca:13,pg:30,vel:9,at:[11,12,14,13,17,14],son:'arma-colt',bg:5,bm:3,ac:[
+ {n:'Luján',cl:'Camillero',img:'s-camillero.jpg',dst:1,ca:13,pg:30,vel:9,at:[11,12,14,13,17,14],son:'arma-colt',bg:5,bm:3,ac:[
   {id:'colt',n:'Colt 1911',k:'atq',b:5,d:'1d8+2',t:'bala',al:1,cg:7,x:'Pistola. De lejos tira con desventaja.'},
   {id:'vend',n:'Vendar',k:'cura',d:'1d6+1',a:'u',caido:1,x:'Cura un poco y levanta a un caído.'},
   {id:'pun0',n:'Puñetazo',k:'atq',b:3,d:'1d4+1',t:'golpe',al:0,x:'Cuerpo a cuerpo. No gasta balas.'}]}];
 // CAMPAÑA (v0.99.137): las 3 familias que faltaban en dados. Sus cartas viven en dados-cartas.js. No entran al pelotón fijo de la BETA 2
 const DD_H2=[
- {n:'Novak',cl:'Granadero',img:'s-granadero.jpg',fila:1,ca:13,pg:32,vel:9,at:[13,15,14,11,12,12],son:'arma-carabina',bg:6,bm:4,ac:[
+ {n:'Novak',cl:'Granadero',img:'s-granadero.jpg',dst:1,ca:13,pg:32,vel:9,at:[13,15,14,11,12,12],son:'arma-carabina',bg:6,bm:4,ac:[
   {id:'carab',n:'Carabina M1',k:'atq',b:6,d:'1d8+3',t:'bala',al:2,cg:15,x:'Carabina. Llega a cualquier zona.'},
   {id:'gran0',n:'Granada de mano',k:'sal',d:'2d6',t:'expl',al:2,cd:13,at:'DES',us:2,x:'A toda una zona. DES para la mitad. Trae 2 por pelea.'},
   {id:'cuch',n:'Cuchillo',k:'atq',b:4,d:'1d6+2',t:'filo',al:0,son:'arma-cuchillo',x:'Cuerpo a cuerpo. No gasta balas.'}]},
- {n:'Haskell',cl:'Lanzallamas',img:'s-lanzallamas.jpg',fila:0,ca:14,pg:38,vel:9,at:[15,12,16,10,12,11],son:'arma-colt',bg:5,bm:6,ac:[
+ {n:'Haskell',cl:'Lanzallamas',img:'s-lanzallamas.jpg',dst:0,ca:14,pg:38,vel:9,at:[15,12,16,10,12,11],son:'arma-colt',bg:5,bm:6,ac:[
   {id:'lanz0',n:'Lanzallamas M2',k:'atq',b:6,d:'2d6+2',t:'fuego',al:0,cg:5,son:'arma-lanzallamas',x:'Solo CERCA. Gasta tanque.'},
   {id:'colt0',n:'Colt 1911',k:'atq',b:5,d:'1d8+2',t:'bala',al:1,x:'Pistola. De lejos tira con desventaja.'}]},
- {n:'Whitaker',cl:'Ametrallador',img:'s-ametrallador.jpg',fila:1,ca:14,pg:36,vel:9,at:[16,13,15,10,12,11],son:'arma-bar',bg:6,bm:5,ac:[
+ {n:'Whitaker',cl:'Ametrallador',img:'s-ametrallador.jpg',dst:1,ca:14,pg:36,vel:9,at:[16,13,15,10,12,11],son:'arma-bar',bg:6,bm:5,ac:[
   {id:'bar0',n:'BAR M1918',k:'atq',b:6,d:'1d10+4',t:'bala',al:2,cg:5,x:'Fusil automático. Llega a cualquier zona.'},
   {id:'cul0',n:'Culatazo',k:'atq',b:5,d:'1d6+3',t:'golpe',al:0,empB:1,x:'Cuerpo a cuerpo. No gasta balas. Si pega, el zombi tira FUE: si falla, retrocede a EN MEDIO. Una vez por ronda; a los jefes y a los grandes no los mueve.'}]}];
 // la plantilla de cada familia por su nombre, y qué plantilla le toca a cada familia de la campaña

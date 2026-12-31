@@ -18,15 +18,16 @@ async def main():
         s=open(M+'../campana.js',encoding='utf8').read();chk('la versión es la 0.99.174 o posterior',int(re.search(r"const VERSION='0\.99\.(\d+)'",s).group(1))>=174)
         await ev(AYU);await ev(GOLPE);r=await ev("pelea(['Sánchez','El Viejo','Dupree','Kaminski'])");chk('el laboratorio arma la pelea',r==['Sánchez','El Viejo','Dupree','Kaminski'],r)
         # ============ 1. A BOCAJARRO ============
-        r=await ev("""(()=>{lab0();const D=DADOS.D,s=U('Sánchez'),v=U('El Viejo'),k=U('Kaminski'),V=DADOS.ventajas,o={};s.fila=0;v.fila=0;k.fila=1;D.z.forEach((z,i)=>z.dist=[2,1,0,2][i]);
-          o.rifle=V(s,s.h.ac[0],D.z[0]);o.pRifle=DADOS.probab(s,s.h.ac[0],D.z[0]);o.bayo=V(s,s.h.ac[1],D.z[2]).d;o.coltCerca=V(v,v.h.ac[1],D.z[2]).d;o.coltMedio=V(v,v.h.ac[1],D.z[1]).d;o.atras=V(k,k.h.ac[0],D.z[0]).d;
-          D.z[2].dist=1;o.sinNadie=V(s,s.h.ac[0],D.z[0]);o.pSin=DADOS.probab(s,s.h.ac[0],D.z[0]);D.z[2].dist=0;
-          s.h=Object.assign({},s.h,{pr:[{k:'bocajarro',n:'Tiro a bocajarro',x:'',nv:1}]});o.conPasiva=V(s,s.h.ac[0],D.z[0]).d;o.pCon=DADOS.probab(s,s.h.ac[0],D.z[0]);return o})()""")
-        chk('el del frente que tira de rifle con zombis en CERCA: desventaja «A BOCAJARRO»',r['rifle']['d']==['A BOCAJARRO'] and r['rifle']['r']==-1,r['rifle'])
-        chk('y es menos probable que le dé (el porcentaje baja)',r['pRifle']<r['pSin'] and r['sinNadie']['d']==[],[r['pRifle'],r['pSin']])
-        chk('la bayoneta no la sufre; la pistola tampoco contra el que tiene enfrente, pero sí contra otro',r['bayo']==[] and r['coltCerca']==[] and r['coltMedio']==['A BOCAJARRO'],[r['bayo'],r['coltCerca'],r['coltMedio']])
-        chk('a los de atrás no les pasa',r['atras']==[],r['atras'])
-        chk('con la pasiva «Tiro a bocajarro» se quita la desventaja',r['conPasiva']==[] and r['pCon']==r['pSin'],[r['conPasiva'],r['pCon'],r['pSin']])
+        r=await ev("""(()=>{lab0();const D=DADOS.D,s=U('Sánchez'),v=U('El Viejo'),k=U('Kaminski'),V=DADOS.ventajas,o={};D.z.forEach((z,i)=>z.dist=[2,1,0,2][i]);
+          // v0.99.213 (ya no hay frente ni atrás): A BOCAJARRO es el rifle o la carabina CONTRA el que está CERCA, tire quien tire
+          o.rifle=V(s,s.h.ac[0],D.z[2]);o.pRifle=DADOS.probab(s,s.h.ac[0],D.z[2]);o.bayo=V(s,s.h.ac[1],D.z[2]).d;o.coltCerca=V(v,v.h.ac[1],D.z[2]).d;o.coltMedio=V(v,v.h.ac[1],D.z[1]).d;o.tirador=V(k,k.h.ac[0],D.z[2]).d;o.lejos=V(s,s.h.ac[0],D.z[0]).d;
+          D.z[2].dist=1;o.sinNadie=V(s,s.h.ac[0],D.z[2]);D.z[2].dist=0;
+          s.h=Object.assign({},s.h,{pr:[{k:'bocajarro',n:'Tiro a bocajarro',x:'',nv:1}]});o.conPasiva=V(s,s.h.ac[0],D.z[2]).d;o.pCon=DADOS.probab(s,s.h.ac[0],D.z[2]);return o})()""")
+        chk('el rifle contra uno que está CERCA: desventaja «A BOCAJARRO»',r['rifle']['d']==['A BOCAJARRO'] and r['rifle']['r']==-1,r['rifle'])
+        chk('y es menos probable que le dé (el porcentaje baja); si ese mismo está EN MEDIO, ya no',r['pRifle']<r['pCon'] and r['sinNadie']['d']==[],[r['pRifle'],r['pCon'],r['sinNadie']])
+        chk('la bayoneta y la pistola no la sufren, ni contra el de CERCA ni contra otro',r['bayo']==[] and r['coltCerca']==[] and r['coltMedio']==[],[r['bayo'],r['coltCerca'],r['coltMedio']])
+        chk('le pasa a cualquiera que tire de rifle (también al Tirador), y solo contra el que está CERCA: al de LEJOS le tira normal aunque tenga a otro encima',r['tirador']==['A BOCAJARRO'] and r['lejos']==[],[r['tirador'],r['lejos']])
+        chk('con la pasiva «Tiro a bocajarro» se quita la desventaja',r['conPasiva']==[] and r['pCon']>r['pRifle'],[r['conPasiva'],r['pCon'],r['pRifle']])
         chk('la pasiva existe en la campaña, en la bolsa del Tirador, con su texto para los dados',await ev("(()=>{const p=CAMP.PR_DD.bocajarro;return !!p&&/BOCAJARRO/.test(p[0])})()") and "bocajarro:{f:'tir',n:['Tiro a bocajarro'" in s)
         tx=await ev("DADOS.D&&document.body.innerHTML.length>0&&(()=>{const m=/const [^=]*=/;return 1})()");ds=open(M+'../dados.js',encoding='utf8').read()
         chk('las reglas de la pelea la nombran y dicen cómo se quita','es el tiro <b>A BOCAJARRO</b>' in ds and 'La pasiva «Tiro a bocajarro» quita esa desventaja' in ds and 'hay zombis encima' not in ds)

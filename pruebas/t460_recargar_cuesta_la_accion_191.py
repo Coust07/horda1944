@@ -1,7 +1,7 @@
 # t460 · v0.99.191 · RECARGAR CUESTA LA ACCIÓN. Raúl, 28-dic 03:48: «la opción de recargar no le veo, como es acción rápida solo es darle siempre, no se pierde nada»;
 # 03:55, a «¿hago que recargar cueste la acción?»: «sí, pues de que la escopeta tenga 3 escopetazos, después es cargar o hacer algo más, y ahí puede haber cartas como cargador rápido».
 #   1) recargar gasta la acción del turno (ya no la rápida): después no dispara ni juega carta de acción, pero las rápidas sí;
-#   2) lo de la v188 sigue: al frente y con un enemigo CERCA con reacción, además le pegan;
+#   2) lo de la v188 sigue: al frente y con un enemigo CERCA con reacción, además le pegan (desde la v0.99.213 ya no hay frente ni atrás: le pegan a cualquiera, ver t482);
 #   3) las cartas que llenan el arma con la rápida siguen igual («Caja de munición», «Munición para todos», «Cinta nueva»);
 #   4) el botón, las reglas, el tutorial y el búnker dicen lo nuevo; el robot recarga con la acción.
 # Corre contra :8766 (o el puerto que se le pase).
@@ -48,7 +48,7 @@ async def main():
         chk('con el cargador a medias también se puede (y cuesta lo mismo); lleno, no hace nada',r['medio']==[5,1] and r['lleno']==[5,0],[r['medio'],r['lleno']])
         chk('el que acaba de «Vaciar el cargador» sigue sin poder recargar en ese turno',r['vacio']==[0,0],r['vacio'])
         chk('recargar también se lleva el tiro extra pendiente y suelta el ataque que tenía elegido',r['extra']==[0,None],r['extra'])
-        chk('lo de antes sigue: al frente, con un enemigo CERCA que tiene su reacción, además le pegan',r['frente']==[5,1,0,True,1],r['frente'])
+        chk('lo de antes sigue: con un enemigo CERCA que tiene su reacción, además le pegan',r['frente']==[5,1,0,True,1],r['frente'])
 
         # ============ 2. EL «CARGADOR RÁPIDO» QUE YA EXISTÍA ============
         r=await ev("""(async()=>{const o={},D=DADOS.D,Ka=U('Kaminski'),Du=U('Dupree');
@@ -61,7 +61,7 @@ async def main():
 
         # ============ 3. LOS TEXTOS Y EL ROBOT ============
         chk('las reglas dicen que recargar cuesta la acción y nombran las cartas que llenan el arma con la rápida',d.count('<b>Recargar</b> cuesta la ACCIÓN del turno')==1 and d.count('«Caja de munición», «Munición para todos» y «Cinta nueva» llenan el arma con la rápida')==1 and d.count('<b>Recargar</b> cuesta la rápida')==0)
-        chk('el turno, bien explicado: la acción es atacar, jugar carta de acción o recargar; la rápida ya no incluye recargar',d.count("o recargar. La rápida es una carta RÁPIDA o cambiar de fila")==1 and d.count("'Jugar una carta de acción, usar su ataque base o recargar.'")==1 and d.count("'Cambiar de fila o jugar una carta rápida.'")==1 and d.count('Recargar, cambiar de fila')==0)
+        chk('el turno, bien explicado: la acción es atacar, jugar carta de acción o recargar; la rápida ya no incluye recargar',d.count("o recargar. La rápida es una carta RÁPIDA o una orden de Sánchez")==1 and d.count("'Jugar una carta de acción, usar su ataque base o recargar.'")==1 and d.count("'Jugar una carta rápida o dar una orden.'")==1 and d.count('ambiar de fila')==0)
         chk('el aviso del tutorial, el letrero de las balas y el «cómo se juega» del búnker dicen lo nuevo, en español y en inglés',d.count('RECARGAR te cuesta la acción del turno.')==1 and d.count('RELOAD costs your action for the turn.')==1 and d.count('En 0 tiene que recargar, y eso le cuesta la acción del turno')==1 and s.count('RECARGAR te cuesta la acción del turno.')==1 and s.count('RELOAD costs your action for the turn.')==1 and (d+s).count('cuesta la rápida.</p>')==0 and d.count('eso le cuesta su rápida')==0)
         chk('el robot recarga con la acción: si trae carta de munición la juega antes, y si le sobra la acción rellena',d.count("if(!u.acc&&!u.vacio&&k&&u.cg[k]===0&&!O.some(o=>o.a.r&&['muni','munit','cinta'].includes(o.a.k))")==1 and d.count("if(D&&!D.fin&&!u.acc&&!u.vacio&&u.hp>0&&turno()===u&&recarga(u)&&!recOp(u))await recargaU(u)")==1)
         chk('sin errores de página (regla)',not E,E);await c.close()
@@ -89,7 +89,7 @@ async def main():
             # con un enemigo CERCA y el soldado al frente, el botón avisa las dos cosas
             t=await ev("""(()=>{const D=DADOS.D,u=D.u.find(q=>q.n===%s),k=Object.keys(u.cg)[0];u.acc=0;u.cg[k]=0;u.fila=0;D.z[0].dist=0;D.z[0].rea=0;D.z[0].sre=0;DADOS.pinta();const b=document.querySelector('[data-dd=rec]'),B=b.getBoundingClientRect(),S=b.querySelector('small').getBoundingClientRect();
               return {op:!!DADOS._.recOp(u),tx:b.innerText.replace(/\\s+/g,' ').trim(),cabe:S.left>=B.left-1&&S.right<=B.right+1&&b.scrollWidth<=b.clientWidth+1}})()"""%json.dumps(r['n']))
-            if t['op']:chk('(%s) al frente y con uno CERCA avisa «acción · te pegan», y también cabe'%nom,'acción · te pegan' in t['tx'] and t['cabe'],t)
+            if t['op']:chk('(%s) con uno CERCA avisa «acción · te pegan», y también cabe'%nom,'acción · te pegan' in t['tx'] and t['cabe'],t)
             else:chk('(%s) ese enemigo no pega de cerca: no hay aviso que revisar'%nom,True)
             await g.screenshot(path='/tmp/t460-%s-tepegan.png'%nom)
             # sin rápida que usar, el turno se cierra solo después de recargar

@@ -44,7 +44,10 @@ async def main():
         chk('la bala sale de la boca de su fusil y se ve el fogonazo',r['bala'] and abs(r['bala']['x']-r['bala']['m']['x'])<14 and abs(r['bala']['y']-r['bala']['m']['y'])<14 and r['flash'],r['bala'])
         chk('le apunta para arriba al del fondo (gira el cuerpo y los brazos)',r['G'][0]['s']==1 and r['G'][0]['gb']<-8 and r['G'][0]['ga']<-10,r['G'])
         chk('le pega y al terminar no queda nada afuera: su carta vuelve',r['hp'][1]>0 and r['queda']==0 and r['op']==1,r)
-        await ev(PON,[FR,[0,2,1],'Sánchez']);r=await ev(VE,[TIRA%('15,15',0),'Sánchez']);chk('al que está a su izquierda le tira volteado',r['G'][0]['s']==-1 and r['hp'][0]>0 and r['queda']==0,r)
+        # v0.99.213: ya no hay frente ni atrás y Grimaldo es el primero de la línea por la izquierda: no le queda ningún enemigo a ese lado. Para ver el tiro volteado se le pasa un momento al otro extremo.
+        await ev("(()=>{const D=DADOS.D;D.u.push(D.u.splice(D.u.findIndex(u=>u.n==='Sánchez'),1)[0]);DADOS.pinta()})()");await w(1100)
+        await ev(PON,[FR,[0,2,1],'Sánchez']);await w(300);r=await ev(VE,[TIRA%('15,15',0),'Sánchez']);chk('al que está a su izquierda le tira volteado',r['G'][0]['s']==-1 and r['hp'][0]>0 and r['queda']==0,r)
+        await ev("(()=>{const D=DADOS.D;D.u.unshift(D.u.pop());DADOS.pinta()})()");await w(1100)
         await ev(PON,[FR,[0,2,1],'Sánchez']);r=await ev(VE,[TIRA%('3,3',1),'Sánchez']);chk('si falla también se asoma y dispara',r['hp']==[0,0,0] and r['veces']==1 and r['bala'] and not r['G'][0]['sin'] and r['queda']==0,r)
         await ev(PON,[FR,[0,2,1],'Sánchez']);r=await ev(VE,["(D,A,u)=>{DADOS.forza([1,1]);DADOS.forzaP([10]);return A.ataca(u,u.h.ac[0],D.z[1])}",'Sánchez']);chk('con pifia (se le traba) se mete sin tirar',r['veces']==1 and r['G'][0]['sin'] and not r['bala'] and r['queda']==0 and r['op']==1,r)
         # --- a varios

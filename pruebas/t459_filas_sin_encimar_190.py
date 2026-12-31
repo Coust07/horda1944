@@ -1,6 +1,8 @@
 # t459 · v0.99.190 · Raúl (28-dic 02:33, con foto): «cuando muevo a un soldado yo se desacomodan así, eso está mal».
 # Con 2 al frente y 4 atrás las cartas de los soldados se encimaban (cada fila se repartía por su lado). Ahora los de atrás van a los lados del bloque del frente.
 # También: la marca de fila con 6 cuadros (02:16, «nomás hay 5 y somos 6»). Corre contra :8766 (o el puerto que se le pase).
+# RETIRADA en la v0.99.213 (30-dic-2026): se quitaron el frente y el atrás. Lo que cuidaba esta prueba lo cuida ahora t482_sin_frente_ni_atras_213.py. Se deja escrita como historia.
+import sys;print('t459: retirada en la v0.99.213 (ya no hay frente ni atrás); ver t482');sys.exit(0)
 import asyncio,os,re,sys,json
 from playwright.async_api import async_playwright
 PT=sys.argv[1] if len(sys.argv)>1 else '8766';URL='http://localhost:%s/'%PT

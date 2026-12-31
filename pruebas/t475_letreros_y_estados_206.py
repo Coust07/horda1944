@@ -25,7 +25,12 @@ async def pelea(g,L,di,fr=('Sánchez','Dupree','El Viejo')):
         await g.wait_for_timeout(50)
         if await g.evaluate("!!DADOS.D&&!DADOS.D.ini&&!DADOS.ocup&&DADOS.D.i>=0&&!!document.querySelector('[data-dd=rec]')&&!document.querySelector('.ddPy')"):break
     await g.wait_for_timeout(300)
-    await g.evaluate("([di,fr])=>{const D=DADOS.D;D.z.forEach((z,i)=>{z.dist=di[i]});D.u.forEach(u=>{u.fila=fr.includes(u.n)?0:1;u.acc=u.rap=0;u.est={};u.hp=u.max;u.tmp=0;u.rev=0});D.sel=null;DADOS._.FRV.t=1e12;DADOS.pinta()}",[list(di),list(fr)]);await g.wait_for_timeout(700)
+    await g.evaluate("([di,fr])=>{const D=DADOS.D;D.z.forEach((z,i)=>{z.dist=di[i]});D.u.forEach(u=>{u.fila=fr.includes(u.n)?0:1;u.acc=u.rap=0;u.est={};u.hp=u.max;u.tmp=0;u.rev=0});D.sel=null;DADOS._.FRV.t=1e12;DADOS.pinta()}",[list(di),list(fr)])
+    # v0.99.213: si un enemigo alcanzó a pegar antes del primer turno, su último letrero («SANGRA») seguía en pantalla al empezar a medir y contaba como uno de 46 ms. Se espera a que no quede ninguno.
+    for _ in range(80):
+        if await g.evaluate("!document.querySelector('.ddLt')&&!(window.DLET&&DLET.hay)"):break
+        await g.wait_for_timeout(100)
+    await g.wait_for_timeout(700)
 async def baja(g):
     await g.evaluate("DEST.trae();DMUE.trae();0")
     for _ in range(120):

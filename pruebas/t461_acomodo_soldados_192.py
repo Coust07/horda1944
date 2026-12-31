@@ -5,6 +5,8 @@
 #   3) los recuadros siguen a los soldados cuando cambian de fila, y las reglas de frente y atrás NO cambian.
 # Desde la 0.99.194 la Trinchera tiene su propio acomodo (t463): aquí se pelea en las Ruinas, que sigue con el de siempre.
 # Corre contra :8766 (o el puerto que se le pase).
+# RETIRADA en la v0.99.213 (30-dic-2026): se quitaron el frente y el atrás. Lo que cuidaba esta prueba lo cuida ahora t482_sin_frente_ni_atras_213.py. Se deja escrita como historia.
+import sys;print('t461: retirada en la v0.99.213 (ya no hay frente ni atrás); ver t482');sys.exit(0)
 import asyncio,os,re,sys,json
 from playwright.async_api import async_playwright
 PT=sys.argv[1] if len(sys.argv)>1 else '8766';URL='http://localhost:%s/'%PT

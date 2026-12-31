@@ -5,6 +5,7 @@
 #   2) nada se encima ni se tapa, con cualquier formación y de 1 a 6 enemigos; los demás tableros quedan exactamente como estaban;
 #   3) el Corredor voltea a ver a quién le va a pegar, brinca medio cuerpo fuera de su carta, pega y regresa; si falla no marca, si lo paran rebota. Los demás pegan como siempre;
 #   4) «Probar enemigos» trae LUGAR. Los jefes de mapa siguen saliendo en el suyo.
+# v0.99.213 · ya no hay frente ni atrás (t482): los soldados van en una sola línea y el Tirador se dibuja siempre en el puesto alto de la Trinchera. Aquí «f» = 1 si está en el puesto alto.
 # Corre contra :8766 (o el puerto que se le pase).
 import asyncio,os,re,sys,json
 from playwright.async_api import async_playwright
@@ -17,7 +18,7 @@ E6=['Corredor','Caminante','Francotirador infectado','Soldado infectado','Bruto'
 # n enemigos (los primeros de la pelea), dónde está cada uno, quién va al frente y a quién le toca
 PON="""([n,di,F,t])=>{const D=DADOS.D;if(!window.__Z){__Z=D.z.slice();__O=D.ord.slice()}D.z=__Z.slice(0,n);D.ord=__O.filter(i=>D.u.some(u=>u.id===i)||D.z.some(z=>z.id===i));D.z.forEach((z,i)=>{z.dist=di[i];z.est={};z.hp=z.max});D.u.forEach(u=>{u.fila=F.includes(u.n)?0:1;u.acc=u.rap=0;u.est={};u.hp=u.max;u.tmp=0;u.rev=0;u.ex=u.fa=0});D.sel=null;D.i=D.ord.indexOf(D.u.find(q=>q.n===t).id);document.querySelectorAll('.ddC.z').forEach(e=>{if(!D.z.some(z=>String(z.id)===e.dataset.id))e.remove()});DADOS.pinta()}"""
 MIDE="""()=>{const D=DADOS.D,R=e=>{const r=e.getBoundingClientRect();return {l:r.left,t:r.top,r:r.right,b:r.bottom}},cho=(a,b,m=2)=>Math.min(a.r,b.r)-Math.max(a.l,b.l)>m&&Math.min(a.b,b.b)-Math.max(a.t,b.t)>m,den=(a,c)=>a.l>=c.l-1&&a.r<=c.r+1&&a.t>=c.t-1&&a.b<=c.b+1,W=innerWidth,H=innerHeight;
- const U=D.u.map(u=>{const e=document.querySelector(`.ddC.u[data-id="${u.id}"]`);return {n:u.n,f:u.fila,q:R(e)}}),Z=D.z.filter(z=>z.hp>0).map(z=>{const e=document.querySelector(`.ddC.z[data-id="${z.id}"]`),v=e.querySelector('.vi').getBoundingClientRect(),q=document.elementFromPoint(v.left+v.width/2,v.top+v.height/2);return {n:z.n,d:z.dist,q:R(e),vida:!!q&&e.contains(q)}});
+ const U=D.u.map(u=>{const e=document.querySelector(`.ddC.u[data-id="${u.id}"]`);return {n:u.n,f:(DADOS._.enNido()||{}).id===u.id?1:0,q:R(e)}}),Z=D.z.filter(z=>z.hp>0).map(z=>{const e=document.querySelector(`.ddC.z[data-id="${z.id}"]`),v=e.querySelector('.vi').getBoundingClientRect(),q=document.elementFromPoint(v.left+v.width/2,v.top+v.height/2);return {n:z.n,d:z.dist,q:R(e),vida:!!q&&e.contains(q)}});
  const F=[...document.querySelectorAll('.fm')].map(e=>({v:!e.classList.contains('no')&&+getComputedStyle(e).opacity>.95,t:e.textContent,q:R(e),b:e.querySelector('b')?R(e.querySelector('b')):null}));
  const pares=(L,m)=>{const o=[];L.forEach((a,i)=>L.slice(i+1).forEach(b=>{if(cho(a.q,b.q,m))o.push([a.n,b.n])}));return o},marcas=[...document.querySelectorAll('.ddC.u>.gp,.ddC.u>.q,.ddC.u>.ca')].map(R),bs=document.querySelector('.ba .bs'),yo=document.querySelector('.ba .yo'),mo=document.querySelector('.mn .mo.d'),to=[...document.querySelectorAll('.ddP .to button,.ddP .to .ddMo')].map(R);
  const K=U.find(u=>u.n==='Kaminski'),fz=Z.find(z=>z.n==='Francotirador infectado'),cx=q=>(q.l+q.r)/2/W;
@@ -56,18 +57,18 @@ async def main():
             for i,F in enumerate(FR):
                 await ev(PON,[6,[0,0,2,0,0,0],F,'Kaminski']);await w(90);R[f"{len(F)}{'k' if 'Kaminski' in F else ''}"]=(F,await ev(MIDE))
             V={k:v[1] for k,v in R.items()};mal=lambda q:{k:v[q] for k,v in V.items() if v[q]}
-            chk(f'{nom}: ningún soldado se encima con otro (de 1 a 6 al frente, con el Tirador arriba o abajo)',not mal('uu'),mal('uu'))
+            chk(f'{nom}: ningún soldado se encima con otro (los cinco en la línea y el Tirador arriba)',not mal('uu'),mal('uu'))
             chk(f'{nom}: cada quien queda dentro de su recuadro',all(v['frente'] and v['atras'] for v in V.values()),{k:[v['frente'],v['atras'],v['cajas']] for k,v in V.items() if not(v['frente'] and v['atras'])})
             chk(f'{nom}: los letreros no tapan marcas, «?» ni escudos',not mal('let_'),mal('let_'))
             chk(f'{nom}: con 5 enemigos CERCA y el francotirador en la torre, a todos se les ve su vida y ninguno se encima',not mal('vida') and not mal('zz'),[mal('vida'),mal('zz')])
             chk(f'{nom}: nadie se mete al retrato, a ATAQUE BASE ni al montón; la torre no queda bajo los botones de arriba',not mal('col') and not mal('bot') and all(v['der'] for v in V.values()),[mal('col'),mal('bot'),{k:v['der'] for k,v in V.items() if not v['der']}])
-            chk(f'{nom}: el Tirador, si está ATRÁS, sale en el puesto alto con su letrero EN ALTO; al frente, el puesto queda solo',all((v['nido'][0]==1)==(abs(v['nido'][1]-.2)<.006 and abs(v['nido'][2]-.68)<.006)==v['cajas'][3] for v in V.values()) and V['3']['lets'][3]=='EN ALTO',{k:[v['nido'],v['cajas']] for k,v in V.items()})
+            chk(f'{nom}: el Tirador sale en el puesto alto, con su letrero EN ALTO',all(v['nido'][0]==1 and abs(v['nido'][1]-.2)<.006 and abs(v['nido'][2]-.68)<.006 and v['cajas'][1] for v in V.values()) and V['3']['lets'][1]=='EN ALTO',{k:[v['nido'],v['cajas']] for k,v in V.items()})
             Z={}
             for n in range(1,7):
                 for q,di in (('cerca',[0,0,2,0,0,0]),('medio',[1,1,1,1,1,1]),('lejos',[2]*6),('mezcla',[0,1,0,2,1,0])):
                     await ev(PON,[n,di,FR[2],'Kaminski']);await w(90);Z[f'{n} {q}']=await ev(MIDE)
             chk(f'{nom}: de 1 a 6 enemigos, en cualquier fila: ninguno se encima con otro y a todos se les ve su vida',not any(v['zz'] or v['vida'] or v['bot'] for v in Z.values()),{k:[v['zz'],v['vida'],v['bot']] for k,v in Z.items() if v['zz'] or v['vida'] or v['bot']})
-            chk(f'{nom}: su francotirador está en la torre solo cuando está LEJOS, y el letrero EN ALTO lo sigue',all((v['torre'][0]==2)==(abs(v['torre'][1]-.885)<.006 and abs(v['torre'][2]-.324)<.012)==v['cajas'][4] for v in Z.values() if v['torre']) and not any(v['cajas'][4] for v in Z.values() if not v['torre']),{k:[v['torre'],v['cajas']] for k,v in Z.items() if v['torre']})
+            chk(f'{nom}: su francotirador está en la torre solo cuando está LEJOS, y el letrero EN ALTO lo sigue',all((v['torre'][0]==2)==(abs(v['torre'][1]-.885)<.006 and abs(v['torre'][2]-.324)<.012)==v['cajas'][2] for v in Z.values() if v['torre']) and not any(v['cajas'][2] for v in Z.values() if not v['torre']),{k:[v['torre'],v['cajas']] for k,v in Z.items() if v['torre']})
             if nom=='pantalla':
                 # dos francotiradores: arriba solo cabe uno; si cae, sube el otro
                 t=await ev("""async()=>{const D=DADOS.D,a=D.z.find(z=>z.n==='Francotirador infectado'),b=D.z[1],n=b.n;b.n=a.n;a.dist=b.dist=2;const T=()=>{const q=DADOS._.enTorre();return q&&q.id};const o=[T()===b.id];b.hp=0;o.push(T()===a.id);a.hp=0;o.push(T()==null);a.hp=a.max;b.hp=b.max;b.n=n;return o}""")
@@ -80,9 +81,9 @@ async def main():
                 L=sorted(q);chk('las tres zonas pisan donde pisan los enemigos de cada fila y no se enciman',len(L)==3 and all(x[1] for x in L) and L[1][3]<=L[0][2]+1 and L[2][3]<=L[1][2]+1,L)
             # los demás tableros, como en la 0.99.193
             q=await ev("""([P])=>{(0,eval)('('+P+')')([6,[0,1,2,2,1,0],['Sánchez','Dupree','Luján'],'Kaminski']);const D=DADOS.D;D.tab='ruinas';DADOS.pinta();const G=DADOS._.puestos(),u=Math.min(innerWidth/66.7,innerHeight/37.5),W=innerWidth/u,H=innerHeight/u,PIE=[.557,.443,.305],T=[7.5,6.4,5.1],C=[.135,.281,.427,.573,.719,.865];
-              const z=D.z.every((z,i)=>{const w=T[z.dist],h=w*1.3,x=.5+(C[i]-.5)*[1.02,1,.93][z.dist],E=[x*W-w/2,Math.max(4.7,PIE[z.dist]*H-h+(z.dist?0:-.95)),w,h];return E.every((v,k)=>Math.abs(v-G[z.id][k])<1e-6)}),f=DADOS._.filasX(3,3),X=[D.u.filter(u=>!u.fila),D.u.filter(u=>u.fila)],s=X.every((L,k)=>L.every((q,i)=>{const w=k?4.8:5.7,h=w*7.3/5.7,c=k?f.b[i]+(f.b[i]<f.f[0]?-.012:.012):f.f[i],E=[c*W-w/2,(k?.765:.745)*H-h,w,h];return E.every((v,j)=>Math.abs(v-G[q.id][j])<1e-6)}));
+              const z=D.z.every((z,i)=>{const w=T[z.dist],h=w*1.3,x=.5+(C[i]-.5)*[1.02,1,.93][z.dist],E=[x*W-w/2,Math.max(4.7,PIE[z.dist]*H-h+(z.dist?0:-.95)),w,h];return E.every((v,k)=>Math.abs(v-G[z.id][k])<1e-6)}),f=DADOS._.lineaX(D.u.length),s=D.u.every((q,i)=>{const w=5.7,h=7.3,E=[f[i]*W-w/2,.745*H-h,w,h];return E.every((v,j)=>Math.abs(v-G[q.id][j])<1e-6)});
               const o=[z,s,DADOS._.cajasF(G).map(c=>!!c),document.querySelector('.cam').style.backgroundImage,document.querySelector('.ddP').classList.contains('alta'),DADOS._.enTorre(),DADOS._.enNido(),[...document.querySelectorAll('.fm')].map(e=>!e.classList.contains('no'))];D.tab='trinchera';DADOS.pinta();return o}""",[PON])
-            chk(f'{nom}: en los demás tableros nadie se mueve: mismos puestos, mismo fondo, tres recuadros y nada de torre ni puesto alto',q[0] and q[1] and q[2]==[True,True,True,False,False] and 'tab-ruinas.png' in q[3] and not q[4] and q[5] is None and q[6] is None and q[7]==[True,True,True,False,False],q)
+            chk(f'{nom}: en los demás tableros los enemigos quedan donde estaban y los seis soldados van en la línea: mismo fondo, un recuadro y nada de torre ni puesto alto',q[0] and q[1] and q[2]==[True,False,False] and 'tab-ruinas.png' in q[3] and not q[4] and q[5] is None and q[6] is None and q[7]==[True,False,False],q)
             await ev("document.querySelector('#yaesta').remove()")
             if nom!='tableta':
                 # ---- el golpe, cuadro por cuadro

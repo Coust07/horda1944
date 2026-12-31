@@ -179,7 +179,7 @@ async def main():
         await c.close()
         # de verdad, con una partida nueva: el consejo queda pedido en cuanto le toca al primer enemigo
         c,g=await abre(['Caminante','Caminante'],tuto='{}');ev=g.evaluate;w=g.wait_for_timeout
-        antes=await ev("JSON.parse(localStorage.getItem('nmd_tuto')||'{}')['dd-parry']||0");ya=0
+        antes=await ev("(JSON.parse(localStorage.getItem('nmd_tuto')||'{}')['dd-parry']||0)&&DADOS.D.u.some(u=>u.id===DADOS.D.ord[0])?1:0");ya=0   # si la iniciativa la ganó un enemigo, el consejo ya está pedido al llegar aquí y eso está bien: «antes» solo cuenta cuando abrió la ronda un soldado
         for _ in range(140):
             ya=await ev("JSON.parse(localStorage.getItem('nmd_tuto')||'{}')['dd-parry']||0")
             if ya:break
@@ -245,7 +245,7 @@ async def main():
         # ============ 11. EL BOT SABE HACER PARRY (para medir) ============
         c,g=await abre(['Soldado infectado','La Comadrona']);ev=g.evaluate;w=g.wait_for_timeout;await quieto(g)
         r=await ev("""async()=>{const D=DADOS.D,A=DADOS._,S=D.z.find(q=>q.n==='Soldado infectado'),C=D.z.find(q=>q.n==='La Comadrona'),u=D.u.find(q=>q.n==='Sánchez'),o={};A.sim(true);
-          const una=async(z,sp)=>{DADOS.simPar=sp;let du=0,dz=0,n=0;for(let i=0;i<100;i++){D.u.forEach(q=>{q.est={};q.hp=q.max=400;q.ctrU=1});D.z.forEach(q=>{q.est={};q.dist=0;q.hp=q.max=900});DADOS.forza([19]);const h=u.hp,zh=z.hp;await A.pega(z,z.f.atq[0],{u});du+=h-u.hp;dz+=zh-z.hp;n+=document.querySelectorAll('.ddPy').length}DADOS.forza([]);return [du,dz,n]};
+          const una=async(z,sp)=>{DADOS.simPar=sp;D.barr=0;/* si a El Viejo le tocó «Buen terreno», su barricada se comía 10 del primer golpe y movía la cuenta */let du=0,dz=0,n=0;for(let i=0;i<100;i++){D.u.forEach(q=>{q.est={};q.hp=q.max=400;q.ctrU=1});D.z.forEach(q=>{q.est={};q.dist=0;q.hp=q.max=900});DADOS.forza([19]);const h=u.hp,zh=z.hp;await A.pega(z,z.f.atq[0],{u});du+=h-u.hp;dz+=zh-z.hp;n+=document.querySelectorAll('.ddPy').length}DADOS.forza([]);return [du,dz,n]};
           try{o.nada=await una(S,null);o.falla=await una(S,[0,0]);o.cerca=await una(S,[0,1]);o.exacto=await una(S,[1,0]);o.jefe=await una(C,[1,0]);o.jefeC=await una(C,[0,1])}finally{DADOS.simPar=null;A.sim(false)}return o}""")
         k=1+MAS/100
         chk('en las cuentas del bot no se dibuja ningún aro',all(v[2]==0 for v in r.values()),r)

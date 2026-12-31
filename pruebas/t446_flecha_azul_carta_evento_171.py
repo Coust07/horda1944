@@ -1,4 +1,4 @@
-# t446 · v0.99.171 · (1) la carta que promete un evento sale como carta en la victoria · (2) mover a un soldado con la flecha azul en el tablero de dados.
+# t446 · v0.99.171 · (1) la carta que promete un evento sale como carta en la victoria · (2) mover a un soldado con la flecha azul en el tablero de dados (retirada en la v0.99.213).
 # Corre contra /tmp/sitio en :8766 (o el puerto que se le pase).
 import asyncio,sys,json
 from playwright.async_api import async_playwright
@@ -30,7 +30,9 @@ async def main():
         await g.click('#camp .v3No');await w(500);r2=await ev("({mazo:CAMP.P.mazo.length,sigue:!!document.querySelector('#camp [data-a=sigue]')})")
         chk('con una sola carta también, y puedes seguir sin ella',r['n']==1 and r2['mazo']==r['n0'] and r2['sigue'],[r,r2])
         chk('sin errores (carta del evento)',not E,E);await g.close()
-        # ============ B. LA FLECHA AZUL ============
+        # ============ B. LA FLECHA AZUL ============ RETIRADA en la v0.99.213 (30-dic-2026): se quitaron el frente y el atrás, y con ellos la flecha azul. Ver t482 («jalar a un soldado ya no saca la flecha azul ni lo mueve»).
+        if True:
+            await b.close();print('(parte B, la flecha azul: retirada en la v0.99.213; ver t482)');print('\n%d bien, %d mal'%(len(OK),len(MAL)));return len(MAL)
         g=await c.new_page();E=[];g.on('pageerror',lambda e:E.append(str(e)[:300]));ev=g.evaluate;w=g.wait_for_timeout
         await g.goto(U+'index.html',wait_until='load');await w(1500)
         await ev("(async()=>{"+INI+"CAMP.nueva();const P=CAMP.P;P.fuera=true;const n=P.mapa.N.find(x=>x.t==='combate');await CAMP.prepararPelea(n,'combate',false);CAMP.pintar()})()");await w(500)

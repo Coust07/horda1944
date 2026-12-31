@@ -123,9 +123,10 @@ async def cuatro(b):
             a=await g.evaluate(AREA,[n,h,0,1]);s=await g.evaluate(AREA,[n,h,1,1]);r=await g.evaluate(AREA,[n,h,0,2]);T[n]=(a['ms'],r['ms'],a['P'])
             if a['er'] or s['er'] or r['er'] or a['est']!=s['est'] or r['est']!=s['est']:R.append((n,'no quita lo mismo',a['er'],s['er'],a['est'][:500],s['est'][:500]))
             if any(a['queda']) or any(r['queda']):R.append((n,'queda algo',a['queda'],r['queda']))
-            if mn and any(a['P'].get(q,0)<mn for q in('Sánchez','El Viejo','Miller')):R.append((n,'no se dibuja en los tres',a['P']))
+            vic=[x[0] for x in json.loads(a['est'])[0] if x[1]<90 or x[2]]   # v0.99.213: ya no le pegan a «los tres del frente» sino a la mitad del pelotón, al azar: se mira a los que de verdad les pegó
+            if mn and (len(vic)<2 or any(a['P'].get(q,0)<mn for q in vic)):R.append((n,'no se dibuja sobre los que les pega',vic,a['P']))
             if r['ms']>a['ms']*.86:R.append((n,'RÁPIDO no corre',a['ms'],r['ms']))
-        chk(f'{nm}: los cuatro ataques se dibujan sobre los tres a los que les pega y quitan lo mismo que antes, también en RÁPIDO',not R,R[:5]+[T]);chk(f'{nm}: sin errores de página con los cuatro',not E,E);await c.close()
+        chk(f'{nm}: los cuatro ataques se dibujan sobre aquellos a los que les pega y quitan lo mismo que antes, también en RÁPIDO',not R,R[:5]+[T]);chk(f'{nm}: sin errores de página con los cuatro',not E,E);await c.close()
     r=open(JUEGO+'/dados-salto.js',encoding='utf8').read();chk('el Gaseado ya no escupe en «Aliento de mostaza»',"'Aliento de mostaza':'gasAliento'" in r)
 async def franja(b):
     KS=['env','mie','par','der','pre','cie','san','aci','que','atu','len','mar','mal','sus']

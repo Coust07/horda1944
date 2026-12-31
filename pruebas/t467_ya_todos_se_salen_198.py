@@ -73,6 +73,7 @@ async def coreo(b):
                 ac=O.index(next(x for x in O if x!=n))
                 for lado in((('der','izq') if nom=='pantalla' else ('der',)) if a==1 else ('',)):
                     pone,un=([ac,O.index(n)],['Sánchez']) if lado=='izq' else ([O.index(n),ac],['Luján'] if a==1 else a)
+                    if na=='Bidón encendido':un=['Dupree','Miller','Luján']   # v0.99.213: en la línea nueva Sánchez, Dupree y Luján quedan salteados, y las llamas le llegan a cada quien según qué tan lejos está del bidón (al de la orilla, a los 270 ms: después de la última foto de esta prueba, que es a los 200). Con tres seguidos se mide lo de siempre.
                     await ev(PON,[pone,[1,1] if ti=='g' else [0,0],FR]);await w(520);r=await ev(GOLPE,[n,un,'si',tp,na,[]]);L=r['L'];Z=[x for x in L[-3:] if not x.get('no')]
                     chk(f"{nom}: {n} · «{na}»{' a su izquierda' if lado=='izq' else ''} · su carta se esconde, él se sale y al terminar todo queda como estaba",all(x.get('op')=='0' for x in L if not x.get('no')) and L[0]['fuera']<.12 and max(x['fuera'] for x in L if not x.get('no'))>(.05 if n==DES else .12) and r['PEGA']<=r['pega']<=r['PEGA']+20 and r['fin']>r['CASA'] and r['queda']==0 and r['op']=='1' and r['act']==0,r)
                     if tp=='bala':chk(f"{nom}: {n} · «{na}»{' a su izquierda' if lado=='izq' else ''} · dice de dónde sale la bala",isinstance(r.get('boca'),list),r.get('boca'))

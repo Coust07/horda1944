@@ -1,4 +1,6 @@
 # v0.99.145 · EL PUESTO PREFERIDO SE VUELVE FILA PREFERIDA, HAY QUÍMICA DE GRUPO EN DADOS Y LA CARTA DEL SOLDADO EN EL BÚNKER DICE CON QUÉ PELEA (Raúl, 25-dic 07:26: «Dale»).
+# RETIRADA en la v0.99.213 (30-dic-2026): se quitaron el frente y el atrás. Lo que cuidaba esta prueba lo cuida ahora t482_sin_frente_ni_atras_213.py. Se deja escrita como historia.
+import sys;print('t425: retirada en la v0.99.213 (ya no hay frente ni atrás); ver t482');sys.exit(0)
 import asyncio,re
 from playwright.async_api import async_playwright
 OK=MAL=0

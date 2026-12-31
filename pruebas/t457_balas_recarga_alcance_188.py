@@ -3,6 +3,7 @@
 #   2) recargar al frente con un enemigo CERCA que todavía tiene su reacción: te pega (desde la v0.99.191 recargar cuesta la acción: ver t460);
 #   3) el que avanza no siempre pega: lentos no pegan, normales con desventaja, rápidos y jefes igual;
 #   4) en «Probar enemigos» cada soldado trae su fila preferida («no tiene su posición favorita»).
+# v0.99.213 · ya no hay frente ni atrás (t482): recargar con uno CERCA le cuesta un golpe a cualquiera, y la fila preferida ahora es «su distancia» (tres rayas).
 # Documento: https://claude.ai/artifact/5XP4kb7xmtyNHo14ra9t1c · Corre contra :8766 (o el puerto que se le pase).
 import asyncio,os,re,sys,json
 from playwright.async_api import async_playwright
@@ -58,13 +59,13 @@ async def main():
         # ============ 2. RECARGAR CON UN ENEMIGO CERCA ============
         r=await ev("""(async()=>{const o={},D=DADOS.D,Du=U('Dupree'),Ka=U('Kaminski');const pon=(u)=>{lab0();D.i=D.ord.indexOf(u.id);Object.keys(u.cg).forEach(k=>u.cg[k]=0);D.z.forEach(z=>{z.dist=2;z.f=Object.assign({},z.f,{hab:[]})});D.z[2].dist=0};
           pon(Du);o.op=!!A.recOp(Du);DADOS.forza([19]);let h=Du.hp;await A.recargaU(Du);o.frente=[h-Du.hp>0,Du.cg.m97,Du.acc,D.z[2].rea];
-          pon(Ka);o.opA=!!A.recOp(Ka);DADOS.forza([19]);h=Ka.hp;await A.recargaU(Ka);o.atras=[h-Ka.hp,Ka.cg.spring,Ka.acc,D.z[2].rea];
+          pon(Ka);D.z[2].rea=0;o.opA=!!A.recOp(Ka);DADOS.forza([19]);h=Ka.hp;await A.recargaU(Ka);o.atras=[h-Ka.hp>0,Ka.cg.spring,Ka.acc,D.z[2].rea];
           pon(Du);D.z[2].rea=1;o.opR=!!A.recOp(Du);DADOS.forza([19]);h=Du.hp;await A.recargaU(Du);o.yaReac=[h-Du.hp,Du.cg.m97];
           pon(Du);D.z[2].sre=1;o.opS=!!A.recOp(Du);
           pon(Du);D.z[2].dist=1;o.opL=!!A.recOp(Du);DADOS.forza([19]);h=Du.hp;await A.recargaU(Du);o.lejos=[h-Du.hp,Du.cg.m97];
           pon(Du);Du.acc=1;await A.recargaU(Du);o.sinRap=Du.cg.m97;DADOS.forza([]);return o})()""")
-        chk('al frente y con un enemigo CERCA que tiene su reacción: recarga, pero le pegan y el enemigo gasta su reacción',r['op'] and r['frente']==[True,5,1,1],r['frente'])
-        chk('desde atrás recargar es seguro: cargador lleno y ni un rasguño',(not r['opA']) and r['atras']==[0,5,1,0],r['atras'])
+        chk('con un enemigo CERCA que tiene su reacción: recarga, pero le pegan y el enemigo gasta su reacción',r['op'] and r['frente']==[True,5,1,1],r['frente'])
+        chk('al Tirador, que antes iba atrás, le pasa igual: ya no hay dónde recargar a salvo',r['opA'] and r['atras']==[True,5,1,1],r['atras'])
         chk('si ese enemigo ya gastó su reacción (o no tiene), no le pega',(not r['opR']) and r['yaReac']==[0,5] and not r['opS'],[r['opR'],r['yaReac'],r['opS']])
         chk('si no hay nadie en CERCA, tampoco',(not r['opL']) and r['lejos']==[0,5],r['lejos'])
         chk('desde la v0.99.191 cuesta la acción: con la acción gastada no recarga',r['sinRap']==0,r['sinRap'])
@@ -98,14 +99,14 @@ async def main():
             await w(50)
             if await ev("!!DADOS.D&&!DADOS.D.ini&&!DADOS.ocup&&DADOS.D.i>=0"):break
         await w(400)
-        r=await ev("""(()=>{const D=DADOS.D,o={};D.u.forEach(u=>o[u.n]=[u.h.gp==null?null:u.h.gp,u.h.gm==null?null:u.h.gm,u.h.gt||null,u.fila]);return {o,cu:[...document.querySelectorAll('#dd .ddC .gp')].map(e=>[e.querySelectorAll('u').length,e.querySelectorAll('u.r').length,Math.round(e.getBoundingClientRect().width/e.querySelector('u').getBoundingClientRect().width)]),gp:document.querySelectorAll('#dd .ddC .gp').length,mal:document.querySelectorAll('#dd .ddC .gp.mal').length,on:document.querySelectorAll('#dd .ddC .gp.on').length,tpl:DD_HT['Miller'].gp===undefined&&DD_HT['Kaminski'].gp===undefined}})()""")
+        r=await ev("""(()=>{const D=DADOS.D,o={};D.u.forEach(u=>o[u.n]=[u.h.gp==null?null:u.h.gp,u.h.gm==null?null:u.h.gm,u.h.gt||null]);return {o,cu:[...document.querySelectorAll('#dd .ddC .gp')].map(e=>{const U=[...e.querySelectorAll('u')].map(q=>q.getBoundingClientRect());return [U.length,U.every((q,i)=>!i||q.top>U[i-1].top+1&&Math.abs(q.left-U[0].left)<1),U[0].width>U[0].height*2.5]}),gp:document.querySelectorAll('#dd .ddC .gp').length,mal:document.querySelectorAll('#dd .ddC .gp u.m').length,on:document.querySelectorAll('#dd .ddC .gp u.y').length,tpl:DD_HT['Miller'].gp===undefined&&DD_HT['Kaminski'].gp===undefined}})()""")
         o=r['o']
-        chk('en «Probar enemigos» cada soldado trae su fila preferida: El Viejo y Dupree al frente, Kaminski y Luján atrás',o['El Viejo'][:3]==[0,None,'c'] and o['Dupree'][:3]==[0,None,'d'] and o['Kaminski'][:3]==[1,None,'d'] and o['Luján'][:3]==[1,None,'c'],o)
-        chk('Miller prefiere el frente y empieza atrás, en su fila mala, para que se vean los dos colores',o['Miller']==[0,1,'c',1],o['Miller'])
-        chk('el sargento no lleva fila preferida',o['Sánchez'][0] is None,o['Sánchez'])
-        chk('las cartas de los soldados enseñan su marca: 5 con fila, 4 en la suya (amarillo) y 1 en la mala (rojo)',r['gp']==5 and r['on']==4 and r['mal']==1,[r['gp'],r['on'],r['mal']])
-        chk('la marca tiene 6 cuadros, por los 6 que somos: 3 arriba (frente) y 3 abajo (atrás)',all(x[0]==6 and x[1]==3 for x in r['cu']) and all(3<=x[2]<=5 for x in r['cu']),r['cu'])
-        chk('las plantillas no se tocaron: la campaña sigue poniendo la fila de cada soldado',r['tpl'])
+        chk('en «Probar enemigos» cada soldado trae su distancia: El Viejo y Dupree, CERCA; Kaminski y Luján, LEJOS',o['El Viejo'][:3]==[0,None,'c'] and o['Dupree'][:3]==[0,None,'d'] and o['Kaminski'][:3]==[1,None,'d'] and o['Luján'][:3]==[1,None,'c'],o)
+        chk('Miller es de CERCA y su mala distancia es LEJOS: en su figura se ven los dos colores',o['Miller']==[0,1,'c'],o['Miller'])
+        chk('el sargento no lleva distancia',o['Sánchez'][0] is None,o['Sánchez'])
+        chk('las cartas de los soldados enseñan su figura: 5 la traen, cada una con su raya amarilla, y solo Miller con una roja',r['gp']==5 and r['on']==5 and r['mal']==1,[r['gp'],r['on'],r['mal']])
+        chk('la figura son tres rayas, una sobre otra: LEJOS, EN MEDIO y CERCA',all(x==[3,True,True] for x in r['cu']),r['cu'])
+        chk('las plantillas no se tocaron: la campaña sigue poniendo la distancia de cada soldado',r['tpl'])
         chk('sin errores de página («Probar enemigos»)',not E,E);await c.close()
         await b.close()
     print('\n%d bien, %d mal'%(len(OK),len(MAL)))
