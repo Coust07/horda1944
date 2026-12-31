@@ -100,7 +100,8 @@ async def main():
         await ev(GOLPE,[None]);await aro();await g.keyboard.press('Space');await w(60);q=await ev("DADOS._.qeT-performance.now()");await fin();t0=await ev("performance.now()")      # se mide al tocar: desde la v0.99.197 el que pega tarda más en regresar a su carta
         chk('tocar con ESPACIO también deja el bloqueo de 5 s',4300<q<=5000,q)
         await ev("(()=>{const D=DADOS.D;D.i=D.ord.indexOf(D.z[0].id);DADOS.pinta()})()")
-        await w(3600);await g.click(zc);await w(150);a=await hay();await cierra();await w(1500);await g.click(zc);await w(200);b2=await hay();await cierra()
+        # v0.99.212: se mide con lo que le queda al bloqueo (antes eran 3.6 s fijos desde que acababa el golpe; como el toque de ESPACIO cae antes del cierre, el golpe tarda más de 1 s en acabar y el bloqueo ya había vencido: fallaba igual en la v0.99.211)
+        q2=await ev("DADOS._.qeT-performance.now()");await w(max(0,q2-1100));await g.click(zc);await w(150);a=await hay();await cierra();await w(1600);await g.click(zc);await w(200);b2=await hay();await cierra()
         chk('a los 4 s todavía no abre y a los 5 y pico ya abre',not a and b2,(a,b2))
         # si no toca (falla) y da un clic tarde
         await ev(GOLPE,[None]);await aro();await fin();await ev("(()=>{const D=DADOS.D;D.i=D.ord.indexOf(D.z[0].id);DADOS.pinta()})()");await g.click(zc);await w(200);a=await hay();await cierra()
