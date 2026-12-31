@@ -53,6 +53,8 @@ async def main():
             chk(f'{t}: con los mismos dados queda igual que sin animación',not y['er'] and y['G']==[] and x['q']==y['q'],[x['q'][:260],y['q'][:260],y['G']])
         x=await ev("MAMV.BO.map(b=>b.k)");chk('lo que quita se queda dando vueltas en su jaula (balas de la garra, moneda del puño)','mam-cartucho' in x and 'mam-moneda' in x,x)
         # ============ se cura: le cobra al pelotón ============
+        print('    (al empezar a curarse, ¿Mammon ya se dibujó en su carta?',await ev("!!(MAMV.VI&&MAMV.VI.C)"),')')
+        await g.wait_for_function("!!MAMV.VI&&!!MAMV.VI.C",timeout=5000)   # la prueba acaba de quitarle y ponerle las piezas: su dibujo vuelve hasta el siguiente cuadro (en el juego nunca se le quitan)
         r=await ev("async()=>{const D=DADOS.D,z=D.z[0];z.hp=60;DADOS.pinta();const r=D.ronda;D.ronda=1;let n=0;const iv=setInterval(()=>{n=Math.max(n,document.querySelectorAll('.mvMini').length)},20);await DADOS._.mamTurno(z);D.ronda=r;await new Promise(r=>setTimeout(r,900));clearInterval(iv);return {hp:z.hp,n,q:document.querySelectorAll('.mvMini').length}}")
         chk('al curarse vuelan monedas de los tuyos a su jaula y recupera los 5 de siempre',r['hp']==65 and r['n']==1 and r['q']==0,r)
         # ============ la bala que falla ============

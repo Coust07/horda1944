@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="screen-orientation" content="landscape"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="No Man's Door 1944"><meta name="theme-color" content="#000000">
-<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="nmd-180.png"><link rel="icon" href="nmd-192.png">
+<link rel="manifest" href="manifest.json?v=217"><link rel="apple-touch-icon" href="nmd-180.png?v=217"><link rel="icon" type="image/png" href="nmd-64.png?v=217">
 <title>No Man's Door 1944 · prototipo</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Black+Ops+One&family=Courier+Prime:wght@400;700&family=Allerta+Stencil&family=Special+Elite&family=Cinzel:wght@700;900&family=Source+Sans+3:wght@400;600;700&family=Share+Tech+Mono&display=swap">
 <style>
@@ -228,6 +228,7 @@ body:not(.taller) #mProbar{display:none}
 #creditos.on{display:block}
 #creditos .rol{position:absolute;left:50%;top:100%;transform:translateX(-50%);width:min(560px,90vw);text-align:center;color:#d8ccb4;font:400 15px/1.7 'Special Elite',monospace}
 #creditos .rol h2{font:400 clamp(28px,5vw,46px) 'Allerta Stencil',Oswald;letter-spacing:.12em;color:#E8DCC8;margin:0 0 50px}
+#creditos .rol .lgT{width:min(100%,125vh);margin:0 auto}
 #creditos .rol h4{font:400 12px 'Allerta Stencil',Oswald;letter-spacing:.3em;color:#E0B84A;margin:36px 0 6px}
 #creditos .rol p{margin:0}
 #creditos .salta{position:absolute;right:16px;bottom:12px;font:400 11px 'Allerta Stencil',Oswald;letter-spacing:.2em;color:#5a5346;opacity:0;transition:opacity 1s}
@@ -505,11 +506,11 @@ body:not(.taller) #mProbar{display:none}
 /* menú */
 #menu{background-image:url(menu.jpg);background-position:70% center}
 #menu::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,7,9,.88) 0%,rgba(5,7,9,.55) 38%,transparent 62%)}
-#menu .caja{position:absolute;left:max(6vw,22px);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:14px;max-width:min(80vw,460px)}
-#menu h1{margin:0;font:400 clamp(40px,8vw,84px)/1 'Black Ops One','Allerta Stencil',Oswald,sans-serif;letter-spacing:.03em;color:#EDE3CF;text-shadow:0 0 30px rgba(255,110,40,.22),0 4px 0 #000}
-#menu h1 span{color:#FF7A2E;text-shadow:0 0 18px rgba(255,100,30,.65)}#menu h1 em,.logo h1 em,.ini b em{display:block;font-style:normal;font-size:.4em;letter-spacing:.62em;margin-top:.35em;color:#FF7A2E;text-shadow:0 0 14px rgba(255,100,30,.55),0 3px 0 #000}.logo h1 em{margin-left:.62em}.ini b em{color:#8a3a18;text-shadow:none}
-#menu .sub{font:400 13px 'Courier Prime','Courier New',monospace;letter-spacing:.24em;color:rgba(237,227,207,.6);margin-top:-6px}
-#menu .btns{display:flex;flex-direction:column;gap:10px;margin-top:18px;max-width:260px}
+#menu .caja{position:absolute;left:max(4.5vw,22px,calc(env(safe-area-inset-left) + 6px));top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:14px;align-items:center;width:var(--lg)}
+.lgT{display:block;height:auto;-webkit-user-drag:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;pointer-events:none}   /* el título oficial de Raúl (v0.99.217) */
+#menu{--lg:min(36vw,80vh,900px)}#menu h1{margin:0;line-height:0;width:100%}#menu h1 .lgT{width:100%}
+#menu .sub{font:400 clamp(12px,calc(var(--lg)/35),20px) 'Courier Prime','Courier New',monospace;letter-spacing:.24em;padding-left:.24em;color:rgba(237,227,207,.6);margin-top:-6px;white-space:nowrap}
+#menu .btns{display:flex;flex-direction:column;gap:10px;margin-top:18px;width:260px;max-width:100%}
 /* botones de PAPEL QUEMADO del menú (Raúl, 11-dic): 4 imágenes distintas (boton-papel-1..4.webp, recortadas del magenta); el texto lo pone el código */
 #menu .btns{filter:drop-shadow(0 6px 10px rgba(0,0,0,.8));gap:10px}
 #menu .btns .btnG{position:relative;border:0;border-radius:0;box-shadow:none;min-height:56px;padding:0 30px;color:#2a170d;font:700 16px 'Courier Prime','Courier New',monospace;letter-spacing:.22em;text-shadow:0 1px 0 rgba(255,240,210,.4);
@@ -520,7 +521,7 @@ body:not(.taller) #mProbar{display:none}
 #menu .btns .btnG.rojo{color:#7a1508;font-size:18px}
 #menu .btns .btnG.carga{animation:cargaB .9s ease-in-out infinite alternate;pointer-events:none}@keyframes cargaB{to{opacity:.5}}
 #menu .btns .btnG small{position:static;display:inline-block;margin-left:8px;padding:1px 5px;background:#7a1508;color:#f1e4c6;font-size:9px;letter-spacing:.14em;border:0;box-shadow:none;vertical-align:middle;transform:none}
-@media(max-height:500px){#menu h1{font-size:clamp(32px,12vh,58px)}#menu .caja{gap:9px}#menu .btns{gap:7px;margin-top:6px}#menu .btns .btnG{min-height:40px;font-size:14px}#menu .btns .btnG.rojo{font-size:15px}}
+@media(max-height:500px){#menu .sub{font-size:clamp(9.5px,calc(var(--lg)/25),13px);letter-spacing:.1em;padding-left:.1em}#menu .caja{gap:9px}#menu .btns{gap:7px;margin-top:6px}#menu .btns .btnG{min-height:40px;font-size:14px}#menu .btns .btnG.rojo{font-size:15px}}
 #cuartel h2{position:absolute;left:0;right:0;top:max(12px,env(safe-area-inset-top));margin:0;text-align:center;font:400 clamp(15px,2.4vw,22px) 'Allerta Stencil',Oswald;letter-spacing:.3em;color:#EDE3CF;text-shadow:0 2px 8px #000;pointer-events:none}
 .hoja .foto2::before{content:"";position:absolute;inset:0;pointer-events:none;
  background:radial-gradient(ellipse at center,transparent 45%,rgba(40,25,10,.55) 100%),
@@ -757,15 +758,14 @@ body:not(.taller) #mProbar{display:none}
 #intro .cap.ve{opacity:1}
 #intro .cap.centro{bottom:auto;top:50%;transform:translateY(-50%);font:400 clamp(14px,2vw,22px) 'Allerta Stencil',Oswald,sans-serif;letter-spacing:.42em;color:#c9bfa7}
 #intro .logo{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none}
-#intro .logo h1{margin:0;text-align:center;font:400 clamp(44px,min(11vw,19vh),150px)/1.02 'Black Ops One','Allerta Stencil',Oswald,sans-serif;letter-spacing:.03em;color:#EDE3CF;text-shadow:0 0 50px rgba(255,110,40,.32),0 6px 0 #000}
-#intro .logo h1 span{color:#FF7A2E;text-shadow:0 0 30px rgba(255,100,30,.85)}
+#intro .logo .lgT{width:min(76vw,122vh,1300px)}
 #intro .logo.ve{opacity:1;animation:golpeLogo .9s cubic-bezier(.2,1.4,.4,1) both}
 @keyframes golpeLogo{0%{transform:scale(1.9);filter:blur(14px);opacity:0}35%{opacity:1}100%{transform:scale(1);filter:blur(0)}}
 #intro .flash{position:absolute;inset:0;z-index:6;background:#fff;opacity:0;pointer-events:none}
 #intro.temblor{animation:temblor .5s}
 @keyframes temblor{0%,100%{transform:none}20%{transform:translate(-10px,6px)}40%{transform:translate(9px,-7px)}60%{transform:translate(-6px,4px)}80%{transform:translate(4px,-2px)}}
 #intro .ini{position:absolute;inset:0;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#000;cursor:pointer;text-align:center;padding:20px}
-#intro .ini b{font:400 clamp(30px,6vw,64px) 'Black Ops One','Allerta Stencil',Oswald,sans-serif;letter-spacing:.05em;color:#5f594d}#intro .ini b span{color:#8a3a18}
+#intro .ini .lgT{width:min(62vw,96vh,1000px)}
 #intro .ini p{margin:0;font:400 clamp(13px,1.8vw,17px) 'Allerta Stencil',Oswald,sans-serif;letter-spacing:.3em;color:#E8DCC8;animation:parpadeo 1.6s ease-in-out infinite}
 #intro .ini small{font:400 12px 'Special Elite',monospace;color:#7d7363}
 .idiomas{display:flex;gap:8px;margin-top:6px}
@@ -957,15 +957,15 @@ body:not(.taller) #mProbar{display:none}
  <div class="esc"></div><div class="esc"></div>
  <div class="grano"></div><div class="barra a"></div><div class="barra b"></div>
  <div class="cap"></div>
- <div class="logo"><h1>NO MAN'S<br><span>DOOR</span><em>1944</em></h1></div>
+ <div class="logo"><img class="lgT" src="logo-titulo.webp" alt="No Man's Door 1944" width="1840" height="1016" draggable="false"></div>
  <div class="flash"></div>
- <div class="ini"><b>NO MAN'S <span>DOOR</span><em>1944</em></b><p data-en="Tap the screen to start">Toca la pantalla para empezar</p><small data-en="Best with headphones">Mejor con audífonos</small><div class="idiomas"><button class="bIdioma" data-l="en">ENGLISH</button><button class="bIdioma" data-l="es">ESPAÑOL</button></div></div>
+ <div class="ini"><img fetchpriority="high" class="lgT" src="logo-titulo.webp" alt="No Man's Door 1944" width="1840" height="1016" draggable="false"><p data-en="Tap the screen to start">Toca la pantalla para empezar</p><small data-en="Best with headphones">Mejor con audífonos</small><div class="idiomas"><button class="bIdioma" data-l="en">ENGLISH</button><button class="bIdioma" data-l="es">ESPAÑOL</button></div></div>
  <button class="saltar" data-en="SKIP ›">SALTAR ›</button>
 </div>
 <div id="girar"><div class="tel"><i></i></div><b data-en="ROTATE YOUR PHONE">GIRA TU CELULAR</b><span data-en="No Man's Door 1944 is played in landscape.">No Man's Door 1944 se juega de lado.</span></div>
 <div id="menu" class="pant on">
  <div class="caja">
-  <h1>NO MAN'S <span>DOOR</span><em>1944</em></h1>
+  <h1><img class="lgT" src="logo-titulo.webp" alt="No Man's Door 1944" width="1840" height="1016" draggable="false"></h1>
   <div class="sub" data-en="NOBODY LEAVES WITHOUT HIS NAME">NADIE SE VA SIN SU NOMBRE</div>
   <div class="btns"><button class="btnG rojo" id="mSeguir" style="display:none"></button><button class="btnG rojo" id="mJugar" data-en="PLAY">JUGAR</button><button class="btnG" id="mProbar" data-en="TEST ENEMIES">PROBAR ENEMIGOS</button><button class="btnG" id="mOpc" data-en="OPTIONS">OPCIONES</button></div>
  </div>
@@ -3089,7 +3089,7 @@ async function ultimoJefe(z){
   const ya=dia>=J.ecl.dia;splash(dual('LA HORDA SE QUEDÓ QUIETA','THE HORDE WENT STILL'),dual('Ganaste… ¿verdad?','You won… right?'),ya?dual('El sol no va a volver solo.','The sun will not come back on its own.'):dual('Mañana el sol no va a salir.','Tomorrow the sun will not rise.'));
   aviso(ya?dual('Cayó el último jefe. Este Eclipse ya no se va hasta que lo termines.','The last boss fell. This Eclipse will not leave until you end it.'):dual('Cayó el último jefe. Mañana llega el Eclipse.','The last boss fell. The Eclipse comes tomorrow.'));return}
  await finalPartida(z)}
-const CREDITOS=[["NO MAN'S DOOR 1944"],['DISEÑO Y DIRECCIÓN','DESIGN & DIRECTION','Raúl Muro'],['PROGRAMACIÓN','PROGRAMMING','Raúl Muro · con Claude'],['ILUSTRACIÓN','ILLUSTRATION','Raúl Muro · con Gemini'],
+const CREDITOS=[['<img class="lgT" src="logo-titulo.webp" alt="No Man\'s Door 1944" width="1840" height="1016" draggable="false">'],['DISEÑO Y DIRECCIÓN','DESIGN & DIRECTION','Raúl Muro'],['PROGRAMACIÓN','PROGRAMMING','Raúl Muro · con Claude'],['ILUSTRACIÓN','ILLUSTRATION','Raúl Muro · con Gemini'],
  ['MÚSICA','MUSIC','Raúl Muro · con Suno'],['VOCES','VOICES','ElevenLabs'],['ESCRITO EN','WRITTEN IN','Zapopan, Jalisco'],['GRACIAS POR JUGAR','THANK YOU FOR PLAYING','']];
 // créditos → pantalla negra → "It's really the end?" con la silueta de la Entidad casi invisible → se desbloquea el Eclipse
 function rodarCreditos(){return new Promise(fin=>{
@@ -5376,7 +5376,7 @@ window.HORDA={menu:()=>pantalla('menu'),jugar:()=>c1Jugar(),get sonido(){return 
 <script src="campana.js" onerror="window._campNo=1"></script>
 <script>
 // lo que el teléfono enseña mientras suena el juego (isla del iPhone, pantalla de bloqueo): el nombre y el ícono de ahora
-(function(){try{if(!('mediaSession' in navigator)||!window.MediaMetadata)return;const pon=()=>{try{navigator.mediaSession.metadata=new MediaMetadata({title:"No Man's Door 1944",artist:'',album:'',artwork:[{src:'nmd-192.png',sizes:'192x192',type:'image/png'},{src:'nmd-512.png',sizes:'512x512',type:'image/png'}]})}catch(e){}};pon();addEventListener('pointerdown',pon,{once:true})}catch(e){}})();
+(function(){try{if(!('mediaSession' in navigator)||!window.MediaMetadata)return;const pon=()=>{try{navigator.mediaSession.metadata=new MediaMetadata({title:"No Man's Door 1944",artist:'',album:'',artwork:[{src:'nmd-192.png?v=217',sizes:'192x192',type:'image/png'},{src:'nmd-512.png?v=217',sizes:'512x512',type:'image/png'}]})}catch(e){}};pon();addEventListener('pointerdown',pon,{once:true})}catch(e){}})();
 </script>
 </body>
 </html>

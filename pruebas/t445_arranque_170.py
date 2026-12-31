@@ -31,7 +31,8 @@ async def main():
         chk('las tres salas todavía no cargan su fondo',all(x=='none' for x in r),r)
         # ============ B. AL ENTRAR A LA CAMPAÑA (v0.99.215: directo al búnker, ya sin «¿CON QUIÉN SALES?») ============
         await ev("CAMP.T.lentaMs=4200;document.getElementById('intro')&&document.getElementById('intro').classList.remove('on');(async()=>{await HORDA.irA('cuartel');CAMP.unionNueva()})()&&0");await w(3500);n1=len(R)
-        chk('entrar a la campaña (ya con el búnker puesto) pide menos de 12 MB y menos de 30 archivos (eran 64 MB y luego 77 más)',mb(R[n0:n1])<12 and n1-n0<30,[mb(R[n0:n1]),n1-n0])
+        sr=[x for x in R[n0:n1] if not re.match(r'^mus/m-(?!cuartel)',x[0])]   # sin la canción de la radio: sale al azar y pesa de 1 a 3 MB
+        chk('entrar a la campaña (ya con el búnker puesto) pide menos de 12 MB sin contar la canción de la radio, y menos de 30 archivos (eran 64 MB y luego 77 más)',mb(sr)<12 and n1-n0<30,[mb(sr),n1-n0])
         chk('ya no se bajan las cartas del combate de antes ni todos los zombis',len([x for x in R[n0:n1] if re.match(r'^(c-|z-)',x[0])])<=3,[x[0] for x in R[n0:n1] if re.match(r'^(c-|z-)',x[0])][:8])
         r=await ev("[CAMP.fase,CAMP.P.plantel.length]");chk('estás en el búnker, con tu gente',r[0]=='bunker' and r[1]>=5,r)
         chk('la cola lenta todavía no empieza (espera a que el búnker ya esté puesto)',await ev("CAMP.LENTA.ya.size")==0 and tope[0]==0,[await ev("CAMP.LENTA.ya.size"),tope[0]])

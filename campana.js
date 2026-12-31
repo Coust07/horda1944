@@ -736,7 +736,7 @@ const CLAVE_V='nmd1944_campana',CLAVE_N='nmd1944_campana_nv',CLAVE=CLAVE_N;
 (function(){try{const raw=localStorage.getItem(CLAVE_V);if(!raw||localStorage.getItem(CLAVE_N))return;const p=JSON.parse(raw);if(!p||!Array.isArray(p.mazo))return;
  const esNv=p.base!=null?!!p.base:!p.mazo.some(k=>CARTAS[k]&&CARTAS[k].t==='mun');if(esNv){localStorage.setItem(CLAVE_N,raw);localStorage.removeItem(CLAVE_V)}}catch(e){}})();
 // LETRERO DE VERSIÓN en la esquina (v0.98): SUBIR ESTE NÚMERO EN CADA COMMIT. Dice también qué base está corriendo.
-const VERSION='0.99.216';
+const VERSION='0.99.217';
 const verTxt=()=>{let b=['base nueva','new base'];try{b=D(b[0],b[1])}catch(e){b=b[0]}return 'v'+VERSION+('')};
 function verPon(){try{if(document.getElementById('nmdVer'))return;const e=document.createElement('div');e.id='nmdVer';e.textContent=verTxt();
  let ch=false;try{ch=Math.min(screen.width,screen.height)<600}catch(e2){}
@@ -1577,10 +1577,10 @@ function pEntre(){const R=P.premio||{},L=P.loop||{},n=L.n||mapaN(),atr=(L.dia||P
 // v0.99.215 · la demo termina en el mapa T.demo (0 = sin tope). Solo para el jugador: el bot sigue de largo
 Object.assign(T,{demo:1});const demoTope=()=>!!T.demo&&!turbo&&!!P&&!!P.c1&&!!P.mapa&&P.mapa.n>=T.demo;
 const demoGente=()=>[{nom:'Sánchez',img:'h-fusilero.jpg',cl:D('Fusilero','Rifleman')}].concat(P.plantel.filter(s=>!s.caido&&!esStaff(s)).map(s=>({nom:bkNom(s),img:fotoS(s),cl:D(...CL[s.cl].n)})));
-function pDemo(){const n=P.mapa.n,sig=MAPAS[n+1];return `<div class="dmF"><div class="dmT"><h2>${D('FIN DE LA DEMO','END OF THE DEMO')}</h2><p>${D(`${esc(demCorto())} cayó. Lo que sigue es el mapa ${n+1}: <b>${sig?sig[0]:''}</b>.`,`${esc(demCorto())} has fallen. Next comes map ${n+1}: <b>${sig?sig[1]:''}</b>.`)}</p>
+function pDemo(){const n=P.mapa.n,sig=MAPAS[n+1];return `<div class="dmF"><div class="dmT"><img class="lgT dmL" src="logo-titulo.webp" alt="No Man\u0027s Door 1944" width="1840" height="1016" draggable="false"><h2>${D('FIN DE LA DEMO','END OF THE DEMO')}</h2><p>${D(`${esc(demCorto())} cayó. Lo que sigue es el mapa ${n+1}: <b>${sig?sig[0]:''}</b>.`,`${esc(demCorto())} has fallen. Next comes map ${n+1}: <b>${sig?sig[1]:''}</b>.`)}</p>
   <div class="dmG">${demoGente().map(g=>`<figure><i style="background-image:url(${g.img})"></i><b>${esc(g.nom)}</b><small>${esc(g.cl)}</small></figure>`).join('')}</div>
   <div class="dmN"><span><b>${P.dia}</b>${D(`días de ${T.dias}`,`days of ${T.dias}`)}</span><span><b>${P.stats.peleas}</b>${D('peleas ganadas','fights won')}</span></div>
-  <p class="g">${D('Gracias por jugar.','Thanks for playing.')}</p><div class="ops"><button class="rojo" data-a="demoOtra">${D('JUGAR OTRA VEZ','PLAY AGAIN')}</button><button data-a="finMenu">${D('MENÚ','MENU')}</button></div></div></div>`}
+  <div class="ops"><button class="rojo" data-a="demoOtra">${D('JUGAR OTRA VEZ','PLAY AGAIN')}</button><button data-a="finMenu">${D('MENÚ','MENU')}</button><p class="g">${D('Gracias por jugar.','Thanks for playing.')}</p></div></div></div>`}
 function sigMapa(){if(!P||!P.loop||P.fin)return;if(c1Va()&&P.mapa.n===1&&!cmO().ab&&HORDA.comic){cmO().ab=1;guardar();cmAbaddon().then(()=>sigMapa());return}if(demoTope())return acabar('demo');herMapa();(P.stats.mapaDia=P.stats.mapaDia||[]).push(P.dia);const n=P.mapa.n+1;P.loop=null;P.premio=null;MAPA.carta=false;if(T.volver)hechosGuarda();P.frente=n;P.mapa=genMapa(n);P.pos='ini';P.limpios=[];P.hoy=0;P.marcha=0;P.otear=1;P.miradas=0;nieblaIni();
  const lj=n===2?c1Lujan():null;regresar(false);if(P.fin)return;if(lj)P.nota.push(D('De madrugada tocó la puerta un camillero con la cruz pintada chueca en el casco. Se llama <b>Luján</b>. Se queda: desde hoy hay quien cure en el búnker.','Before dawn a stretcher bearer knocked, a crooked cross painted on his helmet. His name is <b>Luján</b>. He stays: from today the bunker has someone to tend the wounded.'));
  P.nota.unshift(D(`<b>MAPA ${n} de 5 · ${MAPAS[n][0]}.</b> ${demCorto()} espera al final del camino.`,`<b>MAP ${n} of 5 · ${MAPAS[n][1]}.</b> ${demCorto()} waits at the end of the road.`));guardar();pintar()}
@@ -2202,13 +2202,14 @@ css.textContent=`
 #camp .cModal .opB.bt .btV{padding:0;font-size:1em}
 /* v0.99.215 · FIN DE LA DEMO: la portada (la puerta al fondo) y de este lado los cuatro */
 #camp .dmF{position:absolute;inset:0;z-index:5;display:flex;align-items:center;background:linear-gradient(90deg,#0a0807f2 0,#0a0807d9 38%,#0a080766 58%,#0a080700 78%),url(menu.jpg) 78% center/cover #0a0807;animation:dmE 1.1s ease-out both}@keyframes dmE{from{opacity:0}}
-#camp .dmT{width:35em;margin-left:max(3.2em,env(safe-area-inset-left));display:flex;flex-direction:column;align-items:flex-start;gap:.95em}
-#camp .dmF h2{margin:0;font:400 3.5em/1 'Allerta Stencil',Oswald,sans-serif;letter-spacing:.05em;color:#EADFC7;text-shadow:0 .06em 0 #000,0 0 .5em #000}
+#camp .dmT{width:35em;margin-left:max(3.2em,env(safe-area-inset-left));display:flex;flex-direction:column;align-items:flex-start;gap:.8em}
+#camp .dmL{width:17em;margin:0 0 .1em -.44em}
+#camp .dmF h2{margin:0;font:400 2.35em/1 'Allerta Stencil',Oswald,sans-serif;letter-spacing:.14em;color:#EADFC7;text-shadow:0 .06em 0 #000,0 0 .5em #000}
 #camp .dmF p{margin:0;font:400 1.5em/1.35 'Source Sans 3',sans-serif;color:#EADFC7;text-shadow:0 0 .4em #000}#camp .dmF p b{color:#fff6dc;font-weight:700}
-#camp .dmG{display:flex;gap:.9em;margin:.35em 0 .1em}#camp .dmG figure{margin:0;width:7.4em;text-align:center}#camp .dmG i{display:block;height:8.4em;background:#1a1612 center 22%/cover;border:.14em solid #81755A;border-radius:.3em;box-shadow:0 .3em .9em #000}
+#camp .dmG{display:flex;gap:.9em;margin:.35em 0 .1em}#camp .dmG figure{margin:0;width:7.4em;text-align:center}#camp .dmG i{display:block;height:7.4em;background:#1a1612 center 22%/cover;border:.14em solid #81755A;border-radius:.3em;box-shadow:0 .3em .9em #000}
 #camp .dmG b{display:block;margin-top:.42em;font:400 1.12em/1.1 'Allerta Stencil',Oswald,sans-serif;letter-spacing:.03em;color:#EADFC7;white-space:nowrap}#camp .dmG small{display:block;font:400 1em/1.25 'Source Sans 3',sans-serif;color:#c3b698}
 #camp .dmN{display:flex;gap:2.4em}#camp .dmN span{font:400 1.3em/1 'Source Sans 3',sans-serif;color:#c3b698;display:flex;align-items:baseline;gap:.42em}#camp .dmN b{font:400 1.75em/1 'Allerta Stencil',Oswald,sans-serif;color:#EADFC7}
-#camp .dmF .ops{display:flex;gap:.8em;margin-top:.15em}
+#camp .dmF .ops{display:flex;align-items:center;gap:.8em;margin-top:.15em}#camp .dmF .ops .g{margin-left:.5em;white-space:nowrap}
 #camp .bk .cHeroe .ret{flex:none}
 #camp .bk .cFila .crc.crQ{display:none}
 #camp .bk .cNota{max-width:44em}

@@ -73,12 +73,10 @@ canvas.ceniza{position:absolute;inset:0;width:100%;height:100%;pointer-events:no
 #t2puerta{position:absolute;width:12vh;height:24vh;left:calc(50% + 12.5vw);top:40vh;transform:translate(-50%,0);background:radial-gradient(ellipse,rgba(255,250,230,.55),transparent 70%);mix-blend-mode:screen;animation:latido 2.2s ease-in-out infinite}
 #t2cen{position:absolute;inset:0;width:100%;height:100%}
 #t2sombra{position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.92) 0%,rgba(0,0,0,.65) 32%,transparent 60%),radial-gradient(ellipse at 60% 50%,transparent 50%,rgba(0,0,0,.6) 100%)}
-#t2txt{position:absolute;left:6vw;top:50%;transform:translateY(-50%);text-align:left}
-#titulo2 h1{font:400 clamp(44px,8.5vw,118px)/.92 'Black Ops One',sans-serif;color:#efe6cf;letter-spacing:.03em;text-shadow:0 4px 0 #000,0 0 30px rgba(255,90,30,.25)}
-#titulo2 h1 span,#titulo2 h1 b{display:block;opacity:0}
-#titulo2 h1 b{font-weight:400;color:#ff7a2a}
-#titulo2 em{display:block;font:400 clamp(18px,3vw,38px) 'Black Ops One';font-style:normal;color:#ff7a2a;letter-spacing:.62em;margin-top:14px;opacity:0}
-#titulo2 p{margin-top:16px;font:400 clamp(11px,1.35vw,16px) 'Courier Prime',monospace;letter-spacing:.24em;color:#cfc4a8;min-height:1.4em}
+#t2txt{--lg:min(40vw,86vh,900px);position:absolute;left:max(5vw,env(safe-area-inset-left));top:50%;width:var(--lg);transform:translateY(-50%);text-align:center}
+#titulo2 h1{position:relative;margin:0;width:100%;aspect-ratio:1840/1016}#titulo2 h1 img{position:absolute;inset:0;width:100%;height:100%;opacity:0}   /* el título oficial de Raúl (v0.99.217) */
+#t2a{clip-path:inset(0 0 76.1% 0);transform-origin:50% 13%}#t2b{clip-path:inset(23.9% 0 14.5% 0);transform-origin:50% 55%}#t2c{clip-path:inset(85.5% 0 0 0);transform-origin:50% 93%}
+#titulo2 p{margin:.5em 0 0;font:400 clamp(10.5px,calc(var(--lg)/34),20px) 'Courier Prime',monospace;letter-spacing:.2em;padding-left:.2em;white-space:nowrap;color:#cfc4a8;min-height:1.4em}
 .capa .brillo{position:absolute;width:26%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;mix-blend-mode:screen;
   background:radial-gradient(circle,rgba(255,200,120,.55),rgba(255,140,50,.18) 35%,transparent 68%)}
 .capa .brillo.lampara{animation:titila 2.6s infinite}.capa .brillo.vela{width:20%;animation:titila 1.3s infinite}
@@ -132,7 +130,7 @@ canvas.ceniza{position:absolute;inset:0;width:100%;height:100%;pointer-events:no
 <button class="btn" id="auto">AUTO ▶</button>
 <button class="btn" id="sig">SIGUIENTE ›</button>
 <div id="titulo2"><div id="t2fondo"></div><canvas id="t2cen"></canvas><div id="t2sombra"></div>
-  <div id="t2txt"><h1><span id="t2a">NO MAN'S</span><b id="t2b">DOOR</b></h1><em id="t2c">1944</em><p id="t2sub">NADIE SE VA SIN SU NOMBRE</p></div></div>
+  <div id="t2txt"><h1 aria-label="No Man's Door 1944"><img id="t2a" src="../logo-titulo.webp" alt=""><img id="t2b" src="../logo-titulo.webp" alt=""><img id="t2c" src="../logo-titulo.webp" alt=""></h1><p id="t2sub">NADIE SE VA SIN SU NOMBRE</p></div></div>
 <div id="fin"><div class="hoja"><span id="finDia">DOMINGO</span><b>18</b><span id="finMes">JUNIO 1944 · DÍA 1</span></div><button class="btn" id="otra">VER OTRA VEZ</button></div>
 
 <script>
@@ -449,15 +447,15 @@ function montaje(listo){montOn=true;const plan=planMontaje(cancionT());let i=-1,
 
 // --------- título final (portada viva) ---------
 let t2on=false;
-function tituloFinal(listo,sobre){const ti=$('titulo2'),c=$('t2cen');ti.classList.toggle('sobre',!!sobre);ti.style.display='block';c.width=innerWidth*.6;c.height=innerHeight*.6;t2on=true;
+function tituloFinal(listo,sobre){$('t2sub').style.visibility='hidden';const ti=$('titulo2'),c=$('t2cen');ti.classList.toggle('sobre',!!sobre);ti.style.display='block';c.width=innerWidth*.6;c.height=innerHeight*.6;t2on=true;
   ti.animate([{opacity:0},{opacity:1}],{duration:1600,fill:'forwards'});
   $('t2fondo').animate([{transform:'scale(1.12)'},{transform:'scale(1.0)'}],{duration:11000,fill:'forwards',easing:'ease-out'});
   (function f(now){if(!t2on)return;const tt=now/1000;mx*=.95;pinta(c,P1,tt,false);requestAnimationFrame(f);})(performance.now());
   const golpe=(el,d)=>setTimeout(()=>{el.animate([{opacity:0,transform:'scale(1.6)',filter:'blur(6px)'},{opacity:1,transform:'scale(1)',filter:'blur(0)'}],{duration:420,fill:'forwards',easing:'cubic-bezier(.2,1.4,.4,1)'});
      ti.animate([{transform:'translate(0,0)'},{transform:'translate(-6px,4px)'},{transform:'translate(5px,-3px)'},{transform:'translate(0,0)'}],{duration:260,delay:330});},d);
   golpe($('t2a'),1400);golpe($('t2b'),2100);
-  setTimeout(()=>$('t2c').animate([{opacity:0,letterSpacing:'.1em'},{opacity:1,letterSpacing:'.62em'}],{duration:1400,fill:'forwards',easing:'ease-out'}),2900);
-  setTimeout(()=>{const p=$('t2sub'),tx=p.dataset.t||p.textContent;p.dataset.t=tx;p.textContent='';let i=0;const k=setInterval(()=>{p.textContent=tx.slice(0,++i);if(i>=tx.length)clearInterval(k);},55);},4000);
+  setTimeout(()=>$('t2c').animate([{opacity:0,transform:'translateY(1.2%)'},{opacity:1,transform:'none'}],{duration:1400,fill:'forwards',easing:'ease-out'}),2900);
+  setTimeout(()=>{const p=$('t2sub'),tx=p.dataset.t||p.textContent;p.dataset.t=tx;p.textContent='';p.style.visibility='';let i=0;const k=setInterval(()=>{p.innerHTML=tx.slice(0,++i)+`<span style="opacity:0">${tx.slice(i)}</span>`;if(i>=tx.length)clearInterval(k);},55);},4000);
   setTimeout(()=>{ti.animate([{opacity:1},{opacity:0}],{duration:1600,fill:'forwards'});setTimeout(()=>{t2on=false;ti.style.display='none';listo();},1600);},10500);}
 
 // --------- flujo ---------
