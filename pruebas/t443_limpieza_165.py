@@ -22,7 +22,7 @@ async def main():
         ev=g.evaluate
         await ev("document.querySelector('#intro')?.remove();0")
         r=await ev("[...document.querySelectorAll('#menu .btns button')].filter(e=>e.offsetParent).map(e=>e.textContent.trim())")
-        chk('el menú tiene JUGAR, PROBAR ENEMIGOS y OPCIONES, y nada más',r==['JUGAR','PROBAR ENEMIGOS','OPCIONES'],r)
+        chk('el menú tiene JUGAR y OPCIONES, y nada más (PROBAR ENEMIGOS está escondido desde la v0.99.215)',r==['JUGAR','OPCIONES'],r)
         r=await ev("document.querySelector('#menu').innerText");chk('en el menú no aparece la palabra BETA',not re.search(r'beta',r,re.I),r[:200])
         r=await ev("document.querySelector('#nmdVer').textContent");chk('la etiqueta dice solo la versión (sin «base nueva»)',re.fullmatch(r'v0\.99\.\d+',r) is not None,r)
         r=await ev("[document.querySelector('link[rel=apple-touch-icon]').getAttribute('href'),document.querySelector('link[rel=icon]').getAttribute('href')]")
@@ -37,7 +37,8 @@ async def main():
         chk('los créditos ya no dicen HORDA 1944','HORDA 1944' not in ix and "NO MAN'S DOOR 1944" in ix)
         chk('en la página ya no queda «BETA 2» ni «BETA GAME»','BETA 2' not in ix and 'BETA GAME' not in ix and 'mBeta2' not in ix)
         # ============ B. EL ÚNICO LUGAR DE PRUEBAS ============
-        await g.click('#mProbar');await g.wait_for_timeout(900)
+        chk('en la demo no sale PROBAR ENEMIGOS (v0.99.215)',await ev("document.querySelector('#mProbar').offsetParent===null"))
+        await ev("document.body.classList.add('taller')");await g.click('#mProbar');await g.wait_for_timeout(900)
         r=await ev("[!!document.querySelector('#dd'),(document.querySelector('#dd h2')||{}).textContent,CAMP.fase,!!CAMP.arena,document.querySelectorAll('#dd .ddM [data-dd=ver],#dd .ddM .ca,#dd .ddM .zc').length]")
         chk('PROBAR ENEMIGOS abre el banco del combate del juego (no el campo de pruebas de antes)',r[0] and r[1]=='PROBAR ENEMIGOS' and not r[3],r)
         r=await ev("document.querySelector('#dd').innerText");chk('en el banco no se habla de BETA ni de «con dados»',not re.search(r'beta|con dados',r,re.I),r[:160])
@@ -122,8 +123,6 @@ async def main():
         sc=open(M+'campana.js',encoding='utf8').read();mal=[k for k in ('NUEVO ESTILO DE COMBATE (etapa 174','BETA 2 · CAMPO DE PRUEBAS','function pCartas','function pArena','arOn()','C.pk') if k in sc];chk('ni rastro de ellos en campana.js',not mal,mal)
         r=await g.evaluate("fetch('guia/infierno.mp4',{cache:'no-store'}).then(q=>q.status).catch(()=>0)");chk('los mini videos de los combos de antes ya no van en el juego',r==404 and not os.path.exists(M+'guia'),r)
         await g.evaluate("(async()=>{await HORDA.irA('cuartel');CAMP.unionNueva()})()&&0");await g.wait_for_timeout(1500)
-        try:await g.click('[data-a=iniRec]',timeout=4000)
-        except Exception as e:pass
         await g.wait_for_timeout(1200);await g.evaluate("(()=>{try{CAMP.P.toca=null;const b=document.querySelector('[data-a=parteOk]');if(b)b.click()}catch(e){}})();0");await g.wait_for_timeout(600)
         await g.evaluate("HORDA.irA('salaPel')&&0");await g.wait_for_timeout(1800)
         r=await g.evaluate("[document.querySelector('#camp').className,!!document.querySelector('#camp [data-a=guiaC]')]");chk('en la sala del pelotón sigue el botón CARTAS Y COMBOS',r[1] and 'pel' in r[0],r)

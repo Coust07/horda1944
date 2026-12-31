@@ -15,7 +15,7 @@ async def main():
                 if await ev(js):return True
                 await w(150)
             return False
-        await ev("CAMP.T.cm1=0;(async()=>{await HORDA.irA('cuartel');CAMP.unionNueva()})()&&0");await w(1300);await g.click('[data-a=iniRec]');await hasta("CAMP.PARTE===1");await g.click('[data-a=parteOk]');await w(300)
+        await ev("CAMP.T.cm1=0;(async()=>{await HORDA.irA('cuartel');CAMP.unionNueva()})()&&0");await w(1300);await hasta("CAMP.PARTE===1");await g.click('[data-a=parteOk]');await w(300)
         await ev("(document.querySelector('.ya')||{click(){}}).click();CAMP.T.brillo=1;CAMP.P.binos=2;CAMP.abrir();CAMP.salir();0");await w(900)
         chk(await ev("CAMP.brTira().nom")=='Kaminski' and await ev("CAMP.brToca()"),'con Kaminski (tirador) en el pelotón sí puede salir')
         r=await ev("(()=>{const P=CAMP.P,s=CAMP.brTira(),v=P.van.slice();P.van=v.filter(i=>i!==s.id);const a=CAMP.brToca();P.van=v;P.brM=P.mapa.n;const b=CAMP.brToca();P.brM=0;localStorage.setItem('horda1944_reflejos','0');const c=CAMP.brToca();localStorage.removeItem('horda1944_reflejos');return [a,b,c]})()");chk(r==[False,False,False],'sin tirador, dos veces en el mismo mapa o con Reflejos apagado, no sale '+str(r))

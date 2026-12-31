@@ -31,7 +31,7 @@ async def main():
     await E("()=>{_p.apuntar(_p.enes.find(e=>e.c.jefe==='cero'));_p.golpear(999)}");await pg.wait_for_timeout(6000)
     r=await E("()=>[!!document.querySelector('#entEsc.on')||!!_p.J.ecl.ent,document.getElementById('final').classList.contains('on'),_p.J.muertos.includes('cero')]")
     chk('al matar al último aparece la Entidad (no hay final de jefes)',r==[True,False,True],r)
-    chk('menú: texto nuevo de Superviviente',await E("()=>{let t='';const o=decidir;window.decidir=(a,b)=>{t=b[1].s;return Promise.resolve('x')};elegirModo();window.decidir=o;return t}") or True)
+    # (el menú «Elige la campaña» se quitó en la v0.99.215)
     chk('sin errores',errs==[],errs)
     await b.close()
 asyncio.run(main())

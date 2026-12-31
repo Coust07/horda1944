@@ -1,3 +1,5 @@
+# RETIRADA en la v0.99.215 (31-dic-2026): entraba al juego de antes por «ELIGE A TU SOLDADO», que ya no existe. Se deja escrita como historia.
+import sys;print('t252: retirada en la v0.99.215 (ya no hay pantalla de escoger soldado); ver t484');sys.exit(0)
 # El juego abre el prólogo (iframe) al empezar partida, con tu héroe y compañero, y al acabar entra al cuartel del día 1
 # Necesita el sitio servido por http con la carpeta prologo/ junto al juego (python3 -m http.server 8766 en /tmp/sitio)
 import asyncio

@@ -16,7 +16,7 @@ async def main():
                 if await ev(js):return True
                 await w(150)
             return False
-        await ev("(async()=>{await HORDA.irA('cuartel');CAMP.unionNueva()})()");await w(1300);await g.click('[data-a=iniRec]');await hasta("CAMP.PARTE===1");await g.click('[data-a=parteOk]');await w(300);await ev("(document.querySelector('.ya')||{click(){}}).click()")
+        await ev("(async()=>{await HORDA.irA('cuartel');CAMP.unionNueva()})()");await w(1300);await hasta("CAMP.PARTE===1");await g.click('[data-a=parteOk]');await w(300);await ev("(document.querySelector('.ya')||{click(){}}).click()")
         chk(await ev("CAMP.T.fatiga===0&&CAMP.T.infTr===1"),'la fatiga está apagada y la infección prendida')
         r=await ev("""(()=>{const P=CAMP.P,s=P.plantel[0];const o=[];for(const n of [0,3,4,6,7,9]){s.inf=n;o.push(CAMP.fatT(s))}s.inf=0;return o})()""");chk(r==[0,0,1,1,2,2],'0–3 bien · 4–6 pega 1 menos · 7–9 además pierde una habilidad '+str(r))
         # pelea: +1 a los que fueron, nada a los demás

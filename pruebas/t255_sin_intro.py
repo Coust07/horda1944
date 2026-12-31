@@ -1,3 +1,5 @@
+# RETIRADA en la v0.99.215 (31-dic-2026): entraba al juego de antes por «ELIGE A TU SOLDADO», que ya no existe. Se deja escrita como historia.
+import sys;print('t255_sin_intro: retirada en la v0.99.215 (ya no hay pantalla de escoger soldado); ver t484');sys.exit(0)
 # 13-dic: la intro vieja ya no sale (tocar la pantalla de inicio lleva directo al menú) y el compañero ya no habla de que se muere
 import asyncio
 from playwright.async_api import async_playwright

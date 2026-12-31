@@ -25,7 +25,7 @@ async def main():
                     except Exception:pass
                 await w(150)
             return ''
-        await ev("(async()=>{await HORDA.irA('cuartel');CAMP.unionNueva()})()&&0");await w(1300);await g.click('[data-a=iniRec]');await hasta("CAMP.PARTE===1");await g.click('[data-a=parteOk]');await w(300)
+        await ev("(async()=>{await HORDA.irA('cuartel');CAMP.unionNueva()})()&&0");await w(1300);await hasta("CAMP.PARTE===1");await g.click('[data-a=parteOk]');await w(300)
         await ev("(document.querySelector('.ya')||{click(){}}).click();CAMP.T.cmFr=0;CAMP.T.rama=0;CAMP.T.brillo=0;CAMP.P.cm.h1=1;CAMP.P.dia=3;CAMP.abrir();CAMP.salir();0");await w(900)
         await ev("""(()=>{const P=CAMP.P,a=CAMP.alcanzables().find(a=>a.n.t!=='jefe').n;window.G=a.id;a.t='guarida';a.dm='La Comadrona';delete a.jo;P.mapa.vis=P.mapa.vis||{};P.mapa.vis[a.id]=1;P.rac=9;CAMP.pintar();CAMP.irA(a.id)})()&&0""");await w(700)
         chk(await ev("!!document.querySelector('[data-a=guaEntra]')") and await ev("!document.getElementById('comicF')"),'primero sale el aviso de la guarida');await g.click('[data-a=guaEntra]')

@@ -44,7 +44,7 @@ async def main():
         await g.goto(U+'index.html',wait_until='load');await w(1500);await ev("document.getElementById('intro')&&document.getElementById('intro').classList.remove('on')")
         # --- 1. JUGAR: sin héroes; el prólogo sin montaje; la emboscada es el tutorial ---
         await g.click('#mJugar');chk('JUGAR abre la pelea de la emboscada (el tutorial)',await hasta("typeof DADOS!=='undefined'&&!!(DADOS.D&&DADOS.D.u&&DADOS.D.u.length)"));await w(900)
-        chk('no pasa por la pantalla de héroes ni por «Elige la campaña»',await ev("!document.getElementById('heroes').classList.contains('on')&&!document.getElementById('elige').classList.contains('on')"))
+        chk('no pasa por la pantalla de héroes ni por «Elige la campaña»',await ev("!document.getElementById('heroes')&&!document.getElementById('elige').classList.contains('on')"))
         s0=await ev("STUBS[0]||''");chk('el prólogo se abre con Sánchez y sin el montaje (mont=0)','h=fusilero' in s0 and 'mont=0' in s0 and 'juego=1' in s0,s0)
         t=await ev("({U:DADOS.D.u.map(u=>u.nom),Z:DADOS.D.z.map(z=>z.f.n),ret:!!document.querySelector('[data-dd=\"retira\"]'),tu:(document.querySelector('.ddTu b')||{}).textContent||'',inm:DADOS.D.u.map(u=>u.h.inm||0),p:CAMP.P.c1.p,plan:CAMP.P.plantel.map(s=>s.nom)})")
         chk('tutorial: Sánchez y Miller contra dos rezagados',len(t['U'])==2 and 'Miller' in t['U'][1] and t['Z']==['Rezagado','Rezagado'],t)
@@ -99,7 +99,7 @@ async def main():
         pz=await ev("({az:!!document.querySelector('#camp [data-a=\"cuPasA\"]'),el:document.querySelectorAll('#camp [data-a=\"cuPasE\"]').length,tx:document.getElementById('camp').textContent})")
         chk('la pasiva solo se cambia al azar, y cuesta más con cada cambio al mismo soldado',pz['az'] and pz['el']==0 and 'al azar' in pz['tx'] and await ev("(()=>{const s=CAMP.P.plantel[0];const a=CAMP.pasCosto(s,0);s.pasCamb=(s.pasCamb||0)+1;const b=CAMP.pasCosto(s,0);s.pasCamb--;return b>a})()"),pz['tx'][:300])
         # --- 6. el mapa 2 empieza con el sueño de Abaddon ---
-        n0=await ev("STUBS.length");await ev("(()=>{const P=CAMP.P;CAMP.salaCerrar&&CAMP.salaCerrar();P.cm.h2=1;P.cm.h3=1;P.fuera=false;P.loop={n:1,dia:P.dia,dem:''};CAMP.abrir();CAMP.sigMapa()})()")
+        n0=await ev("STUBS.length");await ev("(()=>{const P=CAMP.P;CAMP.salaCerrar&&CAMP.salaCerrar();P.cm.h2=1;P.cm.h3=1;P.fuera=false;P.loop={n:1,dia:P.dia,dem:''};CAMP.T.demo=0;CAMP.abrir();CAMP.sigMapa()})()")   # sin el tope de la demo (v0.99.215)
         chk('al abrirse el mapa 2 sale comic-abaddon, una vez',await hasta("CAMP.P.mapa.n===2",8000) and (await ev("STUBS.slice(%d)"%n0))==['comic-abaddon?juego=1&hoja=1&l=es&miller=1&viejo=1'],await ev("STUBS.slice(%d)"%n0))
         chk('en el mapa 2 ya pueden morir',await ev("CAMP.P.plantel.every(s=>!CAMP.ddSold(s)||CAMP.ddSold(s).inm===0)"))
         # --- 7. si se cierra a medias, sigue donde iba ---

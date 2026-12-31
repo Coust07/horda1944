@@ -1,3 +1,5 @@
+# RETIRADA en la v0.99.215 (31-dic-2026): entraba al juego de antes por «ELIGE A TU SOLDADO», que ya no existe. Se deja escrita como historia.
+import sys;print('t254_libreta: retirada en la v0.99.215 (ya no hay pantalla de escoger soldado); ver t484');sys.exit(0)
 # Libreta de campo y versiones de zombi (élite / holo)
 import asyncio,json
 from playwright.async_api import async_playwright

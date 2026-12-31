@@ -31,7 +31,6 @@ async def main():
         async def nueva(sel=None):
             await ev("localStorage.removeItem('nmd1944_campana_nv');(async()=>{await HORDA.irA('cuartel');CAMP.unionNueva()})()&&0");await w(1300)
             if sel:await ev("(L=>{CAMP.iniciaCon(L);CAMP.abrir();HORDA.irA('cuartel')})(%s)"%json.dumps(sel))
-            else:await g.click('[data-a=iniRec]')
             await parte();await ev("(document.querySelector('.ya')||{click(){}}).click();CAMP.T.cmFr=0;0")
         await nueva()
         # --- hoja 1: descanso obligado ---

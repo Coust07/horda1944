@@ -22,7 +22,7 @@ async def main():
                 if await ev(js):return True
                 await w(150)
             return False
-        await ev("localStorage.removeItem('nmd1944_campana_nv');(async()=>{await HORDA.irA('cuartel');CAMP.unionNueva()})()&&0");await w(1300);await g.click('[data-a=iniRec]')
+        await ev("localStorage.removeItem('nmd1944_campana_nv');(async()=>{await HORDA.irA('cuartel');CAMP.unionNueva()})()&&0");await w(1300)
         if await hasta("CAMP.PARTE===1",7000):await ev("CAMP.P.toca=null;CAMP.pintar()");await g.click('[data-a=parteOk]')
         await w(350);await ev("(document.querySelector('.ya')||{click(){}}).click();CAMP.T.cmFr=0;CAMP.P.cm=CAMP.P.cm||{};CAMP.P.cm.h1=1;CAMP.P.cm.nueva=0;0")
         # ---------- 5. «si la radio del búnker está prendida y sale un cómic, la radio sigue sonando» (02:03) ----------

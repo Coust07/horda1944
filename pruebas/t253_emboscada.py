@@ -1,3 +1,5 @@
+# RETIRADA en la v0.99.215 (31-dic-2026): entraba al juego de antes por «ELIGE A TU SOLDADO», que ya no existe. Se deja escrita como historia.
+import sys;print('t253_emboscada: retirada en la v0.99.215 (ya no hay pantalla de escoger soldado); ver t484');sys.exit(0)
 # La emboscada del prólogo: el cómic se pausa en la viñeta 4C, peleas la práctica guiada por tu compañero y el cómic sigue en el búnker.
 # Necesita el sitio servido por http (python3 -m http.server 8766 en /tmp/sitio, con prologo/ junto al juego)
 import asyncio

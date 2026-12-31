@@ -29,17 +29,16 @@ async def main():
         chk('y nada del mapa, de los eventos ni de los fondos de sala',not [x[0] for x in R[:n0] if PES.search(x[0])],[x[0] for x in R[:n0] if PES.search(x[0])][:6])
         r=await ev("['salaRadio','salaEnf','salaHom'].map(k=>getComputedStyle(document.getElementById(k)).backgroundImage)")
         chk('las tres salas todavía no cargan su fondo',all(x=='none' for x in r),r)
-        # ============ B. AL ENTRAR A LA CAMPAÑA: ¿CON QUIÉN SALES? ============
-        await ev("document.getElementById('intro')&&document.getElementById('intro').classList.remove('on');(async()=>{await HORDA.irA('cuartel');CAMP.unionNueva()})()&&0");await w(3500);n1=len(R)
-        chk('entrar a la campaña pide menos de 8 MB y menos de 30 archivos (eran 64 MB y luego 77 más)',mb(R[n0:n1])<8 and n1-n0<30,[mb(R[n0:n1]),n1-n0])
+        # ============ B. AL ENTRAR A LA CAMPAÑA (v0.99.215: directo al búnker, ya sin «¿CON QUIÉN SALES?») ============
+        await ev("CAMP.T.lentaMs=4200;document.getElementById('intro')&&document.getElementById('intro').classList.remove('on');(async()=>{await HORDA.irA('cuartel');CAMP.unionNueva()})()&&0");await w(3500);n1=len(R)
+        chk('entrar a la campaña (ya con el búnker puesto) pide menos de 12 MB y menos de 30 archivos (eran 64 MB y luego 77 más)',mb(R[n0:n1])<12 and n1-n0<30,[mb(R[n0:n1]),n1-n0])
         chk('ya no se bajan las cartas del combate de antes ni todos los zombis',len([x for x in R[n0:n1] if re.match(r'^(c-|z-)',x[0])])<=3,[x[0] for x in R[n0:n1] if re.match(r'^(c-|z-)',x[0])][:8])
-        r=await ev("(()=>{const f=[...document.querySelectorAll('#camp .ft.u,#camp .cIniC,#camp [style*=background-image]')].filter(e=>e.offsetParent);return [CAMP.fase,f.length]})()")
-        chk('estás en ¿CON QUIÉN SALES? con sus retratos',r[0]=='inicio' and r[1]>=8,r)
-        chk('la cola lenta todavía no empieza (no has llegado al búnker)',await ev("CAMP.LENTA.ya.size")==0 and tope[0]==0,[await ev("CAMP.LENTA.ya.size"),tope[0]])
+        r=await ev("[CAMP.fase,CAMP.P.plantel.length]");chk('estás en el búnker, con tu gente',r[0]=='bunker' and r[1]>=5,r)
+        chk('la cola lenta todavía no empieza (espera a que el búnker ya esté puesto)',await ev("CAMP.LENTA.ya.size")==0 and tope[0]==0,[await ev("CAMP.LENTA.ya.size"),tope[0]])
         # ============ C. EN EL BÚNKER: LO DEMÁS, DE UNO EN UNO ============
-        await ev("CAMP.T.lentaMs=400");await g.click('[data-a=iniRec]');await hasta("CAMP.PARTE===1");await g.click('[data-a=parteOk]');await w(400)
-        chk('llegas al búnker',await ev("CAMP.fase")=='bunker' and not await ev("!!CAMP.P.inicio"))
-        chk('a los pocos segundos empieza la cola lenta',await hasta("CAMP.LENTA.ya.size>=60",8000),await ev("[CAMP.LENTA.ya.size,CAMP.LENTA.n]"))
+        await hasta("CAMP.PARTE===1");await g.click('[data-a=parteOk]');await w(400)
+        chk('llegas al búnker',await ev("CAMP.fase")=='bunker')
+        chk('a los pocos segundos empieza la cola lenta',await hasta("CAMP.LENTA.ya.size>=60",14000),await ev("[CAMP.LENTA.ya.size,CAMP.LENTA.n]"))
         chk('y termina',await hasta("CAMP.LENTA.q.length===0&&!CAMP.LENTA.va",40000),await ev("[CAMP.LENTA.q.length,CAMP.LENTA.n]"))
         r=await ev("[CAMP.LENTA.ya.size,CAMP.LENTA.n,[...CAMP.LENTA.ya].filter(u=>/^(movil\\/)?(mapa-|cas-)/.test(u)).length,[...CAMP.LENTA.ya].filter(u=>/ev-/.test(u)).length,[...CAMP.LENTA.ya].filter(u=>/^fondo-/.test(u)).length]")
         chk('trae el mapa (17 casillas y sus hojas), los 3 fondos de sala y los 27 eventos',r[0]==r[1] and r[2]>=24 and r[3]==27 and r[4]==3,r)
@@ -59,8 +58,8 @@ async def main():
         # ============ E. SI ABRES EL MAPA ANTES DE QUE LA COLA LO TRAIGA ============
         g=await c.new_page();E=[];g.on('pageerror',lambda e:E.append(str(e)[:300]));ev=g.evaluate;w=g.wait_for_timeout
         await g.goto(U+'index.html',wait_until='load');await w(1500)
-        await ev("document.getElementById('intro')&&document.getElementById('intro').classList.remove('on');(async()=>{await HORDA.irA('cuartel');CAMP.unionNueva()})()&&0");await w(1500)
-        await ev("CAMP.T.lentaMs=600000");await g.click('[data-a=iniRec]');await hasta("CAMP.PARTE===1");await g.click('[data-a=parteOk]');await w(400)
+        await ev("CAMP.T.lentaMs=600000;document.getElementById('intro')&&document.getElementById('intro').classList.remove('on');(async()=>{await HORDA.irA('cuartel');CAMP.unionNueva()})()&&0");await w(1500)
+        await hasta("CAMP.PARTE===1");await g.click('[data-a=parteOk]');await w(400)
         r0=await ev("CAMP.mapaFalta()");await ev("CAMP.T.cmFr=0;CAMP.T.rama=0;CAMP.T.brillo=0;CAMP.T.cm1=0;CAMP.P.cm={h1:1};CAMP.abrir();CAMP.salir();0")
         chk('el mapa se pide en ese momento y se despliega',r0!=0 and await hasta("CAMP.fase==='mapa'&&CAMP.mapaFalta()===0&&!document.querySelector('#camp .cMapa.esp')",15000),[r0,await ev("[CAMP.fase,CAMP.mapaFalta()]")])
         chk('sin errores (mapa antes de la cola)',not E,E);await g.close()

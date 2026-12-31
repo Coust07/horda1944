@@ -15,7 +15,7 @@ async def main():
                 if await ev(js):return True
                 await w(150)
             return False
-        await ev("(async()=>{await HORDA.irA('cuartel');CAMP.unionNueva()})()&&0");await w(1300);await g.click('[data-a=iniRec]');await hasta("CAMP.PARTE===1");await g.click('[data-a=parteOk]');await w(300)
+        await ev("(async()=>{await HORDA.irA('cuartel');CAMP.unionNueva()})()&&0");await w(1300);await hasta("CAMP.PARTE===1");await g.click('[data-a=parteOk]');await w(300)
         r=await ev("[BIOS.length,new Set(BIOS.map(b=>b.n.split(' ').pop())).size,BIOS.filter(b=>!FRASES[b.k]||!FRASES[b.k][b.sx]||!(b.e>=18&&b.e<=38)||!b.o[1]||!b.h[1]).map(b=>b.n)]");chk(r==[100,100,[]],'100 personas, apellidos distintos, todo en los dos idiomas '+str(r))
         r=await ev("(()=>{const n=[];for(let i=0;i<100;i++)n.push(CAMP.recluta([['E',1]]).nom);return [new Set(n).size,n.slice(0,4)]})()");chk(r[0]>=90,'100 reclutas seguidos y casi nadie se repite (el que falta no le queda a la clase que tocó) '+str(r))
         r=await ev("CAMP.P.plantel.map(s=>[s.nom,s.sx,CAMP.bioLin(s),CAMP.perNom(s)])");print(json.dumps(r,ensure_ascii=False));chk(all(x[1]=='h' for x in r) and all(x[2] for x in r),'los iniciales traen la suya y son hombres, como sus voces de la fogata')

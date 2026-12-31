@@ -1,3 +1,5 @@
+# RETIRADA en la v0.99.215 (31-dic-2026): entraba al juego de antes por «ELIGE A TU SOLDADO», que ya no existe. Se deja escrita como historia.
+import sys;print('t259_pelea_guardada: retirada en la v0.99.215 (ya no hay pantalla de escoger soldado); ver t484');sys.exit(0)
 # 13-dic: cerrar la app a media pelea y al CONTINUAR seguir en la misma pelea (Raúl: «que se quede donde estaba la pelea»)
 import asyncio,json,sys,time,subprocess
 from playwright.async_api import async_playwright

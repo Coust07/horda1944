@@ -163,6 +163,8 @@ body.dAlt .c.ene .dorso{background-image:url(dorso.jpg);box-shadow:none}
 .c.ene.anomD{filter:drop-shadow(0 0 calc(var(--k)*30px) rgba(255,110,50,.75))}
 #opciones{position:fixed;inset:0;z-index:3600;background:rgba(6,5,4,.94);display:none;flex-direction:column;align-items:center;gap:14px;padding:max(16px,env(safe-area-inset-top)) 16px 22px;overflow:auto}
 #opciones.on{display:flex}
+#opcVer{margin:0;padding:10px 18px;border:0;background:none;color:#9c8f70;font:400 13px/1 'Source Sans 3',sans-serif;letter-spacing:.06em;-webkit-tap-highlight-color:transparent}
+body:not(.taller) #mProbar{display:none}
 #opciones h3{margin:4px 0 0;font:400 clamp(20px,3.4vw,30px) 'Allerta Stencil',Oswald;letter-spacing:.3em;color:#E8DCC8}
 #opciones h4{margin:8px 0 0;font:400 13px 'Allerta Stencil',Oswald;letter-spacing:.3em;color:#c9b88f}
 #opciones .fila{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;width:min(100%,560px)}
@@ -361,7 +363,6 @@ body.dAlt .c.ene .dorso{background-image:url(dorso.jpg);box-shadow:none}
 <style>
 .pant{position:fixed;inset:0;overflow:hidden;background:#0d0d0b center/cover no-repeat;z-index:3500;opacity:0;pointer-events:none;transition:opacity .3s}
 .pant.on{opacity:1;pointer-events:auto}
-#exped{background:rgba(6,5,4,.78);z-index:3600;display:flex;align-items:center;justify-content:center;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom))}
 .hoja{position:relative;width:min(960px,100%);max-height:100%;overflow:auto;background:none;color:#231b12;font:400 15px/1.45 'Special Elite','Courier New',monospace;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);grid-template-areas:'a b' 'c b' 'z z';gap:6px 18px;padding:4px 10px 4px 2px}
 .hoja .cA{grid-area:a}.hoja .cB{grid-area:b}.hoja .cC{grid-area:c}.hoja .acc3{grid-area:z}
 .hoja .clip{position:absolute;left:34px;top:-10px;width:16px;height:46px;border:3px solid #8f8f8f;border-radius:8px;z-index:2}
@@ -517,33 +518,17 @@ body.dAlt .c.ene .dorso{background-image:url(dorso.jpg);box-shadow:none}
 #menu .btns .btnG:nth-child(odd){transform:rotate(-.8deg)}#menu .btns .btnG:nth-child(even){transform:rotate(.7deg)}
 #menu .btns .btnG:hover{transform:rotate(0) scale(1.04);filter:brightness(1.06) drop-shadow(0 0 6px rgba(255,120,40,.55))}
 #menu .btns .btnG.rojo{color:#7a1508;font-size:18px}
+#menu .btns .btnG.carga{animation:cargaB .9s ease-in-out infinite alternate;pointer-events:none}@keyframes cargaB{to{opacity:.5}}
 #menu .btns .btnG small{position:static;display:inline-block;margin-left:8px;padding:1px 5px;background:#7a1508;color:#f1e4c6;font-size:9px;letter-spacing:.14em;border:0;box-shadow:none;vertical-align:middle;transform:none}
 @media(max-height:500px){#menu h1{font-size:clamp(32px,12vh,58px)}#menu .caja{gap:9px}#menu .btns{gap:7px;margin-top:6px}#menu .btns .btnG{min-height:40px;font-size:14px}#menu .btns .btnG.rojo{font-size:15px}}
-/* selección de héroe */
-#heroes{background-image:url(heroes.jpg)}
-#heroes h2,#cuartel h2{position:absolute;left:0;right:0;top:max(12px,env(safe-area-inset-top));margin:0;text-align:center;font:400 clamp(15px,2.4vw,22px) 'Allerta Stencil',Oswald;letter-spacing:.3em;color:#EDE3CF;text-shadow:0 2px 8px #000;pointer-events:none}
-.fol{position:absolute;cursor:pointer;transition:transform .25s,filter .25s}
-.fol.propia{background:linear-gradient(170deg,#e8dcbc,#cdbb92);border-radius:4px;box-shadow:0 8px 20px rgba(0,0,0,.6);transform:rotate(var(--r))}
-.fol .foto{position:absolute;left:8%;top:9%;width:84%;aspect-ratio:4/3;background:#2a241c center/cover;border:solid #e9dfc6;border-width:5px 5px 9px;box-shadow:0 5px 12px rgba(0,0,0,.55),0 0 0 1px rgba(90,70,40,.35);transform:rotate(var(--r));filter:sepia(.45) saturate(.75) contrast(1.08) brightness(.92)}
-.fol .foto::before,.hoja .foto2::before{content:"";position:absolute;inset:0;pointer-events:none;
+#cuartel h2{position:absolute;left:0;right:0;top:max(12px,env(safe-area-inset-top));margin:0;text-align:center;font:400 clamp(15px,2.4vw,22px) 'Allerta Stencil',Oswald;letter-spacing:.3em;color:#EDE3CF;text-shadow:0 2px 8px #000;pointer-events:none}
+.hoja .foto2::before{content:"";position:absolute;inset:0;pointer-events:none;
  background:radial-gradient(ellipse at center,transparent 45%,rgba(40,25,10,.55) 100%),
  repeating-linear-gradient(97deg,transparent 0 37px,rgba(255,240,210,.10) 37px 38px,transparent 38px 91px),
  repeating-linear-gradient(3deg,rgba(0,0,0,.05) 0 1px,transparent 1px 3px);mix-blend-mode:multiply}
-.fol .foto::after,.hoja .foto2::after{content:"";position:absolute;pointer-events:none;inset:-8px -8px -16px;
+.hoja .foto2::after{content:"";position:absolute;pointer-events:none;inset:-8px -8px -16px;
  background:linear-gradient(135deg,#1a140d 0 12px,transparent 12px) top left,linear-gradient(225deg,#1a140d 0 12px,transparent 12px) top right,
  linear-gradient(45deg,#1a140d 0 12px,transparent 12px) bottom left,linear-gradient(315deg,#1a140d 0 12px,transparent 12px) bottom right;background-size:22px 22px;background-repeat:no-repeat;opacity:.85}
-.fol .rol{position:absolute;left:4%;right:4%;white-space:nowrap;top:calc(9% + 84% * .75 * var(--asp) + 6%);text-align:center;font:400 var(--fs) 'Allerta Stencil',Oswald;letter-spacing:.12em;color:#1d1611;line-height:1.15}
-.fol .rol small{display:block;font:600 calc(var(--fs)*.72) 'Source Sans 3',sans-serif;letter-spacing:.02em;color:#4a3b2a;margin-top:3px}
-.fol.otro{filter:brightness(.55)}
-.fol.sel{transform:translateY(-6px) scale(1.04)}
-.sello{position:absolute;left:50%;top:34%;transform:translate(-50%,-50%) rotate(-12deg);font:400 calc(var(--fs)*1.15) 'Allerta Stencil',Oswald;letter-spacing:.18em;color:#c0281a;border:3px solid #c0281a;padding:3px 8px 2px;opacity:0;pointer-events:none;mix-blend-mode:multiply}
-.fol.sel .sello{opacity:.9;animation:golpeS .28s cubic-bezier(.3,1.6,.5,1)}
-.fol.bloq{filter:grayscale(.9) brightness(.62)}.fol.bloq .sello.bq{opacity:1;color:#f0e4c4;border-color:#f0e4c4;background:rgba(20,16,12,.72);mix-blend-mode:normal;top:28%}.fol.bloq:hover{filter:grayscale(.9) brightness(.72)}
-@keyframes golpeS{from{transform:translate(-50%,-50%) rotate(-12deg) scale(2.4);opacity:0}}
-#ficha{position:absolute;left:50%;bottom:max(10px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(94vw,760px);display:flex;gap:14px;align-items:center;background:rgba(14,11,9,.92);border:1px solid #8E2A1C;padding:10px 14px;box-shadow:0 6px 20px rgba(0,0,0,.6);color:#EDE3CF;font:500 14px/1.35 'Source Sans 3',sans-serif}
-#ficha .txt{flex:1;min-width:0}
-#ficha b.nom{font:400 16px 'Allerta Stencil',Oswald;letter-spacing:.12em;display:block;color:#fff}
-#ficha .dat{color:#cfc4ad}#ficha .dat em{font-style:normal;color:#8CFF6E}
 /* campamento: del cuartel se pasa con flechas a la fogata y a la mesa de juego */
 #fogata{background-image:url(fogata-dia.jpg)}#fogata.noche{background-image:url(fogata-noche.jpg)}
 #juego{background-image:url(juego-dia.jpg)}#juego.noche{background-image:url(juego-noche.jpg)}
@@ -753,7 +738,7 @@ body.dAlt .c.ene .dorso{background-image:url(dorso.jpg);box-shadow:none}
 .chip small{font:400 11px 'Allerta Stencil',Oswald;letter-spacing:.1em;color:#ff6a4a;display:block}
 #cuartel .sum .co{display:none}
 #cuartel .arriba{position:absolute;top:max(10px,env(safe-area-inset-top));left:12px;right:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;z-index:2}
-@media(max-width:600px){#ficha{flex-direction:column;align-items:stretch;gap:8px;font-size:13px}#ficha b.nom{font-size:14px}.sum .lg{display:none}.sum .co{display:inline!important}.chip b{max-width:110px;overflow:hidden;text-overflow:ellipsis}}
+@media(max-width:600px){.sum .lg{display:none}.sum .co{display:inline!important}.chip b{max-width:110px;overflow:hidden;text-overflow:ellipsis}}
 
 /* ===================== presentación ===================== */
 #intro{position:fixed;inset:0;z-index:6000;background:#000;overflow:hidden;display:none;cursor:default}
@@ -996,11 +981,7 @@ body.dAlt .c.ene .dorso{background-image:url(dorso.jpg);box-shadow:none}
  <div id="marcos"></div>
  <p id="marcoTip"></p>
  <button class="btnG rojo" id="opcVolver" data-en="BACK">VOLVER</button>
-</div>
-<div id="heroes" class="pant">
- <h2 data-en="CHOOSE YOUR SOLDIER">ELIGE A TU SOLDADO</h2>
- <div id="carpetas"></div>
- <div id="ficha"><div class="txt" id="fichaTxt"><b class="nom" data-en="PERSONNEL FILES">EXPEDIENTES DE PERSONAL</b><span class="dat" data-en="Tap a folder to open the soldier&#39;s file.">Toca una carpeta para abrir el expediente del soldado.</span></div><button class="btnG rojo" id="hOk" disabled data-en="TO BARRACKS">AL CUARTEL</button></div>
+ <button id="opcVer" type="button"></button>
 </div>
 <div id="cuartel" class="pant">
  <div id="cNoche"></div>
@@ -1026,9 +1007,6 @@ body.dAlt .c.ene .dorso{background-image:url(dorso.jpg);box-shadow:none}
   <symbol id="pl-p" viewBox="0 0 100 100"><path d="M50 3c11 20 45 37 45 60 0 13-10 21-21 21-8 0-15-4-20-11 1 11 6 19 14 24H32c8-5 13-13 14-24-5 7-12 11-20 11C15 84 5 76 5 63 5 40 39 23 50 3Z"/></symbol>
   <symbol id="pl-t" viewBox="0 0 100 100"><circle cx="50" cy="25" r="21"/><circle cx="26" cy="58" r="21"/><circle cx="74" cy="58" r="21"/><circle cx="50" cy="50" r="12"/><path d="M46 58c0 20-6 32-14 39h36c-8-7-14-19-14-39Z"/></symbol>
  </defs></svg></div>
-<div id="exped" class="pant">
- <div class="papel"><div class="hoja" id="hoja"></div></div>
-</div>
 <div id="reinicio" class="pant"><div id="panelR" data-cab-es="CUARTEL GENERAL · BAJA DEL SERVICIO" data-cab-en="HEADQUARTERS · DISCHARGE"></div></div>
 <div id="elige"></div>
 <div id="aereo"></div>
@@ -2772,11 +2750,6 @@ function abrirHoja(id){
   $('hojaS').parentElement.animate([{opacity:0,transform:'translateY(40px) rotate(2deg) scale(.92)'},{opacity:1,transform:'none'}],{duration:380,easing:'cubic-bezier(.2,.8,.3,1.1)'});}
  $('sCerrar').onclick=()=>$('servicio').classList.remove('on');
 }
-function elegirModo(){
- if(window._modo!==undefined)return Promise.resolve(window._modo);
- return decidir(dual('ELIGE LA CAMPAÑA','CHOOSE THE CAMPAIGN'),[
-  {k:'normal',t:dual('NORMAL · 30 DÍAS','NORMAL · 30 DAYS'),s:dual('Cuatro jefes y el final verdadero: la cura. Unos 45 minutos.','Four bosses and the true ending: the cure. About 45 minutes.'),cls:'fuerte'},
-  {k:'superviviente',t:dual('SUPERVIVIENTE','SURVIVOR'),s:dual('Fuera de la historia. Desde el día 5 los jefes y los demonios salen al azar; el que no matas vuelve a la horda curado. Mátalos a todos y aparece la Entidad.','Outside the story. From day 5 the bosses and demons come at random; any you don\'t kill returns to the horde healed. Kill them all and the Entity appears.')}],{fijo:false,libre:true})}
 function iniciarPartida(h,m){
  escuadron=[];quitarSoldados();diaPuerta=-1;if(m)modo=m;J={vivo:null,muertos:[],visto:{},...diasJefes(),metido:{},payaso:0,leg:0,ecl:eclNuevo()};runZ=0;porAparecer=[];reservaMun=0;
  est.forEach(it=>{if(it.k)it.k.e.remove();if(it.tag)it.tag.remove();if(it.sello)it.sello.remove()});est=[];sum=60;diaSurtido=-1;rerolls=REROLLS;document.querySelectorAll('.nSumC').forEach(e=>e.textContent=sum);
@@ -3712,7 +3685,7 @@ function tocarMus(n,buf){
  tramo(t0,false);return v;
 }
 let pantallaAct='menu';
-const musDePantalla=()=>pantallaAct==='heroes'?'menu':pantallaAct==='mesa'||pantallaAct==='fogata'||pantallaAct==='juego'?'cuartel':pantallaAct;
+const musDePantalla=()=>pantallaAct==='mesa'||pantallaAct==='fogata'||pantallaAct==='juego'?'cuartel':pantallaAct;
 const musJefe=n=>/^(jefe|dem-)/.test(n||'');
 const musBase=()=>J.ecl&&J.ecl.entro&&eclActivo()?'eclipse':'batalla'; // música de combate cuando no hay jefe: durante el Eclipse, su ambiente
 function sonarMus(n){
@@ -4116,16 +4089,6 @@ addEventListener('resize',()=>{if(est.length)medirTienda()});
 
 // ---------- pantallas: menú → héroes → cuartel → batalla / tienda ----------
 // Héroes de muestra (nombres y números de ejemplo)
-const PERFIL={
-
- fusilero:{edad:31,origen:'Indiana Harbor, Indiana',unidad:'2.º Batallón, 116.º Regimiento de Infantería',antes:'Obrero de acería',rasgos:'Terco · Protector · No suelta el cigarro',frase:'“Nadie se queda atrás. Ni vivo ni muerto.”',
-  hist:'Hijo de un obrero de la acería, entró a los hornos a los quince años y salió de ahí con la nariz rota y sin ganas de explicarla. Carga una lata vieja de cigarros donde apunta el nombre de cada hombre que pierde. El 6 de junio de 1944 bajó la rampa en Normandía con su pelotón; el parte de ese día no dice más.'},
- medico:{edad:24,origen:'Brooklyn, Nueva York',unidad:'Compañía Médica, 29.ª División de Infantería',antes:'Estudiante de medicina',rasgos:'Cálido · Nervioso · No duerme',frase:'“Quédate quieto. Ya te tengo.”',
-  hist:'Dejó la escuela de medicina a dos años de graduarse para alistarse, y no deja que nadie le diga doctor. La cruz de su brazalete está chueca y es de un rojo raro; se ha negado cinco veces a cambiarla por la del reglamento. En junio de 1944 atendía heridos entre los setos de Normandía, de noche y bajo fuego. Ahí se le pierde el rastro.'},
- demoliciones:{edad:28,origen:'Chicago, Illinois',unidad:'Batallón de Ingenieros de Combate',antes:'Minero y dinamitero',rasgos:'Bromista · Temerario · Ruidoso',frase:'“De lo oscuro se sale. Yo ya salí una vez.”',
-  hist:'Bajó a la mina antes de aprender a manejar, y ahí aprendió a abrir la piedra con dinamita. Lleva un 33 tatuado en el cuello y cuenta chistes malísimos, sobre todo cuando tiene miedo; hay uno, el del pato, que nunca termina. En junio de 1944 abría paso entre los escombros de un pueblo normando para sacar a unos hombres atrapados. No hay parte posterior.'},
- francotirador:{edad:35,origen:'Montana',unidad:'Pelotón de reconocimiento, 101.ª Aerotransportada',antes:'Guía de cacería en las montañas',rasgos:'Paciente · Callado · Observador',frase:'“Respira. Exhala la mitad. Y en el silencio entre dos latidos…”',
-  hist:'Fue el mejor rastreador de su valle antes de cumplir veinte años, y se fue de Montana sin despedirse de nadie. Nunca se quita la bufanda de lana gris, ni en verano, y talla pájaros de madera con una navaja vieja. Saltó sobre Normandía en junio de 1944 y perdió a su observador a los pocos días. Su último puesto conocido fue el campanario de un pueblo.'}};
 const UMBRALES=[5,15,30,50];
 const A_DISTANCIA=1,UN_TIRO=10,DIAG_DANO=2,VENDAJE=1;   // Francotirador: lo que le quita al golpe de un zombi solo · munición que recupera (una vez por día) si su primer disparo de la ronda mata · Médico: lo que cura al ganar
 const PASIVAS={
@@ -4145,7 +4108,6 @@ function listaPasivas(h){
 }
 // 17-dic · unión, etapa 1: campañas aparte por héroe. ?prueba conserva el juego de antes (con compañero) para las pruebas viejas; ?u1 fuerza lo nuevo
 const ETAPA1=!location.search.includes('prueba')||location.search.includes('u1');
-const heroeLibre=h=>!ETAPA1||h.id==='fusilero';
 // quien te rescata en el prólogo y te guía en la pelea de práctica: Miller, uno de tus soldados iniciales (sin voz todavía)
 const RESCATA={id:'soldado',nom:'Miller',cn:'Miller'};
 const HEROES=[
@@ -4153,9 +4115,7 @@ const HEROES=[
  {id:'medico',rol:'MÉDICO',nom:'Cabo Eddie Russo',img:'h-medico.jpg',salud:10,arma:'Colt M1911',lleva:['Colt M1911','Botiquín','Bencedrina'],pas:'Al empezar cada combate recuperas <em>1</em> de salud.'},
  {id:'demoliciones',rol:'DEMOLICIONES',nom:'Sdo. Jack Muro',img:'h-demoliciones.jpg',salud:14,arma:'Granada Mk 2',lleva:['Granada Mk 2','Bomba molotov','Escopeta M1897'],pas:'Tus explosivos hacen <em>+2</em> a todos los zombis.'},
  {id:'francotirador',rol:'FRANCOTIRADOR',nom:'Sdo. Walt Becker',img:'h-francotirador.jpg',salud:10,arma:'Springfield M1903',lleva:['Springfield M1903','Munición x20 ×2'],pas:'Tu primer disparo de cada ronda hace el <em>doble</em>. Si solo hay <em>un</em> zombi en la mesa, te pega <em>1</em> menos.'}];
-// carpetas pintadas en heroes.jpg (2576×1449): hojas en x y y
-const HOJAS=[[340,690],[858,1208],[1378,1728],[1892,2242]],HOJA_Y=[480,970];
-let heroe=null,elegido=-1,folEls=[];
+let heroe=null;
 // 17-dic · unión, etapa 3: UN SOLO BÚNKER. En modo unión el cuartel lee día, raciones, salud e infección de la campaña (campana.js);
 // BATALLA pasa a ser LA PUERTA (tu pelotón, el cuartel de la beta y SALIR al mapa) y TIENDA abre al Intendente de la campaña.
 let UNI=null;const uniOn=()=>ETAPA1&&!!window.CAMP&&!!CAMP.estado;
@@ -4174,12 +4134,11 @@ function pantalla(id){
  const t=$('telon');if(uniOn())t.style.zIndex=5600;t.classList.add('on');
  return new Promise(r=>setTimeout(()=>{
   if(uniOn()&&CAMP.mesaCierra)CAMP.mesaCierra();
-  ['menu','heroes','cuartel','tienda','fogata','juego','salaPel','salaRadio','salaEnf','salaHom'].forEach(p=>$(p).classList.toggle('on',p===id));if(id&&$(id))$(id).classList.add('fdoYa');
+  ['menu','cuartel','tienda','fogata','juego','salaPel','salaRadio','salaEnf','salaHom'].forEach(p=>$(p).classList.toggle('on',p===id));if(id&&$(id))$(id).classList.add('fdoYa');
   if(id)pantallaAct=id;pintarEscBtn();if(id==='cuartel'&&!uniOn())guardarPartida();if(id==='menu')pintarSeguir();
   if(uniOn()){const k=SALA_K[id];if(k)CAMP.abrirEscena(k);else if(CAMP.enSala&&CAMP.enSala())CAMP.salaCerrar()}
-  const sigueIntro=musAct&&musAct.n==='intro'&&!musAct.fuera&&(id==='menu'||id==='heroes');
-  if(id&&!sigueIntro)sonarMus(id==='heroes'?'menu':id==='fogata'?(heroe&&J.camp&&J.camp.noche?null:'cuartel'):id==='juego'?'cuartel':id);
-  if(id==='heroes')medirHeroes(true);
+  const sigueIntro=musAct&&musAct.n==='intro'&&!musAct.fuera&&id==='menu';
+  if(id&&!sigueIntro)sonarMus(id==='fogata'?(heroe&&J.camp&&J.camp.noche?null:'cuartel'):id==='juego'?'cuartel':id);
   if(id==='cuartel'){pintarLinea();medirCuartel();setTimeout(calArrancar,420);setTimeout(tutoCuartel,3300);if(uniOn())setTimeout(parteVe,760)}
   if(id==='fogata'||id==='juego')medirCamp(id);
   ambCamp(id);
@@ -4192,59 +4151,6 @@ function parteVe(){if(!uniOn()||pantallaAct!=='cuartel'||!CAMP.parteHay||!CAMP.p
 function corte(f){const t=$('telon');t.style.zIndex=5600;t.classList.add('on');return new Promise(r=>setTimeout(()=>{try{f()}finally{setTimeout(()=>{t.classList.remove('on');r()},90)}},290))}
 async function irA(id){if(campYendo||!LUGARES.includes(id))return;campYendo=1;try{await pantalla(id)}finally{campYendo=0}}
 function cover(iw,ih){const k=Math.max(W/iw,H/ih);return{k,x:(W-iw*k)/2,y:(H-ih*k)/2}}
-const carpetaHTML=h=>`<div class="foto" style="background-image:url(${h.img})"></div><div class="rol">${tr(h.rol)}<small>${esc(tr(h.nom))}</small></div><div class="sello">${dual('ASIGNADO','ASSIGNED')}</div>${heroeLibre(h)?'':`<div class="sello bq">${dual('BLOQUEADO','LOCKED')}</div>`}`;
-function medirHeroes(entrada){
- const c=$('carpetas');
- if(!folEls.length){
-  folEls=HEROES.map((h,i)=>{const d=document.createElement('div');d.className='fol'+(heroeLibre(h)?'':' bloq');d.style.setProperty('--r',((i%2?1:-1)*(1+i*.4)).toFixed(1)+'deg');
-   d.innerHTML=carpetaHTML(h);
-   d.onclick=()=>abrirExp(i);c.appendChild(d);return d});
- }
- const f=cover(2576,1449),ancho=W>H*1.15;
- let rects;
- if(ancho){rects=HOJAS.map(([x0,x1])=>({x:f.x+x0*f.k,y:f.y+HOJA_Y[0]*f.k,w:(x1-x0)*f.k,h:(HOJA_Y[1]-HOJA_Y[0])*f.k}))}
- else{const top=56,bot=H-(($('ficha').offsetHeight||90)+24),gw=Math.min(W*.44,(bot-top)/2*.72),gh=gw/.72;
-  rects=HEROES.map((_,i)=>({x:W/2+(i%2?8:-8-gw),y:top+(i>>1)*(gh+12)+Math.max(0,(bot-top-2*gh-12)/2),w:gw,h:gh}))}
- folEls.forEach((d,i)=>{const r=rects[i];d.classList.toggle('propia',!ancho);
-  Object.assign(d.style,{left:r.x+'px',top:r.y+'px',width:r.w+'px',height:r.h+'px'});
-  // el rol cabe en una línea: se achica según lo largo (FRANCOTIRADOR es el más largo)
-  const largo=Math.max(...HEROES.map(h=>tr(h.rol).length));d.style.setProperty('--fs',Math.max(8,Math.min(r.w*.085,r.w*.84/(largo*.92)))+'px');
-  d.querySelector('.rol').style.top=(r.h*.09+r.w*.63+r.h*.05)+'px';
-  if(entrada){d.animate([{opacity:0,transform:'translateY(-30px) scale(1.15) rotate(6deg)'},{opacity:1,transform:'none'}],{duration:420,delay:120+i*110,easing:'cubic-bezier(.2,.8,.3,1.2)',fill:'backwards'});setTimeout(()=>sfx('ui-ficha',()=>ruido(.12,2600,900,.25)),(120+i*110+260))}
- });
-}
-function abrirExp(i){
- const h=HEROES[i],p=PERFIL[h.id];sDesliz();
- $('hoja').innerHTML=`<div class="clip"></div>
- <div class="cA"><div class="foto2" style="background-image:url(${h.img})"></div><div class="conf">${dual('CONFIDENCIAL','CONFIDENTIAL')}</div></div>
- <div class="cC"><div class="stats"><span>${dual('SALUD','HEALTH')} <em>${h.salud}</em></span><span>${dual('LLEVA','CARRIES')} <em>${h.lleva.map(x=>esc(tr(x))).join(' · ')}</em></span></div>
-  <div class="sec">${dual('HABILIDAD INICIAL','STARTING ABILITY')}</div><div class="pas">${tr(h.pas)}</div>${listaPasivas(h)}</div>
- <div class="cB"><h3>${tr(h.rol)}</h3><div class="nom2">${esc(tr(h.nom))}</div>
-  <dl><dt>${dual('Edad','Age')}</dt><dd>${p.edad} ${dual('años','years')}</dd><dt>${dual('Origen','Hometown')}</dt><dd>${esc(tr(p.origen))}</dd><dt>${dual('Unidad','Unit')}</dt><dd>${esc(tr(p.unidad))}</dd><dt>${dual('Antes de la guerra','Before the war')}</dt><dd>${esc(tr(p.antes))}</dd><dt>${dual('Carácter','Character')}</dt><dd>${esc(tr(p.rasgos))}</dd></dl>
-  <div class="sec">${dual('HISTORIA','BACKGROUND')}</div><div>${esc(tr(p.hist))}</div><div class="frase">${esc(tr(p.frase))}</div></div>
- <div class="acc3"><button class="btnG" id="eCerrar">${dual('VOLVER','BACK')}</button>${heroeLibre(h)?`<button class="btnG rojo" id="eElegir">${dual('ELEGIR A '+h.rol,'CHOOSE THE '+tr(h.rol))}</button>`:`<button class="btnG" id="eElegir" disabled>${dual('BLOQUEADO · SU CAMPAÑA VIENE DESPUÉS','LOCKED · HIS CAMPAIGN COMES LATER')}</button>`}</div>
- <div class="sello2" id="sello2">${dual('ASIGNADO','ASSIGNED')}</div>`;
- $('exped').classList.add('on');$('hoja').scrollTop=0;
- $('hoja').parentElement.animate([{opacity:0,transform:'translateY(40px) rotate(2deg) scale(.92)'},{opacity:1,transform:'none'}],{duration:380,easing:'cubic-bezier(.2,.8,.3,1.1)'});
- $('eCerrar').onclick=()=>{$('exped').classList.remove('on')};
- $('eElegir').onclick=async()=>{if(!heroeLibre(h))return;
-  elegir(i);$('hoja').scrollTo({top:0,behavior:'smooth'});const s2=$('sello2');sfx('sello');
-  s2.animate([{opacity:0,transform:'rotate(-14deg) scale(2.6)'},{opacity:.9,transform:'rotate(-14deg) scale(1)'}],{duration:260,easing:'cubic-bezier(.3,1.6,.5,1)',fill:'forwards'});
-  await new Promise(r=>setTimeout(r,750));$('exped').classList.remove('on');
-  const m=await elegirModo();if(!m)return;
-  iniciarPartida(HEROES[i],m);await prologoJuego();
-  // 17-dic · unión, etapa 2: tras el prólogo eliges tu pelotón y la campaña sigue en el búnker de la beta
-  if(ETAPA1&&window.CAMP&&CAMP.unionNueva){await pantalla('cuartel');CAMP.unionNueva();return}
-  await pantalla('cuartel');
- };
-}
-$('exped').addEventListener('click',e=>{if(e.target.id==='exped')$('exped').classList.remove('on')});
-function elegir(i){
- elegido=i;const h=HEROES[i];
- folEls.forEach((d,j)=>{d.classList.toggle('sel',j===i);d.classList.toggle('otro',j!==i)});
- $('fichaTxt').innerHTML=`<b class="nom">${tr(h.rol)} · ${esc(tr(h.nom))}</b><span class="dat">${dual('Salud','Health')} <em>${h.salud}</em> · ${dual('Lleva','Carries')} <em>${h.lleva.map(x=>esc(tr(x))).join(' · ')}</em><br>${tr(h.pas)}</span>`;
- $('hOk').disabled=false;
-}
 function pintarChips(){
  if(!heroe)return;
  document.querySelectorAll('.chip:not(.infec)').forEach(c=>{c.querySelector('i').style.backgroundImage=`url(${heroe.img})`;c.querySelector('b').textContent=tr(heroe.rol);c.querySelector('small').innerHTML=dual('SALUD ','HEALTH ')+(UNI?UNI.salud+'/'+UNI.saludMax:vida+'/'+vidaMax())+(T.temp>0?' <span style="color:#8CFF6E">+'+T.temp+'</span>':'')+' · <span style="color:#E6C46A">'+dual('MEDALLAS ','MEDALS ')+medDe(heroe)+'</span>'});
@@ -4878,12 +4784,20 @@ mjEl('.mjFila.tu').onclick=e=>{const n=e.target.closest('.np[data-i]');if(n)mjCa
 function pintarFlechas(){LUGARES.forEach((id,i)=>$(id).querySelectorAll('.flecha').forEach(b=>{const n=LUGAR_N[LUGARES[(i+ +b.dataset.dir+LUGARES.length)%LUGARES.length]];b.querySelector('span').textContent=dual(n[0].replace('MESA DE JUEGO','MESA'),n[1].replace('CARD TABLE','TABLE'));b.setAttribute('aria-label',dual('Ir a: '+n[0],'Go to: '+n[1]))}))}
 pintarFlechas();
 addEventListener('keydown',e=>{if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&LUGARES.includes(pantallaAct)&&document.querySelectorAll('.pant.on').length===1&&$(pantallaAct).classList.contains('on')&&!$('telon').classList.contains('on'))irLugar(e.key==='ArrowLeft'?-1:1)});
-$('mJugar').onclick=()=>c1Jugar();
+// v0.99.215 · la campaña (campana.js) es lo último que baja. Si tocan antes de que llegue, el botón dice CARGANDO… y entra solo en cuanto está
+const campLista=()=>!!(window.CAMP&&CAMP.c1Nueva);let campEsp=0;
+async function esperaCamp(b){if(campLista())return true;if(campEsp)return false;campEsp=1;const antes=b.innerHTML,l0=LANG,t0=performance.now();b.classList.add('carga');b.textContent=dual('CARGANDO…','LOADING…');
+ while(!campLista()&&!window._campNo&&performance.now()-t0<90000)await dormir(90);
+ campEsp=0;b.classList.remove('carga');if(LANG===l0)b.innerHTML=antes;else aplicarIdioma();if(campLista())return true;
+ if(await decidir(dual('NO TERMINÓ DE CARGAR','IT DID NOT FINISH LOADING'),[{k:'si',t:dual('VOLVER A INTENTAR','TRY AGAIN'),s:dual('Revisa tu internet. Tu campaña está a salvo.','Check your connection. Your campaign is safe.'),cls:'fuerte'}],{libre:true})==='si')location.reload();
+ return false}
+$('mJugar').onclick=async()=>{if(!ETAPA1){iniciarPartida(HEROES[window._heroe||0],window._modo||'normal');return pantalla('cuartel')}if(await esperaCamp($('mJugar')))c1Jugar()};
+$('mProbar').onclick=async()=>{if(await esperaCamp($('mProbar')))CAMP.probar()};
 // v0.99.173 · ya no se escoge héroe (Raúl, 27-dic): empiezas con Grimaldo Sánchez, campaña de 30 días. El cómic de entrada trae la emboscada, que es el tutorial,
 // y al terminar la campaña sigue sola con los cómics del principio. Si ya hay una campaña guardada, pregunta antes de borrarla
-async function c1Jugar(){if(!ETAPA1||!window.CAMP||!CAMP.c1Nueva)return pantalla('heroes');
- if(CAMP.hayCamp&&CAMP.hayCamp()&&window._elige===undefined){const k=await decidir(dual('¿EMPEZAR DE NUEVO?','START OVER?'),[{k:'si',t:dual('SÍ, EMPEZAR DE NUEVO','YES, START OVER'),s:dual('Se borra la campaña guardada y empiezas desde el día 1.','The saved campaign is erased and you start again from day 1.'),cls:'fuerte'}]);if(k!=='si')return}
- const h=HEROES.find(x=>x.id==='fusilero')||HEROES[0];try{elegir(HEROES.indexOf(h))}catch(e){}iniciarPartida(h,'normal');CAMP.c1Nueva();
+async function c1Jugar(){
+ if(CAMP.hayCamp(1)&&window._elige===undefined){const k=await decidir(dual('¿EMPEZAR DE NUEVO?','START OVER?'),[{k:'si',t:dual('SÍ, EMPEZAR DE NUEVO','YES, START OVER'),s:dual('Se borra la campaña guardada y empiezas desde el día 1.','The saved campaign is erased and you start again from day 1.'),cls:'fuerte'}]);if(k!=='si')return}
+ const h=HEROES.find(x=>x.id==='fusilero')||HEROES[0];iniciarPartida(h,'normal');CAMP.c1Nueva();
  await prologoJuego();await pantalla('cuartel');CAMP.abrir()}
 // el montaje del prólogo solo (los 30 días, el título y DOMINGO 18 · DÍA 1): la campaña lo pide después de «La bengala»
 const prolSrc=x=>`prologo/index.html?juego=1&h=${heroe?heroe.id:'fusilero'}&c=${companero?companero.id:RESCATA.id}${companero?'':'&cn='+encodeURIComponent(RESCATA.cn)}&l=${LANG}${x||''}`;
@@ -4893,7 +4807,7 @@ async function montajeC1(){try{const r=await fetch('prologo/index.html',{method:
  f.src=prolSrc('&mont=solo');f.onload=()=>{try{f.contentWindow.focus()}catch(e){}};document.body.appendChild(f);requestAnimationFrame(()=>f.style.opacity=1);
  await new Promise(ok=>{const on=e=>{if(e.source!==f.contentWindow||!e.data||e.data.nmd!=='prologo-fin')return;removeEventListener('message',on);ok()};addEventListener('message',on)});
  f.style.opacity=0;await new Promise(r=>setTimeout(r,650));f.remove();RAD.cmc=0;return true}
-$('mSeguir').onclick=async()=>{if(ETAPA1){if(window.CAMP&&CAMP.hayCamp&&CAMP.hayCamp()){await pantalla('cuartel');const e=CAMP.estado&&CAMP.estado();if(!e||e.fase!=='bunker'||(CAMP.c1Pend&&CAMP.c1Pend()))CAMP.abrir()}else pintarSeguir();return}const d=hayPartida();if(!d)return pintarSeguir();cargarPartida(d);estado='cuartel';
+$('mSeguir').onclick=async()=>{if(ETAPA1){if(window.CAMP&&CAMP.hayCamp&&CAMP.hayCamp(1)){await pantalla('cuartel');const e=CAMP.estado&&CAMP.estado();if(!e||e.fase!=='bunker'||(CAMP.c1Pend&&CAMP.c1Pend()))CAMP.abrir()}else pintarSeguir();return}const d=hayPartida();if(!d)return pintarSeguir();cargarPartida(d);estado='cuartel';
  if(d.pelea){try{await pantalla(null);pintarEstado();window._sinGuardar=true;await accion(()=>retomarPelea(d.pelea));window._sinGuardar=false;guardarPelea();return}
   catch(er){console.error(er);window._sinGuardar=false;enes.forEach(e=>{e.k.e.remove();if(e.barra)e.barra.remove()});enes=[];ene=null;quitarSoldados();cargarPartida(d);estado='cuartel'}}
  await pantalla('cuartel')};
@@ -4950,10 +4864,13 @@ $('marcos').onclick=e=>{const b=e.target.closest('button[data-m]');if(!b)return;
  if(!marcoLibre(m[0])){tip.textContent=(LANG==='es'?'Bloqueado: ':'Locked: ')+(LANG==='es'?m[4][0]:m[4][1]);return}
  tip.textContent='';sVuelta();ponerMarco(m[0])};
 $('dorsos').onclick=e=>{const b=e.target.closest('button[data-d]');if(b&&b.dataset.d!==dorsoSel){sVuelta();ponerDorso(b.dataset.d)}};
-$('mOpc').onclick=()=>{pintarDorsos();pintarMarcos();$('opciones').classList.add('on')};
+// v0.99.215 · PROBAR ENEMIGOS no sale en la demo: enseña a los enemigos de todos los mapas. En cada aparato se prende (o se apaga) con 5 toques al número de versión, abajo en OPCIONES
+const tallerLee=()=>{try{return localStorage.getItem('nmd1944_taller')==='1'}catch(e){return document.body.classList.contains('taller')}},tallerPon=v=>{document.body.classList.toggle('taller',v);try{if(v)localStorage.setItem('nmd1944_taller','1');else localStorage.removeItem('nmd1944_taller')}catch(e){}};
+const verNum=()=>{const e=document.getElementById('nmdVer');return e?e.textContent:''};let verQ=[];tallerPon(tallerLee());
+$('opcVer').onclick=()=>{const t=performance.now();verQ=verQ.filter(x=>t-x<2500).concat(t);if(verQ.length<5)return;verQ=[];const v=!document.body.classList.contains('taller');tallerPon(v);sVuelta();$('opcVer').textContent=v?dual('PROBAR ENEMIGOS: SÍ','TEST ENEMIES: ON'):dual('PROBAR ENEMIGOS: NO','TEST ENEMIES: OFF');setTimeout(()=>$('opcVer').textContent=verNum(),2200)};
+$('mOpc').onclick=()=>{$('opcVer').textContent=verNum();pintarDorsos();pintarMarcos();$('opciones').classList.add('on')};
 $('opcVolver').onclick=()=>$('opciones').classList.remove('on');
 ponerDorso(dorsoSel);window._p&&(window._p.ponerDorso=ponerDorso);
-$('hOk').onclick=async()=>{if(elegido<0)return;const m=await elegirModo();if(!m)return;iniciarPartida(HEROES[elegido],m);pantalla('cuartel')};
 $('burbuja').onclick=()=>{$('burbuja').classList.remove('on');if(vozActual)vozActual.pause()};
 $('cMenu').onclick=()=>pantalla('menu');
 // ---------- reiniciar la partida con el mismo héroe (medallas y hoja de servicio se conservan) ----------
@@ -4990,7 +4907,7 @@ function datosPartida(){
 function guardarFinDia(){const e=estado;estado='cuartel';try{guardarPartida()}finally{estado=e}}
 function borrarPartida(){try{localStorage.removeItem(CLAVE_P)}catch(e){}pintarSeguir()}
 function hayPartida(){try{const d=JSON.parse(localStorage.getItem(CLAVE_P)||'null');return d&&d.v===1&&HEROES.some(h=>h.id===d.h)&&Array.isArray(d.mazo)&&Array.isArray(d.horda)?d:null}catch(e){return null}}
-function pintarSeguir(){const b=$('mSeguir');if(b&&ETAPA1){const c=window.CAMP&&CAMP.hayCamp&&CAMP.hayCamp();b.style.display=c?'':'none';
+function pintarSeguir(){const b=$('mSeguir');if(b&&ETAPA1){const c=window.CAMP&&CAMP.hayCamp&&CAMP.hayCamp(1);b.style.display=c?'':'none';
   if(c){const h=HEROES.find(x=>x.id===c.heroe)||HEROES[0];b.innerHTML=dual('CONTINUAR','CONTINUE')+`<span style="display:block;font-size:10px;letter-spacing:.14em;opacity:.85;margin-top:3px">${esc(tr(h.nom))} · ${dual('DÍA','DAY')} ${c.dia}</span>`}return}
  const d=hayPartida();if(!b)return;b.style.display=d?'':'none';
  if(d){const h=HEROES.find(x=>x.id===d.h);b.innerHTML=dual('CONTINUAR','CONTINUE')+`<span style="display:block;font-size:10px;letter-spacing:.14em;opacity:.85;margin-top:3px">${esc(tr(h.rol))} · ${dual('DÍA','DAY')} ${d.dia}${d.pelea?' · '+dual('EN COMBATE','IN COMBAT'):''}</span>`}}
@@ -5065,7 +4982,7 @@ $('irTienda').onclick=()=>{if(uniOn()){CAMP.abrirSala('tienda');return}if(eclCer
  pantalla('tienda').then(()=>{abrirTienda()})};
 function avisoEn(id,t,ms=2000){const av=$(id);av.textContent=t;av.style.opacity=1;clearTimeout(av._t);av._t=setTimeout(()=>av.style.opacity=0,ms)}
 function pintarCierre(){const b=$('irTienda'),c=eclCerrada();b.classList.toggle('cerrada',c);let e=b.querySelector('.cerr');if(!e){e=document.createElement('em');e.className='cerr';b.appendChild(e)}e.textContent=c?dual('CERRADO','CLOSED'):''}
-addEventListener('resize',()=>{if($('heroes').classList.contains('on'))medirHeroes(false);if($('cuartel').classList.contains('on'))medirCuartel();['fogata','juego'].forEach(p=>{if($(p).classList.contains('on'))medirCamp(p)})});
+addEventListener('resize',()=>{if($('cuartel').classList.contains('on'))medirCuartel();['fogata','juego'].forEach(p=>{if($(p).classList.contains('on'))medirCamp(p)})});
 
 if(location.search.includes('prueba')&&window._ronda===undefined)window._ronda='fin';
 if(location.search.includes('prueba')){if(window._modo===undefined)window._modo='libre';if(window._eventos===undefined)window._eventos=false}
@@ -5355,7 +5272,7 @@ function abrirLibreta(){libUI();const L=$('libreta');LIB.pags=libPaginas();LIB.p
  tp.animate([{transform:'rotateY(0)'},{transform:'rotateY(0)',offset:.3},{transform:'rotateY(-180deg)'}],{duration:1300,easing:'cubic-bezier(.45,.05,.35,1)',fill:'forwards'}).onfinish=()=>tp.style.display='none';
  for(const q of ['.libHojas','.libCuero'])L.querySelector(q).animate([{opacity:0},{opacity:0,offset:.35},{opacity:1}],{duration:1300});try{sfx('voltear')}catch(e){}}
 function cerrarLibreta(){const L=$('libreta');if(!L)return;L.animate([{opacity:1},{opacity:0}],{duration:250}).onfinish=()=>L.classList.remove('on')}
-if(location.search.includes('prueba'))window._p={get pos(){return pos},accion,guardarPelea,retomarPelea,ZOMBIS,JEFES,frenteEne,get stats(){return stats},abrirLibreta,varianteZ,libTotales,libCuenta,practica,get PRACT(){return PRACT},tablasAudio:()=>({VEND_LIGAR,COMP_INT,VEND_TUTO,COMP_NOMBRE,COMP_FOG,HISTVT:HIST.vt,PUERTA,PUERTA_ENT,FAV_T,RADIO_ANUNCIO,SFX_P,VOL,VOZ_H,DEM_TRAMOS,ENT_TRAMOS,REG_T,VEND_CANT,VEND_SUERO,VEND_ECL,PLATICA,ECL_DICE,ECL_DICE_S,RADIO_TX,RADIO_DEM,MUS,RADIO_PISTAS,SON_Z,SON_ARMA,SON_JEFE,ENT_FRASES,ANOM_MUERE,VE_ANOM,GENERAL,COMP,HEROES:HEROES.map(h=>h.id),CLASES:Object.keys(CLASES)}),comentario,comentarios,vozX,get ultCo(){return ultCo},alivioQuedarse,entGuion,lineasAbandono,gritosQuedarse,oleadaFinal,HIST,histParte,ETAPA1,heroeLibre,RESCATA,historiaFogata,histOida,setComp(id){companero={...HEROES.find(x=>x.id===id),muerto:false}},get PAQ(){return PAQ},sfx,audio,AUD,setSon(v){sonido=v},pintarHCarta,voltearHCarta,MARCO_H,cobHoy,pintarCob,C_ECLIPSE,ECL_CUENTA,ECL_DURA,ECL_DESDE,ECL_DICE,ECL_DICE_S,VEND_ECL,eclCarta,eclSale,eclPasaDia,eclCuenta,eclCerrada,eclVivas,eclActivo,eclDice,medirCamp,AMULETOS,AMU_BOTIN,darAmuleto,soltarAmuleto,tieneAmu,pintarAmuletos,comprarSuero,sueroPrecio,platicar,PLATICA,VEND_SUERO,SUERO_P0,SUERO_MAS,abrirTienda,comprarCant,CARTA_AMISTAD,regaloDelDia,REGALOS,REGALOS_S,REG_T,comprarMun,pintarParque,repartirMun,MUN_RACION,MUN_PRECIO,MUN_TOPE,get munVuelve(){return munVuelve},buscarSuero,RADIO_DEM,radioDem,radioDemonios,RAD,RADIO_TX,RADIO_PISTAS,RADIO_1A,RADIO_CADA,FAV,FAV_T,RADIO_ANUNCIO,favComenta,radioPoner,favPon,radioSig,get musAct(){return musAct},radioTx,radioClick,radioVale,radioSonar,get radio(){return radio},set radio(v){radio=v},voz,VOZ_H,comprarCant,pintarCantina,fumar,trago,regalar,pintarRegalos,pintarVicios,CANT,VEND_CANT,get T(){return T},danoArma,mesaSentar,mesaLevantar,mjClick,mjCarta,mjBaraja,pkVal,pkCmp,pkNombre,pkDescarteIA,pkFuerza,v21,naipeH,deCod,cod,MESA_MANOS,get MJ(){return MJ},SFX_P,sfx,fraseMata,grunidoDem,quejidoZ,sonZ,golpeSold,get vozActual(){return vozActual},VOZ_BLOB,precargaVoz,trasSonar,vozTramo,platicaFogata,platicaVictoria,fogVictoria,tocaVictoria,get companero(){return companero},get heroe(){return heroe},set modo(v){modo=v},tocaFogata,volverDePelea,FOG_UMBRAL,get fogHablando(){return fogHablando},camp,campDia,medirCamp,irLugar,tomarHallazgo,campAnochece,campAmanece,amanecer,HALLAZGOS,get pantallaAct(){return pantallaAct},get amb(){return amb},get escuadron(){return escuadron},get musQuiere(){return musQuiere},alAparecer,get enMesa(){return enMesa},nuevoSoldado,llamarSoldado,ofrecerRecluta,verEscuadron,reclutar(s){escuadron.push(s);pintarEscBtn();return s},CLASES,PASIVAS_S,guardarPartida,hayPartida,cargarPartida,golpear,robarEnemigo,get ene(){return ene},get enes(){return enes},apuntar,get mano(){return mano},jugar,get estado(){return estado},get horda(){return horda},get vida(){return vida},set vida(v){vida=v;pintarEstado()},finRonda,get ronda(){return ronda},set infec(v){infec=v;pintarEstado()},
+if(location.search.includes('prueba'))window._p={get pos(){return pos},accion,guardarPelea,retomarPelea,ZOMBIS,JEFES,frenteEne,get stats(){return stats},abrirLibreta,varianteZ,libTotales,libCuenta,practica,get PRACT(){return PRACT},tablasAudio:()=>({VEND_LIGAR,COMP_INT,VEND_TUTO,COMP_NOMBRE,COMP_FOG,HISTVT:HIST.vt,PUERTA,PUERTA_ENT,FAV_T,RADIO_ANUNCIO,SFX_P,VOL,VOZ_H,DEM_TRAMOS,ENT_TRAMOS,REG_T,VEND_CANT,VEND_SUERO,VEND_ECL,PLATICA,ECL_DICE,ECL_DICE_S,RADIO_TX,RADIO_DEM,MUS,RADIO_PISTAS,SON_Z,SON_ARMA,SON_JEFE,ENT_FRASES,ANOM_MUERE,VE_ANOM,GENERAL,COMP,HEROES:HEROES.map(h=>h.id),CLASES:Object.keys(CLASES)}),comentario,comentarios,vozX,get ultCo(){return ultCo},alivioQuedarse,entGuion,lineasAbandono,gritosQuedarse,oleadaFinal,HIST,histParte,ETAPA1,RESCATA,historiaFogata,histOida,setComp(id){companero={...HEROES.find(x=>x.id===id),muerto:false}},get PAQ(){return PAQ},sfx,audio,AUD,setSon(v){sonido=v},pintarHCarta,voltearHCarta,MARCO_H,cobHoy,pintarCob,C_ECLIPSE,ECL_CUENTA,ECL_DURA,ECL_DESDE,ECL_DICE,ECL_DICE_S,VEND_ECL,eclCarta,eclSale,eclPasaDia,eclCuenta,eclCerrada,eclVivas,eclActivo,eclDice,medirCamp,AMULETOS,AMU_BOTIN,darAmuleto,soltarAmuleto,tieneAmu,pintarAmuletos,comprarSuero,sueroPrecio,platicar,PLATICA,VEND_SUERO,SUERO_P0,SUERO_MAS,abrirTienda,comprarCant,CARTA_AMISTAD,regaloDelDia,REGALOS,REGALOS_S,REG_T,comprarMun,pintarParque,repartirMun,MUN_RACION,MUN_PRECIO,MUN_TOPE,get munVuelve(){return munVuelve},buscarSuero,RADIO_DEM,radioDem,radioDemonios,RAD,RADIO_TX,RADIO_PISTAS,RADIO_1A,RADIO_CADA,FAV,FAV_T,RADIO_ANUNCIO,favComenta,radioPoner,favPon,radioSig,get musAct(){return musAct},radioTx,radioClick,radioVale,radioSonar,get radio(){return radio},set radio(v){radio=v},voz,VOZ_H,comprarCant,pintarCantina,fumar,trago,regalar,pintarRegalos,pintarVicios,CANT,VEND_CANT,get T(){return T},danoArma,mesaSentar,mesaLevantar,mjClick,mjCarta,mjBaraja,pkVal,pkCmp,pkNombre,pkDescarteIA,pkFuerza,v21,naipeH,deCod,cod,MESA_MANOS,get MJ(){return MJ},SFX_P,sfx,fraseMata,grunidoDem,quejidoZ,sonZ,golpeSold,get vozActual(){return vozActual},VOZ_BLOB,precargaVoz,trasSonar,vozTramo,platicaFogata,platicaVictoria,fogVictoria,tocaVictoria,get companero(){return companero},get heroe(){return heroe},set modo(v){modo=v},tocaFogata,volverDePelea,FOG_UMBRAL,get fogHablando(){return fogHablando},camp,campDia,medirCamp,irLugar,tomarHallazgo,campAnochece,campAmanece,amanecer,HALLAZGOS,get pantallaAct(){return pantallaAct},get amb(){return amb},get escuadron(){return escuadron},get musQuiere(){return musQuiere},alAparecer,get enMesa(){return enMesa},nuevoSoldado,llamarSoldado,ofrecerRecluta,verEscuadron,reclutar(s){escuadron.push(s);pintarEscBtn();return s},CLASES,PASIVAS_S,guardarPartida,hayPartida,cargarPartida,golpear,robarEnemigo,get ene(){return ene},get enes(){return enes},apuntar,get mano(){return mano},jugar,get estado(){return estado},get horda(){return horda},get vida(){return vida},set vida(v){vida=v;pintarEstado()},finRonda,get ronda(){return ronda},set infec(v){infec=v;pintarEstado()},
  async terminar(){const a=window._ronda;window._ronda='fin';try{await finRonda()}finally{window._ronda=a}},
  get muni(){return muni},set muni(v){muni=v;pintarEstado()},get desc(){return desc},get mazo(){return mazo},get sum(){return sum},get dia(){return dia},set dia(v){dia=v},
  zombi(n){const z={...(n==='Mula de carga'?MULA:[...ZOMBIS,PAYASO,PAYASITO].find(x=>x.n===n))};horda.push(z);return z},jefe(id){const z={...JEFES[id]};horda.push(z);return z},diasJefes,ultimoJefe,rodarCreditos,logro,ENT_TRAMOS,vozTramo,VE_ANOM,textoVidaS,detalleS,nuevoSoldado,PASIVAS_S,verEscuadron,DEMONIOS,DEM_TRAMOS,presentaDemonio,vozDemonio,lineaDem,entLinea(k){return textoEnt([...ENT_GUION,ENT_UNIR,...ENT_PELEA].find(x=>x.k===k))},leg(n){const z=cartaLeg(LEGENDARIAS.find(c=>c.n===n));horda.push(z);return z},LEGENDARIAS,legAzar,sacarMula,robarN,get T(){return T},get vidaMax(){return vidaMax()},set sum(v){sum=v;pintarChips()},get mulaH(){return mulaH},
@@ -5444,9 +5361,6 @@ window.alCambiarIdioma=function(){
  pintarFlechas();['fogata','juego'].forEach(p=>{if($(p).classList.contains('on'))medirCamp(p)});
  pintarMus();pintarSon();pintarVel();pintarRadio();if(RAD.txK&&RAD.txTxt){const e=$('radioTxt');e.querySelector('span').textContent=RAD.txTxt();e.querySelector('em').textContent=e.classList.contains('dem')?dual('ALGO EN LA CANCIÓN','SOMETHING IN THE SONG'):dual('SEÑAL CRUZADA','CROSSED SIGNAL')}if($('opciones').classList.contains('on'))pintarDorsos();
  document.querySelectorAll('.c').forEach(e=>{const fr=e.querySelector('.f.fr');if(!fr)return;if(e._c)fr.innerHTML=frente(e._c);else if(e._z)fr.innerHTML=e._z.ev?frenteEvento(e._z):frenteEne(e._z)});
- folEls.forEach((d,i)=>{d.innerHTML=carpetaHTML(HEROES[i])});
- if($('heroes').classList.contains('on'))medirHeroes(false);
- if(elegido>=0)elegir(elegido);
  est.forEach(it=>{if(it.tag)it.tag.textContent=it.p+dual(' SUM',' SUP');if(it.sello)it.sello.textContent=dual('VENDIDO','SOLD')});
  if(heroe){pintarEstado();pintarChips()}
 };
@@ -5455,14 +5369,12 @@ medir();mazo=SET.slice();for(let i=mazo.length-1;i>0;i--){const j=Math.random()*
 pintarMazo();
 horda=barajaHorda();pintarHorda();
 // lo que la BETA (campana.js; antes beta.js) puede leer del juego base: solo lectura, no cambia nada de aquí
-window.HORDA={get sonido(){return sonido},get ctxSon(){paqCarga();return ac},comic:(s,m,h)=>comicMapa(s,m,h),montaje:()=>montajeC1(),union:ETAPA1,irLugar:d=>irLugar(d),irA:id=>irA(id),corte:f=>corte(f),mesa:()=>pantalla('cuartel'),enMesa:()=>pantallaAct==='cuartel',lugarN:d=>{const i=LUGARES.indexOf(pantallaAct),n=LUGAR_N[LUGARES[(i+d+LUGARES.length)%LUGARES.length]]||['',''];return [n[0].replace('MESA DE JUEGO','MESA'),n[1].replace('CARD TABLE','TABLE')]},alCerrar:()=>{pintarSeguir();if(pantallaAct==='cuartel'&&uniOn()&&$('cuartel').classList.contains('on')){cuaSync();uniBotones();medirCuartel()}},MARCOS,marcoLibre,marcoDe,marcoSel:()=>marcoSel,FILO,RAR,VENTA,C_MUN10,C_MUN20,C_CUCHILLO,C_COLT,C_REAB,ARMA_HEROE,ZOMBIS,HEROES,OBJ,SON_ARMA,ARTE,DEMONIOS,lineaDem,frente,frenteEne,esc,sfx,sonZ,sonarMus,sDesliz,sGolpe,sVuelta,voz,vozTramo,precargaVoz,VE_ANOM,vozLibre:()=>!(vozActual&&!vozActual.paused&&!vozActual.ended)};
+window.HORDA={menu:()=>pantalla('menu'),jugar:()=>c1Jugar(),get sonido(){return sonido},get ctxSon(){paqCarga();return ac},comic:(s,m,h)=>comicMapa(s,m,h),montaje:()=>montajeC1(),union:ETAPA1,irLugar:d=>irLugar(d),irA:id=>irA(id),corte:f=>corte(f),mesa:()=>pantalla('cuartel'),enMesa:()=>pantallaAct==='cuartel',lugarN:d=>{const i=LUGARES.indexOf(pantallaAct),n=LUGAR_N[LUGARES[(i+d+LUGARES.length)%LUGARES.length]]||['',''];return [n[0].replace('MESA DE JUEGO','MESA'),n[1].replace('CARD TABLE','TABLE')]},alCerrar:()=>{pintarSeguir();if(pantallaAct==='cuartel'&&uniOn()&&$('cuartel').classList.contains('on')){cuaSync();uniBotones();medirCuartel()}},MARCOS,marcoLibre,marcoDe,marcoSel:()=>marcoSel,FILO,RAR,VENTA,C_MUN10,C_MUN20,C_CUCHILLO,C_COLT,C_REAB,ARMA_HEROE,ZOMBIS,HEROES,OBJ,SON_ARMA,ARTE,DEMONIOS,lineaDem,frente,frenteEne,esc,sfx,sonZ,sonarMus,sDesliz,sGolpe,sVuelta,voz,vozTramo,precargaVoz,VE_ANOM,vozLibre:()=>!(vozActual&&!vozActual.paused&&!vozActual.ended)};
 }
 </script>
 <script src="peloton-mapa.js"></script>
-<script src="campana.js"></script>
+<script src="campana.js" onerror="window._campNo=1"></script>
 <script>
-// PROBAR ENEMIGOS (26-dic-2026): el único lugar de pruebas. Escoges enemigos, armas tu baraja y peleas; no toca tu campaña
-(function(){const b=document.getElementById('mProbar');if(b)b.addEventListener('click',()=>{if(window.CAMP&&CAMP.probar)CAMP.probar()})})();
 // lo que el teléfono enseña mientras suena el juego (isla del iPhone, pantalla de bloqueo): el nombre y el ícono de ahora
 (function(){try{if(!('mediaSession' in navigator)||!window.MediaMetadata)return;const pon=()=>{try{navigator.mediaSession.metadata=new MediaMetadata({title:"No Man's Door 1944",artist:'',album:'',artwork:[{src:'nmd-192.png',sizes:'192x192',type:'image/png'},{src:'nmd-512.png',sizes:'512x512',type:'image/png'}]})}catch(e){}};pon();addEventListener('pointerdown',pon,{once:true})}catch(e){}})();
 </script>

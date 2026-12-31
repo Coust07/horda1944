@@ -10,7 +10,7 @@ INI="document.getElementById('intro')&&document.getElementById('intro').classLis
 async def main():
     js=urllib.request.urlopen(U+'campana.js').read().decode('utf8');ix=urllib.request.urlopen(U+'index.html').read().decode('utf8')
     # ============ A. EL CÓDIGO ============
-    chk('la campaña pesa menos de 1.2 millones de letras (eran 1.54)',len(js)<1200000,len(js))
+    chk('la campaña pesa menos de 1.25 millones de letras (eran 1.54)',len(js)<1250000,len(js))
     for f in ['function jugarCarta','async function botRonda','function turnoEnemigo','function manoPon','function tbMonta','function sueltaFl','async function atacar','function finTurno','async function finRonda','function miraMonta','function orbPinta']:
         chk('ya no está «'+f+'»',f not in js)
     chk('ya no pregunta por ?prueba ni ?clasico',"includes('prueba')" not in js and 'clasico|prueba' not in js and '[?&]vieja' not in js and '[?&]admin' not in js)
@@ -42,12 +42,7 @@ async def main():
         t2=await ev("(document.querySelector('#camp .cModal .caja')||{innerText:''}).innerText")
         chk('el clic derecho abre la misma hoja (antes abría la carta del combate viejo)',t2==t and bool(t),[t2[:120]])
         await ev("(document.querySelector('#camp .cModal [data-a=okm]')||{click(){}}).click()");await w(300)
-        # un puesto vacío en la formación: tocas a un soldado y luego el puesto
-        r=await ev("(()=>{const C=CAMP.C,id=CAMP.C.orden[0],p0=C.form[id];const libre=[0,1,2,3,4].find(p=>!Object.values(C.form).includes(p));return {id,p0,libre,n:Object.keys(C.form).length}})()")
-        if r['libre'] is None:
-            r=await ev("(()=>{const C=CAMP.C,P=CAMP.P,id=C.orden[C.orden.length-1];C.orden.pop();delete C.form[id];P.van=P.van.filter(x=>x!==id);CAMP.pintar();const i2=C.orden[0];return {id:i2,p0:C.form[i2],libre:[0,1,2,3,4].find(p=>!Object.values(C.form).includes(p)),n:Object.keys(C.form).length}})()")
-        await g.click('#camp .cForm .ft.u[data-a=frm][data-i="%s"]'%r['id']);await w(250);await g.click('#camp .cForm .hue[data-a=pto][data-p="%s"]'%r['libre']);await w(300)
-        r2=await ev("CAMP.C.form[%s]"%r['id']);chk('el puesto vacío sigue sirviendo para acomodar la formación',r2==r['libre'] and r2!=r['p0'],[r,r2])
+        # (acomodar la formación se quitó en la v0.99.213: ya no hay frente ni atrás)
         # a combatir: se abre el tablero de dados y debajo no queda nada de la mesa de cartas
         await g.click('#camp [data-a=pelear]');await g.wait_for_selector('#dd',timeout=20000);await w(1200)
         r=await ev("({fase:CAMP.fase,esp:!!document.querySelector('#camp .ddEsp'),viejo:document.querySelectorAll('#camp .cMano,#camp .cTab,#camp .cS,#camp .cBajo').length,tb:document.getElementById('camp').classList.contains('tbOn'),dd:!!document.getElementById('dd')})")

@@ -59,8 +59,6 @@ async def main():
         g=await c.new_page();E2=[];g.on('pageerror',lambda e:E2.append(str(e)[:300]));ev=g.evaluate;w=g.wait_for_timeout
         await g.goto('http://localhost:8766/index.html',wait_until='domcontentloaded');await w(2300);await g.mouse.click(640,360);await w(900)
         await ev("localStorage.removeItem('nmd1944_campana_nv');(async()=>{await HORDA.irA('cuartel');CAMP.unionNueva()})()&&0");await w(1500)
-        try:await g.click('[data-a=iniRec]',timeout=3000)
-        except Exception:pass
         await w(800)
         for _ in range(40):
             if await ev("CAMP.PARTE===1"):

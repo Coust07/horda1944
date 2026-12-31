@@ -20,7 +20,7 @@ async def main():
                 q=await ev("(()=>{const r=CAMP.RA;if(!r)return null;const p=r.pasos[Math.max(0,r.paso)],m=p.L.slice().sort((a,b)=>b[1]-a[1])[0];return [p.gx,Math.max(120,Math.min(1160,m[0]+m[1]/2)),r.fase]})()")
                 if not q or q[2]=='fin':return
                 await g.mouse.move(q[0] if bien else q[1],500);await w(40)
-        await ev("CAMP.T.cm1=0;(async()=>{await HORDA.irA('cuartel');CAMP.unionNueva()})()&&0");await w(1300);await g.click('[data-a=iniRec]');await hasta("CAMP.PARTE===1");await g.click('[data-a=parteOk]');await w(300)
+        await ev("CAMP.T.cm1=0;(async()=>{await HORDA.irA('cuartel');CAMP.unionNueva()})()&&0");await w(1300);await hasta("CAMP.PARTE===1");await g.click('[data-a=parteOk]');await w(300)
         await ev("""(document.querySelector('.ya')||{click(){}}).click();CAMP.T.brillo=0;CAMP.T.rama=1;CAMP.abrir();CAMP.salir();0""");await w(900)
         # se para en la primera casilla y la siguiente se vuelve de suministros
         await ev("""(()=>{const P=CAMP.P,a=P.mapa.N.find(n=>n.id===(P.mapa.E.find(e=>e[0]==='ini')||[])[1]);window.A=a.id;window.B=P.mapa.E.find(e=>e[0]===a.id&&e[2]!==1)[1];P.pos=a.id;P.limpios.push(a.id);const n=P.mapa.N.find(x=>x.id===B);n.t='sumin';P.mapa.vis=P.mapa.vis||{};P.mapa.vis[B]=1;P.rac=9;P.hoy=1;CAMP.guardar();CAMP.pintar()})()""")

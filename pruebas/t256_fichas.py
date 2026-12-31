@@ -1,3 +1,5 @@
+# RETIRADA en la v0.99.215 (31-dic-2026): entraba al juego de antes por «ELIGE A TU SOLDADO», que ya no existe. Se deja escrita como historia.
+import sys;print('t256_fichas: retirada en la v0.99.215 (ya no hay pantalla de escoger soldado); ver t484');sys.exit(0)
 # 13-dic: fichas de héroe reescritas (sin «infectados» en Francia), en español e inglés; ya no hay frases 'raro' ni vendedor 'infectado'
 import asyncio,sys
 from playwright.async_api import async_playwright

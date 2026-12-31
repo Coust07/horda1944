@@ -63,7 +63,7 @@ async def main():
             if await hasta("CAMP.PARTE===1",2500):
                 await ev("CAMP.P.toca=null;CAMP.pintar()");await g.click('[data-a=parteOk]')
             await w(350)
-        await ev("localStorage.removeItem('nmd1944_campana_nv');(async()=>{await HORDA.irA('cuartel');CAMP.unionNueva()})()&&0");await w(1300);await g.click('[data-a=iniRec]');await parte()
+        await ev("localStorage.removeItem('nmd1944_campana_nv');(async()=>{await HORDA.irA('cuartel');CAMP.unionNueva()})()&&0");await w(1300);await parte()
         await ev("(document.querySelector('.ya')||{click(){}}).click();CAMP.T.cmFr=0;0");await ev(AYU)
         # otra noche: la fogata vuelve a estar libre (dia nuevo, sin el cómic de la primera noche)
         async def noche(js=''):
