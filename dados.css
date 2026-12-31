@@ -534,3 +534,6 @@
 html[lang=en] .ddO:not(.htl) b{font-size:.74em;letter-spacing:0}
 /* v0.99.214: la bala de la carta, con el dibujo de Raúl (31-dic): se sale un poco de su ficha para que se lea en chiquito */
 .ddA kbd.nbl::before{left:.1em;top:50%;width:.57em;height:1.56em;transform:translateY(-53%) rotate(12deg);border-radius:0;background:url(fx/ins/ico-bala.webp) center/contain no-repeat}
+
+/* v0.99.216 · los dados se avientan sobre la trinchera: mientras están en el campo tu mano se baja y los nombres de las zonas se quitan, para que no se encimen */
+#dd.tirando .mn .mc{transform:translateY(11em)!important;transition-duration:.28s}#dd .zo .zn span{transition:opacity .2s}#dd.tirando .zo .zn span{opacity:0}

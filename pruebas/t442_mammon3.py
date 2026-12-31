@@ -92,7 +92,7 @@ async def main():
         # ================= C. EN LA CAMPAÑA =================
         await ev("document.getElementById('intro')&&document.getElementById('intro').classList.remove('on');CAMP.abrir();DADOS.modo(1);DADOS.ojos=0;DADOS.refl=0");await w(300)
         async def pelea(tipo,pre=''):
-            r=await ev("(async()=>{"+NUEVA+pre+"const n=P.mapa.N.find(x=>x.t==='"+tipo+"');CAMP.turbo=false;await CAMP.prepararPelea(n,'"+tipo+"',false);return {fase:CAMP.fase,dd:CAMP.C.dd}})()");await w(500);return r
+            r=await ev("(async()=>{"+NUEVA+pre+"const n=P.mapa.N.find(x=>x.t==='"+tipo+"');CAMP.turbo=false;CAMP.abrir();await CAMP.prepararPelea(n,'"+tipo+"',false);return {fase:CAMP.fase,dd:CAMP.C.dd}})()");await w(500);return r
         async def combatir():
             await g.click('[data-a="pelear"]');await g.wait_for_function(TURNO,timeout=90000);await w(300)
         r=await pelea('jefe');h=await ev("document.querySelector('#camp').innerText")

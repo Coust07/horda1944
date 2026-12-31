@@ -22,7 +22,7 @@ async def main():
         r=await ev("CAMP.P.plantel.map(s=>[s.nom,CAMP.perNom(s)])");d=dict(r);chk(d['Thomas Miller']=='Entusiasta' and d['El Viejo']=='Protector' and d['Luján']=='Devoto','cada soldado sabe la suya '+str(r))
         await ev("""(()=>{const P=CAMP.P,a=CAMP.alcanzables().find(a=>a.n.t!=='jefe').n;a.t='combate';delete a.jo;delete a.dm;P.rac=9;CAMP.pintar();CAMP.irA(a.id)})()&&0""");await hasta("CAMP.fase==='informe'")
         await w(500);await ev("CAMP.zoomEn?0:0");txt=''
-        s=await g.query_selector('.ft.u[data-a=sold],.ft.u[data-a=frm]')
+        s=await g.query_selector('.ft.u[data-a=verS],.ft.u[data-a=sold],.ft.u[data-a=frm]')
         if s:
             await s.click(button='right');await w(700);txt=await ev("document.querySelector('#camp').innerText");await g.screenshot(path='/tmp/bio.png');await g.keyboard.press('Escape');await w(200);await ev("(document.querySelector('.insX')||document.querySelector('[data-a=zoomx]')||{click(){}}).click()")
         chk('ersonalidad:' in txt or 'PERSONALIDAD:' in txt.upper(),'la bio la dice al tocar su carta')

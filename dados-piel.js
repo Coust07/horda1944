@@ -1,6 +1,6 @@
 // COMBATE CON DADOS · la piel de los dados (v0.99.119, 23-dic, Raúl: «mejores diseños también»). Cada dado es de un material y cada cara es una textura pintada aquí mismo, sin imágenes.
 // d4 latón de casquillo · d6 hueso · d8 lámina verde despintada · d10 acero pavonado · d12 resina con vetas · d20 esmalte rojo con números de oro · oro = 20 natural · negro = 1 natural (carbón con brasas) · gris = el que no cuenta (plomo)
-// DPIEL.cara(dado, indice, solido, prendida) → lienzo de esa cara · DPIEL.mat(dado) → su material · DPIEL.bandeja(w,h,u,R,es) → la mesa de tirar
+// DPIEL.cara(dado, indice, solido, prendida) → lienzo de esa cara · DPIEL.mat(dado) → su material
 const DPIEL=(()=>{
 const TINTA='#15110b',T=150,cache={},base={};
 const azar=s=>()=>(s=(s*16807)%2147483647)/2147483647;
@@ -56,19 +56,4 @@ function cara(o,i,s,on){const m=mat(o),v=i===o.cara?o.v:o.nums[i],k=[m.n,o.d,v,o
 const cruz=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],lum=h=>{const c=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);return c[0]*.3+c[1]*.59+c[2]*.11};
 // la letra tarda en bajar: mientras no esté, las caras no se guardan
 let letraOk=0,pide=0;const letra=()=>{if(letraOk)return 1;try{if(document.fonts.check('40px cBang')&&[...document.fonts].some(f=>/cBang/.test(f.family)&&f.status==='loaded'))return letraOk=1;if(!pide){pide=1;document.fonts.load('40px cBang','20').then(L=>{if(!L.length)pide=0},()=>{pide=0})}}catch(e){return letraOk=1}return 0};
-// ---------- la mesa: caja de madera con cantoneras de latón, fondo de cobija gris y una charola hundida a la izquierda ----------
-function bandeja(w,h,u,R,es){const c=document.createElement('canvas');c.width=w*R;c.height=h*R;const q=c.getContext('2d'),r=azar(911);q.scale(R,R);const b=u*1.35;
- const madera=(x,y,W,H,ver)=>{q.save();q.beginPath();q.rect(x,y,W,H);q.clip();const g=ver?q.createLinearGradient(x,0,x+W,0):q.createLinearGradient(0,y,0,y+H);g.addColorStop(0,'#9a6b3c');g.addColorStop(.45,'#74492a');g.addColorStop(1,'#43280f');q.fillStyle=g;q.fillRect(x,y,W,H);const N=Math.round((ver?H:W)/u*5);for(let i=0;i<N;i++){const l=u*(2+r()*9),a=ver?x+r()*W:x+r()*W-l/2,d=ver?y+r()*H-l/2:y+r()*H;q.strokeStyle=r()<.35?'#d9a86a':'#1f0f05';q.globalAlpha=.1+r()*.22;q.lineWidth=u*(.03+r()*.07);q.beginPath();q.moveTo(a,d);ver?q.quadraticCurveTo(a+(r()-.5)*u*.4,d+l/2,a+(r()-.5)*u*.2,d+l):q.quadraticCurveTo(a+l/2,d+(r()-.5)*u*.4,a+l,d+(r()-.5)*u*.2);q.stroke()}for(let i=0;i<N/14;i++){const a=x+r()*W,d=y+r()*H;q.globalAlpha=.5;q.fillStyle='#1c0d04';q.beginPath();q.ellipse(a,d,u*(.12+r()*.16),u*(.08+r()*.1),0,0,7);q.fill()}q.globalAlpha=1;q.restore()};
- q.save();q.beginPath();q.roundRect(0,0,w,h,u*.7);q.clip();madera(0,0,w,b*1.05,0);madera(0,h-b*1.05,w,b*1.05,0);madera(0,b,b,h-b*2,1);madera(w-b,b,b,h-b*2,1);q.restore();
- // paño
- q.save();q.beginPath();q.roundRect(b,b,w-b*2,h-b*2,u*.35);q.clip();let g=q.createRadialGradient(w*.58,h*.5,u*2,w*.58,h*.5,w*.6);g.addColorStop(0,'#5d5c50');g.addColorStop(.6,'#403f37');g.addColorStop(1,'#1d1c18');q.fillStyle=g;q.fillRect(b,b,w,h);
- q.lineWidth=u*.035;for(let i=0;i<9000;i++){const x=b+r()*(w-b*2),y=b+r()*(h-b*2),a=r()*6.28,l=u*(.08+r()*.2);q.strokeStyle=r()<.5?'#e6e0cc1a':'#00000034';q.beginPath();q.moveTo(x,y);q.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l);q.stroke()}
- // la sombra que echa el marco hacia adentro
- q.shadowColor='#000';q.shadowBlur=u*1.6*R;q.shadowOffsetY=u*.5*R;q.strokeStyle='#000';q.lineWidth=u*.7;q.beginPath();q.roundRect(b-u*.3,b-u*.3,w-b*2+u*.6,h-b*2+u*.6,u*.5);q.stroke();q.restore();
- q.lineWidth=u*.24;q.strokeStyle=TINTA;q.beginPath();q.roundRect(b,b,w-b*2,h-b*2,u*.35);q.stroke();q.lineWidth=u*.07;q.strokeStyle='#e2b27877';q.beginPath();q.roundRect(b-u*.2,b-u*.2,w-b*2+u*.4,h-b*2+u*.4,u*.45);q.stroke();
- // charola
- const cx=u*1.9,cy=u*4.7,cw=es-u*2.4,ch=h-u*6.6;q.save();q.beginPath();q.roundRect(cx,cy,cw,ch,u*.6);q.clip();g=q.createLinearGradient(0,cy,0,cy+ch);g.addColorStop(0,'#1b1009');g.addColorStop(1,'#3a2414');q.fillStyle=g;q.fillRect(cx,cy,cw,ch);for(let i=0;i<520;i++){q.fillStyle=r()<.5?'#ffdca00f':'#00000026';q.beginPath();q.ellipse(cx+r()*cw,cy+r()*ch,u*(.05+r()*.16),u*(.04+r()*.1),r()*3,0,7);q.fill()}q.shadowColor='#000';q.shadowBlur=u*1.2*R;q.shadowOffsetY=u*.5*R;q.lineWidth=u*.5;q.strokeStyle='#000';q.beginPath();q.roundRect(cx-u*.2,cy-u*.2,cw+u*.4,ch+u*.4,u*.7);q.stroke();q.restore();q.lineWidth=u*.18;q.strokeStyle=TINTA;q.beginPath();q.roundRect(cx,cy,cw,ch,u*.6);q.stroke();q.setLineDash([u*.55,u*.4]);q.lineWidth=u*.1;q.strokeStyle='#c99a5a88';q.beginPath();q.roundRect(cx+u*.45,cy+u*.45,cw-u*.9,ch-u*.9,u*.4);q.stroke();q.setLineDash([]);
- // cantoneras y remaches
- const lat=(x,y,sx,sy)=>{q.save();q.translate(x,y);q.scale(sx,sy);const z=u*3.6,a=u*1.25,k=q.createLinearGradient(0,0,z,z);k.addColorStop(0,'#f3cf7c');k.addColorStop(.4,'#b98430');k.addColorStop(1,'#6b4413');q.beginPath();q.moveTo(u*.5,0);q.lineTo(z,0);q.lineTo(z-u*.5,a);q.lineTo(a+u*.4,a);q.lineTo(a,a+u*.4);q.lineTo(a,z-u*.5);q.lineTo(0,z);q.lineTo(0,u*.5);q.quadraticCurveTo(0,0,u*.5,0);q.closePath();q.fillStyle=k;q.fill();q.lineWidth=u*.18;q.strokeStyle=TINTA;q.lineJoin='round';q.stroke();[[u*.68,u*.68],[z-u*1.05,u*.62],[u*.62,z-u*1.05]].forEach(p=>{q.beginPath();q.arc(p[0],p[1],u*.26,0,7);q.fillStyle='#7a5118';q.fill();q.lineWidth=u*.09;q.stroke();q.beginPath();q.arc(p[0]-u*.07,p[1]-u*.07,u*.09,0,7);q.fillStyle='#fff0bd';q.fill()});q.restore()};
- lat(0,0,1,1);lat(w,0,-1,1);lat(0,h,1,-1);lat(w,h,-1,-1);q.lineWidth=u*.22;q.strokeStyle=TINTA;q.beginPath();q.roundRect(u*.1,u*.1,w-u*.2,h-u*.2,u*.65);q.stroke();return c}
-return {cara,mat,MAT,bandeja,T,cache}})();
+return {cara,mat,MAT,T,cache}})();

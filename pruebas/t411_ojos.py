@@ -8,7 +8,7 @@ def chk(c,t):
     else: mal+=1;print('MAL',t,flush=True)
 async def main():
     async with async_playwright() as p:
-        b=await p.chromium.launch(args=['--autoplay-policy=no-user-gesture-required']);c=await b.new_context(viewport=dict(width=1280,height=720));g=await c.new_page();E=[];F=[];g.on('pageerror',lambda e:E.append(str(e)[:300]));g.on('response',lambda r:r.status==404 and F.append(r.url));ev=g.evaluate;w=g.wait_for_timeout
+        b=await p.chromium.launch(args=['--autoplay-policy=no-user-gesture-required']);c=await b.new_context(viewport=dict(width=1280,height=720));await c.add_init_script("try{localStorage.setItem('horda1944_idioma','es')}catch(e){}");g=await c.new_page();E=[];F=[];g.on('pageerror',lambda e:E.append(str(e)[:300]));g.on('response',lambda r:r.status==404 and F.append(r.url));ev=g.evaluate;w=g.wait_for_timeout
         async def foto(n):
             if FO:await g.screenshot(path=f'/tmp/t411-{n}.jpg',type='jpeg',quality=90)
         await g.goto('http://localhost:8766/index.html',wait_until='domcontentloaded');await w(1800);await ev("localStorage.horda1944_idioma='es';document.querySelector('#intro')?.remove();DADOS.abre();DADOS.cfg.L=['Caminante','Rezagado'];DADOS.pinta();0")
@@ -34,7 +34,7 @@ async def main():
         N=await ev("DADOS.D.u.map(u=>u.n)");chk(len(N)==6 and await ev("DADOS.D.u.every(u=>!!DADOS._.tenso)"),'seis soldados '+str(N))
         async def tira():
             await g.mouse.move(150,635);await g.mouse.down();await g.mouse.move(300,560,steps=3);await g.mouse.move(620,440,steps=3);await g.mouse.up()
-        await ev('window._sfxLog=[];0');await ev(A,['Sánchez',3]);await w(1100);chk(await ev("!!document.querySelector('.ddOj[data-o=\"1\"]')&&!!document.querySelector('#ddLz.me')&&DADOS.cfg.rap===1"),'aunque vayas en RÁPIDO se abre la mesa y salen los ojos abiertos');r=await ev("[document.querySelector('.ddOj').getBoundingClientRect().bottom,innerHeight/37.5*8.9]");chk(r[0]<r[1],'la franja no tapa la mesa '+str([round(x) for x in r]));chk(await ev("window._sfxLog.filter(x=>x==='mam-latido').length>0"),'late el corazón');await foto('a')
+        await ev('window._sfxLog=[];0');await ev(A,['Sánchez',3]);await w(1100);chk(await ev("!!document.querySelector('.ddOj[data-o=\"1\"]')&&!!document.querySelector('#ddLz.me')&&DADOS.cfg.rap===1"),'aunque vayas en RÁPIDO los dados se quedan en tu mano y salen los ojos abiertos');r=await ev("[document.querySelector('.ddOj').getBoundingClientRect().bottom,innerHeight/37.5*8.9]");chk(r[0]<r[1],'la franja no tapa los dados '+str([round(x) for x in r]));chk(await ev("window._sfxLog.filter(x=>x==='mam-latido').length>0"),'late el corazón');await foto('a')
         await tira();S=[];t=0
         for k in range(200):
             await w(40);o=await ev("(e=>e?[e.dataset.o,e.className,!!document.querySelector('#ddLz.me')]:null)(document.querySelector('.ddOj'))")
@@ -42,7 +42,7 @@ async def main():
             if not S or S[-1]!=o:
                 S.append(o)
                 if o[1]=='ddOj no' and not o[2]:await foto('b')
-        V=[s[0] for s in S];chk('2' in V and V[-1]=='3' and any('no' in s[1] for s in S),'falla: a medio cerrar, cerrados y se apaga '+str(S));chk(any('no' in s[1] and not s[2] for s in S),'los ojos se quedan cerrados cuando la mesa ya se fue');await ev('window._p');chk(await ev("window._f===1&&!document.querySelector('.ddOj,.ddVe')"),'se quita todo y la pelea sigue');await libre()
+        V=[s[0] for s in S];chk('2' in V and V[-1]=='3' and any('no' in s[1] for s in S),'falla: a medio cerrar, cerrados y se apaga '+str(S));chk(any('no' in s[1] and not s[2] for s in S),'los ojos se quedan cerrados cuando los dados ya se fueron');await ev('window._p');chk(await ev("window._f===1&&!document.querySelector('.ddOj,.ddVe')"),'se quita todo y la pelea sigue');await libre()
         for i,n in enumerate(N):
             await ev(A,[n,16]);await w(1000);await foto('s%d'%i);await g.mouse.click(150,670);R=set()
             for k in range(200):
@@ -60,7 +60,7 @@ async def main():
             chk(R and R[-1]==q,('los cierra y se muere' if q=='3' else 'con 20 los abre y se levanta')+' '+''.join(sorted(set(R))));await w(900);chk(await ev("!!DADOS.D.u.find(q=>q.n==='Miller').muerto")==(q=='3'),'queda como debe');await ev("DADOS.D.z.forEach(z=>{z.est.ator=1})");await libre()
         # una pelea dura completa en RÁPIDO: la juega el bot y las tiradas tensas las toca un dedo
         await ev("DADOS._;document.querySelector('[data-dd=fuera]')?.click();0");await ev("(()=>{DADOS.modo(1);DADOS.empieza(DADOS.azar(2));window._b=0;window._o=0;(async()=>{const A=DADOS._;while(DADOS.D&&!DADOS.D.fin){await new Promise(r=>setTimeout(r,25));if(DADOS.ocup||DADOS.D.ini)continue;const D=DADOS.D,u=D.u.find(q=>q.id===(D.xtA||D.ord[D.i]));if(!u||u.hp<=0)continue;const o=A.opciones(u)[0];if(o)await A.usa(u,o,o.f);else await A.pasa()}window._b=1})()})()");oj=0;vi=0
-        for k in range(1500):
+        for k in range(5000):
             await w(100);q=await ev("[window._b,!!document.querySelector('.ddOj'),!!document.querySelector('#ddLz.me')]")
             if q[0]:break
             if q[1] and not vi:oj+=1
