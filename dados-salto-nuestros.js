@@ -17,6 +17,7 @@ const PALAS={base:{gua:[-58,-23,-30],at:[-98,-57,-30],pe:[14,-7,10],sig:[60,-64,
 lado:{gua:[-58,-23,-30],at:[-126,-72,-28],pe:[6,-2,6],sig:[92,-84,68],fa:[112,-88,66],cu:[-20,10,22],echa:210,cae:125,traba:64,queda:140,alto:.7,ton:.86},
 cab:{gua:[-58,-23,-30],at:[-96,-26,-82],pe:[34,-30,34],sig:[56,-60,58],fa:[78,-74,64],cu:[-16,14,20],echa:330,cae:105,traba:80,queda:170,alto:4.6,ton:.78,salta:1}};
 const estallido=(S,C)=>{const p=clava(S,C,'fx/fx-golpe-expl.webp',-1,.5,.5);return (x,y,u,w)=>{if(u<=0||u>=430)return p(0,0,0,0,0);const e=u<110?reb(u/110):1;p(x,y,C.U*(w||7)*(.4+.6*e),-10+10*e,1-entre(u,240,430))}};
+const PUNO={miller:[628,262],russo:[665,266]};
 const CO={
 nuestroTiro(C){const {s,o,U}=C,w=ARMA[C.f.n],E=w.e,Ra=o.ra,cad=Ra?Ra.cad:0,DU=Ra?(Ra.n-1)*cad:0,VE=130,ALZA=310,ALTO=480,PEGA=520,REC=590+DU,CALMA=800+DU,BAJA=860+DU,CASA=1330+DU,ya=!!o.ya,pi=w.co?1:0,q0=pi?.5:1,tirado=t=>t<PEGA?-1:Ra&&t<PEGA+DU+cad?(t-PEGA)%cad:t-PEGA-DU,cr=t=>{const u=tirado(t);return u<0?0:u<16?u/16:u<46?1:u<96?1-(u-46)/50:0},
   // lo que baila la antena: al salir, al llegar y con cada patada; mientras apunta se va calmando
@@ -89,6 +90,26 @@ nuestraEstocada(C){const {s,o,U,mo}=C,w=ARMA[C.f.n],cala=o.tipo==='cala',si=mo==
   monta:S=>{C.l=lienzo(S,C,92);if(si&&!o.mudo)C.es=estallido(S,C)},
   extra:t=>{const n=C.l;n.nuevo();if(no()){if(C.es)C.es(0,0,-1);return}const c=C.pp||(C.pp=C.abs('brazos',si?w.BE:w.BA,PEGA)),u=t-PEGA;if(C.es)C.es(c[0],c[1],u,4.2);
    if(pa)chispas(n,C,c[0],c[1],u,{n:18,du:360,v:1.9,g0:40,c:['#fffaf0','#ffe28a','#ffb84d']});
+   if(fa&&!C.hh&&t>=PEGA-60){C.hh=1;if(C.T[0])mueve(C.T[0],C,esquiva(C,PEGA-60,1.2),PEGA-60,PEGA+470)}}}},
+// ---- Miller y Russo a puño (v0.99.218): salen con la Colt en las dos manos, la levantan y la dejan caer con la cacha. PU = la cacha
+nuestroPuno(C){const {s,o,U,mo}=C,PU=PUNO[C.f.n],si=mo==='si',fa=mo==='falla',pa=mo==='para',ya=!!o.ya,VE=130,ALZA=310,ALTO=470,ECHA=ALTO+165,PEGA=ECHA+88,QUE=PEGA+(si?58:0),SIG=QUE+(pa?80:96),BAJA=SIG+(si?90:150),CASA=BAJA+500,E=1.85,deFr=t=>!ya&&t<VE||t>=CASA-190,vi=()=>C.tv?sen(C.tv*.0031)*Math.min(1,C.tv/500):0;
+ const BA=ya?[[0,0]]:[[0,38],[VE,38],[ALZA,14,sal],[ALTO-30,0,sal]],BF=[[BAJA,0],[CASA-190,34]];
+ // M cuánto se avienta hacia él · RB cuánto giran los brazos · GG cuánto se inclina
+ const M=[[ALTO,0],[ECHA,.1,io],[PEGA,1,ent],[SIG,1],[CASA-190,0]],RB=[[0,0],[ALTO,-16,sal],[ECHA,-63,sal],[PEGA,15,ent],[QUE,17],[SIG,si?31:pa?-30:50,sal],[BAJA,si?24:pa?-18:38],[CASA-190,0]],GG=[[0,0],[ALTO,-3],[ECHA,-12,sal],[PEGA,14,ent],[QUE,15],[SIG,si?18:pa?-4:25,sal],[BAJA,si?12:fa?17:0],[CASA-190,0]],
+  ES=ya?[[0,E],[ECHA,E+.04],[PEGA,E+.22,ent],[BAJA,E+.04],[CASA-190,1.04]]:[[0,1],[VE,1.03,sal],[ALTO-60,E,reb],[ECHA,E+.04],[PEGA,E+.22,ent],[BAJA,E+.04],[CASA-190,1.04]],GY=ya?[[0,-.5],[BAJA,-.5],[CASA-190,0]]:[[0,0],[VE,0],[ALTO-60,-.5,sal],[ECHA,-.9,sal],[PEGA,-.1,ent],[BAJA,-.4],[CASA-190,0]];
+ // C.sin: lo mandaron de regreso sin pegar: de donde esté se mete a su carta
+ const no=()=>C.sin,fu=t=>1-entre(t,BAJA,CASA-190),m=t=>no()?0:pista(M,t),g=t=>no()?0:pista(GG,t),b=t=>(no()?-16*fu(t):pista(RB,t))+pista(BA,t)+(t>BAJA?pista(BF,t):0)+vi()*.8,
+  // la antena de Miller: se va para atrás al tomar vuelo y se azota al pegar
+  ant=t=>[[VE,ya?0:9],[ECHA,-9],[PEGA,15],[SIG,-7]].reduce((a,[e,k])=>{const u=t-e;return u<=0?a:a+k*Math.exp(-u/240)*sen(u*.034)},0);
+ return {VE,PEGA,CASA,BAJA,arriba:1,alto:ALTO,ya:ALTO-150,sale:1e9,orden:C.f.pz.map(p=>p[0]),propio:1,
+  K:t=>[C.mx*m(t),C.my*m(t),s*g(t)*.35],B:t=>[0,pista(GY,t)+vi()*.05,C.fl*g(t),pista(ES,t)],
+  Z:{frente:t=>deFr(t)?[0]:NADA,cuerpo:t=>deFr(t)?NADA:[0],cabeza:t=>deFr(t)?NADA:[b(t)*.16+vi()*.35],brazos:t=>deFr(t)?NADA:[b(t)],corredera:t=>deFr(t)?NADA:[0],...(C.f.n==='miller'?{antena:t=>deFr(t)?NADA:[ant(t)+vi()*.6],antena2:t=>deFr(t)?NADA:[ant(t-26)*1.5+vi()*.9]}:null)},
+  toca:{p:'brazos',pt:PU,t:PEGA,a:[-s*.25,-.9]},
+  sones:[[ECHA+24,'g-aire',1.18,.9],...(o.mudo||!si?[]:[[PEGA-4,'g-golpe',1,1],[PEGA+8,'g-hueso',1.15,.55]])],
+  eco:{p:'brazos',de:ECHA+18,a:SIG-16,ms:[14,28,42],op:[.34,.2,.1]},
+  monta:S=>{C.l=lienzo(S,C,92);C.l.g=U*.16;if(si&&!o.mudo)C.es=estallido(S,C)},
+  extra:t=>{const l=C.l;l.nuevo();if(no()){if(C.es)C.es(0,0,-1);return}const c=C.pp||(C.pp=C.abs('brazos',PU,PEGA)),u=t-PEGA;if(C.es)C.es(c[0],c[1],u,5.4);
+   if(si&&!o.mudo)chispas(l,C,c[0],c[1],u,{n:6,du:240,v:1.5,g0:20,c:['#fff0c4','#ffd27a','#e8dcc0']});if(pa)chispas(l,C,c[0],c[1],u,{n:18,du:360,v:1.9,g0:40,c:['#fffaf0','#ffe28a','#ffb84d']});
    if(fa&&!C.hh&&t>=PEGA-60){C.hh=1;if(C.T[0])mueve(C.T[0],C,esquiva(C,PEGA-60,1.2),PEGA-60,PEGA+470)}}}}
 };
 // el otro se hace a un lado
@@ -96,9 +117,11 @@ const esquiva=(C,a,k)=>x=>{const z=sal(entre(x,a,a+110))*(1-io(entre(x,a+260,a+5
 const F=(n,ci,ca,pz,co,ex,mas)=>Object.assign({n,ci,mira:1,ca,pz,co,ex:ex||[],cj:CAJAS[n],vuelta:1,ve:[.027,.021,.946,.67]},mas);
 DSALTO.apunta({
 'h-fusilero.jpg':F('sanchez',[285,540],[338,262],[['frente'],['cabeza',[338,262]],['cuerpo',null,'',1],['bayoneta',[802,135],'brazos'],['brazos',[346,372]]],{bala:'nuestroTiro',filo:'nuestraEstocada'},['casquillo','fx/fx-flash.webp','fx/fx-humo.webp','fx/fx-golpe-expl.webp'],{nada:['bayoneta']}),
-'s-radio.jpg':F('miller',[300,545],[352,250],[['frente'],['antena2',[194.5,162],'antena'],['antena',[199,284]],['cabeza',[352,250]],['cuerpo',null,'',1],['brazos',[404,362]],['corredera',null,'brazos']],{bala:'nuestroTiro'},['casquillo','fx/fx-flash.webp','fx/fx-humo.webp']),
-'h-medico.jpg':F('russo',[285,545],[334,268],[['frente'],['cabeza',[334,268]],['cuerpo',null,'',1],['brazos',[374,392]],['corredera',null,'brazos']],{bala:'nuestroTiro'},['casquillo','fx/fx-flash.webp','fx/fx-humo.webp']),
-'ret/s-zapador-h3.jpg':F('viejo',[285,545],[334,268],[['frente'],['cabeza',[334,268]],['cuerpo',null,'',1],['brazos',[358,392]],['corredera',null,'brazos']],{bala:'nuestroTiro'},['casquillo','fx/fx-flash.webp','fx/fx-humo.webp']),
+'s-radio.jpg':F('miller',[300,545],[352,250],[['frente'],['antena2',[194.5,162],'antena'],['antena',[199,284]],['cabeza',[352,250]],['cuerpo',null,'',1],['brazos',[404,362]],['corredera',null,'brazos']],{bala:'nuestroTiro'},['casquillo','fx/fx-flash.webp','fx/fx-humo.webp','fx/fx-golpe-expl.webp']),
+'s-radio.jpg#puno':F('miller',[300,545],[352,250],[['frente'],['antena2',[194.5,162],'antena'],['antena',[199,284]],['cabeza',[352,250]],['cuerpo',null,'',1],['brazos',[404,362]],['corredera',null,'brazos']],{filo:'nuestroPuno'},['casquillo','fx/fx-flash.webp','fx/fx-humo.webp','fx/fx-golpe-expl.webp']),
+'h-medico.jpg':F('russo',[285,545],[334,268],[['frente'],['cabeza',[334,268]],['cuerpo',null,'',1],['brazos',[374,392]],['corredera',null,'brazos']],{bala:'nuestroTiro'},['casquillo','fx/fx-flash.webp','fx/fx-humo.webp','fx/fx-golpe-expl.webp']),
+'h-medico.jpg#puno':F('russo',[285,545],[334,268],[['frente'],['cabeza',[334,268]],['cuerpo',null,'',1],['brazos',[374,392]],['corredera',null,'brazos']],{filo:'nuestroPuno'},['casquillo','fx/fx-flash.webp','fx/fx-humo.webp','fx/fx-golpe-expl.webp']),
+'ret/s-zapador-h3.jpg':F('viejo',[285,545],[334,268],[['frente'],['cabeza',[334,268]],['cuerpo',null,'',1],['brazos',[358,392]],['corredera',null,'brazos']],{bala:'nuestroTiro'},['casquillo','fx/fx-flash.webp','fx/fx-humo.webp','fx/fx-golpe-expl.webp']),
 'ret/s-zapador-h3.jpg#pala':F('viejopala',[285,545],[334,268],[['frente'],['ante-l',VP.e,'manga-l'],['manga-l',VP.s],['cabeza',[334,268]],['cuerpo',null,'',1],['ante-c',VP.E,'manga-c'],['pala',VP.P],['manga-c',VP.S]],{filo:'nuestraPala'},['polvo','fx/fx-golpe-expl.webp'],{de:'viejo'})
 },CO);
 DSALTO._.ARMA=ARMA;DSALTO._.PALAS=PALAS;

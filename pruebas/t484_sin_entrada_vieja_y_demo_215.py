@@ -18,7 +18,7 @@ async def main():
             await c.add_init_script("try{if(!localStorage.getItem('horda1944_idioma'))localStorage.setItem('horda1944_idioma','%s');%s}catch(e){}"%(l,ini))
             await g.goto(URL+'index.html',wait_until='commit' if ruta else 'load');await g.wait_for_selector('#mOpc',state='attached');await g.wait_for_timeout(2300 if ruta else 1500)
             await g.evaluate("document.getElementById('intro').style.display='none';0");return c,g
-        STUB="window.__c=[];HORDA.comic=async(s,m,h)=>{__c.push(s.split('/')[0]+' '+h)};HORDA.montaje=async()=>{};0"
+        STUB="window.__c=[];HORDA.comic=async(s,m,h)=>{__c.push(s.split('/')[0]+' '+h)};0"
         async def hasta(g,js,ms=9000):
             for _ in range(ms//120):
                 if await g.evaluate(js):return True
@@ -57,14 +57,14 @@ async def main():
         chk('EMPEZAR DE NUEVO desde una de esas ya empieza con tres',r==[['Thomas Miller','El Viejo'],True],r);await g.wait_for_timeout(600);chk('sin errores (partidas de antes)',not g.E,g.E);await c.close()
 
         # ============ 4. EL FINAL DE LA DEMO ============
-        LLEGA="(async()=>{CAMP.c1Nueva();const P=CAMP.P;P.c1.p=10;CAMP.c1Russo();CAMP.c1Lujan();P.dia=14;P.stats.peleas=11;P.cm.h1=P.cm.h2=P.cm.h3=1;CAMP.guardar();await HORDA.irA('cuartel');P.loop={n:1,dia:14,dem:'Mammon'};P.fuera=false;CAMP.guardar();CAMP.abrir()})()&&0"
+        LLEGA="(async()=>{CAMP.c1Nueva();const P=CAMP.P;P.c1.p=10;CAMP.c1Russo();P.dia=14;P.stats.peleas=11;P.cm.h1=P.cm.h2=P.cm.h3=1;CAMP.guardar();await HORDA.irA('cuartel');P.loop={n:1,dia:14,dem:'Mammon'};P.fuera=false;CAMP.guardar();CAMP.abrir()})()&&0"
         for l,W,H,k in (('es',1280,720,{}),('en',844,390,dict(device_scale_factor=2,is_mobile=True,has_touch=True)),('es',1024,768,{})):
             c,g=await pag(l,W,H,**k);ev=g.evaluate;await ev(STUB);await ev(LLEGA);await hasta(g,"!!document.querySelector('#camp [data-a=otroMapa]')")
             tx=await ev("document.querySelector('#camp .caja').innerText");chk(f'{l} {W}: MAMMON CAYÓ ya no anuncia el mapa 2',('MAMMON CAYÓ' if l=='es' else 'MAMMON HAS FALLEN') in tx and '2/5' not in tx,tx[:200])
             await ev("document.querySelector('#camp [data-a=otroMapa]').click()");await hasta(g,"!!document.querySelector('#camp .dmF')");await g.wait_for_timeout(1500)
             r=await ev("({c:__c,fin:CAMP.P.fin,mapa:CAMP.P.mapa.n,t:document.querySelector('#camp .dmF').innerText,g:[...document.querySelectorAll('.dmG b')].map(e=>e.textContent),f:[...document.querySelectorAll('.dmG i')].map(e=>getComputedStyle(e).backgroundImage.split('/').pop())})")
             chk(f'{l} {W}: después del sueño sale el FIN DE LA DEMO y no se abre el mapa 2',r['c'][-1:]==['comic-abaddon 1'] and r['fin']=='demo' and r['mapa']==1 and ('FIN DE LA DEMO' if l=='es' else 'END OF THE DEMO') in r['t'],r)
-            chk(f'{l} {W}: salen los cuatro, y Luján (que no pelea) no',r['g']==(['Sánchez','Miller','El Viejo','Russo'] if l=='es' else ['Sánchez','Miller','The Old Man','Russo']) and all('.' in f for f in r['f']),[r['g'],r['f']])
+            chk(f'{l} {W}: salen los cuatro',r['g']==(['Sánchez','Miller','El Viejo','Russo'] if l=='es' else ['Sánchez','Miller','The Old Man','Russo']) and all('.' in f for f in r['f']),[r['g'],r['f']])
             chk(f'{l} {W}: días y peleas, sin caídos',('14' in r['t'] and '11' in r['t'] and ('días de 30' if l=='es' else 'days of 30') in r['t']) and not any(q in r['t'].lower() for q in ('caídos','fallen:','soldiers fallen')),r['t'])
             f=await ev("""(()=>{const W=innerWidth,H=innerHeight,o=[];document.querySelectorAll('.dmF h2,.dmF p,.dmF figure,.dmF .dmN span,.dmF button').forEach(e=>{const q=e.getBoundingClientRect();if(q.left<0||q.top<0||q.right>W+.5||q.bottom>H+.5)o.push([e.textContent.slice(0,20),q.left,q.top,q.right,q.bottom].join())});document.querySelectorAll('.dmG b,.dmG small').forEach(e=>{if(e.scrollWidth>e.clientWidth+2)o.push('se sale '+e.textContent)});return o})()""")
             chk(f'{l} {W}: todo cabe en la pantalla',f==[],f)

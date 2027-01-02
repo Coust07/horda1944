@@ -1,6 +1,7 @@
 # t448 · v0.99.173 · CAPÍTULO 1: el inicio nuevo y el mapa 1 con la historia (paquete de Raúl del 27-dic).
-# Sin pantalla de héroes; prólogo sin montaje; la emboscada es el tutorial; cómics del principio en orden; primera salida con tres; Russo; nadie del grupo muere
-# en el mapa 1; sin reclutas; sin infección de la tropa; fogata y frases de Russo; Luján en el puesto de socorro; la sala de radio ya no está; Abaddon al abrir el mapa 2.
+# Sin pantalla de héroes; la emboscada es el tutorial; cómics del principio en orden; primera salida con tres; Russo; nadie del grupo muere
+# en el mapa 1; sin reclutas; sin infección de la tropa; fogata y frases de Russo; la enfermería; la sala de radio ya no está; Abaddon al abrir el mapa 2.
+# v0.99.218: cada cómic espera a lo que hace el jugador (eso lo prueba a fondo t487) y Luján ya no está: atiende Russo.
 # Los cómics y el prólogo se cambian por páginas de mentira que avisan igual (comic-fin, prologo-pelea, prologo-fin): aquí se prueba el juego, no los cómics.
 # Corre contra :8766 (o el puerto que se le pase).
 import asyncio,sys,json
@@ -45,33 +46,36 @@ async def main():
         # --- 1. JUGAR: sin héroes; el prólogo sin montaje; la emboscada es el tutorial ---
         await g.click('#mJugar');chk('JUGAR abre la pelea de la emboscada (el tutorial)',await hasta("typeof DADOS!=='undefined'&&!!(DADOS.D&&DADOS.D.u&&DADOS.D.u.length)"));await w(900)
         chk('no pasa por la pantalla de héroes ni por «Elige la campaña»',await ev("!document.getElementById('heroes')&&!document.getElementById('elige').classList.contains('on')"))
-        s0=await ev("STUBS[0]||''");chk('el prólogo se abre con Sánchez y sin el montaje (mont=0)','h=fusilero' in s0 and 'mont=0' in s0 and 'juego=1' in s0,s0)
+        s0=await ev("STUBS[0]||''");chk('el prólogo se abre con Sánchez y completo, con su montaje','h=fusilero' in s0 and 'mont=' not in s0 and 'juego=1' in s0,s0)
         t=await ev("({U:DADOS.D.u.map(u=>u.nom),Z:DADOS.D.z.map(z=>z.f.n),ret:!!document.querySelector('[data-dd=\"retira\"]'),tu:(document.querySelector('.ddTu b')||{}).textContent||'',inm:DADOS.D.u.map(u=>u.h.inm||0),p:CAMP.P.c1.p,plan:CAMP.P.plantel.map(s=>s.nom)})")
         chk('tutorial: Sánchez y Miller contra dos rezagados',len(t['U'])==2 and 'Miller' in t['U'][1] and t['Z']==['Rezagado','Rezagado'],t)
         chk('tutorial: sin bandera de retirada y el consejo lo dice Miller',not t['ret'] and t['tu']=='MILLER TE DICE',t)
         chk('la partida nace con tres: Sánchez, Miller y El Viejo',t['plan']==['Thomas Miller','El Viejo'] and t['p']==0,t)
         hp=await ev("[CAMP.P.salud,CAMP.P.plantel[0].hp]");await ev("DADOS.D.u.forEach(u=>u.hp=1);DADOS.finCamp('gana')")
-        chk('los cómics del principio corren solos hasta la primera salida',await hasta("CAMP.P&&CAMP.P.c1&&CAMP.P.c1.p>=5"),await ev("CAMP.P.c1"));await w(1500)
+        chk('después del prólogo sale La llegada y la partida queda en la primera noche',await hasta("CAMP.P&&CAMP.P.c1&&CAMP.P.c1.p===1&&!document.querySelector('#comicF')"),await ev("CAMP.P.c1"));await w(1500)
+        await ev("HORDA.irA('fogata')&&0");await hasta("document.getElementById('fogata').classList.contains('on')");await w(1300);await ev("document.querySelector('#fogata .sentarse').click()");await hasta("CAMP.P.c1.p===2&&!document.querySelector('#comicF')");await w(900)
+        await ev("document.querySelector('#fogata .dormir').click()");chk('te sientas, duermes y amanece',await hasta("CAMP.P.c1.p===3&&!!document.querySelector('#camp.on .cParte')",25000),await ev("CAMP.P.c1"))
+        e=await ev("({p:CAMP.P.c1.p,dia:CAMP.P.dia,h1:!!CAMP.P.cm.h1,pancho:CAMP.cmPancho(),obl:CAMP.cmObliga(),fase:CAMP.fase,mazo:CAMP.P.mazo.length,nota:(CAMP.P.nota||[]).join(' ')+document.getElementById('camp').textContent,cama:CAMP.hayCama(),col1:CAMP.P.mapa.E.filter(e=>e[0]==='ini').map(e=>CAMP.P.mapa.N.find(n=>n.id===e[1]).t),tipos:[...new Set(CAMP.P.mapa.N.map(n=>n.t))]})")
+        await ev("document.querySelector('#camp [data-a=\"parteOk\"]').click()");await w(900);await ev("document.querySelector('#irBatalla').click()");chk('abres la puerta: la primera salida',await hasta("CAMP.P.c1.p===5&&!document.querySelector('#comicF')&&CAMP.fase==='mapa'"),await ev("[CAMP.P.c1,CAMP.fase]"));await w(700)
         st=await ev("STUBS.slice()");esp=['prologo-sigue','comic-inicio?juego=1&hoja=1&l=es','comic-inicio?juego=1&hoja=2&l=es','comic-mapa1?juego=1&hoja=1&l=es&miller=1&viejo=1','comic-inicio?juego=1&hoja=3&l=es']
         chk('orden: sigue el prólogo, La llegada, La primera fogata, el sueño y La bengala',st[1:6]==esp,st)
-        chk('después de La bengala va el montaje solo (título y DÍA 1)',len(st)==7 and 'mont=solo' in st[6],st[6:])
+        chk('y después de La bengala ya no va otro montaje: sales al mapa',len(st)==6,st[6:])
         chk('el tutorial no toca la partida (la vida queda igual)',await ev("[CAMP.P.salud,CAMP.P.plantel[0].hp]")==hp)
-        e=await ev("({p:CAMP.P.c1.p,dia:CAMP.P.dia,h1:!!CAMP.P.cm.h1,pancho:CAMP.cmPancho(),obl:CAMP.cmObliga(),fase:CAMP.fase,mazo:CAMP.P.mazo.length,nota:(CAMP.P.nota||[]).join(' '),cama:CAMP.hayCama(),col1:CAMP.P.mapa.E.filter(e=>e[0]==='ini').map(e=>CAMP.P.mapa.N.find(n=>n.id===e[1]).t),tipos:[...new Set(CAMP.P.mapa.N.map(n=>n.t))]})")
-        chk('día 1 en el búnker, ya con el sueño visto: la carta dice «Pancho» y no obliga a descansar',e['p']==5 and e['dia']==1 and e['h1'] and e['pancho'] and not e['obl'] and e['fase']=='bunker',e)
-        chk('la baraja de tres trae 16 cartas y el parte habla de la bengala',e['mazo']==16 and 'bengala' in e['nota'],e)
+        chk('día 1 en el búnker, ya con el sueño visto: la carta dice «Pancho» y no obliga a descansar',e['p']==3 and e['dia']==1 and e['h1'] and e['pancho'] and not e['obl'] and e['fase']=='bunker',e)
+        chk('la baraja de tres trae 16 cartas y el parte dice que ya se puede abrir la puerta',e['mazo']==16 and 'La puerta ya se puede abrir' in e['nota'],e)
         chk('la primera casilla de los cuatro caminos es pelea',e['col1']==['combate']*4,e['col1'])
         chk('en esta campaña no llegan reclutas; el mapa no trae rescates ni refugios',not e['cama'] and 'rescate' not in e['tipos'] and 'refugio' not in e['tipos'] and 'socorro' in e['tipos'],e['tipos'])
-        chk('la sala de radio ya no está en el búnker',await ev("HORDA.irA('salaRadio').then(()=>!document.getElementById('salaRadio').classList.contains('on'))"))
+        await ev("CAMP.noSalir()");await w(1200);chk('la sala de radio ya no está en el búnker',await ev("HORDA.irA('salaRadio').then(()=>!document.getElementById('salaRadio').classList.contains('on'))"))
         # --- 2. la primera salida, con tres ---
         r=await ev(GANA%'[]');chk('salen tres a la primera pelea',len(r)==2 and await ev("CAMP.P.c1.p")==6,r);await premio()
-        chk('al ganarla: El rescate, Ya somos cuatro y Necesitamos salir',await hasta("CAMP.P.c1.p>=10"),await ev("CAMP.P.c1"));await w(1500)
-        st=await ev("STUBS.slice(7)");chk('las tres hojas salen en orden',st==['comic-inicio?juego=1&hoja=%d&l=es'%h for h in (4,5,6)],st)
+        chk('al ganarla: El rescate, y vuelven al búnker',await hasta("CAMP.P.c1.p===7&&!document.querySelector('#comicF')"),await ev("CAMP.P.c1"));await w(1500)
+        st=await ev("STUBS.slice(6)");chk('solo esa hoja: las otras dos esperan',st==['comic-inicio?juego=1&hoja=4&l=es'],st)
         e=await ev("(()=>{const P=CAMP.P,s=P.plantel.find(x=>x.nom==='Eddie Russo');return {s:s&&{cl:s.cl,fot:s.fot,ini:s.ini,va:P.van.includes(s.id),foto:CAMP.fotoS?CAMP.fotoS(s):'',dd:CAMP.ddSold(s).inm,img:CAMP.ddSold(s).img,fam:CAMP.ddSold(s).n},dia:P.dia,fase:CAMP.fase,mazo:P.mazo.length,nota:P.nota.join(' '),n:P.plantel.length}})()")
         chk('Russo se une: practicante (Sanitario), con su retrato, y sale con el pelotón',bool(e['s']) and e['s']['cl']=='practicante' and e['s']['fot']=='h-medico.jpg' and e['s']['va'] and e['s']['img']=='h-medico.jpg' and e['s']['fam']=='Luján',e)
         chk('vuelven al búnker con él: día 2, ya son cuatro, 22 cartas',e['dia']==2 and e['fase']=='bunker' and e['n']==3 and e['mazo']==22 and 'Russo' in e['nota'],e)
         # --- 3. nadie del grupo muere en el mapa 1 ---
         chk('en el mapa 1 su ficha va marcada para no morir',e['s']['dd']==1 and await ev("CAMP.P.plantel.every(s=>CAMP.ddSold(s).inm===1)"))
-        await ev("CAMP.T.cmFr=0;CAMP.P.plantel.forEach(s=>s.car=null);0");await ev(GANA%"['Thomas Miller','Eddie Russo']");await w(500)
+        await ev("CAMP.P.c1.p=10;CAMP.T.cmFr=0;CAMP.P.plantel.forEach(s=>s.car=null);0");await ev(GANA%"['Thomas Miller','Eddie Russo']");await w(500)
         chk('aunque la pelea los dé por muertos, Miller y Russo siguen vivos con 1 de vida',await ev("CAMP.P.plantel.filter(s=>!s.caido).length")==3 and await ev("CAMP.P.plantel.find(s=>s.nom==='Thomas Miller').hp")==1,await ev("CAMP.P.plantel.map(s=>[s.nom,s.caido,s.hp])"))
         chk('la infección de la tropa ya no existe: nadie la trae después de pelear',await ev("CAMP.P.plantel.every(s=>!s.inf)"),await ev("CAMP.P.plantel.map(s=>s.inf)"))
         await premio();inf0=await ev("CAMP.P.inf");await ev("CAMP.regresar(false)");await w(700)
@@ -88,13 +92,12 @@ async def main():
         chk('las frases sueltas también las dice Russo',sorted(fr)==['w-vuelve','x-vuelve','y-vuelve'],fr)
         fe=await ev("(async()=>{const P=CAMP.P;P.cs={};const R=[];for(let i=0;i<4;i++){P.csD=0;CAMP.T.cmFr=1;CAMP.cmEntre();await new Promise(r=>setTimeout(r,40));R.push(Object.keys(P.cs).length)}CAMP.T.cmFr=0;return {n:R,k:Object.keys(P.cs).filter(k=>/^e[34]/.test(k)).length,q:[CAMP.cmQuien('e3-rus-b'),CAMP.cmQuien('e4-mil'),CAMP.cmQuien('e3-vie'),CAMP.cmQuien('e1a')]}})()")
         chk('las pláticas entre dos: cada línea con su dueño (Russo, Miller, El Viejo)',fe['q'][:3]==['russo','miller','viejo'] and fe['q'][3] in ('miller','viejo') and fe['k']==8,fe)
-        # --- 5. Luján ---
-        await ev("HORDA.irA('salaEnf')&&0");await w(1400);tx=await ev("document.getElementById('camp').textContent");chk('sin Luján la enfermería avisa dónde buscarlo','puesto de socorro' in tx and 'tocar la puerta' not in tx,tx[:400])
+        # --- 5. la enfermería (v0.99.218: Luján ya no está; atiende Russo) ---
         await ev("HORDA.irA('cuartel')&&0");await w(900)
-        lj=await ev("(async()=>{const P=CAMP.P,n=P.mapa.N.find(x=>x.t==='socorro');P.fuera=true;P.pos=P.mapa.E.find(e=>e[1]===n.id)[0];P.hoy=0;CAMP.abrir();await CAMP.irA(n.id);await new Promise(r=>setTimeout(r,600));const s=P.plantel.find(x=>x.nom==='Luján');return {s:s&&{cl:s.cl,ini:s.ini},tx:(CAMP.modal&&CAMP.modal.x)||'',staff:!!CAMP.camStaff(),cir:CAMP.cirDe()&&CAMP.cirDe().nom,van:s&&P.van.includes(s.id)}})()")
-        chk('Luján está en el puesto de socorro del mapa 1 y se va al búnker (no pelea)',bool(lj['s']) and lj['s']['cl']=='camillero' and 'Luján' in lj['tx'] and lj['staff'] and lj['cir']=='Luján' and not lj['van'],lj)
+        lj=await ev("(async()=>{const P=CAMP.P,n=P.mapa.N.find(x=>x.t==='socorro');P.fuera=true;P.pos=P.mapa.E.find(e=>e[1]===n.id)[0];P.hoy=0;CAMP.abrir();await CAMP.irA(n.id);await new Promise(r=>setTimeout(r,600));return {n:P.plantel.map(s=>s.nom),tx:(CAMP.modal&&CAMP.modal.x)||'',st:CAMP.camStaff()&&CAMP.camStaff().nom,cir:CAMP.cirDe()&&CAMP.cirDe().nom}})()")
+        chk('en el puesto de socorro solo se cura: nadie se une ahí',lj['n']==['Thomas Miller','El Viejo','Eddie Russo'] and 'Luján' not in lj['tx'] and lj['st']=='Eddie Russo' and lj['cir']=='Eddie Russo',lj)
         await ev("(document.querySelector('#camp [data-a=\"okm\"]')||{click(){}}).click();CAMP.regresar(false)");await w(700);await ev("(document.querySelector('#camp [data-a=\"parteOk\"]')||{click(){}}).click();HORDA.irA('salaEnf')&&0");await w(1500)
-        tx=await ev("document.getElementById('camp').textContent");chk('en la enfermería Luján cura y cambia pasivas',('Luján' in tx) and ('CAMBIAR PASIVA' in tx),tx[:500])
+        tx=await ev("document.getElementById('camp').textContent");chk('en la enfermería Russo cura y cambia pasivas',('Russo' in tx) and ('CAMBIAR PASIVA' in tx) and 'Luján' not in tx,tx[:500])
         await ev("document.querySelector('#camp [data-a=\"cuPas\"]').click()");await w(400);await ev("document.querySelector('#camp [data-a=\"cuPasS\"]').click()");await w(400)
         pz=await ev("({az:!!document.querySelector('#camp [data-a=\"cuPasA\"]'),el:document.querySelectorAll('#camp [data-a=\"cuPasE\"]').length,tx:document.getElementById('camp').textContent})")
         chk('la pasiva solo se cambia al azar, y cuesta más con cada cambio al mismo soldado',pz['az'] and pz['el']==0 and 'al azar' in pz['tx'] and await ev("(()=>{const s=CAMP.P.plantel[0];const a=CAMP.pasCosto(s,0);s.pasCamb=(s.pasCamb||0)+1;const b=CAMP.pasCosto(s,0);s.pasCamb--;return b>a})()"),pz['tx'][:300])
@@ -104,8 +107,8 @@ async def main():
         chk('en el mapa 2 ya pueden morir',await ev("CAMP.P.plantel.every(s=>!CAMP.ddSold(s)||CAMP.ddSold(s).inm===0)"))
         # --- 7. si se cierra a medias, sigue donde iba ---
         await ev("(()=>{const P=CAMP.P;P.c1.p=7;P.fuera=false;P.loop=null;CAMP.guardar&&CAMP.guardar();localStorage.setItem('nmd1944_campana_nv',JSON.stringify(P))})()")
-        await g.reload(wait_until='load');await w(1500);n0=await ev("STUBS.length");await ev("document.getElementById('intro')&&document.getElementById('intro').classList.remove('on');document.getElementById('mSeguir').click()")
-        chk('SEGUIR retoma las hojas pendientes',await hasta("CAMP.P&&CAMP.P.c1&&CAMP.P.c1.p===10",9000) and (await ev("STUBS.slice()"))==['comic-inicio?juego=1&hoja=5&l=es','comic-inicio?juego=1&hoja=6&l=es'],await ev("STUBS.slice()"))
+        await g.reload(wait_until='load');await w(1500);await ev("document.getElementById('intro')&&document.getElementById('intro').classList.remove('on');document.getElementById('mSeguir').click()");await w(4500)
+        chk('CONTINUAR te deja en el búnker, sin cómics encima, con la fogata esperando',await ev("CAMP.P.c1.p===7&&STUBS.length===0&&!!CAMP.fogQuien()&&CAMP.fogQuien().f==='russo'"),await ev("[CAMP.P.c1,STUBS.slice()]"))
         await g.screenshot(path='/tmp/t448-fin.png');chk('sin errores',not E,E);await b.close()
     print('\n%d bien, %d mal'%(len(OK),len(MAL)));return len(MAL)
 sys.exit(1 if asyncio.run(main()) else 0)

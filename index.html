@@ -30,7 +30,7 @@ body.uni #cReini,body.uni #cHoja,body.uni #amuletos,body.uni #amuTip{display:non
 #irPel span{display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 12px;background:rgba(14,11,9,.88);border:1px solid #6d6038;border-radius:3px;transform:rotate(1.5deg);box-shadow:0 4px 12px rgba(0,0,0,.6);white-space:nowrap;position:relative}
 #irPel b{font:400 12px 'Allerta Stencil',Oswald,sans-serif;letter-spacing:.14em}#irPel small{font:400 11px 'Courier Prime',monospace;color:#cbbf9f}#irPel small.poco{color:#ffb35c}
 #irPel em{position:absolute;right:-9px;top:-11px;min-width:20px;height:20px;border-radius:10px;background:#c4301c;color:#fff;font:700 13px/20px Oswald,sans-serif;text-align:center;font-style:normal;box-shadow:0 2px 6px rgba(0,0,0,.6)}
-#irPel:hover span,#irDesc:hover{border-color:#d9b45a}#irDesc{position:absolute;z-index:1;display:none;flex-direction:column;align-items:center;gap:1px;padding:6px 14px;background:rgba(14,11,9,.88);border:1px solid #6d6038;border-radius:3px;color:#EDE3CF;cursor:pointer;transform:translate(-50%,-50%) rotate(-1.2deg);box-shadow:0 4px 12px rgba(0,0,0,.6);white-space:nowrap;-webkit-tap-highlight-color:transparent}body.uni #irDesc{display:flex}#irPel span{flex:none}#irDesc b{font:400 12px 'Allerta Stencil',Oswald,sans-serif;letter-spacing:.14em}#irDesc small{font:400 11px 'Courier Prime',monospace;color:#cbbf9f}#irDesc.urge{border-color:#d23a26}#irDesc.urge small{color:#ffb6a8}#irPel.suelto{height:auto!important}#irFog{position:absolute;z-index:2;display:none;align-items:center;gap:9px;padding:5px 14px 5px 6px;background:rgba(24,13,7,.94);border:1px solid #c9701f;border-radius:3px;color:#EDE3CF;cursor:pointer;text-align:left;white-space:nowrap;box-shadow:0 0 22px rgba(255,140,40,.32),0 4px 12px rgba(0,0,0,.6);-webkit-tap-highlight-color:transparent}body.uni #irFog.on{display:flex}#irFog i{flex:none;width:38px;height:38px;border-radius:50%;background:#222 center 18%/cover;border:2px solid #c9701f}#irFog span{display:flex;flex-direction:column}#irFog b{font:400 12px 'Allerta Stencil',Oswald,sans-serif;letter-spacing:.14em;color:#f0b46a}#irFog small{font:400 12px 'Courier Prime',monospace;color:#EDE3CF}#irFog:hover{border-color:#ffb060}body.uni .camp .dormir{display:none!important}#salaRadio.fdoYa{background-image:url(fondo-radio.png)}#salaEnf.fdoYa{background-image:url(fondo-enfermeria.png)}#salaHom.fdoYa{background-image:url(fondo-homenaje.png)}
+#irPel:hover span,#irDesc:hover{border-color:#d9b45a}#irDesc{position:absolute;z-index:1;display:none;flex-direction:column;align-items:center;gap:1px;padding:6px 14px;background:rgba(14,11,9,.88);border:1px solid #6d6038;border-radius:3px;color:#EDE3CF;cursor:pointer;transform:translate(-50%,-50%) rotate(-1.2deg);box-shadow:0 4px 12px rgba(0,0,0,.6);white-space:nowrap;-webkit-tap-highlight-color:transparent}body.uni #irDesc{display:flex}#irPel span{flex:none}#irDesc b{font:400 12px 'Allerta Stencil',Oswald,sans-serif;letter-spacing:.14em}#irDesc small{font:400 11px 'Courier Prime',monospace;color:#cbbf9f}#irDesc.urge{border-color:#d23a26}#irDesc.urge small{color:#ffb6a8}#irPel.suelto{height:auto!important}#irFog{position:absolute;z-index:2;display:none;align-items:center;gap:9px;padding:5px 14px 5px 6px;background:rgba(24,13,7,.94);border:1px solid #c9701f;border-radius:3px;color:#EDE3CF;cursor:pointer;text-align:left;white-space:nowrap;box-shadow:0 0 22px rgba(255,140,40,.32),0 4px 12px rgba(0,0,0,.6);-webkit-tap-highlight-color:transparent}body.uni #irFog.on{display:flex}#irFog i{flex:none;width:38px;height:38px;border-radius:50%;background:#222 center 18%/cover;border:2px solid #c9701f}#irFog span{display:flex;flex-direction:column}#irFog b{font:400 12px 'Allerta Stencil',Oswald,sans-serif;letter-spacing:.14em;color:#f0b46a}#irFog small{font:400 12px 'Courier Prime',monospace;color:#EDE3CF}#irFog:hover{border-color:#ffb060}body.uni .camp .dormir{display:none!important}body.uni #fogata.c1d .dormir{display:block!important;left:50%;right:auto;transform:translateX(-50%);bottom:calc(max(18px,env(safe-area-inset-bottom)) + 50px);background:#641812;border-color:#a8442f;white-space:nowrap}.cel body.uni #fogata.c1d .dormir,body.uni.cel #fogata.c1d .dormir{bottom:calc(max(8px,env(safe-area-inset-bottom)) + 34px)}#salaRadio.fdoYa{background-image:url(fondo-radio.png)}#salaEnf.fdoYa{background-image:url(fondo-enfermeria.png)}#salaHom.fdoYa{background-image:url(fondo-homenaje.png)}
 </style>
 </head>
 <body>
@@ -3688,14 +3688,17 @@ let pantallaAct='menu';
 const musDePantalla=()=>pantallaAct==='mesa'||pantallaAct==='fogata'||pantallaAct==='juego'?'cuartel':pantallaAct;
 const musJefe=n=>/^(jefe|dem-)/.test(n||'');
 const musBase=()=>J.ecl&&J.ecl.entro&&eclActivo()?'eclipse':'batalla'; // música de combate cuando no hay jefe: durante el Eclipse, su ambiente
+let CMC=0,cmcPide=0,cmcCal=0;
+const cmcAbre=()=>{CMC++;if(musAct){fundirMus(musAct,1.2);musAct=null}ambFuego(0);try{if(vozActual)vozActual.pause()}catch(e){}radioCallar()},
+ cmcCierra=ms=>setTimeout(()=>{CMC=Math.max(0,CMC-1);if(CMC)return;const p=cmcPide||musQuiere==='cuartel';cmcPide=0;try{if(p)sonarMus(musQuiere);if(LUGARES.includes(pantallaAct))ambCamp(pantallaAct)}catch(e){}if(cmcCal){if(pantallaAct==='cuartel')setTimeout(()=>{cmcCal=0;calArrancar()},420);else cmcCal=0}},ms||0);
 function sonarMus(n){
- musQuiere=n;
+ musQuiere=n;if(CMC){cmcPide=1;return}
  if(n==='cuartel'&&radio&&musica&&sonido&&heroe&&!RAD.sin){if(musAct){fundirMus(musAct);musAct=null}radioSonar();return}
  radioCallar();
  if(!n||!musica||!sonido){if(musAct){fundirMus(musAct);musAct=null}return}
  if(musAct&&musAct.n===n&&!MUS_UNA[n])return;
  try{musCtx()}catch(e){return}
- cargarMus(n).then(buf=>{if(musQuiere!==n||!musica||!sonido)return;const viejo=musAct;musAct=tocarMus(n,buf);fundirMus(viejo,MUS_UNA[n]?.4:1.2)}).catch(()=>{if((n==='payaso'||n==='entidad'||/^(jefe-|dem-)/.test(n))&&musQuiere===n)sonarMus('jefe');else if(n==='eclipse'&&musQuiere===n)sonarMus('batalla')});
+ cargarMus(n).then(buf=>{if(musQuiere!==n||!musica||!sonido)return;if(CMC){cmcPide=1;return}const viejo=musAct;musAct=tocarMus(n,buf);fundirMus(viejo,MUS_UNA[n]?.4:1.2)}).catch(()=>{if((n==='payaso'||n==='entidad'||/^(jefe-|dem-)/.test(n))&&musQuiere===n)sonarMus('jefe');else if(n==='eclipse'&&musQuiere===n)sonarMus('batalla')});
 }
 // la música baja un poco mientras suenan disparos, zombis y voces
 function agachar(nivel=.6,seg=.5){if(!musDuck)return;const t=ac.currentTime,g=musDuck.gain;
@@ -4127,6 +4130,7 @@ function uniBotones(){if(!uniOn())return;uniNoche();const b=$('irBatalla'),t=$('
  b.querySelector('span').innerHTML=dual('LA PUERTA','THE DOOR');const I=CAMP.mesaInfo&&CAMP.mesaInfo(),q=$('irPel');b.querySelector('small').innerHTML=I&&I.mapas>1?dual('Salir al mapa '+I.mapa,'Out to map '+I.mapa):dual('Salir al mapa','Out to the map');
  if(q)q.innerHTML=`<span><b>${dual('PELOTÓN','PLATOON')}</b><small class="${I&&(I.faltan||I.mal)?'poco':''}">${I?dual('Salen','Going')+' '+I.van+'/'+I.max+(I.mal?' · '+I.mal+' '+dual('al rojo','in the red'):''):''}</small>${I&&(I.toca||I.arma)?`<em>${I.toca?'!':'▲'}</em>`:''}</span>`;
  {const d=$('irDesc');if(d){d.classList.toggle('urge',infec>=INF_MAX-1);d.innerHTML=`<b>${dual('DESCANSAR','REST')}</b><small>${dual('1 día · baja la infección','1 day · infection drops')}</small>`}}
+ if(c1Noche()){b.querySelector('small').innerHTML=dual('Se abre al amanecer','Opens at dawn');const d=$('irDesc');if(d)d.innerHTML=`<b>${dual('DORMIR','SLEEP')}</b><small>${dual('hasta el amanecer','until dawn')}</small>`}
  t.querySelector('span').innerHTML=dual('INTENDENTE','QUARTERMASTER');t.querySelector('small').innerHTML=dual('Armas, cartas y raciones','Weapons, cards and rations')}
 function pantalla(id){
  // telón negro corto entre pantallas
@@ -4146,7 +4150,7 @@ function pantalla(id){
  },280));
 }
 // el parte del día sale encima de la mesa, cuando acaba de caer la hoja del calendario
-function parteVe(){if(!uniOn()||pantallaAct!=='cuartel'||!CAMP.parteHay||!CAMP.parteHay())return;const g=$('calG');if(g&&g.classList.contains('on'))return setTimeout(parteVe,260);if(document.getElementById('camp').classList.contains('on'))return;CAMP.abrirParte()}
+function parteVe(){if(!uniOn()||pantallaAct!=='cuartel'||!CAMP.parteHay||!CAMP.parteHay())return;const g=$('calG');if(CMC||cmcCal||g&&g.classList.contains('on'))return setTimeout(parteVe,260);if(document.getElementById('camp').classList.contains('on'))return;CAMP.abrirParte()}
 // un corte a negro y lo que haya que hacer mientras no se ve
 function corte(f){const t=$('telon');t.style.zIndex=5600;t.classList.add('on');return new Promise(r=>setTimeout(()=>{try{f()}finally{setTimeout(()=>{t.classList.remove('on');r()},90)}},290))}
 async function irA(id){if(campYendo||!LUGARES.includes(id))return;campYendo=1;try{await pantalla(id)}finally{campYendo=0}}
@@ -4199,25 +4203,26 @@ const camp=()=>J.camp||(J.camp={noche:0,cigs:0,manga:0});
 const CAL_D1=Date.UTC(1944,5,18),CAL_ROJO=30,
  CAL_MES=[['ENERO','JANUARY'],['FEBRERO','FEBRUARY'],['MARZO','MARCH'],['ABRIL','APRIL'],['MAYO','MAY'],['JUNIO','JUNE'],['JULIO','JULY'],['AGOSTO','AUGUST'],['SEPTIEMBRE','SEPTEMBER'],['OCTUBRE','OCTOBER'],['NOVIEMBRE','NOVEMBER'],['DICIEMBRE','DECEMBER']],
  CAL_SEM=[['DOMINGO','SUNDAY'],['LUNES','MONDAY'],['MARTES','TUESDAY'],['MIÉRCOLES','WEDNESDAY'],['JUEVES','THURSDAY'],['VIERNES','FRIDAY'],['SÁBADO','SATURDAY']];
-function calFecha(d){const f=new Date(CAL_D1+(Math.max(1,d)-1)*864e5),L=LANG==='es'?0:1,cuenta=modo==='normal';
+function calFecha(d){const f=new Date(CAL_D1+(Math.max(0,d)-1)*864e5),L=LANG==='es'?0:1,cuenta=modo==='normal';
  return{n:f.getUTCDate(),mes:CAL_MES[f.getUTCMonth()][L],sem:CAL_SEM[f.getUTCDay()][L],rojo:cuenta&&d===CAL_ROJO,faltan:cuenta&&d<CAL_ROJO?CAL_ROJO-d:null}}
-function calPintar(){const f=calFecha(dia);document.querySelectorAll('.calMini').forEach(e=>{e.querySelector('.calN').textContent=f.n;e.querySelector('.calM').textContent=f.mes.slice(0,3);e.classList.toggle('rojo',f.rojo);
+function calPintar(){const f=calFecha(c1Noche()?0:dia);document.querySelectorAll('.calMini').forEach(e=>{e.querySelector('.calN').textContent=f.n;e.querySelector('.calM').textContent=f.mes.slice(0,3);e.classList.toggle('rojo',f.rojo);
  e.title=`${f.sem} ${f.n} ${f.mes} 1944`})}
 function calHoja(d){const f=calFecha(d);
  const nota=f.rojo?dual('¡EL RESCATE!','RESCUE!'):f.faltan?(f.faltan===1?dual('Mañana…','Tomorrow…'):dual(`Faltan ${f.faltan} días`,`${f.faltan} days left`)):'';
  return `<img src="calendario.webp" alt=""><div class="pg"><div class="mes">${f.mes} · 1944</div><div class="num">${f.n}${f.rojo?'<i class="circ"></i>':''}</div><div class="sem">${f.sem}</div>${nota?`<div class="nota">${nota}</div>`:''}</div>`}
 let calT=[];
 function calCerrar(){const g=$('calG');if(!g)return;calT.forEach(clearTimeout);calT=[];g.classList.remove('ver');setTimeout(()=>{if(!g.classList.contains('ver'))g.classList.remove('on')},360)}
+const c1Noche=()=>!!(window.CAMP&&CAMP.c1Noche&&CAMP.c1Noche());   // la primera noche en el búnker: sábado 17, antes del día 1
 function calMostrar(d,antes){let g=$('calG');if(!g){g=document.createElement('div');g.id='calG';g.onclick=calCerrar;document.body.appendChild(g)}
  calT.forEach(clearTimeout);calT=[];
- g.innerHTML=`<div class="cg"><div class="base${antes?'':' cae'}">${calHoja(d)}</div>${antes?`<div class="hoja">${calHoja(antes)}</div>`:''}</div>`;
+ g.innerHTML=`<div class="cg"><div class="base${antes!=null?'':' cae'}">${calHoja(d)}</div>${antes!=null?`<div class="hoja">${calHoja(antes)}</div>`:''}</div>`;
  g.classList.add('on');requestAnimationFrame(()=>g.classList.add('ver'));
- if(antes)calT.push(setTimeout(()=>{const h=g.querySelector('.hoja');if(h){h.classList.add('va');sfx('voltear')}},750));
- calT.push(setTimeout(calCerrar,antes?3300:2600))}
+ if(antes!=null)calT.push(setTimeout(()=>{const h=g.querySelector('.hoja');if(h){h.classList.add('va');sfx('voltear')}},750));
+ calT.push(setTimeout(calCerrar,antes!=null?3300:2600))}
 // al llegar al cuartel en un día nuevo: se arranca la hoja (una vez por día; se guarda con la partida)
-function calArrancar(){if(!heroe||!J)return;const c=camp();if(c.calD===dia)return;const antes=c.calD&&c.calD<dia?dia-1:0;c.calD=dia;
+function calArrancar(){if(!heroe||!J)return;if(CMC){cmcCal=1;return}if(c1Noche())return;const c=camp();if(c.calD===dia)return;const antes=c.calD&&c.calD<dia?dia-1:dia===1&&window.CAMP&&CAMP.c1Va&&CAMP.c1Va()?0:null;c.calD=dia;
  if(location.search.includes('prueba')&&!window._cal)return;calMostrar(dia,antes)}
-function calVer(){if(heroe)calMostrar(dia,0)}
+function calVer(){if(heroe)calMostrar(c1Noche()?0:dia,null)}
 // quién anda por el campamento: tu compañero y los soldados del escuadrón
 function campGente(){const g=[];if(companero&&!companero.muerto)g.push({k:'c',img:companero.img,fimg:imgFog(companero),nom:tr(companero.nom).split(' ').pop()});
  escuadron.forEach(s=>g.push({k:'s'+s.id,img:CLASES[s.cls].img,nom:s.nom.split(' ').pop(),am:s.am||0,s}));return g}
@@ -4228,11 +4233,11 @@ function campDia(){const c=camp();if(c.dia===dia)return c;c.dia=dia;if(c.racD!==
  const g=campGente();c.m=g.length&&(window._mesa??Math.random())<.5?azarDe(g).k:null;return c}
 function campNota(el,t){const p=el.querySelector('.campPie');p.textContent=t;p.classList.remove('nueva');void p.offsetWidth;p.classList.add('nueva')}
 function campBarra(id){const el=$(id),c=camp(),noche=!!c.noche&&!uniOn(),comp=companero&&!companero.muerto&&FOG.h[companero.id]?companero:null,am=c.am||0;
- el.querySelector('.campBar').innerHTML=`<span class="lugar">${dual(...LUGAR_N[id])}</span><div class="sum"><span>${noche?dual('NOCHE','NIGHT'):dual('DÍA','DAY')}</span> <b>${noche?Math.max(1,dia-1):dia}</b></div><div class="sum"><span class="lg">${dual('SUMINISTROS','SUPPLIES')}</span><span class="co">${dual('SUM','SUP')}</span> <b class="nSumC">${sum}</b></div><div class="sum"><span>${dual('CIGARROS','SMOKES')}</span> <b class="cg">${c.cigs}</b></div>${c.vino?`<div class="sum"><span>${dual('VINO','WINE')}</span> <b class="cg">${c.vino}</b></div>`:''}${c.manga?`<div class="sum"><span>${dual('EN LA MANGA','UP YOUR SLEEVE')}</span> <b class="cg">${c.manga}</b></div>`:''}${comp&&(c.fn||am)?`<div class="sum amis"><span>${dual('AMISTAD','FRIENDSHIP')}</span> <span class="am"><em style="width:${Math.min(100,am/FOG_MAX*100)}%"></em></span> <b class="cg">${am}/${FOG_MAX}</b></div>`:''}`;}
+ el.querySelector('.campBar').innerHTML=`<span class="lugar">${dual(...LUGAR_N[id])}</span><div class="sum"><span>${noche||c1Noche()?dual('NOCHE','NIGHT'):dual('DÍA','DAY')}</span> <b>${c1Noche()?dual('17 JUN','JUN 17'):noche?Math.max(1,dia-1):dia}</b></div><div class="sum"><span class="lg">${dual('SUMINISTROS','SUPPLIES')}</span><span class="co">${dual('SUM','SUP')}</span> <b class="nSumC">${sum}</b></div><div class="sum"><span>${dual('CIGARROS','SMOKES')}</span> <b class="cg">${c.cigs}</b></div>${c.vino?`<div class="sum"><span>${dual('VINO','WINE')}</span> <b class="cg">${c.vino}</b></div>`:''}${c.manga?`<div class="sum"><span>${dual('EN LA MANGA','UP YOUR SLEEVE')}</span> <b class="cg">${c.manga}</b></div>`:''}${comp&&(c.fn||am)?`<div class="sum amis"><span>${dual('AMISTAD','FRIENDSHIP')}</span> <span class="am"><em style="width:${Math.min(100,am/FOG_MAX*100)}%"></em></span> <b class="cg">${am}/${FOG_MAX}</b></div>`:''}`;}
 function medirCamp(id){
  const el=$(id),c=campDia(),f=cover(2576,1449),capa=el.querySelector('.campCapa'),noche=!!c.noche||(id==='juego'&&uniOn()&&CAMP.lampara&&CAMP.lampara());
  const P=([x,y],mx=56,my=70)=>[Math.min(W-mx,Math.max(mx,f.x+x*f.k)),Math.min(H-my,Math.max(my+24,f.y+y*f.k))];
- el.classList.toggle('noche',noche);
+ el.classList.toggle('noche',noche);el.classList.toggle('c1d',id==='fogata'&&c1Noche()&&!uniQ());   // la primera noche, ya que te sentaste con ellos: el botón de dormir va en medio
  const comp=companero&&!companero.muerto&&FOG.h[companero.id]?companero:null,am=c.am||0;
  campBarra(id);
  el.querySelector('.dormir').textContent=dual('DORMIR HASTA EL AMANECER','SLEEP UNTIL DAWN');
@@ -4316,7 +4321,8 @@ function fogSuma(k,n,ancho){const t=$('fogata').querySelector(`.sent[data-k="${k
  const em=t.querySelector('u em');if(em)em.style.width=Math.min(100,ancho)+'%'}
 let fogHablando=false;
 // 22-dic · las pláticas del mapa 1 de Sánchez (CAM1): momentos con 3 respuestas, sus líneas fijas con voz y un cierre
-async function platicaUni(){const q=uniQ();if(!q||fogHablando)return;fogHablando=true;const K=q.cam===2&&typeof CAM2!=='undefined'?CAM2:CAM1,mesa=q.f==='mesa',c=camp(),el=$('fogata'),F=mesa?null:K.fogata[q.f],R=[],mx=mesa?1:F.pasos.length*2,G=mesa?CAMP.mesaGente():[];let am=0,hecha=false;
+async function c1Sienta(){fogHablando=true;$('fogata').classList.remove('invita');try{await CAMP.c1Fogata()}finally{fogHablando=false}uniNoche();if(pantallaAct==='fogata'){medirCamp('fogata');ambCamp('fogata')}}
+async function platicaUni(){const q=uniQ();if(!q||fogHablando)return;if(q.hist)return c1Sienta();fogHablando=true;const K=q.cam===2&&typeof CAM2!=='undefined'?CAM2:CAM1,mesa=q.f==='mesa',c=camp(),el=$('fogata'),F=mesa?null:K.fogata[q.f],R=[],mx=mesa?1:F.pasos.length*2,G=mesa?CAMP.mesaGente():[];let am=0,hecha=false;
  const yo={k:'yo',img:imgFog(heroe),nom:'Sánchez'},arch=x=>Object.keys(K.t).find(k=>K.t[k][x]),dicho=(p,x,cl)=>{const a=arch(x),t=K.x[x];return fogLinea({...p,src:`voz/${a}.mp3`},'“'+dual(t[1],t[0])+'”',sonido?K.t[a][x]:null,cl)},
  // quién dice cada línea: las s… son de Sánchez; en la mesa, por su archivo (Miller, El Viejo) o por la tabla de la mesa (los demás)
  de=x=>{if(/^s\d+$/.test(x))return yo;if(!mesa)return q;const a=arch(x)||'',f=a.endsWith('miller')?'miller':a.endsWith('viejo')?'viejo':Object.keys(K.mesa.come).find(w=>K.mesa.come[w]===x||K.mesa.pide[w]===x);return G.find(g=>g.f===f)||{...q,nom:''}},
@@ -4450,7 +4456,7 @@ async function irLugar(dir){const i=LUGARES.indexOf(pantallaAct);if(i<0||campYen
 // la noche: fogata encendida y lámpara en la mesa; al dormir (o al salir a pelear) amanece
 function campAnochece(){const c=camp();c.noche=1;['fogata-noche.jpg','juego-noche.jpg'].forEach(u=>{new Image().src=u})}
 function campAmanece(){const c=camp();c.noche=0;c.pend=0;c.trasNoche=1;c.dia=null}
-async function amanecer(){if(campYendo||fogHablando)return;campYendo=1;campAmanece();try{await pantalla('cuartel')}finally{campYendo=0}}
+async function amanecer(){if(campYendo||fogHablando)return;if(c1Noche())return CAMP.c1Dormir();campYendo=1;campAmanece();try{await pantalla('cuartel')}finally{campYendo=0}}
 // la leña de la fogata: solo de noche, fuerte junto al fuego y lejana en la mesa y el cuartel
 let amb=null;
 function ambFuego(v){
@@ -4768,11 +4774,11 @@ async function mjDados(){const M=MJ,c=camp(),nom=M.q.nom.toUpperCase(),tu=M.tira
    if(s===punto){gana=true;pre=dual(`REPITE EL ${punto}`,`MAKES THE ${punto}`);break}if(s===7){gana=false;pre=dual('SIETE ANTES DEL PUNTO','SEVEN OUT');break}}}
  const yo=tu?gana:!gana;mjFin(yo?'gana':'pierde',{b,pre,k:k||(yo?'j_ganas':'j_gana')})}
 // lo que se va a oír en la fogata esta noche: se baja a memoria al llegar (también al cargar una partida de noche)
-function fogPrecarga(){if(uniQ()){const q=uniQ().f;return Promise.all([precargaVoz('voz/cam1-sanchez.mp3'),precargaVoz(`voz/cam1-${q==='miller'||q==='viejo'?q:'soldados'}.mp3`)])}if(!heroe||!J.camp||!J.camp.noche||!companero||companero.muerto)return Promise.resolve();const k=histParte();
+function fogPrecarga(){if(uniQ()){if(uniQ().hist)return Promise.resolve();const q=uniQ().f;return Promise.all([precargaVoz('voz/cam1-sanchez.mp3'),precargaVoz(`voz/cam1-${q==='miller'||q==='viejo'?q:'soldados'}.mp3`)])}if(!heroe||!J.camp||!J.camp.noche||!companero||companero.muerto)return Promise.resolve();const k=histParte();
  return Promise.all([precargaVoz(`voz/fog-${companero.id}.mp3`),escuadron.length?precargaVoz('voz/fog-soldados.mp3'):0,k?precargaVoz(`voz/hist-${companero.id}-${k}.mp3`):0])}
 // antes de empezar a hablar espera a que el audio esté listo (máximo 5 s; si no llega, sigue y la voz entra cuando cargue)
 const fogListo=()=>sonido?Promise.race([fogPrecarga(),dormir(5000)]):Promise.resolve();
-function ambCamp(id){marcarFogata();if(id==='fogata')fogPrecarga();ambFuego(heroe&&J.camp&&J.camp.noche?({fogata:.55,juego:.2,cuartel:.1}[id]||0):0)}
+function ambCamp(id){marcarFogata();if(id==='fogata')fogPrecarga();if(CMC)return;ambFuego(heroe&&J.camp&&J.camp.noche?({fogata:.55,juego:.2,cuartel:.1}[id]||0):0)}
 LUGARES.forEach(id=>{const el=$(id),i=LUGARES.indexOf(id);
  [[-1,'izq','M15 3 4 16l11 13'],[1,'der','M5 3l11 13L5 29']].forEach(([dir,cl,d])=>{const b=document.createElement('button');b.className='flecha '+cl;b.dataset.dir=dir;
   b.innerHTML=`<svg viewBox="0 0 20 32" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg><span></span>`;
@@ -4798,16 +4804,9 @@ $('mProbar').onclick=async()=>{if(await esperaCamp($('mProbar')))CAMP.probar()};
 async function c1Jugar(){
  if(CAMP.hayCamp(1)&&window._elige===undefined){const k=await decidir(dual('¿EMPEZAR DE NUEVO?','START OVER?'),[{k:'si',t:dual('SÍ, EMPEZAR DE NUEVO','YES, START OVER'),s:dual('Se borra la campaña guardada y empiezas desde el día 1.','The saved campaign is erased and you start again from day 1.'),cls:'fuerte'}]);if(k!=='si')return}
  const h=HEROES.find(x=>x.id==='fusilero')||HEROES[0];iniciarPartida(h,'normal');CAMP.c1Nueva();
- await prologoJuego();await pantalla('cuartel');CAMP.abrir()}
-// el montaje del prólogo solo (los 30 días, el título y DOMINGO 18 · DÍA 1): la campaña lo pide después de «La bengala»
+ await prologoJuego();await CAMP.c1Inicio();await pantalla('cuartel')}
 const prolSrc=x=>`prologo/index.html?juego=1&h=${heroe?heroe.id:'fusilero'}&c=${companero?companero.id:RESCATA.id}${companero?'':'&cn='+encodeURIComponent(RESCATA.cn)}&l=${LANG}${x||''}`;
-async function montajeC1(){try{const r=await fetch('prologo/index.html',{method:'HEAD',cache:'no-store'});if(!r.ok)return false}catch(e){return false}
- if(musAct){fundirMus(musAct,1.2);musAct=null}ambFuego(0);try{if(vozActual)vozActual.pause()}catch(e){}if(RAD.suena||RAD.src){RAD.cmc=1;radioCallar()}
- const f=document.createElement('iframe');f.id='prolF';f.allow='autoplay; fullscreen';f.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:9000;background:#000;opacity:0;transition:opacity .6s';
- f.src=prolSrc('&mont=solo');f.onload=()=>{try{f.contentWindow.focus()}catch(e){}};document.body.appendChild(f);requestAnimationFrame(()=>f.style.opacity=1);
- await new Promise(ok=>{const on=e=>{if(e.source!==f.contentWindow||!e.data||e.data.nmd!=='prologo-fin')return;removeEventListener('message',on);ok()};addEventListener('message',on)});
- f.style.opacity=0;await new Promise(r=>setTimeout(r,650));f.remove();RAD.cmc=0;return true}
-$('mSeguir').onclick=async()=>{if(ETAPA1){if(window.CAMP&&CAMP.hayCamp&&CAMP.hayCamp(1)){await pantalla('cuartel');const e=CAMP.estado&&CAMP.estado();if(!e||e.fase!=='bunker'||(CAMP.c1Pend&&CAMP.c1Pend()))CAMP.abrir()}else pintarSeguir();return}const d=hayPartida();if(!d)return pintarSeguir();cargarPartida(d);estado='cuartel';
+$('mSeguir').onclick=async()=>{if(ETAPA1){if(window.CAMP&&CAMP.hayCamp&&CAMP.hayCamp(1)){const e=CAMP.estado&&CAMP.estado();if(CAMP.c1Pend&&CAMP.c1Pend()){telonPon();await CAMP.c1Inicio()}await pantalla('cuartel');if(!e||e.fase!=='bunker')CAMP.abrir()}else pintarSeguir();return}const d=hayPartida();if(!d)return pintarSeguir();cargarPartida(d);estado='cuartel';
  if(d.pelea){try{await pantalla(null);pintarEstado();window._sinGuardar=true;await accion(()=>retomarPelea(d.pelea));window._sinGuardar=false;guardarPelea();return}
   catch(er){console.error(er);window._sinGuardar=false;enes.forEach(e=>{e.k.e.remove();if(e.barra)e.barra.remove()});enes=[];ene=null;quitarSoldados();cargarPartida(d);estado='cuartel'}}
  await pantalla('cuartel')};
@@ -5034,7 +5033,7 @@ function tutoLinea(L,tok){return new Promise(ok=>{const v=$('tutoV'),sp=v.queryS
  if(a)a.addEventListener('ended',()=>{acabo=true;if(escrito)fin()});
  v.onclick=()=>{if(!escrito){clearInterval(tw);sp.textContent=txt;escrito=true;if(acabo)fin()}else{if(a)try{a.pause()}catch(e){}fin()}}})}
 async function tutoCuartel(){
- if(!tutoPuede()||!heroe||!J||dia!==1||tutoVisto('c')||pantallaAct!=='cuartel')return;
+ if(!tutoPuede()||!heroe||!J||dia!==1||tutoVisto('c')||pantallaAct!=='cuartel'||c1Noche())return;
  const g=$('calG');if(g&&g.classList.contains('on')||uniOn()&&(CAMP.parteHay&&CAMP.parteHay()||document.getElementById('camp').classList.contains('on')))return setTimeout(tutoCuartel,400);
  tutoMarca('c');const tok=++tutoTok,v=tutoUI();
  v.querySelector('b').textContent=dual('EL INTENDENTE','THE QUARTERMASTER');
@@ -5074,29 +5073,30 @@ const GRITOS_TXT={"demoliciones": {"mata": [["Quack!", "¡Cuac!"], ["Put it on m
 for(const h in GRITOS_TXT)for(const k in GRITOS_TXT[h]){const D=DLG.heroe[h]=DLG.heroe[h]||{};D[k]=(D[k]||[]).concat(GRITOS_TXT[h][k].map(([en,es])=>({en,es,txt:1})))}
 // prólogo en viñetas (11-dic 22:50): al empezar partida, antes del cuartel del día 1, se abre prologo/ encima del juego con tu héroe y tu compañero.
 // La 1ª vez no se puede saltar (lo maneja el propio prólogo). Si no existe la carpeta (p. ej. la página de pruebas de Claude) o en ?prueba, se brinca.
+const telonPon=()=>{const t=$('telon');t.style.zIndex=5600;t.classList.add('on')};
 async function prologoJuego(){
  if(location.search.includes('prueba')&&!window._prol)return;if(!heroe||(!companero&&!ETAPA1))return;
  try{const r=await fetch('prologo/index.html',{method:'HEAD',cache:'no-store'});if(!r.ok)return}catch(e){return}
- if(musAct){fundirMus(musAct,1.2);musAct=null}
+ cmcAbre();
  const f=document.createElement('iframe');f.id='prolF';f.allow='autoplay; fullscreen';
  f.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:9000;background:#000;opacity:0;transition:opacity .6s';
- const c1=!!(window.CAMP&&CAMP.c1Va&&CAMP.c1Va());f.src=prolSrc(c1?'&mont=0':'');document.body.appendChild(f);
+ const c1=!!(window.CAMP&&CAMP.c1Va&&CAMP.c1Va());f.src=prolSrc();document.body.appendChild(f);
  requestAnimationFrame(()=>f.style.opacity=1);
  await new Promise(ok=>{const on=async e=>{if(e.source!==f.contentWindow||!e.data)return;
   // la emboscada: aquí se pausaba el cómic para la pelea de práctica del juego original. Ya no se pelea así (v0.99.170): pantalla en negro un momento y el cómic sigue (búnker, teléfono, montaje)
   // v0.99.173: en el capítulo 1 la emboscada es el tutorial del combate de dados y cartas (CAMP.c1Tutorial); se esconde el cómic mientras se pelea
-  if(e.data.nmd==='prologo-pelea'){if(c1&&CAMP.c1Tutorial){f.style.opacity=0;await dormir(650);f.style.visibility='hidden';try{await CAMP.c1Tutorial()}catch(er){console.error(er)}if(musAct){fundirMus(musAct,1);musAct=null}f.style.visibility='';requestAnimationFrame(()=>f.style.opacity=1);await dormir(500)}else await dormir(1500);try{f.contentWindow.postMessage({nmd:'prologo-sigue'},'*')}catch(er){}return}
+  if(e.data.nmd==='prologo-pelea'){if(c1&&CAMP.c1Tutorial){f.style.opacity=0;await dormir(650);f.style.visibility='hidden';CMC=0;try{await CAMP.c1Tutorial()}catch(er){console.error(er)}cmcAbre();f.style.visibility='';requestAnimationFrame(()=>f.style.opacity=1);await dormir(500)}else await dormir(1500);try{f.contentWindow.postMessage({nmd:'prologo-sigue'},'*')}catch(er){}return}
   if(e.data.nmd==='prologo-fin'){removeEventListener('message',on);ok()}};addEventListener('message',on)});
- f.style.opacity=0;await new Promise(r=>setTimeout(r,650));f.remove()}
+ if(c1){telonPon();await dormir(300)}
+ f.style.opacity=0;await new Promise(r=>setTimeout(r,650));f.remove();cmcCierra(c1?900:0)}
 // 22-dic · los cómics de la campaña (comic-mapa1/…): se abren desde un toque, traen su música y avisan al terminar
 async function comicMapa(src,mapa,hoja){
  try{const r=await fetch(src.split('?')[0],{method:'HEAD',cache:'no-store'});if(!r.ok)return false}catch(e){return false}
- if(musAct){fundirMus(musAct,1.2);musAct=null}ambFuego(0);try{if(vozActual)vozActual.pause()}catch(e){}
- if(RAD.suena||RAD.src){RAD.cmc=1;radioCallar()}
+ cmcAbre();
  const f=document.createElement('iframe');f.id='comicF';f.title=dual('Cómic','Comic');f.allow='autoplay; fullscreen';f.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:9000;background:#000;opacity:0;transition:opacity .6s';
  f.src=src;f.onload=()=>{try{f.contentWindow.focus()}catch(e){}};document.body.appendChild(f);requestAnimationFrame(()=>f.style.opacity=1);
  await new Promise(ok=>{const on=e=>{if(e.source!==f.contentWindow||!e.data||e.data.nmd!=='comic-fin')return;if(e.data.mapa!==mapa||e.data.hoja!==hoja)return;removeEventListener('message',on);ok()};addEventListener('message',on)});
- setTimeout(()=>{f.style.opacity=0;setTimeout(()=>f.remove(),650)},350);setTimeout(()=>{try{if(RAD.cmc&&!$('comicF')){RAD.cmc=0;sonarMus(musQuiere)}}catch(e){}},1150);return true}
+ setTimeout(()=>{f.style.opacity=0;setTimeout(()=>f.remove(),650)},350);cmcCierra(1150);return true}
 // plática 7: al darte la moneda negra, tu héroe le pregunta su nombre
 async function nombreIntendente(){const v=$('vend'),b=v.querySelector('b'),im=v.querySelector('i'),q=heroe&&COMP_NOMBRE[heroe.id];if(!q||!tienda.classList.contains('on'))return;
  const lb=b.innerHTML,ib=im.style.backgroundImage,espera=L=>new Promise(r=>setTimeout(r,(L[2][1]-L[2][0])*1000+700));
@@ -5369,7 +5369,7 @@ medir();mazo=SET.slice();for(let i=mazo.length-1;i>0;i--){const j=Math.random()*
 pintarMazo();
 horda=barajaHorda();pintarHorda();
 // lo que la BETA (campana.js; antes beta.js) puede leer del juego base: solo lectura, no cambia nada de aquí
-window.HORDA={menu:()=>pantalla('menu'),jugar:()=>c1Jugar(),get sonido(){return sonido},get ctxSon(){paqCarga();return ac},comic:(s,m,h)=>comicMapa(s,m,h),montaje:()=>montajeC1(),union:ETAPA1,irLugar:d=>irLugar(d),irA:id=>irA(id),corte:f=>corte(f),mesa:()=>pantalla('cuartel'),enMesa:()=>pantallaAct==='cuartel',lugarN:d=>{const i=LUGARES.indexOf(pantallaAct),n=LUGAR_N[LUGARES[(i+d+LUGARES.length)%LUGARES.length]]||['',''];return [n[0].replace('MESA DE JUEGO','MESA'),n[1].replace('CARD TABLE','TABLE')]},alCerrar:()=>{pintarSeguir();if(pantallaAct==='cuartel'&&uniOn()&&$('cuartel').classList.contains('on')){cuaSync();uniBotones();medirCuartel()}},MARCOS,marcoLibre,marcoDe,marcoSel:()=>marcoSel,FILO,RAR,VENTA,C_MUN10,C_MUN20,C_CUCHILLO,C_COLT,C_REAB,ARMA_HEROE,ZOMBIS,HEROES,OBJ,SON_ARMA,ARTE,DEMONIOS,lineaDem,frente,frenteEne,esc,sfx,sonZ,sonarMus,sDesliz,sGolpe,sVuelta,voz,vozTramo,precargaVoz,VE_ANOM,vozLibre:()=>!(vozActual&&!vozActual.paused&&!vozActual.ended)};
+window.HORDA={menu:()=>pantalla('menu'),jugar:()=>c1Jugar(),get sonido(){return sonido},get ctxSon(){paqCarga();return ac},comic:(s,m,h)=>comicMapa(s,m,h),union:ETAPA1,irLugar:d=>irLugar(d),irA:id=>irA(id),corte:f=>corte(f),mesa:()=>pantalla('cuartel'),enMesa:()=>pantallaAct==='cuartel',lugarN:d=>{const i=LUGARES.indexOf(pantallaAct),n=LUGAR_N[LUGARES[(i+d+LUGARES.length)%LUGARES.length]]||['',''];return [n[0].replace('MESA DE JUEGO','MESA'),n[1].replace('CARD TABLE','TABLE')]},alCerrar:()=>{pintarSeguir();if(pantallaAct==='cuartel'&&uniOn()&&$('cuartel').classList.contains('on')){cuaSync();uniBotones();medirCuartel()}},MARCOS,marcoLibre,marcoDe,marcoSel:()=>marcoSel,FILO,RAR,VENTA,C_MUN10,C_MUN20,C_CUCHILLO,C_COLT,C_REAB,ARMA_HEROE,ZOMBIS,HEROES,OBJ,SON_ARMA,ARTE,DEMONIOS,lineaDem,frente,frenteEne,esc,sfx,sonZ,sonarMus,sDesliz,sGolpe,sVuelta,voz,vozTramo,precargaVoz,VE_ANOM,vozLibre:()=>!(vozActual&&!vozActual.paused&&!vozActual.ended)};
 }
 </script>
 <script src="peloton-mapa.js"></script>

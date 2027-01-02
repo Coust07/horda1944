@@ -157,13 +157,14 @@ function visor(E,p,o){const e=E.em,box=document.createElement('div'),dn=document
 const conArma=(E,m)=>!(E.o.nue&&m.fu);
 // un tiro o una ráfaga, con el arma de la carta o con él mismo si ya tiene su dibujo de espaldas
 async function dispara(E,w,p,m,pega){const {o,em:e,fa}=E,n=m.n||1,cad=m.cad||84;E.hy=[(p.x-E.B.l)/E.B.w,(p.y-E.B.t)/E.B.h];let q=fa?desvia(E,p):p;
- const llega=(b,i)=>{if(fa){alPiso(E,b);return}estalla(b.x,b.y,e*(m.gr?4.4:2.7),110);if(m.rojo)estalla(b.x,b.y,e*3.4,190,'fuego');chisp(b.x,b.y,{em:e,n:4,v:20,ms:190});if(i<3||i%3===0)brota(b.x,b.y,{em:e,n:m.gr?5:2,k:'gota',v:13,w:.55,ms:430})};
+ let pz=null;const pesca=a=>{if(!fa||m.gr||!o.pesca)return;const r=P.getBoundingClientRect(),h=o.pesca({x:a.x+r.left,y:a.y+r.top});if(h)pz={x:h.x-r.left,y:h.y-r.top}};
+ const llega=(b,i)=>{if(b===pz)return;if(fa){alPiso(E,b);return}estalla(b.x,b.y,e*(m.gr?4.4:2.7),110);if(m.rojo)estalla(b.x,b.y,e*3.4,190,'fuego');chisp(b.x,b.y,{em:e,n:4,v:20,ms:190});if(i<3||i%3===0)brota(b.x,b.y,{em:e,n:m.gr?5:2,k:'gota',v:13,w:.55,ms:430})};
  const rafa=n>1&&!fa&&o.id!=null&&o.reac;const tiem=()=>{if(rafa)o.reac({t:'tiem',ms:(n-1)*cad+60,cad})};
- const punto=i=>({x:q.x+(i?az(-1,1)*e*(m.abre||.9):0),y:q.y+(i?az(-1,1)*e*(m.abre||.9)*.8:0)}),raya=(a,b,i)=>traza(a,b,{em:e,ms:m.seco?46:0,w:m.seco?.42:m.w,le:m.seco?14:0,c:m.rojo?['255,96,40','#ffe2b0']:m.traz}).then(()=>{llega(b,i);if(m.cruza&&!fa){const g=at(b.y-a.y,b.x-a.x),c={x:b.x+cos(g)*e*17,y:b.y+sen(g)*e*17};traza(b,c,{em:e,ms:120,o:.85});chisp(b.x+cos(g)*e*1.5,b.y+sen(g)*e*1.5,{em:e,n:7,an:g,ab:.7,v:30,ms:240});brota(b.x,b.y,{em:e,n:6,k:'gota',an:g,ab:.6,v:22,w:.6})}});
+ const punto=i=>!i&&pz?pz:({x:q.x+(i?az(-1,1)*e*(m.abre||.9):0),y:q.y+(i?az(-1,1)*e*(m.abre||.9)*.8:0)}),raya=(a,b,i)=>traza(a,b,{em:e,ms:m.seco?46:0,w:m.seco?.42:m.w,le:m.seco?14:0,c:m.rojo?['255,96,40','#ffe2b0']:m.traz}).then(()=>{llega(b,i);if(m.cruza&&!fa){const g=at(b.y-a.y,b.x-a.x),c={x:b.x+cos(g)*e*17,y:b.y+sen(g)*e*17};traza(b,c,{em:e,ms:120,o:.85});chisp(b.x+cos(g)*e*1.5,b.y+sen(g)*e*1.5,{em:e,n:7,an:g,ab:.7,v:30,ms:240});brota(b.x,b.y,{em:e,n:6,k:'gota',an:g,ab:.6,v:22,w:.6})}});
  if(!w){if(n===1||fa||!o.nuestro){await o.tira();if(m.cruza&&!fa){const a={x:E.A.x,y:E.A.y-E.A.h*.4},g=at(p.y-a.y,p.x-a.x);traza(p,{x:p.x+cos(g)*e*17,y:p.y+sen(g)*e*17},{em:e,ms:120,o:.85});brota(p.x,p.y,{em:e,n:6,k:'gota',an:g,ab:.6,v:22,w:.6})}pega();return}
   const g=o.nuestro({n,cad});if(!g){await o.tira();pega();return}await g.pega;tiem();o.so(m.s||(n>8?'arma-browning':'arma-bar'),1);const t0=rel();let u;for(let i=0;i<n;i++){const b=punto(i);u=raya(g.bocaEn(i),b,i);if(i<n-1)await hasta(t0,(i+1)*cad)}await u;pega();return}
  w.vi=0;o.so(n>8?'arma-browning':w.d.s,az(.97,1.03));if(m.lento)await esp(m.lento);let u;
- const tb=rel();for(let i=0;i<n;i++){const b=punto(i);fogonazo(w,m.gr?1.35:m.fg||1,{hu:n>1?1:3});w.patea(m.pt||(n>1?.45:1.15),m.sb==null?(n>1?2.2:7):m.sb,n>1?cad*1.4:320);if(!m.sinC)casq(w);if(m.gr)u=perdig(E,w.boca(),b,m).then(()=>llega(b,0));else u=raya(w.boca(),b,i);if(!i&&n>1)u.then(tiem);if(m.seco)blanco(.34,80);if(i<n-1)await hasta(tb,(i+1)*cad)}
+ pesca(w.boca());const tb=rel();for(let i=0;i<n;i++){const b=punto(i);fogonazo(w,m.gr?1.35:m.fg||1,{hu:n>1?1:3});w.patea(m.pt||(n>1?.45:1.15),m.sb==null?(n>1?2.2:7):m.sb,n>1?cad*1.4:320);if(!m.sinC)casq(w);if(m.gr)u=perdig(E,w.boca(),b,m).then(()=>llega(b,0));else u=raya(w.boca(),b,i);if(!i&&n>1)u.then(tiem);if(m.seco)blanco(.34,80);if(i<n-1)await hasta(tb,(i+1)*cad)}
  await u;pega();if(m.despues)await m.despues(E,w,p,m);
  // el cerrojo o la corredera: se echa para atrás y para adelante
  if(m.cerrojo){await esp(150);o.so('recarga',1.25,.5);w.va({x:w.a.x-cos(w.a.g)*e*.55,y:w.a.y-sen(w.a.g)*e*.55,g:w.a.g-w.fl*.07},90,sal);await esp(110);casq(w);await w.va({x:w.a.x+cos(w.a.g)*e*.55,y:w.a.y+sen(w.a.g)*e*.55,g:w.a.g+w.fl*.07},90,sal)}else await esp(170);
@@ -418,6 +419,8 @@ rojo:{f:'tira',ar:'bar',fu:1,re:'ya',n:11,cad:50,pecho:1,rojo:1,im:['fuego']},
 clavar:{z:'barre',ar:'bar',fu:1,re:'ya',n:20,cad:40,pies:1},
 acabar:{f:'tira',ar:'bar',fu:1,re:'ya',n:14,cad:46,pecho:1,abre:1.6,despues:vacio},
 cruzado:{f:'tira',ar:'bar',fu:1,re:'ya',n:4,cad:66,pecho:1},
+// ---- v0.99.218 · su ataque de siempre con un arma prestada (la que le diste en el búnker): sale el arma. Más cortos que los de las cartas
+m97:{f:'tira',ar:'escopeta',gr:1,re:'atras',fz:.7},spring:{f:'tira',ar:'springfield',re:'lado'},carab:{f:'tira',ar:'carabina',re:'lado',pecho:1},bar0:{f:'tira',ar:'bar',re:'ya',n:3,cad:66,pecho:1},lanz0:{f:'llama',ar:'lanza',re:'tiem',ms:260},
 nido:{z:'barre',ar:'bar',fu:1,re:'ya',n:14,cad:46},
 hasta:{f:'tira',ar:'bar',fu:1,re:'ya',n:3,cad:62,pecho:1},
 sierra:{f:'tira',ar:'bar',fu:1,re:'ya',n:3,cad:46,pecho:1}};

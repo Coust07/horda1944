@@ -16,8 +16,9 @@ CAMPA="""async([Z,tab])=>{document.querySelector('#intro').style.display='none';
  window.__fin=DADOS.campana({U,Z,bar,tab:tab||'trinchera',mus:0});return U.map(u=>[u.nom,u.n])}"""
 # un golpe normal (ataque k, o el que se le pase) del enemigo zn al soldado un, con el d20 que conecta (19).
 # A los soldados se les quita el carácter para la prueba (a cada campaña le toca uno al azar y algunos cambian el daño que entra).
+# También se les da por usado el Túnel (31-dic): a El Viejo le toca al azar en unas campañas y le hace fallar el primer golpe cuerpo a cuerpo de la ronda.
 # offs = cuándo toca el jugador en cada aro, en ms respecto al cierre (null = no toca · 'alto' = a la mitad del amago)
-GOLPE="""async([zn,un,offs,k,pre])=>{const D=DADOS.D,A=DADOS._,z=D.z.find(q=>q.n===zn),u=D.u.find(q=>q.n===un||q.nom===un);D.u.forEach(q=>{q.est={};q.tmp=0;q.hp=q.max;q.ctrU=1;if(q.h)q.h.car=null});D.z.forEach(q=>{q.est={};q.dist=0;q.hp=q.max=Math.max(q.max,500)});D.barr=0;if(pre)(new Function('D','u','z','A',pre))(D,u,z,A);
+GOLPE="""async([zn,un,offs,k,pre])=>{const D=DADOS.D,A=DADOS._,z=D.z.find(q=>q.n===zn),u=D.u.find(q=>q.n===un||q.nom===un);D.u.forEach(q=>{q.est={};q.tmp=0;q.hp=q.max;q.ctrU=1;q.tunR=D.ronda;if(q.h)q.h.car=null});D.z.forEach(q=>{q.est={};q.dist=0;q.hp=q.max=Math.max(q.max,500)});D.barr=0;if(pre)(new Function('D','u','z','A',pre))(D,u,z,A);
  A.FRV.fin=0;A.FRV.i=0;A.FRV.t=-1e9;const F0=A.FRV.log.length;const I=[];window.__I=I;let j=0,suma=null;const d0=DTIRO.dados;DTIRO.dados=function(L,o){suma=o&&o.suma;return d0.apply(this,arguments)};
  A.parBot=(a,b,i)=>{const e=[...document.querySelectorAll('.ddPy')].pop(),bb=e&&e.querySelector('b'),inf={d:Math.round(i.d),n:i.n,tc:i.tc,sale:performance.now(),am:i.am?{en:i.am.en,ms:i.am.ms,fin:i.am.fin,dT:i.am.dT}:null,rot:bb?bb.textContent:'',pip:e?[...e.querySelectorAll('u s')].map(s=>s.className?1:0).join(''):'',amV:null,an:Math.round(i.an),ea:Math.round(i.ea)};I.push(inf);
   if(i.am){const tm=i.tc-i.am.dT+i.am.en*i.d+i.am.ms*.6;setTimeout(()=>{inf.amV=!!(e&&e.classList.contains('am'))},Math.max(0,tm-performance.now()))}
@@ -88,8 +89,8 @@ async def main():
         chk('y al volver a encenderlos regresa',await ev("DREF.on()"))
         V=[]
         for e in ('der','atu','par'):
-            r=await G('Soldado infectado','Sánchez',[0],0,"u.est.%s=1"%e);q=cuenta(r['suma']);V.append(r['I']==[] and bool(q) and q[1]==0 and r['u']==q[2])
-        chk('derribado, aturdido o paralizado no puede hacer parry: tampoco le suben el golpe',all(V),V)
+            r=await G('Soldado infectado','Sánchez',[0],0,"u.est.%s=1"%e);q=cuenta(r['suma']);V.append(r['I']==[] and bool(q) and q[1]==0 and r['u']==q[2] or r)
+        chk('derribado, aturdido o paralizado no puede hacer parry: tampoco le suben el golpe',all(v is True for v in V),V)
         await ev("DADOS.forza([4]);0");r=await ev("""async()=>{const D=DADOS.D,A=DADOS._,z=D.z[0],u=D.u.find(q=>q.n==='Sánchez');u.est={};u.hp=u.max;let n=0;A.parBot=()=>{n++;return 0};const h=u.hp;await A.pega(z,z.f.atq[0],{u});A.parBot=null;DADOS.forza([]);return {n,u:h-u.hp}}""")
         chk('si el d20 del enemigo falla no hay aro: el dado sigue mandando',r=={'n':0,'u':0},r)
         await ev("DADOS._.parCamp=0;0");r=await G('Soldado infectado','Sánchez',[0]);await ev("DADOS._.parCamp=1;0");q=cuenta(r['suma'])

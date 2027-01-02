@@ -1,7 +1,7 @@
 # t450 · v0.99.175 · ETAPA 4 del documento «Los 6 soldados»: COMPETENCIAS Y ÁRBOL DE HABILIDADES.
 # Cada uno trae su familia y dos afines; en cada subida de nivel salen 3 opciones y se escoge 1; Competente juega las básicas de la afín (entran a la baraja),
 # Diestro (rango B) las de tienda y mapa y gana la pasiva de la familia, Maestro (rango A) la legendaria; el talento sale más seguido; la pantalla del árbol;
-# Luján cambia una pasiva por otra de sus ramas; las partidas guardadas con la 173/174 reciben su árbol; el nudo «Al suelo» tumba al empujado.
+# En la enfermería se cambia una pasiva por otra de sus ramas; las partidas guardadas con la 173/174 reciben su árbol; el nudo «Al suelo» tumba al empujado.
 # Usa el laboratorio de t435 (lab0, U, A, play, pelea). Corre contra :8766 (o el puerto que se le pase).
 import asyncio,os,re,sys
 import os as _o,sys as _s;_s.path.insert(0,_o.path.dirname(_o.path.abspath(__file__)))
@@ -100,16 +100,16 @@ async def main():
         await g.click('#camp .arbV');await w(300);await ev("document.getElementById('tmpArb')?.remove();0")
         # el parte de la victoria
         chk('el parte de la pelea avisa que hay una habilidad por escoger',"puede abrir una habilidad de su árbol" in s and "if(t==='ar'){" in s)
-        # ============ 4. LUJÁN CAMBIA UNA PASIVA POR OTRA DE SUS RAMAS ============
+        # ============ 4. RUSSO CAMBIA UNA PASIVA POR OTRA DE SUS RAMAS (hasta la v0.99.217 lo hacía Luján) ============
         r=await ev("""(()=>{const v=S('El Viejo'),o={};v.ar.cp={esc:1,san:0};v.pr=['terreno','alambre2','culatazo'];const set=new Set(),set2=new Set();for(let i=0;i<60;i++){CAMP.pasOps(v,0,1).forEach(k=>set.add(k));CAMP.pasOps(v,2,1).forEach(k=>set2.add(k))}
           o.propia=[...set].sort();o.afin=[...set2].sort();v.pr=CAMP.arbProp(v).slice();o.llena=CAMP.pasOps(v,0,1);v.pr=['terreno','alambre2','culatazo'];
-          CAMP.c1Lujan();CAMP.P.rac=50;const c0=CAMP.pasCosto(v,0);o.ok=CAMP.cirOpera(v.id,'pas',{slot:0,elige:0});o.cir=CAMP.P.cir&&{k:CAMP.P.cir.k,nueva:CAMP.P.cir.nueva};o.pago=50-CAMP.P.rac===c0;o.sube=CAMP.pasCosto(v,0)>c0;return o})()""") if await ev("typeof CAMP.pasOps==='function'&&typeof CAMP.cirOpera==='function'&&typeof CAMP.pasCosto==='function'") else None
+          if(!CAMP.camStaff())CAMP.c1Russo();CAMP.P.rac=50;const c0=CAMP.pasCosto(v,0);o.ok=CAMP.cirOpera(v.id,'pas',{slot:0,elige:0});o.cir=CAMP.P.cir&&{k:CAMP.P.cir.k,nueva:CAMP.P.cir.nueva};o.pago=50-CAMP.P.rac===c0;o.sube=CAMP.pasCosto(v,0)>c0;return o})()""") if await ev("typeof CAMP.pasOps==='function'&&typeof CAMP.cirOpera==='function'&&typeof CAMP.pasCosto==='function'") else None
         if r is None:chk('las funciones del cambio de pasiva están a la vista de las pruebas',False,'faltan pasOps/cirOpera/pasCosto en CAMP')
         else:
             chk('al cambiar una pasiva de su rama propia sale otra de esa rama que no tenga',r['propia']==['derriba','desactivador','pala','tunel'],r)
             chk('al cambiar una de una afín sale la otra de esa afín',r['afin']==['limpia'],r)
             chk('si ya no queda ninguna en esa rama, sale de otra que tenga abierta',r['llena']==['limpia'] or r['llena']==['culatazo'] or r['llena'] in (['culatazo'],['limpia']),r['llena'])
-            chk('Luján cobra el cambio en raciones y el siguiente al mismo soldado cuesta más',r['ok'] and r['cir'] and r['cir']['k']=='pas' and r['cir']['nueva'] in ['pala','derriba','tunel','desactivador'] and r['pago'] and r['sube'],r)
+            chk('Russo cobra el cambio en raciones y el siguiente al mismo soldado cuesta más',r['ok'] and r['cir'] and r['cir']['k']=='pas' and r['cir']['nueva'] in ['pala','derriba','tunel','desactivador'] and r['pago'] and r['sube'],r)
         # ============ 5. PARTIDAS GUARDADAS CON LA 173 O LA 174 ============
         await ev(NUEVA)
         r=await ev("""(()=>{const P=CAMP.P,m=S('Thomas Miller'),v=S('El Viejo');sube(m,4);delete m.ar;delete v.ar;m.pr=['luz','clave','veterano'];v.pr=['pala','tunel','pato'];const rg=m.rg,nv=m.nv;localStorage.setItem(CAMP.CLAVE,JSON.stringify(P));CAMP.cargar();const a=S('Thomas Miller'),b=S('El Viejo');
